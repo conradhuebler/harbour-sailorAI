@@ -18,6 +18,7 @@ Dialog {
     property string favoriteModel: ""
     property var availableModels: []
     property bool fetchingModels: false
+    property bool checkingOllamaAccount: false
     property string serverPreset: ""
     // Claude Generated: track manual edits so auto-suggested description is not overwritten
     property bool descriptionEdited: false
@@ -257,6 +258,17 @@ Dialog {
                 wrapMode: Text.WordWrap
             }
 
+            // Claude Generated: verify Ollama.com account (remote endpoints only)
+            Button {
+                id: verifyAccountButton
+                visible: providerType === "ollama" && apiUrl.indexOf("localhost") === -1 && apiUrl.indexOf("127.0.0.1") === -1
+                text: checkingOllamaAccount ? qsTr("Checking account…") : qsTr("Verify account")
+                enabled: !checkingOllamaAccount && apiUrl.trim() !== "" && apiKey.trim() !== ""
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                anchors.horizontalCenter: parent.horizontalCenter
+                onClicked: verifyOllamaAccount()
+            }
+
             Item { height: Theme.paddingSmall }
 
             Button {
@@ -431,6 +443,28 @@ Dialog {
         }, function(error) {
             fetchingModels = false;
             DebugLogger.logError("AddProviderAliasDialog", "Model fetch failed: " + error);
+        });
+    }
+
+    // Claude Generated: check the Ollama account tied to the current URL and API key.
+    function verifyOllamaAccount() {
+        if (!apiUrl.trim() || !apiKey.trim()) return;
+        checkingOllamaAccount = true;
+        LLMApi.checkOllamaAccount(apiUrl, apiKey.trim(), function(success, account, error) {
+            checkingOllamaAccount = false;
+            var title = success ? qsTr("Account verified") : qsTr("Account verification failed");
+            var message = "";
+            if (success && account) {
+                message = qsTr("Name: %1").arg(account.name || "-") + "\n" +
+                          qsTr("E-Mail: %1").arg(account.email || "-") + "\n" +
+                          qsTr("Plan: %1").arg(account.plan || "-") + "\n" +
+                          (account.subscriptionEnd
+                              ? qsTr("Subscription until: %1").arg(Qt.formatDateTime(new Date(account.subscriptionEnd), "yyyy-MM-dd"))
+                              : "");
+            } else {
+                message = error || qsTr("Could not verify account");
+            }
+            pageStack.push(Qt.resolvedUrl("InfoDialog.qml"), { "title": title, "message": message });
         });
     }
 

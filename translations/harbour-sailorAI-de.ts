@@ -254,6 +254,42 @@
         <source>Sign up or get API key</source>
         <translation>Anmelden oder API-Schlüssel holen</translation>
     </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Konto wird geprüft…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Konto überprüfen</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Konto überprüft</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Konto-Überprüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Name: %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>E-Mail: %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Tarif: %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Abonnement bis: %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Konto konnte nicht überprüft werden</translation>
+    </message>
 </context>
 <context>
     <name>AdvancedSettingsDialog</name>
@@ -773,6 +809,42 @@ Vorschau</translation>
     <message>
         <source>Sign up or get API key</source>
         <translation>Anmelden oder API-Schlüssel holen</translation>
+    </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Konto wird geprüft…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Konto überprüfen</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Konto überprüft</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Konto-Überprüfung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Name: %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>E-Mail: %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Tarif: %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Abonnement bis: %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Konto konnte nicht überprüft werden</translation>
     </message>
 </context>
 <context>

@@ -254,6 +254,42 @@
         <source>Sign up or get API key</source>
         <translation>Rekisteröidy tai hanki API-avain</translation>
     </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Tarkistetaan tiliä…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Tarkista tili</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Tili tarkistettu</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Tilin tarkistus epäonnistui</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Nimi: %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>Sähköposti: %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Tilaus: %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Tilaus voimassa: %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Tiliä ei voitu tarkistaa</translation>
+    </message>
 </context>
 <context>
     <name>AdvancedSettingsDialog</name>
@@ -773,6 +809,42 @@ Esikatselu</translation>
     <message>
         <source>Sign up or get API key</source>
         <translation>Rekisteröidy tai hanki API-avain</translation>
+    </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Tarkistetaan tiliä…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Tarkista tili</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Tili tarkistettu</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Tilin tarkistus epäonnistui</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Nimi: %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>Sähköposti: %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Tilaus: %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Tilaus voimassa: %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Tiliä ei voitu tarkistaa</translation>
     </message>
 </context>
 <context>

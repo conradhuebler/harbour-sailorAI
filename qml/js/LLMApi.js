@@ -227,6 +227,64 @@ function checkAllAliasesAvailability(callback) {
     }
 }
 
+// Claude Generated: Verify an Ollama.com account via POST /api/me.
+// Returns {success: bool, account: {...} | null, error: string | null} to the callback.
+function checkOllamaAccount(url, apiKey, callback) {
+    if (!url || url.trim() === "") {
+        callback(false, null, "URL missing");
+        return;
+    }
+    if (!apiKey || apiKey.trim() === "") {
+        callback(false, null, "API key missing");
+        return;
+    }
+
+    var baseUrl = url;
+    if (baseUrl.indexOf("http://") !== 0 && baseUrl.indexOf("https://") !== 0) {
+        baseUrl = "https://" + baseUrl;
+    }
+    // Drop trailing /v1 or /api path segments so /api/me is always reached at host level.
+    baseUrl = baseUrl.replace(/\/*(?:api\/?)?$/, "").replace(/\/*v1\/?$/, "");
+    var endpoint = baseUrl + "/api/me";
+
+    logVerbose("LLMApi", "Checking Ollama account at " + endpoint);
+
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", endpoint, true);
+    xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState !== XMLHttpRequest.DONE) return;
+        logVerbose("LLMApi", "Ollama /api/me status " + xhr.status);
+        if (xhr.status === 200) {
+            try {
+                var data = JSON.parse(xhr.responseText);
+                var account = {
+                    email: data.Email || "",
+                    name: data.Name || "",
+                    plan: data.Plan || "",
+                    subscriptionEnd: (data.SubscriptionPeriodEnd && data.SubscriptionPeriodEnd.Valid)
+                        ? data.SubscriptionPeriodEnd.Time : ""
+                };
+                callback(true, account, null);
+            } catch (e) {
+                callback(false, null, "Invalid response: " + e.toString());
+            }
+        } else {
+            var message = "HTTP " + xhr.status;
+            try {
+                var err = JSON.parse(xhr.responseText);
+                if (err.error) message = err.error;
+            } catch (e) { /* ignore */ }
+            callback(false, null, message);
+        }
+    };
+    xhr.onerror = function() {
+        callback(false, null, "Network error");
+    };
+    xhr.send("");
+}
+
 // --- Models ---
 
 function getAliasModels(aliasId) {

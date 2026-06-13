@@ -254,6 +254,42 @@
         <source>Sign up or get API key</source>
         <translation>S&apos;inscrire ou obtenir une clé d&apos;API</translation>
     </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Vérification du compte…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Vérifier le compte</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Compte vérifié</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Échec de la vérification du compte</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Nom : %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>E-mail : %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Plan : %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Abonnement jusqu&apos;au : %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Impossible de vérifier le compte</translation>
+    </message>
 </context>
 <context>
     <name>AdvancedSettingsDialog</name>
@@ -773,6 +809,42 @@ Aperçu</translation>
     <message>
         <source>Sign up or get API key</source>
         <translation>S&apos;inscrire ou obtenir une clé d&apos;API</translation>
+    </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Vérification du compte…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Vérifier le compte</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Compte vérifié</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Échec de la vérification du compte</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Nom : %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>E-mail : %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Plan : %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Abonnement jusqu&apos;au : %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Impossible de vérifier le compte</translation>
     </message>
 </context>
 <context>

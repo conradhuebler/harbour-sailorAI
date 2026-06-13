@@ -254,6 +254,42 @@
         <source>Sign up or get API key</source>
         <translation>Sign up or get API key</translation>
     </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Checking account…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Verify account</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Account verified</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Account verification failed</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Name: %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>E-Mail: %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Plan: %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Subscription until: %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Could not verify account</translation>
+    </message>
 </context>
 <context>
     <name>AdvancedSettingsDialog</name>
@@ -773,6 +809,42 @@ Preview</translation>
     <message>
         <source>Sign up or get API key</source>
         <translation>Sign up or get API key</translation>
+    </message>
+    <message>
+        <source>Checking account…</source>
+        <translation>Checking account…</translation>
+    </message>
+    <message>
+        <source>Verify account</source>
+        <translation>Verify account</translation>
+    </message>
+    <message>
+        <source>Account verified</source>
+        <translation>Account verified</translation>
+    </message>
+    <message>
+        <source>Account verification failed</source>
+        <translation>Account verification failed</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>Name: %1</translation>
+    </message>
+    <message>
+        <source>E-Mail: %1</source>
+        <translation>E-Mail: %1</translation>
+    </message>
+    <message>
+        <source>Plan: %1</source>
+        <translation>Plan: %1</translation>
+    </message>
+    <message>
+        <source>Subscription until: %1</source>
+        <translation>Subscription until: %1</translation>
+    </message>
+    <message>
+        <source>Could not verify account</source>
+        <translation>Could not verify account</translation>
     </message>
 </context>
 <context>
