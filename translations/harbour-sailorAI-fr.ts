@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="fr">
 <context>
     <name>AboutPage</name>
@@ -24,11 +25,11 @@
     </message>
     <message>
         <source>Actively developed with agentic coding (Claude Code). Core chat, multi-provider support, streaming, image/document upload, Markdown rendering, web tools and conversation history are implemented. Some features are still evolving.</source>
-        <translation>Développé activement avec du codage agentique (Claude Code). Le chat principal, le support multi-fournisseurs, le streaming, le téléversement d'images et de documents, le rendu Markdown, les outils Web et l'historique des conversations sont implémentés. Certaines fonctionnalités évoluent encore.</translation>
+        <translation>Développé activement avec du codage agentique (Claude Code). Le chat principal, le support multi-fournisseurs, le streaming, le téléversement d&apos;images et de documents, le rendu Markdown, les outils Web et l&apos;historique des conversations sont implémentés. Certaines fonctionnalités évoluent encore.</translation>
     </message>
     <message>
         <source>Best tested with remote ollama.com endpoints; other providers are supported but less regularly exercised.</source>
-        <translation>Testé au mieux avec les points de terminaison distants ollama.com ; d'autres fournisseurs sont pris en charge mais moins régulièrement testés.</translation>
+        <translation>Testé au mieux avec les points de terminaison distants ollama.com ; d&apos;autres fournisseurs sont pris en charge mais moins régulièrement testés.</translation>
     </message>
     <message>
         <source>Supported providers</source>
@@ -111,7 +112,7 @@
     </message>
     <message>
         <source>Display name. Generated ID: %1</source>
-        <translation>Nom d'affichage. ID généré : %1</translation>
+        <translation>Nom d&apos;affichage. ID généré : %1</translation>
     </message>
     <message>
         <source>Provider type</source>
@@ -135,15 +136,15 @@
     </message>
     <message>
         <source>Select the API server to use</source>
-        <translation>Sélectionnez le serveur d'API à utiliser</translation>
+        <translation>Sélectionnez le serveur d&apos;API à utiliser</translation>
     </message>
     <message>
         <source>API configuration</source>
-        <translation>Configuration de l'API</translation>
+        <translation>Configuration de l&apos;API</translation>
     </message>
     <message>
         <source>API URL</source>
-        <translation>URL de l'API</translation>
+        <translation>URL de l&apos;API</translation>
     </message>
     <message>
         <source>https://api.example.com/v1</source>
@@ -155,23 +156,23 @@
     </message>
     <message>
         <source>API key</source>
-        <translation>Clé d'API</translation>
+        <translation>Clé d&apos;API</translation>
     </message>
     <message>
         <source>API key (optional for local Ollama)</source>
-        <translation>Clé d'API (facultative pour Ollama local)</translation>
+        <translation>Clé d&apos;API (facultative pour Ollama local)</translation>
     </message>
     <message>
         <source>Enter your API key…</source>
-        <translation>Saisissez votre clé d'API …</translation>
+        <translation>Saisissez votre clé d&apos;API …</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
-        <translation>Ollama ne nécessite pas de clé d'API en local</translation>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
+        <translation>Ollama ne nécessite pas de clé d&apos;API en local</translation>
     </message>
     <message>
         <source>Your API key for authentication</source>
-        <translation>Votre clé d'API pour l'authentification</translation>
+        <translation>Votre clé d&apos;API pour l&apos;authentification</translation>
     </message>
     <message>
         <source>Fetching models…</source>
@@ -211,7 +212,7 @@
     </message>
     <message>
         <source>Personal account, company proxy, etc.</source>
-        <translation>Compte personnel, proxy d'entreprise, etc.</translation>
+        <translation>Compte personnel, proxy d&apos;entreprise, etc.</translation>
     </message>
     <message>
         <source>Optional description to help identify this provider configuration</source>
@@ -226,16 +227,16 @@
         <translation>Activer la recherche web</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
-        <translation>Permet au modèle d'appeler l'outil web_search d'Ollama lorsqu'il a besoin d'informations récentes.</translation>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
+        <translation>Permet au modèle d&apos;appeler l&apos;outil web_search d&apos;Ollama lorsqu&apos;il a besoin d&apos;informations récentes.</translation>
     </message>
     <message>
         <source>Enable web fetch</source>
         <translation>Activer la récupération web</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
-        <translation>Permet au modèle d'appeler l'outil web_fetch d'Ollama pour lire une page spécifique.</translation>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
+        <translation>Permet au modèle d&apos;appeler l&apos;outil web_fetch d&apos;Ollama pour lire une page spécifique.</translation>
     </message>
     <message>
         <source>Web search API key (optional)</source>
@@ -251,7 +252,7 @@
     </message>
     <message>
         <source>Sign up or get API key</source>
-        <translation>S'inscrire ou obtenir une clé d'API</translation>
+        <translation>S&apos;inscrire ou obtenir une clé d&apos;API</translation>
     </message>
 </context>
 <context>
@@ -266,7 +267,7 @@
     </message>
     <message>
         <source>Controls randomness: 0 = deterministic, 2 = very creative</source>
-        <translation>Contrôle l'aléatoire : 0 = déterministe, 2 = très créatif</translation>
+        <translation>Contrôle l&apos;aléatoire : 0 = déterministe, 2 = très créatif</translation>
     </message>
     <message>
         <source>Seed</source>
@@ -396,11 +397,11 @@
     </message>
     <message>
         <source>AI is thinking...</source>
-        <translation>L'IA réfléchit...</translation>
+        <translation>L&apos;IA réfléchit...</translation>
     </message>
     <message>
         <source>AI is responding...</source>
-        <translation>L'IA répond...</translation>
+        <translation>L&apos;IA répond...</translation>
     </message>
     <message>
         <source>Image
@@ -448,7 +449,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Today</source>
-        <translation>Aujourd'hui</translation>
+        <translation>Aujourd&apos;hui</translation>
     </message>
     <message>
         <source>Yesterday</source>
@@ -580,11 +581,11 @@ Aperçu</translation>
     </message>
     <message>
         <source>No conversations yet</source>
-        <translation>Aucune conversation pour l'instant</translation>
+        <translation>Aucune conversation pour l&apos;instant</translation>
     </message>
     <message>
-        <source>Pull down to access settings or tap 'New Chat' to start</source>
-        <translation>Tirer vers le bas pour accéder aux paramètres ou appuyer sur 'Nouvelle discussion' pour commencer</translation>
+        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
+        <translation>Tirer vers le bas pour accéder aux paramètres ou appuyer sur &apos;Nouvelle discussion&apos; pour commencer</translation>
     </message>
 </context>
 <context>
@@ -615,7 +616,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Display name. Generated ID: %1</source>
-        <translation>Nom d'affichage. ID généré : %1</translation>
+        <translation>Nom d&apos;affichage. ID généré : %1</translation>
     </message>
     <message>
         <source>Provider type</source>
@@ -655,15 +656,15 @@ Aperçu</translation>
     </message>
     <message>
         <source>Select the API server to use</source>
-        <translation>Sélectionnez le serveur d'API à utiliser</translation>
+        <translation>Sélectionnez le serveur d&apos;API à utiliser</translation>
     </message>
     <message>
         <source>API configuration</source>
-        <translation>Configuration de l'API</translation>
+        <translation>Configuration de l&apos;API</translation>
     </message>
     <message>
         <source>API URL</source>
-        <translation>URL de l'API</translation>
+        <translation>URL de l&apos;API</translation>
     </message>
     <message>
         <source>https://api.example.com/v1</source>
@@ -671,27 +672,27 @@ Aperçu</translation>
     </message>
     <message>
         <source>Base URL for the API endpoint (automatically set based on provider type)</source>
-        <translation>URL de base du point de terminaison de l'API (définie automatiquement selon le type de fournisseur)</translation>
+        <translation>URL de base du point de terminaison de l&apos;API (définie automatiquement selon le type de fournisseur)</translation>
     </message>
     <message>
         <source>API key</source>
-        <translation>Clé d'API</translation>
+        <translation>Clé d&apos;API</translation>
     </message>
     <message>
         <source>API key (optional for local Ollama)</source>
-        <translation>Clé d'API (facultative pour Ollama local)</translation>
+        <translation>Clé d&apos;API (facultative pour Ollama local)</translation>
     </message>
     <message>
         <source>Enter your API key…</source>
-        <translation>Saisissez votre clé d'API …</translation>
+        <translation>Saisissez votre clé d&apos;API …</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
-        <translation>Ollama ne nécessite pas de clé d'API en local</translation>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
+        <translation>Ollama ne nécessite pas de clé d&apos;API en local</translation>
     </message>
     <message>
         <source>Your API key for authentication (required for most providers)</source>
-        <translation>Votre clé d'API pour l'authentification (requise pour la plupart des fournisseurs)</translation>
+        <translation>Votre clé d&apos;API pour l&apos;authentification (requise pour la plupart des fournisseurs)</translation>
     </message>
     <message>
         <source>Fetching models…</source>
@@ -731,7 +732,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Personal account, company proxy, etc.</source>
-        <translation>Compte personnel, proxy d'entreprise, etc.</translation>
+        <translation>Compte personnel, proxy d&apos;entreprise, etc.</translation>
     </message>
     <message>
         <source>Optional description to help identify this provider configuration</source>
@@ -746,16 +747,16 @@ Aperçu</translation>
         <translation>Activer la recherche web</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
-        <translation>Permet au modèle d'appeler l'outil web_search d'Ollama lorsqu'il a besoin d'informations récentes.</translation>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
+        <translation>Permet au modèle d&apos;appeler l&apos;outil web_search d&apos;Ollama lorsqu&apos;il a besoin d&apos;informations récentes.</translation>
     </message>
     <message>
         <source>Enable web fetch</source>
         <translation>Activer la récupération web</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
-        <translation>Permet au modèle d'appeler l'outil web_fetch d'Ollama pour lire une page spécifique.</translation>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
+        <translation>Permet au modèle d&apos;appeler l&apos;outil web_fetch d&apos;Ollama pour lire une page spécifique.</translation>
     </message>
     <message>
         <source>Web search API key (optional)</source>
@@ -771,7 +772,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Sign up or get API key</source>
-        <translation>S'inscrire ou obtenir une clé d'API</translation>
+        <translation>S&apos;inscrire ou obtenir une clé d&apos;API</translation>
     </message>
 </context>
 <context>
@@ -798,7 +799,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Select export folder</source>
-        <translation>Sélectionner le dossier d'export</translation>
+        <translation>Sélectionner le dossier d&apos;export</translation>
     </message>
     <message>
         <source>Preview</source>
@@ -886,8 +887,8 @@ Aperçu</translation>
         <translation>Aucun modèle chargé</translation>
     </message>
     <message>
-        <source>Tap 'Refresh Models' to fetch from provider</source>
-        <translation>Appuyer sur 'Actualiser les modèles' pour récupérer depuis le fournisseur</translation>
+        <source>Tap &apos;Refresh Models&apos; to fetch from provider</source>
+        <translation>Appuyer sur &apos;Actualiser les modèles&apos; pour récupérer depuis le fournisseur</translation>
     </message>
     <message>
         <source>Refresh Models</source>
@@ -1048,7 +1049,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>API key set</source>
-        <translation>Clé d'API définie</translation>
+        <translation>Clé d&apos;API définie</translation>
     </message>
     <message>
         <source>Manage favorites</source>
@@ -1088,7 +1089,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Max image size</source>
-        <translation>Taille maximale d'image</translation>
+        <translation>Taille maximale d&apos;image</translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -1120,7 +1121,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>How many web_search / web_fetch rounds an Ollama model may run before a final answer is forced.</source>
-        <translation>Combien de tours web_search / web_fetch un modèle Ollama peut effectuer avant qu'une réponse finale soit forcée.</translation>
+        <translation>Combien de tours web_search / web_fetch un modèle Ollama peut effectuer avant qu&apos;une réponse finale soit forcée.</translation>
     </message>
     <message>
         <source>3 — minimal</source>
@@ -1148,7 +1149,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Tell the model to always reply in the device language (%1).</source>
-        <translation>Demande au modèle de toujours répondre dans la langue de l'appareil (%1).</translation>
+        <translation>Demande au modèle de toujours répondre dans la langue de l&apos;appareil (%1).</translation>
     </message>
 </context>
 <context>
@@ -1162,24 +1163,12 @@ Aperçu</translation>
         <translation>Que souhaitez-vous faire avec cette photo ?</translation>
     </message>
     <message>
-        <source>Describe photo</source>
-        <translation type="vanished">Décrire la photo</translation>
-    </message>
-    <message>
         <source>Please describe this photo in %1.</source>
         <translation>Veuillez décrire cette photo en %1.</translation>
     </message>
     <message>
-        <source>Translate text from photo</source>
-        <translation type="vanished">Traduire le texte de la photo</translation>
-    </message>
-    <message>
         <source>Please translate all text visible in this photo to %1.</source>
         <translation>Veuillez traduire tout le texte visible dans cette photo en %1.</translation>
-    </message>
-    <message>
-        <source>Translate photo</source>
-        <translation type="vanished">Photo übersetzen</translation>
     </message>
     <message>
         <source>Describe</source>

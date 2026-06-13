@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="en">
 <context>
     <name>AboutPage</name>
@@ -166,8 +167,8 @@
         <translation>Enter your API key…</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
-        <translation>Ollama doesn't require an API key for local use</translation>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
+        <translation>Ollama doesn&apos;t require an API key for local use</translation>
     </message>
     <message>
         <source>Your API key for authentication</source>
@@ -226,16 +227,16 @@
         <translation>Enable web search</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
-        <translation>Let the model call Ollama's web_search tool when it needs fresh information.</translation>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
+        <translation>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</translation>
     </message>
     <message>
         <source>Enable web fetch</source>
         <translation>Enable web fetch</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
-        <translation>Let the model call Ollama's web_fetch tool to read a specific page.</translation>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
+        <translation>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</translation>
     </message>
     <message>
         <source>Web search API key (optional)</source>
@@ -583,8 +584,8 @@ Preview</translation>
         <translation>No conversations yet</translation>
     </message>
     <message>
-        <source>Pull down to access settings or tap 'New Chat' to start</source>
-        <translation>Pull down to access settings or tap 'New Chat' to start</translation>
+        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
+        <translation>Pull down to access settings or tap &apos;New Chat&apos; to start</translation>
     </message>
 </context>
 <context>
@@ -686,8 +687,8 @@ Preview</translation>
         <translation>Enter your API key…</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
-        <translation>Ollama doesn't require an API key for local use</translation>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
+        <translation>Ollama doesn&apos;t require an API key for local use</translation>
     </message>
     <message>
         <source>Your API key for authentication (required for most providers)</source>
@@ -746,16 +747,16 @@ Preview</translation>
         <translation>Enable web search</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
-        <translation>Let the model call Ollama's web_search tool when it needs fresh information.</translation>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
+        <translation>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</translation>
     </message>
     <message>
         <source>Enable web fetch</source>
         <translation>Enable web fetch</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
-        <translation>Let the model call Ollama's web_fetch tool to read a specific page.</translation>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
+        <translation>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</translation>
     </message>
     <message>
         <source>Web search API key (optional)</source>
@@ -886,8 +887,8 @@ Preview</translation>
         <translation>No models loaded</translation>
     </message>
     <message>
-        <source>Tap 'Refresh Models' to fetch from provider</source>
-        <translation>Tap 'Refresh Models' to fetch from provider</translation>
+        <source>Tap &apos;Refresh Models&apos; to fetch from provider</source>
+        <translation>Tap &apos;Refresh Models&apos; to fetch from provider</translation>
     </message>
     <message>
         <source>Refresh Models</source>

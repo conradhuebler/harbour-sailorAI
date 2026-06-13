@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="de">
 <context>
     <name>AboutPage</name>
@@ -166,7 +167,7 @@
         <translation>Gib deinen API-Schlüssel ein …</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
         <translation>Ollama benötigt für die lokale Nutzung keinen API-Schlüssel</translation>
     </message>
     <message>
@@ -226,7 +227,7 @@
         <translation>Websuche aktivieren</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
         <translation>Erlaubt dem Modell, Ollamas web_search-Werkzeug aufzurufen, wenn es aktuelle Informationen benötigt.</translation>
     </message>
     <message>
@@ -234,7 +235,7 @@
         <translation>Web-Fetch aktivieren</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
         <translation>Erlaubt dem Modell, Ollamas web_fetch-Werkzeug aufzurufen, um eine bestimmte Seite zu lesen.</translation>
     </message>
     <message>
@@ -583,8 +584,8 @@ Vorschau</translation>
         <translation>Noch keine Gespräche</translation>
     </message>
     <message>
-        <source>Pull down to access settings or tap 'New Chat' to start</source>
-        <translation>Zum Einstellungen aufrufen nach unten ziehen oder auf 'Neuer Chat' tippen</translation>
+        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
+        <translation>Zum Einstellungen aufrufen nach unten ziehen oder auf &apos;Neuer Chat&apos; tippen</translation>
     </message>
 </context>
 <context>
@@ -686,7 +687,7 @@ Vorschau</translation>
         <translation>Gib deinen API-Schlüssel ein …</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
         <translation>Ollama benötigt für die lokale Nutzung keinen API-Schlüssel</translation>
     </message>
     <message>
@@ -746,7 +747,7 @@ Vorschau</translation>
         <translation>Websuche aktivieren</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
         <translation>Erlaubt dem Modell, Ollamas web_search-Werkzeug aufzurufen, wenn es aktuelle Informationen benötigt.</translation>
     </message>
     <message>
@@ -754,7 +755,7 @@ Vorschau</translation>
         <translation>Web-Fetch aktivieren</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
         <translation>Erlaubt dem Modell, Ollamas web_fetch-Werkzeug aufzurufen, um eine bestimmte Seite zu lesen.</translation>
     </message>
     <message>
@@ -886,8 +887,8 @@ Vorschau</translation>
         <translation>Keine Modelle geladen</translation>
     </message>
     <message>
-        <source>Tap 'Refresh Models' to fetch from provider</source>
-        <translation>Auf 'Modelle aktualisieren' tippen, um vom Anbieter abzurufen</translation>
+        <source>Tap &apos;Refresh Models&apos; to fetch from provider</source>
+        <translation>Auf &apos;Modelle aktualisieren&apos; tippen, um vom Anbieter abzurufen</translation>
     </message>
     <message>
         <source>Refresh Models</source>
@@ -1162,24 +1163,12 @@ Vorschau</translation>
         <translation>Was möchtest du mit diesem Foto tun?</translation>
     </message>
     <message>
-        <source>Describe photo</source>
-        <translation type="vanished">Foto beschreiben</translation>
-    </message>
-    <message>
         <source>Please describe this photo in %1.</source>
         <translation>Bitte beschreibe dieses Foto auf %1.</translation>
     </message>
     <message>
-        <source>Translate text from photo</source>
-        <translation type="vanished">Text im Foto übersetzen</translation>
-    </message>
-    <message>
         <source>Please translate all text visible in this photo to %1.</source>
         <translation>Bitte übersetze den gesamten sichtbaren Text in diesem Foto ins %1.</translation>
-    </message>
-    <message>
-        <source>Translate photo</source>
-        <translation type="vanished">Foto übersetzen</translation>
     </message>
     <message>
         <source>Describe</source>

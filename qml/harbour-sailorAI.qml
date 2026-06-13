@@ -5,6 +5,7 @@ import Sailfish.Share 1.0
 import "pages"
 import "cover"
 import "components"
+import "js/DebugLogger.js" as DebugLogger
 
 ApplicationWindow
 {
@@ -58,6 +59,7 @@ ApplicationWindow
             } else if (r) {
                 path = (r.filePath || r.url || r.path || r.data || "").toString()
             }
+            DebugLogger.logVerbose("ShareProvider", "raw resource: " + JSON.stringify(r) + " resolved path: " + path)
             if (path.indexOf("file://") === 0) path = path.substring(7)
             if (path !== "") dispatchPhotoAction({ "mode": "share", "imagePath": path, "prompt": "" })
         }

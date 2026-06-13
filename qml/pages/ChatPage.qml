@@ -1707,9 +1707,9 @@ Page {
                 selectedAliasId = visionProviderAliasConfig.value
                 loadModels()
                 selectedModel = visionModelConfig.value
-                DebugLogger.logInfo("ChatPage", "Photo action using vision default: " + selectedAliasId + " / " + selectedModel)
+                DebugLogger.logVerbose("ChatPage", "Photo action using vision default: " + selectedAliasId + " / " + selectedModel)
             }
-            selectedImages = initialImages
+            selectedImages = initialImages.slice()
         }
         if (currentConversationId <= 0 && initialPrompt.length > 0) {
             textField.text = initialPrompt

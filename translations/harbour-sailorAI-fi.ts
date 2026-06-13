@@ -1,4 +1,5 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
 <TS version="2.1" language="fi">
 <context>
     <name>AboutPage</name>
@@ -166,7 +167,7 @@
         <translation>Syötä API-avaimesi …</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
         <translation>Ollama ei vaadi API-avainta paikalliseen käyttöön</translation>
     </message>
     <message>
@@ -226,7 +227,7 @@
         <translation>Ota verkkohaku käyttöön</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
         <translation>Antaa mallin kutsua Ollaman web_search-työkalua, kun se tarvitsee tuoreita tietoja.</translation>
     </message>
     <message>
@@ -234,7 +235,7 @@
         <translation>Ota web fetch käyttöön</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
         <translation>Antaa mallin kutsua Ollaman web_fetch-työkalua tietyn sivun lukemiseen.</translation>
     </message>
     <message>
@@ -583,8 +584,8 @@ Esikatselu</translation>
         <translation>Ei keskusteluja vielä</translation>
     </message>
     <message>
-        <source>Pull down to access settings or tap 'New Chat' to start</source>
-        <translation>Avaa asetukset vetämällä alas tai aloita napauttamalla 'Uusi keskustelu'</translation>
+        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
+        <translation>Avaa asetukset vetämällä alas tai aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
     </message>
 </context>
 <context>
@@ -686,7 +687,7 @@ Esikatselu</translation>
         <translation>Syötä API-avaimesi …</translation>
     </message>
     <message>
-        <source>Ollama doesn't require an API key for local use</source>
+        <source>Ollama doesn&apos;t require an API key for local use</source>
         <translation>Ollama ei vaadi API-avainta paikalliseen käyttöön</translation>
     </message>
     <message>
@@ -746,7 +747,7 @@ Esikatselu</translation>
         <translation>Ota verkkohaku käyttöön</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_search tool when it needs fresh information.</source>
+        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
         <translation>Antaa mallin kutsua Ollaman web_search-työkalua, kun se tarvitsee tuoreita tietoja.</translation>
     </message>
     <message>
@@ -754,7 +755,7 @@ Esikatselu</translation>
         <translation>Ota web fetch käyttöön</translation>
     </message>
     <message>
-        <source>Let the model call Ollama's web_fetch tool to read a specific page.</source>
+        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
         <translation>Antaa mallin kutsua Ollaman web_fetch-työkalua tietyn sivun lukemiseen.</translation>
     </message>
     <message>
@@ -886,8 +887,8 @@ Esikatselu</translation>
         <translation>Malleja ei ladattu</translation>
     </message>
     <message>
-        <source>Tap 'Refresh Models' to fetch from provider</source>
-        <translation>Napauta 'Päivitä mallit' hakeaksesi palveluntarjoajalta</translation>
+        <source>Tap &apos;Refresh Models&apos; to fetch from provider</source>
+        <translation>Napauta &apos;Päivitä mallit&apos; hakeaksesi palveluntarjoajalta</translation>
     </message>
     <message>
         <source>Refresh Models</source>
@@ -1162,24 +1163,12 @@ Esikatselu</translation>
         <translation>Mitä haluat tehdä tällä valokuvalla?</translation>
     </message>
     <message>
-        <source>Describe photo</source>
-        <translation type="vanished">Kuvaile valokuva</translation>
-    </message>
-    <message>
         <source>Please describe this photo in %1.</source>
         <translation>Kuvaile tämä valokuva kielellä %1.</translation>
     </message>
     <message>
-        <source>Translate text from photo</source>
-        <translation type="vanished">Käännä valokuvan teksti</translation>
-    </message>
-    <message>
         <source>Please translate all text visible in this photo to %1.</source>
         <translation>Käännä kaikki tässä valokuvassa näkyvä teksti kielelle %1.</translation>
-    </message>
-    <message>
-        <source>Translate photo</source>
-        <translation type="vanished">Käännä valokuva</translation>
     </message>
     <message>
         <source>Describe</source>
