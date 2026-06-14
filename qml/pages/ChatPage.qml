@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
+import Sailfish.Share 1.0
 import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
@@ -153,6 +154,13 @@ Page {
     property bool isGenerating: false
     property string streamingContent: ""
     property int streamingMessageIndex: -1
+
+    // Claude Generated: native Sailfish share sheet for individual messages.
+    ShareAction {
+        id: shareAction
+        title: qsTr("Share message")
+        mimeType: "text/plain"
+    }
     
     // Image upload properties
     property var selectedImages: []
@@ -545,7 +553,10 @@ Page {
         if (streamingMessageIndex >= 0) {
             if (streamingContent.length > 0) {
                 // Save the complete streamed content to database with provider/model info
-                saveMessage("bot", streamingContent, selectedAliasId, selectedModel);
+                var botMsgId = saveMessage("bot", streamingContent, selectedAliasId, selectedModel);
+                if (botMsgId > 0) {
+                    chatModel.setProperty(streamingMessageIndex, "id", botMsgId);
+                }
                 DebugLogger.logInfo("ChatPage", "Saved streaming message to DB: " + streamingContent.length + " characters");
             } else {
                 // Remove empty streaming message if no content was received
@@ -730,13 +741,14 @@ Page {
         DebugLogger.logInfo("ChatPage", "Loaded " + messages.length + " messages");
     }
 
+    // Claude Generated: save a message to the DB and return the new row id.
     function saveMessage(role, message, providerAlias, modelName, images) {
         // Lazy conversation creation: new chats start with conversationId=0
         if (currentConversationId <= 0) {
             currentConversationId = app.database.createConversation(conversationName || "New Conversation");
             if (currentConversationId <= 0) {
                 DebugLogger.logError("ChatPage", "Cannot create conversation for first message");
-                return;
+                return -1;
             }
             DebugLogger.logInfo("ChatPage", "Created conversation lazily: " + currentConversationId);
         }
@@ -745,13 +757,14 @@ Page {
         var provider = providerAlias || (role === "bot" ? selectedAliasId : null);
         var model = modelName || (role === "bot" ? selectedModel : null);
 
-        if (app.database.saveMessage(currentConversationId, role, message, provider, model, images)) {
+        var insertedId = app.database.saveMessage(currentConversationId, role, message, provider, model, images);
+        if (insertedId > 0) {
             var logDetails = role;
             if (provider && model) {
                 logDetails += " (" + provider + " / " + model + ")";
             }
             DebugLogger.logVerbose("ChatPage", "Saved message: " + logDetails + " - " + message.substring(0, 50) + "...");
-            
+
             // Signal that conversation list should be refreshed
             if (pageStack.previousPage && pageStack.previousPage.loadConversations) {
                 pageStack.previousPage.loadConversations();
@@ -760,6 +773,7 @@ Page {
         } else {
             DebugLogger.logError("ChatPage", "Failed to save message for conversation " + currentConversationId);
         }
+        return insertedId;
     }
 
     // Settings are now handled by Qt.labs.settings in other pages
@@ -849,16 +863,21 @@ Page {
             function(response) {
                 if (!supportsStreaming) {
                     // Non-streaming response
+                    var botTimestamp = Date.now();
+                    var botIndex = chatModel.count;
                     chatModel.append({
-                        role: "bot", 
-                        message: response, 
-                        timestamp: Date.now(), 
+                        role: "bot",
+                        message: response,
+                        timestamp: botTimestamp,
                         conversation_id: currentConversationId,
                         provider_alias: selectedAliasId,
                         model_name: selectedModel
                     });
                     DebugLogger.logVerbose("ChatPage", "Added bot response to UI, total count: " + chatModel.count);
-                    saveMessage("bot", response, selectedAliasId, selectedModel);
+                    var botMsgId = saveMessage("bot", response, selectedAliasId, selectedModel);
+                    if (botMsgId > 0) {
+                        chatModel.setProperty(botIndex, "id", botMsgId);
+                    }
                 } else {
                     // Streaming completed - finalize the message
                     finalizeStreamingMessage();
@@ -982,15 +1001,20 @@ Page {
                         function(response) {
                             imageRequestTimer.stop();
                             if (!supportsStreaming) {
+                                var botTimestamp2 = Date.now();
+                                var botIndex2 = chatModel.count;
                                 chatModel.append({
                                     role: "bot",
                                     message: response,
-                                    timestamp: Date.now(),
+                                    timestamp: botTimestamp2,
                                     conversation_id: currentConversationId,
                                     provider_alias: selectedAliasId,
                                     model_name: selectedModel
                                 });
-                                saveMessage("bot", response, selectedAliasId, selectedModel);
+                                var botMsgId2 = saveMessage("bot", response, selectedAliasId, selectedModel);
+                                if (botMsgId2 > 0) {
+                                    chatModel.setProperty(botIndex2, "id", botMsgId2);
+                                }
                             } else {
                                 finalizeStreamingMessage();
                             }
@@ -1147,7 +1171,8 @@ Page {
                     id: messageItem
                     width: chatView.width
                     contentHeight: messageContent.height + Theme.paddingMedium
-                    
+                    onPressAndHold: messageContextMenu.open(messageItem)
+
                     property bool isOwnMessage: model ? model.role === "user" : false
                     property bool isErrorMessage: model ? model.role === "error" : false
                     property var itemImages: {
@@ -1342,19 +1367,45 @@ Page {
                                         color: messageItem.isOwnMessage ? Theme.secondaryHighlightColor : Theme.secondaryColor
                                         anchors.bottom: parent.bottom
                                     }
-                                    
-                                    Item { width: Theme.paddingSmall; height: 1 }
-                                    
-                                    IconButton {
-                                        icon.source: "image://theme/icon-s-clipboard"
-                                        width: Theme.iconSizeSmall
-                                        height: Theme.iconSizeSmall
-                                        anchors.bottom: parent.bottom
-                                        onClicked: {
-                                            Clipboard.text = model ? model.message : ""
-                                            console.log("Message copied to clipboard")
+                                }
+                            }
+                        }
+
+                        // Claude Generated: long-press context menu for individual messages.
+                        ContextMenu {
+                            id: messageContextMenu
+                            MenuItem {
+                                text: qsTr("Copy")
+                                onClicked: {
+                                    Clipboard.text = model ? model.message : ""
+                                    DebugLogger.logInfo("ChatPage", "Message copied to clipboard")
+                                }
+                            }
+                            MenuItem {
+                                text: qsTr("Share")
+                                onClicked: {
+                                    var text = model ? model.message : ""
+                                    shareAction.resources = [{
+                                        "data": text,
+                                        "name": conversationName || "SailorAI message",
+                                        "type": "text/plain"
+                                    }]
+                                    shareAction.trigger()
+                                }
+                            }
+                            MenuItem {
+                                text: qsTr("Delete")
+                                onClicked: {
+                                    var msgId = model ? model.id : -1
+                                    if (msgId <= 0) return
+                                    remorseAction(qsTr("Deleting message"), function() {
+                                        if (app.database.deleteMessage(msgId)) {
+                                            chatModel.remove(index)
+                                            DebugLogger.logInfo("ChatPage", "Deleted message " + msgId)
+                                        } else {
+                                            DebugLogger.logError("ChatPage", "Failed to delete message " + msgId)
                                         }
-                                    }
+                                    })
                                 }
                             }
                         }
@@ -1654,16 +1705,21 @@ Page {
                             var messageContent = message;
                             var images = selectedImages.map(function(p) { return p.toString(); });
 
+                            var userTimestamp = Date.now();
+                            var userMsgIndex = chatModel.count;
                             chatModel.append({
                                 role: "user",
                                 message: messageContent,
-                                timestamp: Date.now(),
+                                timestamp: userTimestamp,
                                 conversation_id: currentConversationId,
                                 images_json: JSON.stringify(images)
                             });
                             DebugLogger.logVerbose("ChatPage", "Added user message to UI with " + selectedImages.length + " images, total count: " + chatModel.count);
 
-                            saveMessage("user", messageContent, null, null, images);
+                            var userMsgId = saveMessage("user", messageContent, null, null, images);
+                            if (userMsgId > 0) {
+                                chatModel.setProperty(userMsgIndex, "id", userMsgId);
+                            }
 
                             // Auto-generate conversation title from first user message
                             autoGenerateConversationTitle(message);

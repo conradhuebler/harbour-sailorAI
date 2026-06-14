@@ -453,6 +453,26 @@ Preview</translation>
         <source>Type a message...</source>
         <translation>Type a message...</translation>
     </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>Share</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Deleting message</source>
+        <translation>Deleting message</translation>
+    </message>
+    <message>
+        <source>Share message</source>
+        <translation>Share message</translation>
+    </message>
 </context>
 <context>
     <name>ConversationDialog</name>

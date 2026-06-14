@@ -155,16 +155,31 @@ QtObject {
     function deleteConversation(conversationId) {
         try {
             var db = getDatabase();
-            
+
             db.transaction(function(tx) {
                 tx.executeSql('DELETE FROM messages WHERE conversation_id = ?', [conversationId]);
                 tx.executeSql('DELETE FROM conversations WHERE id = ?', [conversationId]);
             });
-            
+
             DebugLogger.logInfo("SimpleDatabase", "Deleted conversation: " + conversationId);
             return true;
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "Failed to delete conversation: " + e.toString());
+            return false;
+        }
+    }
+
+    // Claude Generated: delete a single message by its database id.
+    function deleteMessage(messageId) {
+        try {
+            var db = getDatabase();
+            db.transaction(function(tx) {
+                tx.executeSql('DELETE FROM messages WHERE id = ?', [messageId]);
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Deleted message: " + messageId);
+            return true;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "Failed to delete message: " + e.toString());
             return false;
         }
     }
@@ -225,21 +240,23 @@ QtObject {
             var pathsJson = (imagePaths && imagePaths.length > 0)
                 ? JSON.stringify(imagePaths.map(function(p) { return p.toString(); }))
                 : null;
+            var insertedId = -1;
 
             db.transaction(function(tx) {
-                tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                var rs = tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths) VALUES (?, ?, ?, ?, ?, ?, ?)',
                             [conversationId, role, message, timestamp, provider, model, pathsJson]);
+                insertedId = rs.insertId;
             });
-            
+
             var logDetails = role;
             if (provider && model) {
                 logDetails += " (" + provider + " / " + model + ")";
             }
             DebugLogger.logVerbose("SimpleDatabase", "Saved message for conversation " + conversationId + ": " + logDetails);
-            return true;
+            return insertedId;
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "Failed to save message: " + e.toString());
-            return false;
+            return -1;
         }
     }
     

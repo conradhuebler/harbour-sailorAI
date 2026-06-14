@@ -453,6 +453,26 @@ Esikatselu</translation>
         <source>Type a message...</source>
         <translation>Kirjoita viesti...</translation>
     </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopioi</translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation>Jaa</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Deleting message</source>
+        <translation>Poistetaan viestiä</translation>
+    </message>
+    <message>
+        <source>Share message</source>
+        <translation>Jaa viesti</translation>
+    </message>
 </context>
 <context>
     <name>ConversationDialog</name>
