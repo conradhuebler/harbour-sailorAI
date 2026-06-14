@@ -7,7 +7,7 @@ Release: 1
 Group: Qt/Qt
 URL: http://example.org/
 BuildArch: noarch
-License: LICENSE
+License: GPL-3.0-or-later
 # This must be generated before uploading a package to a remote build service.
 # Usually this line does not need to be modified.
 Sources:

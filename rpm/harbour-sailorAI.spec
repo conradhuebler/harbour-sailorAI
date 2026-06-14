@@ -12,7 +12,7 @@ Summary:    AI chat interface for Sailfish OS
 Version:    0.1
 Release:    1
 Group:      Qt/Qt
-License:    LICENSE
+License:    GPL-3.0-or-later
 BuildArch:  noarch
 URL:        http://example.org/
 Source0:    %{name}-%{version}.tar.bz2
