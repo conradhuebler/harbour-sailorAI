@@ -1036,6 +1036,14 @@ Esikatselu</translation>
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>Include current date and time</source>
+        <translation>Sisällytä nykyinen päivämäärä ja kellonaika</translation>
+    </message>
+    <message>
+        <source>Tell the model the current date and time for each request.</source>
+        <translation>Ilmoita mallille jokaisen pyynnön nykyinen päivämäärä ja kellonaika.</translation>
+    </message>
+    <message>
         <source>Send photo actions immediately</source>
         <translation>Lähetä kuvatoiminnot heti</translation>
     </message>

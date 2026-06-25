@@ -1036,6 +1036,14 @@ Preview</translation>
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>Include current date and time</source>
+        <translation>Include current date and time</translation>
+    </message>
+    <message>
+        <source>Tell the model the current date and time for each request.</source>
+        <translation>Tell the model the current date and time for each request.</translation>
+    </message>
+    <message>
         <source>Send photo actions immediately</source>
         <translation>Send photo actions immediately</translation>
     </message>

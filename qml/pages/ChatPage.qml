@@ -456,11 +456,26 @@ Page {
     }
     property bool respondInSystemLanguage: respondInSystemLanguageConfig.value === true || respondInSystemLanguageConfig.value === "true"
 
+    // Claude Generated: optionally include the current date and time in the system prompt (default off)
+    ConfigurationValue {
+        id: includeDateTimeInSystemPromptConfig
+        key: "/SailorAI/include_date_time_in_system_prompt"
+        defaultValue: false
+    }
+    property bool includeDateTimeInSystemPrompt: includeDateTimeInSystemPromptConfig.value === true || includeDateTimeInSystemPromptConfig.value === "true"
+
     // System prompt instructing the model to reply in the device language; "" when disabled. Claude Generated
     function languageSystemPrompt() {
         if (!respondInSystemLanguage) return "";
         return qsTr("Always answer in %1, regardless of the language the question is written in.")
                  .arg(Qt.locale().nativeLanguageName);
+    }
+
+    // Claude Generated: factual date/time notice so the model knows when the request is made.
+    // Kept in English for unambiguous parsing by all providers. "" when disabled.
+    function dateTimeSystemPrompt() {
+        if (!includeDateTimeInSystemPrompt) return "";
+        return "The current date and time is " + Qt.formatDateTime(new Date(), "yyyy-MM-dd hh:mm:ss t") + ".";
     }
 
     // Claude Generated: formatting rules that the model must follow so that the
@@ -475,11 +490,13 @@ Page {
                "Use this exact English header even when the rest of the answer is in another language.";
     }
 
-    // Claude Generated: combine language and formatting instructions for the model.
+    // Claude Generated: combine language, date/time and formatting instructions for the model.
     function buildSystemPrompt() {
         var parts = [];
         var lang = languageSystemPrompt();
         if (lang) parts.push(lang);
+        var dt = dateTimeSystemPrompt();
+        if (dt) parts.push(dt);
         parts.push(formattingSystemPrompt());
         return parts.join("\n\n");
     }
@@ -1677,6 +1694,15 @@ Page {
                         sessionMarkdownEnabled = !markdownRenderingEnabled
                         DebugLogger.logInfo("ChatPage", "Markdown rendering session override: " + sessionMarkdownEnabled)
                     }
+                }
+
+                // Claude Generated: per-session date/time system prompt toggle.
+                // Mirrors and edits the global config in-place, like the other chat toggles.
+                IconButton {
+                    id: dateTimeToggleButton
+                    icon.source: "image://theme/icon-m-time"
+                    opacity: includeDateTimeInSystemPrompt ? 1.0 : 0.4
+                    onClicked: includeDateTimeInSystemPromptConfig.value = !includeDateTimeInSystemPrompt
                 }
             }
 

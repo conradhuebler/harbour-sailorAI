@@ -75,6 +75,7 @@ The application uses Nemo.Configuration for persistent settings:
 - **Provider Aliases**: `/SailorAI/provider_aliases` - JSON of all configured provider aliases
 - **Debug Level**: `/SailorAI/debug_level` - Current debug logging level (0-3)
 - **Last Selection**: `/SailorAI/last_selected_alias` and `/SailorAI/last_selected_model` - User's last choice
+- **Date/Time in System Prompt**: `/SailorAI/include_date_time_in_system_prompt` - Opt-in to prepend the current date/time to the system prompt
 
 ## Key Files for Modifications
 

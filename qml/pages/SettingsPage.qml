@@ -53,6 +53,13 @@ Page {
         defaultValue: true
     }
 
+    // Claude Generated: optionally tell the model the current date and time
+    ConfigurationValue {
+        id: includeDateTimeInSystemPromptConfig
+        key: "/SailorAI/include_date_time_in_system_prompt"
+        defaultValue: false
+    }
+
     // Claude Generated: photo-action behaviour and dedicated vision model
     ConfigurationValue {
         id: photoActionAutoSendConfig
@@ -559,6 +566,15 @@ Page {
                 description: qsTr("Tell the model to always reply in the device language (%1).").arg(Qt.locale().nativeLanguageName)
                 checked: respondInSystemLanguageConfig.value === true || respondInSystemLanguageConfig.value === "true"
                 onClicked: respondInSystemLanguageConfig.value = checked
+            }
+
+            // Claude Generated: optionally include current date and time in the system prompt
+            TextSwitch {
+                id: includeDateTimeInSystemPromptSwitch
+                text: qsTr("Include current date and time")
+                description: qsTr("Tell the model the current date and time for each request.")
+                checked: includeDateTimeInSystemPromptConfig.value === true || includeDateTimeInSystemPromptConfig.value === "true"
+                onClicked: includeDateTimeInSystemPromptConfig.value = checked
             }
 
             Item {

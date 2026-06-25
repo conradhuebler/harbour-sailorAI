@@ -1036,6 +1036,14 @@ Aperçu</translation>
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>Include current date and time</source>
+        <translation>Inclure la date et l’heure actuelles</translation>
+    </message>
+    <message>
+        <source>Tell the model the current date and time for each request.</source>
+        <translation>Indique au modèle la date et l’heure actuelles pour chaque requête.</translation>
+    </message>
+    <message>
         <source>Send photo actions immediately</source>
         <translation>Envoyer les actions photo immédiatement</translation>
     </message>
