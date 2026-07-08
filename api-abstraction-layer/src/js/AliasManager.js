@@ -29,18 +29,14 @@ var aliasModelVision = {};
  * @param {number} timeout - Request timeout in ms
  * @param {string} favoriteModel - Primary favorite model
  * @param {boolean} enableThinking - Enable thinking mode
- * @param {boolean} [enableWebSearch] - Enable web_search tool (default: true for ollama)
- * @param {boolean} [enableWebFetch] - Enable web_fetch tool (default: true for ollama)
- * @param {string} [webSearchApiKey] - Optional override API key for Ollama web tools
  * @returns {boolean} True if added successfully
  */
-function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey) {
+function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking) {
     if (!aliasId || !type) {
         logError("AliasManager", "aliasId and type are required");
         return false;
     }
 
-    var isOllama = (type === "ollama");
     var alias = {
         name: name || aliasId,
         type: type,
@@ -53,9 +49,6 @@ function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, 
         favoriteModels: favoriteModel ? [favoriteModel] : [],
         visionModels: [],
         enableThinking: enableThinking || false,
-        enableWebSearch: (typeof enableWebSearch === 'undefined') ? isOllama : !!enableWebSearch,
-        enableWebFetch: (typeof enableWebFetch === 'undefined') ? isOllama : !!enableWebFetch,
-        webSearchApiKey: webSearchApiKey || "",
         isDefault: false
     };
 
@@ -116,9 +109,6 @@ function initDefaultAliases(config) {
             favoriteModels: [],
             visionModels: [],
             enableThinking: false,
-            enableWebSearch: (type === "ollama"),
-            enableWebFetch: (type === "ollama"),
-            webSearchApiKey: "",
             isDefault: true
         };
 
@@ -181,12 +171,9 @@ function getAlias(aliasId) {
  * @param {number} timeout - New timeout (optional)
  * @param {string} favoriteModel - New favorite model (optional)
  * @param {boolean} enableThinking - New thinking mode (optional)
- * @param {boolean} [enableWebSearch] - Web search tool enabled (optional)
- * @param {boolean} [enableWebFetch] - Web fetch tool enabled (optional)
- * @param {string} [webSearchApiKey] - Web search API key override (optional)
  * @returns {boolean} True if updated
  */
-function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey) {
+function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking) {
     var alias = providerAliases[aliasId];
     if (!alias) {
         logError("AliasManager", "Alias not found for update: " + aliasId);
@@ -211,15 +198,6 @@ function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteM
     }
     if (typeof enableThinking !== 'undefined') {
         alias.enableThinking = enableThinking;
-    }
-    if (typeof enableWebSearch !== 'undefined') {
-        alias.enableWebSearch = !!enableWebSearch;
-    }
-    if (typeof enableWebFetch !== 'undefined') {
-        alias.enableWebFetch = !!enableWebFetch;
-    }
-    if (typeof webSearchApiKey !== 'undefined' && webSearchApiKey !== null) {
-        alias.webSearchApiKey = webSearchApiKey;
     }
 
     logInfo("AliasManager", "Updated alias: " + aliasId);
@@ -265,9 +243,10 @@ function resolveAlias(aliasId, config) {
     resolved._timeout = alias.timeout || 10000;
     resolved._favoriteModel = alias.favoriteModel;
     resolved._enableThinking = alias.enableThinking;
+    // Web-tool enable is not persisted on the alias; it is applied transiently per call via
+    // withTemporaryWebToolOverride (global per-session toggle). Claude Generated
     resolved._enableWebSearch = alias.enableWebSearch;
     resolved._enableWebFetch = alias.enableWebFetch;
-    resolved._webSearchApiKey = alias.webSearchApiKey || "";
 
     // If template doesn't have a type field, set it from the alias
     if (!resolved.type) resolved.type = alias.type;
@@ -652,52 +631,9 @@ function getThinkingMode(aliasId) {
     return alias ? alias.enableThinking || false : false;
 }
 
-// --- Web tools ---
-
-function setAliasWebSearchMode(aliasId, enabled) {
-    var alias = providerAliases[aliasId];
-    if (!alias) {
-        logError("AliasManager", "Alias not found: " + aliasId);
-        return false;
-    }
-    alias.enableWebSearch = !!enabled;
-    return true;
-}
-
-function getAliasWebSearchMode(aliasId) {
-    var alias = providerAliases[aliasId];
-    return alias ? (alias.enableWebSearch || false) : false;
-}
-
-function setAliasWebFetchMode(aliasId, enabled) {
-    var alias = providerAliases[aliasId];
-    if (!alias) {
-        logError("AliasManager", "Alias not found: " + aliasId);
-        return false;
-    }
-    alias.enableWebFetch = !!enabled;
-    return true;
-}
-
-function getAliasWebFetchMode(aliasId) {
-    var alias = providerAliases[aliasId];
-    return alias ? (alias.enableWebFetch || false) : false;
-}
-
-function setAliasWebSearchApiKey(aliasId, key) {
-    var alias = providerAliases[aliasId];
-    if (!alias) {
-        logError("AliasManager", "Alias not found: " + aliasId);
-        return false;
-    }
-    alias.webSearchApiKey = (typeof key === 'string') ? key : "";
-    return true;
-}
-
-function getAliasWebSearchApiKey(aliasId) {
-    var alias = providerAliases[aliasId];
-    return alias ? (alias.webSearchApiKey || "") : "";
-}
+// Web tools are configured globally (Settings → Web tools), not per alias; there are no
+// per-alias web-tool getters/setters. The per-session enable is applied transiently to the
+// in-memory alias object by LLMApi.withTemporaryWebToolOverride. Claude Generated
 
 // --- Persistence ---
 
@@ -738,18 +674,6 @@ function loadAliases(jsonStr, config) {
             }
             if (!alias.visionModels) {
                 alias.visionModels = [];
-            }
-
-            // Migration: defaults for fields added after the initial release
-            var isOllamaAlias = (alias.type === "ollama");
-            if (typeof alias.enableWebSearch === 'undefined') {
-                alias.enableWebSearch = isOllamaAlias;
-            }
-            if (typeof alias.enableWebFetch === 'undefined') {
-                alias.enableWebFetch = isOllamaAlias;
-            }
-            if (typeof alias.webSearchApiKey === 'undefined') {
-                alias.webSearchApiKey = "";
             }
 
             providerAliases[aliasId] = alias;

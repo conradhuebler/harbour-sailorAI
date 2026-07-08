@@ -55,6 +55,7 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
   - ✅ **Anthropic Claude** - with streaming
   - ✅ **Google Gemini** - instant response (no streaming)
   - ✅ **Ollama Local** - with streaming
+- **Web Tools**: Optional `web_search` / `web_fetch` tools backed by **Ollama Cloud** or **Jina AI**, configured **globally** (Settings → Web tools) and usable with any chat provider — no Ollama provider alias required
 - **UI Features**: Live streaming responses, persistent provider/model selection, conversation history, message timestamps, copy functionality, retry mechanism, comprehensive error handling
 
 ## Dependencies
@@ -76,6 +77,7 @@ The application uses Nemo.Configuration for persistent settings:
 - **Debug Level**: `/SailorAI/debug_level` - Current debug logging level (0-3)
 - **Last Selection**: `/SailorAI/last_selected_alias` and `/SailorAI/last_selected_model` - User's last choice
 - **Date/Time in System Prompt**: `/SailorAI/include_date_time_in_system_prompt` - Opt-in to prepend the current date/time to the system prompt
+- **Web Tools (global, decoupled from chat provider)**: `/SailorAI/web_tool_order` — JSON priority/fallback list of backends with **independent per-capability flags**, e.g. `[{"provider":"ollama","search":true,"fetch":true},{"provider":"jina","search":true,"fetch":true}]`. Both Ollama Cloud and Jina AI support both capabilities (Jina: `s.jina.ai` search, `r.jina.ai` fetch). `executeToolCall`/`_resolveWebToolBackends(resolved, name)` build the list of backends enabled for that capability and fall back to the next on error; `_buildOllamaTools` only offers a tool when a capable backend exists. Reorder UX in Settings uses the vendored **Opal.DragDrop** module (`qml/modules/Opal/DragDrop`, GPL-3.0, relative-imported); tapping a row opens `dialogs/WebToolBackendDialog.qml` (search/fetch switches + API key). Keys/cap: `/SailorAI/ollama_web_api_key`, `/SailorAI/jina_api_key`, `/SailorAI/max_tool_iter`. Per-session chat toggles: `/SailorAI/web_search_enabled`, `/SailorAI/auto_web_fetch`. Legacy `/SailorAI/web_tool_provider` and the older `{enabled}` entry shape are read once for migration. The Ollama backend calls `https://ollama.com/api/web_search` directly with the global bearer token; no Ollama provider alias is needed. The **agent loop is provider-agnostic** (`_generateWithTools` + `_buildToolLoopRequest`/`_parseToolLoopResponse` keyed by `_toolDialect`): web tools work with OpenAI-compatible, Anthropic, Gemini and Ollama chat models (any model that supports function calling), not just Ollama.
 
 ## Key Files for Modifications
 

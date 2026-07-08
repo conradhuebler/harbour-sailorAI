@@ -129,6 +129,27 @@ Page {
                     font.pixelSize: Theme.fontSizeSmall
                 }
             }
+
+            // Claude Generated: attribution for bundled third-party Opal modules (GPL-3.0)
+            SectionHeader {
+                text: qsTr("Acknowledgements")
+            }
+
+            BackgroundItem {
+                width: parent.width
+                height: Theme.itemSizeMedium
+                onClicked: Qt.openUrlExternally("https://github.com/Pretty-SFOS/opal-dragdrop")
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("Opal.DragDrop by Mirian Margiani (GPL-3.0)")
+                    color: Theme.highlightColor
+                    font.pixelSize: Theme.fontSizeSmall
+                    wrapMode: Text.WordWrap
+                }
+            }
         }
     }
 }

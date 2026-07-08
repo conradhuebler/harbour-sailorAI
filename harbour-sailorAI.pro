@@ -14,6 +14,13 @@ TARGET = harbour-sailorAI
 
 CONFIG += sailfishapp_qml
 
+# Opal modules (vendored, pure-QML). Opal.DragDrop provides drag-and-drop list
+# reordering used by the Web tools backend priority list. The module lives under
+# qml/modules/Opal and is imported relatively (see SettingsPage.qml), so it is
+# deployed automatically with the qml directory. opal.pri only wires QtCreator
+# autocompletion and future C++ modules. - Claude Generated
+include(libs/opal.pri)
+
 DISTFILES += qml/harbour-sailorAI.qml \
     qml/cover/CoverPage.qml \
     qml/pages/MainPage.qml \

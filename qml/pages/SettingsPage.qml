@@ -5,6 +5,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
+import "../modules/Opal/DragDrop"
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 
@@ -59,6 +60,155 @@ Page {
         key: "/SailorAI/include_date_time_in_system_prompt"
         defaultValue: false
     }
+
+    // Claude Generated: global web tool backend and API keys
+    ConfigurationValue {
+        id: webToolProviderConfig
+        key: "/SailorAI/web_tool_provider"
+        defaultValue: "ollama"
+    }
+    ConfigurationValue {
+        id: ollamaWebApiKeyConfig
+        key: "/SailorAI/ollama_web_api_key"
+        defaultValue: ""
+    }
+    ConfigurationValue {
+        id: jinaApiKeyConfig
+        key: "/SailorAI/jina_api_key"
+        defaultValue: ""
+    }
+    // Claude Generated: ordered web-tool backend priority/fallback list as JSON, e.g.
+    // [{"provider":"ollama","enabled":true},{"provider":"jina","enabled":true}].
+    ConfigurationValue {
+        id: webToolOrderConfig
+        key: "/SailorAI/web_tool_order"
+        defaultValue: ""
+    }
+
+    // Known web-tool backends. Extend this list when adding a new backend. Claude Generated
+    property var knownWebToolBackends: ["ollama", "jina"]
+
+    // Human-readable name for a backend id. Claude Generated
+    function webToolBackendName(provider) {
+        if (provider === "ollama") return qsTr("Ollama Cloud");
+        if (provider === "jina") return qsTr("Jina AI");
+        return provider;
+    }
+
+    // (Re)load the backend order into webToolOrderModel, migrating from the legacy single
+    // web_tool_provider value and ensuring every known backend appears exactly once. Claude Generated
+    function loadWebToolOrder() {
+        var arr = [];
+        var raw = webToolOrderConfig.value;
+        if (raw && raw.length) {
+            try { arr = JSON.parse(raw); } catch (e) {
+                DebugLogger.logError("SettingsPage", "Invalid web_tool_order JSON: " + e);
+            }
+        }
+        var firstRun = (!Array.isArray(arr) || !arr.length);
+        if (firstRun) {
+            // First run / migration: enable every known backend for both capabilities so there
+            // is a real fallback chain out of the box, legacy single choice first. Claude Generated
+            var first = webToolProviderConfig.value || "ollama";
+            arr = [{ provider: first, search: true, fetch: true }];
+        }
+        // Append any known backend missing from the stored order. On first run new backends are
+        // enabled (build the default chain); for an existing config they are added disabled so a
+        // future backend never turns itself on silently. Claude Generated
+        for (var k = 0; k < knownWebToolBackends.length; k++) {
+            var present = false;
+            for (var j = 0; j < arr.length; j++) {
+                if (arr[j] && arr[j].provider === knownWebToolBackends[k]) { present = true; break; }
+            }
+            if (!present) arr.push({ provider: knownWebToolBackends[k], search: firstRun, fetch: firstRun });
+        }
+        webToolOrderModel.clear();
+        for (var i = 0; i < arr.length; i++) {
+            if (!arr[i] || knownWebToolBackends.indexOf(arr[i].provider) === -1) continue;
+            // Normalize legacy single-flag entries ({enabled}) into per-capability flags.
+            var legacy = (typeof arr[i].search === 'undefined' && typeof arr[i].fetch === 'undefined');
+            var search = legacy ? (arr[i].enabled !== false) : (arr[i].search !== false);
+            var fetch = legacy ? (arr[i].enabled !== false) : (arr[i].fetch !== false);
+            webToolOrderModel.append({ provider: arr[i].provider, search: search, fetch: fetch });
+        }
+    }
+
+    // Serialize webToolOrderModel back to the config. Claude Generated
+    function saveWebToolOrder() {
+        var arr = [];
+        for (var i = 0; i < webToolOrderModel.count; i++) {
+            var e = webToolOrderModel.get(i);
+            arr.push({ provider: e.provider, search: e.search, fetch: e.fetch });
+        }
+        webToolOrderConfig.value = JSON.stringify(arr);
+        DebugLogger.logInfo("SettingsPage", "Saved web tool order: " + webToolOrderConfig.value);
+    }
+
+    // Bumped on every reorder/toggle/key change so delegate status bindings re-evaluate. Claude Generated
+    property int webToolOrderRevision: 0
+
+    // One-line status shown under each backend name in the priority list, summarizing which
+    // capabilities are on and whether an API key is set. Claude Generated
+    function webToolBackendStatus(provider, search, fetch) {
+        webToolOrderRevision; // dependency
+        var caps;
+        if (search && fetch) caps = qsTr("Search + Fetch");
+        else if (search) caps = qsTr("Search only");
+        else if (fetch) caps = qsTr("Fetch only");
+        else return qsTr("Disabled");
+        var key = (provider === "ollama") ? (ollamaWebApiKeyConfig.value || "")
+                                          : (jinaApiKeyConfig.value || "");
+        return caps + (key.length > 0 ? " · " + qsTr("API key set") : " · " + qsTr("no API key"));
+    }
+
+    // Find an existing Ollama chat-provider alias that carries an API key, so its key can be
+    // imported into the (decoupled) global Ollama web-tools key. Returns {key, name} or null.
+    // Claude Generated
+    function findOllamaProviderKey() {
+        var ids = LLMApi.getProviderAliases();
+        for (var i = 0; i < ids.length; i++) {
+            var a = LLMApi.getProviderAlias(ids[i]);
+            if (a && a.type === "ollama" && a.api_key && a.api_key.length > 0) {
+                return { key: a.api_key, name: a.name || ids[i] };
+            }
+        }
+        return null;
+    }
+
+    // Open the per-backend config dialog (search/fetch toggles + API key) for a list row. Claude Generated
+    function openWebToolBackend(index) {
+        var e = webToolOrderModel.get(index);
+        var provider = e.provider;
+        var isOllama = (provider === "ollama");
+        var keyVal = isOllama ? (ollamaWebApiKeyConfig.value || "") : (jinaApiKeyConfig.value || "");
+        // Offer to import the key from a configured Ollama chat provider (only if it differs). Claude Generated
+        var imp = isOllama ? findOllamaProviderKey() : null;
+        var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/WebToolBackendDialog.qml"), {
+            backendName: webToolBackendName(provider),
+            provider: provider,
+            searchEnabled: e.search === true,
+            fetchEnabled: e.fetch === true,
+            apiKey: keyVal,
+            keyLabel: isOllama ? qsTr("Ollama web tools API key (optional)")
+                               : qsTr("Jina API key (optional)"),
+            keyPlaceholder: isOllama ? qsTr("Used for web_search / web_fetch via Ollama Cloud")
+                                     : qsTr("Needed for Jina Search; Jina Reader works without a key"),
+            keyHelp: isOllama ? qsTr("Required for web_search and web_fetch via Ollama Cloud.")
+                              : qsTr("Jina Reader (web_fetch) works without a key; a key enables Jina Search."),
+            importKey: (imp && imp.key !== keyVal) ? imp.key : "",
+            importLabel: (imp && imp.key !== keyVal) ? qsTr("Import key from %1").arg(imp.name) : ""
+        });
+        dlg.accepted.connect(function() {
+            webToolOrderModel.setProperty(index, "search", dlg.searchEnabled);
+            webToolOrderModel.setProperty(index, "fetch", dlg.fetchEnabled);
+            if (isOllama) ollamaWebApiKeyConfig.value = dlg.apiKey;
+            else jinaApiKeyConfig.value = dlg.apiKey;
+            saveWebToolOrder();
+            webToolOrderRevision++;
+        });
+    }
+
+    ListModel { id: webToolOrderModel }
 
     // Claude Generated: photo-action behaviour and dedicated vision model
     ConfigurationValue {
@@ -135,7 +285,7 @@ Page {
         var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/AddProviderAliasDialog.qml"));
         dialog.accepted.connect(function() {
             DebugLogger.logInfo("SettingsPage", "Attempting to create alias: " + dialog.aliasId);
-            if (LLMApi.addProviderAlias(dialog.aliasId, dialog.aliasName, dialog.providerType, dialog.apiUrl, dialog.apiKey, "", dialog.description, 10000, dialog.favoriteModel)) {
+            if (LLMApi.addProviderAlias(dialog.aliasId, dialog.aliasName, dialog.providerType, dialog.apiUrl, dialog.apiKey, "", dialog.description, 10000, dialog.favoriteModel, false)) {
                 var savedConfig = LLMApi.saveProviderAliases();
                 providerAliasesConfig.value = savedConfig;
                 DebugLogger.logInfo("SettingsPage", "Saved config length: " + savedConfig.length);
@@ -162,7 +312,7 @@ Page {
             "favoriteModel": alias.favoriteModel
         });
         dialog.accepted.connect(function() {
-            if (LLMApi.updateProviderAlias(aliasId, dialog.aliasName, dialog.apiUrl, dialog.apiKey, dialog.description, 10000, dialog.favoriteModel)) {
+            if (LLMApi.updateProviderAlias(aliasId, dialog.aliasName, dialog.apiUrl, dialog.apiKey, dialog.description, 10000, dialog.favoriteModel, false)) {
                 providerAliasesConfig.value = LLMApi.saveProviderAliases();
                 loadAvailableAliases();
                 DebugLogger.logInfo("SettingsPage", "Updated alias: " + aliasId);
@@ -196,6 +346,7 @@ Page {
         DebugLogger.setDebugLevel(parseInt(debugLevelConfig.value) || 1);
         DebugLogger.logNormal("SettingsPage", "Settings page loaded");
         loadAvailableAliases();
+        loadWebToolOrder();
     }
 
     SilicaFlickable {
@@ -521,11 +672,92 @@ Page {
                 }
             }
 
-            // Claude Generated: cap for the Ollama web_search / web_fetch agent loop
+            // --- Web tools ---
+            SectionHeader {
+                text: qsTr("Web tools")
+            }
+
+            // Claude Generated: drag-and-drop priority/fallback list of web-tool backends
+            // (Opal.DragDrop). The first enabled backend is tried first; if a call fails, the
+            // next enabled backend is used as a fallback.
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.")
+            }
+
+            SilicaListView {
+                id: webToolOrderView
+                width: parent.width
+                height: contentHeight
+                interactive: false
+                model: webToolOrderModel
+
+                ViewDragHandler {
+                    id: webToolDragHandler
+                    listView: webToolOrderView
+                    onItemDropped: {
+                        saveWebToolOrder();
+                        webToolOrderRevision++;
+                    }
+                }
+
+                delegate: ListItem {
+                    id: webToolDelegate
+                    contentHeight: Theme.itemSizeMedium
+                    width: webToolOrderView.width
+                    // Tap the row to configure this backend (search/fetch toggles + API key).
+                    onClicked: openWebToolBackend(index)
+
+                    Column {
+                        anchors {
+                            verticalCenter: parent.verticalCenter
+                            left: parent.left
+                            leftMargin: Theme.horizontalPageMargin
+                            right: dragHandle.left
+                            rightMargin: Theme.paddingMedium
+                        }
+
+                        Label {
+                            width: parent.width
+                            text: webToolBackendName(model.provider)
+                            color: webToolDelegate.highlighted ? Theme.highlightColor
+                                   : ((model.search || model.fetch) ? Theme.primaryColor : Theme.secondaryColor)
+                            truncationMode: TruncationMode.Fade
+                        }
+                        Label {
+                            width: parent.width
+                            text: webToolBackendStatus(model.provider, model.search, model.fetch)
+                            color: Theme.secondaryColor
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            truncationMode: TruncationMode.Fade
+                        }
+                    }
+
+                    DragHandle {
+                        id: dragHandle
+                        anchors {
+                            verticalCenter: parent.verticalCenter
+                            right: parent.right
+                            rightMargin: Theme.horizontalPageMargin
+                        }
+                        moveHandler: DelegateDragHandler {
+                            viewHandler: webToolDragHandler
+                            handledItem: webToolDelegate
+                            modelIndex: index
+                        }
+                    }
+                }
+            }
+
+            // Claude Generated: cap for the web_search / web_fetch agent loop
             ComboBox {
                 id: maxToolIterComboBox
                 label: qsTr("Max web tool iterations")
-                description: qsTr("How many web_search / web_fetch rounds an Ollama model may run before a final answer is forced.")
+                description: qsTr("How many web_search / web_fetch rounds a model may run before a final answer is forced.")
                 width: parent.width
                 currentIndex: {
                     var v = parseInt(maxToolIterConfig.value) || 8;

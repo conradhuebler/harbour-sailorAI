@@ -408,7 +408,7 @@ Page {
         defaultValue: ""
     }
 
-    // Claude Generated: per-session web search toggle for Ollama providers
+    // Claude Generated: global per-session web search toggle (backend-independent)
     ConfigurationValue {
         id: webSearchEnabledConfig
         key: "/SailorAI/web_search_enabled"
@@ -433,11 +433,55 @@ Page {
         return markdownRenderingDefault;
     }
 
-    // Claude Generated: max number of Ollama web-tool iterations before a final answer is forced
+    // Claude Generated: max number of web-tool iterations before a final answer is forced
     ConfigurationValue {
         id: maxToolIterConfig
         key: "/SailorAI/max_tool_iter"
         defaultValue: 8
+    }
+
+    // Claude Generated: global web tool backend and API keys
+    ConfigurationValue {
+        id: webToolProviderConfig
+        key: "/SailorAI/web_tool_provider"
+        defaultValue: "ollama"
+    }
+    ConfigurationValue {
+        id: ollamaWebApiKeyConfig
+        key: "/SailorAI/ollama_web_api_key"
+        defaultValue: ""
+    }
+    ConfigurationValue {
+        id: jinaApiKeyConfig
+        key: "/SailorAI/jina_api_key"
+        defaultValue: ""
+    }
+    // Ordered web-tool backend priority/fallback list as JSON, e.g.
+    // [{"provider":"ollama","enabled":true},{"provider":"jina","enabled":true}]. Claude Generated
+    ConfigurationValue {
+        id: webToolOrderConfig
+        key: "/SailorAI/web_tool_order"
+        defaultValue: ""
+    }
+
+    // Parse the stored backend order into an array for the tool loop. Falls back to a
+    // single-entry list derived from the legacy web_tool_provider when unset. Claude Generated
+    function parseWebToolOrder() {
+        var raw = webToolOrderConfig.value;
+        if (raw && raw.length) {
+            try {
+                var arr = JSON.parse(raw);
+                if (Array.isArray(arr) && arr.length) return arr;
+            } catch (e) {
+                DebugLogger.logError("ChatPage", "Invalid web_tool_order JSON: " + e);
+            }
+        }
+        // Unconfigured default: both backends, both capabilities on (legacy provider first).
+        // Entries carry independent search/fetch flags. Claude Generated
+        var first = webToolProviderConfig.value || "ollama";
+        var second = (first === "jina") ? "ollama" : "jina";
+        return [{ provider: first, search: true, fetch: true },
+                { provider: second, search: true, fetch: true }];
     }
 
     // Claude Generated: opt-in deterministic auto web_fetch of URLs found in the user's message
@@ -514,21 +558,13 @@ Page {
         };
     }
 
-    // True iff the currently selected alias is Ollama with at least one web tool enabled - Claude Generated
-    property bool currentAliasSupportsWebTools: {
-        if (!selectedAliasId) return false;
-        var alias = LLMApi.getProviderAlias(selectedAliasId);
-        if (!alias) return false;
-        if (alias.type !== "ollama") return false;
-        return (alias.enableWebSearch || alias.enableWebFetch);
-    }
+    // Web tools are a global feature decoupled from the chat provider (backend + key live in
+    // Settings → Web tools). The chat toggles are therefore offered for every provider; the
+    // per-session 🔍 toggle is the actual opt-in. Claude Generated
+    property bool currentAliasSupportsWebTools: !!selectedAliasId
 
-    // True iff the selected alias is Ollama with web_fetch enabled (gates the auto-fetch toggle) - Claude Generated
-    property bool currentAliasSupportsWebFetch: {
-        if (!selectedAliasId) return false;
-        var alias = LLMApi.getProviderAlias(selectedAliasId);
-        return !!(alias && alias.type === "ollama" && alias.enableWebFetch);
-    }
+    // Web_fetch (auto-fetch toggle) is likewise available for any selected provider. Claude Generated
+    property bool currentAliasSupportsWebFetch: !!selectedAliasId
 
 
     function getProviderDisplayName() {
@@ -865,11 +901,11 @@ Page {
             DebugLogger.logInfo("ChatPage", "Starting streaming response");
         }
         
-        // Web search toggle: when the user disables it, override the alias's tool flags
-        // for this call only. Claude Generated
+        // Web tools are global now: always apply the per-session web-search toggle to this
+        // call (for ANY provider) so it enables/disables the tool loop. withTemporaryWebToolOverride
+        // sets the transient tool flags to webSearchEnabled and restores them afterwards. Claude Generated
         var aliasForOverride = LLMApi.getProviderAlias(selectedAliasId);
-        var canOverride = aliasForOverride && aliasForOverride.type === "ollama"
-                          && (aliasForOverride.enableWebSearch || aliasForOverride.enableWebFetch);
+        var canOverride = !!aliasForOverride;
         var doCall = function() {
         LLMApi.generateContent(
             selectedAliasId,
@@ -918,9 +954,13 @@ Page {
                 }
             } : null,
             // Options: web-tool log/source labels, iteration cap, opt-in auto web_fetch,
-            // and the system-language instruction. Claude Generated
+            // system-language instruction, and global web-tool backend/keys. Claude Generated
             { toolLabels: webToolLabels(), maxToolIterations: maxToolIterConfig.value,
-              autoFetchUrls: autoWebFetch, systemPrompt: buildSystemPrompt() }
+              autoFetchUrls: autoWebFetch, systemPrompt: buildSystemPrompt(),
+              webToolOrder: parseWebToolOrder(),
+              webToolProvider: webToolProviderConfig.value,
+              ollamaWebApiKey: ollamaWebApiKeyConfig.value,
+              jinaApiKey: jinaApiKeyConfig.value }
         );
         }; if (canOverride) LLMApi.withTemporaryWebToolOverride(selectedAliasId, webSearchEnabled, webSearchEnabled, doCall); else doCall();
     }
@@ -1003,10 +1043,9 @@ Page {
                     for (var fi2 = 0; fi2 < imgs.length; fi2++) {
                         DebugLogger.logVerbose("ChatPage", "Final image " + fi2 + ": " + imgs[fi2].mimeType + ", data length=" + imgs[fi2].data.length);
                     }
-                    // Web tool override: when the user disabled web search, suppress the
-                    // tool loop for this call only. Claude Generated
-                    var canOverrideImgs = (alias.type === "ollama")
-                                           && (alias.enableWebSearch || alias.enableWebFetch);
+                    // Web tools are global now: always apply the per-session web-search toggle
+                    // for any provider (not just Ollama). Claude Generated
+                    var canOverrideImgs = !!alias;
                     var doCallImgs = function() {
                     LLMApi.generateContentWithImages(
                         selectedAliasId,
@@ -1051,8 +1090,12 @@ Page {
                                 DebugLogger.logVerbose("ChatPage", "Multimodal streaming chunk added, total length: " + streamingContent.length);
                             }
                         },
-                        // System-language instruction for multimodal chats too. Claude Generated
-                        { systemPrompt: buildSystemPrompt() }
+                        // System-language instruction and global web-tool backend for multimodal chats too. Claude Generated
+                        { systemPrompt: buildSystemPrompt(),
+                          webToolOrder: parseWebToolOrder(),
+                          webToolProvider: webToolProviderConfig.value,
+                          ollamaWebApiKey: ollamaWebApiKeyConfig.value,
+                          jinaApiKey: jinaApiKeyConfig.value }
                     );
                     };
                     if (canOverrideImgs) {
@@ -1661,7 +1704,7 @@ Page {
                     onClicked: pageStack.push(imageSourceChooser)
                 }
 
-                // Per-session web search toggle (only for Ollama aliases with web tools enabled).
+                // Per-session web search toggle, available for every provider (web tools are global).
                 // Toggling writes the config value; the webSearchEnabled binding recomputes from it,
                 // and generateResponse() applies it via withTemporaryWebToolOverride. - Claude Generated
                 IconButton {

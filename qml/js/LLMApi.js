@@ -162,16 +162,12 @@ function _enrichAlias(aliasId) {
         alias.authHeader = provider.authentication.header;
         alias.authPrefix = provider.authentication.prefix;
     }
-    // Web tool flags - mirror AliasManager state onto the alias object so QML can bind to them
-    alias.enableWebSearch = _api.getAliasWebSearchMode(aliasId);
-    alias.enableWebFetch = _api.getAliasWebFetchMode(aliasId);
-    alias.webSearchApiKey = _api.getAliasWebSearchApiKey(aliasId);
 }
 
 // --- Alias CRUD ---
 
-function addProviderAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey) {
-    var result = _api.addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey);
+function addProviderAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking) {
+    var result = _api.addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking);
     if (result) {
         _enrichAlias(aliasId);
     }
@@ -190,8 +186,8 @@ function getProviderAlias(aliasId) {
     return _api.getAlias(aliasId);
 }
 
-function updateProviderAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey) {
-    return _api.updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey);
+function updateProviderAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking) {
+    return _api.updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking);
 }
 
 // --- Availability ---
@@ -377,36 +373,8 @@ function getAliasThinkingMode(aliasId) {
 }
 
 // --- Web tools ---
-
-function getAliasWebSearchMode(aliasId) {
-    return _api.getAliasWebSearchMode(aliasId);
-}
-
-function setAliasWebSearchMode(aliasId, enabled) {
-    var result = _api.setAliasWebSearchMode(aliasId, enabled);
-    if (result) _enrichAlias(aliasId);
-    return result;
-}
-
-function getAliasWebFetchMode(aliasId) {
-    return _api.getAliasWebFetchMode(aliasId);
-}
-
-function setAliasWebFetchMode(aliasId, enabled) {
-    var result = _api.setAliasWebFetchMode(aliasId, enabled);
-    if (result) _enrichAlias(aliasId);
-    return result;
-}
-
-function getAliasWebSearchApiKey(aliasId) {
-    return _api.getAliasWebSearchApiKey(aliasId);
-}
-
-function setAliasWebSearchApiKey(aliasId, key) {
-    var result = _api.setAliasWebSearchApiKey(aliasId, key);
-    if (result) _enrichAlias(aliasId);
-    return result;
-}
+// Web tools are configured globally (Settings → Web tools), not per alias. The per-session
+// enable is applied transiently to the in-memory alias via withTemporaryWebToolOverride below.
 
 // --- Persistence ---
 

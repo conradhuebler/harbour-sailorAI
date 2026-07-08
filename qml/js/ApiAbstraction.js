@@ -565,8 +565,8 @@ function extractModels(response, provider) {
 /**
  * Add a provider alias
  */
-ApiAbstraction.prototype.addAlias = function(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey) {
-    return addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey);
+ApiAbstraction.prototype.addAlias = function(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking) {
+    return addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking);
 };
 
 /**
@@ -593,8 +593,8 @@ ApiAbstraction.prototype.getAlias = function(aliasId) {
 /**
  * Update alias
  */
-ApiAbstraction.prototype.updateAlias = function(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey) {
-    return updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, enableWebSearch, enableWebFetch, webSearchApiKey);
+ApiAbstraction.prototype.updateAlias = function(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking) {
+    return updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking);
 };
 
 /**
@@ -688,49 +688,8 @@ ApiAbstraction.prototype.setThinkingMode = function(aliasId, enabled) {
     return setThinkingMode(aliasId, enabled);
 };
 
-// --- Web tools ---
-
-/**
- * Get whether web_search tool is enabled for alias
- */
-ApiAbstraction.prototype.getAliasWebSearchMode = function(aliasId) {
-    return getAliasWebSearchMode(aliasId);
-};
-
-/**
- * Enable/disable web_search tool for alias
- */
-ApiAbstraction.prototype.setAliasWebSearchMode = function(aliasId, enabled) {
-    return setAliasWebSearchMode(aliasId, enabled);
-};
-
-/**
- * Get whether web_fetch tool is enabled for alias
- */
-ApiAbstraction.prototype.getAliasWebFetchMode = function(aliasId) {
-    return getAliasWebFetchMode(aliasId);
-};
-
-/**
- * Enable/disable web_fetch tool for alias
- */
-ApiAbstraction.prototype.setAliasWebFetchMode = function(aliasId, enabled) {
-    return setAliasWebFetchMode(aliasId, enabled);
-};
-
-/**
- * Get optional API key override for Ollama web tools
- */
-ApiAbstraction.prototype.getAliasWebSearchApiKey = function(aliasId) {
-    return getAliasWebSearchApiKey(aliasId);
-};
-
-/**
- * Set optional API key override for Ollama web tools
- */
-ApiAbstraction.prototype.setAliasWebSearchApiKey = function(aliasId, key) {
-    return setAliasWebSearchApiKey(aliasId, key);
-};
+// Web tools are configured globally (Settings → Web tools), not per alias; there are no
+// per-alias web-tool prototype methods. Claude Generated
 
 /**
  * Load aliases from JSON string
@@ -795,12 +754,19 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     // Apply role alternation filter
     messages = filterRoleAlternation(messages);
 
-    // Ollama tool loop: dispatch to dedicated agent when tools are enabled.
+    // Tool loop: dispatch to dedicated agent when web tools are enabled.
     // Tool iterations are non-streaming (we need tool_calls before the final answer);
     // a live "search log" is streamed during the loop so the UI is not stuck on an
     // empty bubble. The optional `options` object carries localized tool labels and the
-    // configurable iteration cap. Claude Generated
-    if (providerType === 'ollama' && (resolved._enableWebSearch || resolved._enableWebFetch)) {
+    // configurable iteration cap. Works for Ollama Cloud and Jina AI backends. Claude Generated
+    if (resolved._enableWebSearch || resolved._enableWebFetch) {
+        // Overlay the global web-tool backend order/keys supplied by ChatPage via options.
+        // _webToolOrder is the ordered priority list [{provider, enabled}, ...]; _webToolProvider
+        // is kept as a single-backend fallback for older callers. Claude Generated
+        resolved._webToolOrder = (callerOptions && callerOptions.webToolOrder) ? callerOptions.webToolOrder : null;
+        resolved._webToolProvider = (callerOptions && callerOptions.webToolProvider) ? callerOptions.webToolProvider : "ollama";
+        resolved._ollamaWebApiKey = (callerOptions && callerOptions.ollamaWebApiKey) ? callerOptions.ollamaWebApiKey : "";
+        resolved._jinaApiKey = (callerOptions && callerOptions.jinaApiKey) ? callerOptions.jinaApiKey : "";
         this._generateWithTools(aliasId, resolved, model, messages, callback, errorCallback, streamCallback, options);
         return;
     }
@@ -1164,21 +1130,91 @@ if (typeof module !== 'undefined' && module.exports) {
 // Docs: https://docs.ollama.com/capabilities/web-search
 
 /**
- * Execute a single Ollama tool call (web_search or web_fetch).
- * Returns a compact text representation suitable for appending as a tool message.
+ * Execute a web tool call (web_search or web_fetch) across the configured backends.
+ * Backends (Ollama Cloud, Jina AI) are tried in the user-defined priority order and the
+ * call falls back to the next enabled backend whenever one returns an error (network
+ * failure, HTTP error, or a missing API key). Returns a compact text representation
+ * suitable for appending as a tool message. Claude Generated
  * @param {string} aliasId - Alias identifier (for key resolution)
- * @param {object} resolved - Resolved provider object (for key resolution)
+ * @param {object} resolved - Resolved provider object (carries global web-tool config)
  * @param {string} name - Tool name ('web_search' or 'web_fetch')
  * @param {object} args - Tool arguments
  * @param {function} callback - Called with (text, isError, sources) where sources is an
  *                              array of { title, url } collected from this call (may be []).
  */
 ApiAbstraction.prototype.executeToolCall = function(aliasId, resolved, name, args, callback) {
-    var alias = getAlias(aliasId);
-    var webKey = (alias && alias.webSearchApiKey) ? alias.webSearchApiKey : (resolved._apiKey || "");
+    var backends = this._resolveWebToolBackends(resolved, name);
+    var self = this;
+
+    logInfo("ApiAbstraction", "executeToolCall " + name + " → backends=" + JSON.stringify(backends)
+            + " (order=" + JSON.stringify(resolved._webToolOrder) + ")");
+
+    if (!backends.length) {
+        callback("No web tool backend is enabled for " + name + ". Enable one in Settings → Web tools.", true, []);
+        return;
+    }
+
+    function tryBackend(idx, lastError) {
+        if (idx >= backends.length) {
+            callback(lastError || ("No web tool backend succeeded for " + name), true, []);
+            return;
+        }
+        var backend = backends[idx];
+        var runner = (backend === 'jina') ? self._executeJinaToolCall : self._executeOllamaToolCall;
+        runner.call(self, aliasId, resolved, name, args, function(text, isError, sources) {
+            if (isError && idx + 1 < backends.length) {
+                logInfo("ApiAbstraction", "Web tool backend '" + backend + "' failed for " + name +
+                        " (" + text + "); falling back to '" + backends[idx + 1] + "'");
+                tryBackend(idx + 1, text);
+            } else {
+                callback(text, isError, sources);
+            }
+        });
+    }
+
+    tryBackend(0, null);
+};
+
+/**
+ * Resolve the ordered list of backend ids that are enabled for a given capability, from the
+ * global config (Settings → Web tools). Each order entry carries independent `search` and
+ * `fetch` flags (older `{enabled}` entries are treated as both). Falls back to a single-backend
+ * list based on the legacy _webToolProvider when no order is configured. Claude Generated
+ * @param {object} resolved
+ * @param {string} name - 'web_search' or 'web_fetch'
+ * @returns {string[]} ordered backend ids, e.g. ["ollama", "jina"]
+ */
+ApiAbstraction.prototype._resolveWebToolBackends = function(resolved, name) {
+    var order = resolved._webToolOrder;
+    var capKey = (name === 'web_fetch') ? 'fetch' : 'search';
+    if (order && order.length) {
+        // An explicit order is configured: honour the per-capability flags exactly, even if
+        // that leaves the list empty (no capable backend → no phantom fallback).
+        var backends = [];
+        for (var i = 0; i < order.length; i++) {
+            var entry = order[i];
+            if (!entry || !entry.provider) continue;
+            // Prefer the per-capability flag; fall back to the legacy `enabled` flag.
+            var on = (typeof entry[capKey] !== 'undefined') ? (entry[capKey] !== false)
+                                                            : (entry.enabled !== false);
+            if (on) backends.push(entry.provider);
+        }
+        return backends;
+    }
+    // No order configured (legacy/unset): fall back to the single legacy provider.
+    return [resolved._webToolProvider || "ollama"];
+};
+
+/**
+ * Execute a web tool call via the Ollama Cloud backend. Claude Generated
+ */
+ApiAbstraction.prototype._executeOllamaToolCall = function(aliasId, resolved, name, args, callback) {
+    // Web-tool key comes only from the global config (Settings → Web tools), never from the
+    // chat provider's key — web tools are decoupled from the selected chat provider. Claude Generated
+    var webKey = resolved._ollamaWebApiKey || "";
 
     if (!webKey) {
-        callback("Ollama API key required for " + name + ". Set it in the provider's Web tools section or as the provider API key.", true, []);
+        callback("Ollama API key required for " + name + ". Set it in Settings → Web tools.", true, []);
         return;
     }
 
@@ -1293,18 +1329,467 @@ ApiAbstraction.prototype._ollamaWebCall = function(path, apiKey, body, callback)
 };
 
 /**
+ * Execute a web tool call via Jina AI.
+ * - web_fetch uses the Jina Reader API (r.jina.ai/http://... or https://r.jina.ai/http://...).
+ * - web_search uses the Jina Search API (s.jina.ai/http://...) or the REST endpoint if an API key is present.
+ * Claude Generated.
+ */
+ApiAbstraction.prototype._executeJinaToolCall = function(aliasId, resolved, name, args, callback) {
+    var self = this;
+    // Jina key comes only from the global config (Settings → Web tools). Claude Generated
+    var jinaKey = resolved._jinaApiKey || "";
+
+    if (name === 'web_fetch') {
+        var url = (args && args.url) ? String(args.url) : "";
+        if (!url) {
+            callback("web_fetch called without a url", true, []);
+            return;
+        }
+        var readerUrl = this._buildJinaReaderUrl(url);
+        logInfo("ApiAbstraction", "Jina Reader fetch: " + readerUrl);
+        this._jinaCall(readerUrl, jinaKey, function(err, text) {
+            if (err) {
+                callback("web_fetch failed: " + err, true, []);
+                return;
+            }
+            if (text.length > 4000) text = text.substring(0, 4000) + "...";
+            var lines = ["URL: " + url, text];
+            callback(lines.join("\n"), false, [{ title: url, url: url }]);
+        });
+        return;
+    }
+
+    if (name === 'web_search') {
+        var query = (args && args.query) ? String(args.query) : "";
+        if (!query) {
+            callback("web_search called without a query", true, []);
+            return;
+        }
+        if (jinaKey) {
+            var maxResults = (args && typeof args.max_results === 'number') ? args.max_results : 5;
+            if (maxResults < 1) maxResults = 1;
+            if (maxResults > 10) maxResults = 10;
+            this._jinaSearchCall(query, jinaKey, maxResults, function(err, results) {
+                if (err) {
+                    callback("web_search failed: " + err, true, []);
+                    return;
+                }
+                if (!results || !results.length) {
+                    callback("No web search results for query: " + query, false, []);
+                    return;
+                }
+                var lines = ["Web search results for: " + query];
+                var srcs = [];
+                for (var i = 0; i < results.length; i++) {
+                    var r = results[i] || {};
+                    var title = r.title || r.url || "untitled";
+                    lines.push("[" + (i + 1) + "] " + title);
+                    if (r.url) lines.push("    URL: " + r.url);
+                    if (r.content) lines.push("    " + (r.content.length > 600 ? r.content.substring(0, 600) + "..." : r.content));
+                    if (r.url) srcs.push({ title: title, url: r.url });
+                }
+                callback(lines.join("\n"), false, srcs);
+            });
+        } else {
+            // Free Jina search via s.jina.ai. NOTE: s.jina.ai now requires an API key (returns
+            // HTTP 401 without one), so without a key this path fails and the user must set a
+            // Jina API key in Settings → Web tools. Correct form is s.jina.ai/<query>. Claude Generated
+            var searchUrl = "https://s.jina.ai/" + encodeURIComponent(query);
+            logInfo("ApiAbstraction", "Jina free search: " + searchUrl);
+            this._jinaCall(searchUrl, "", function(err, text) {
+                if (err) {
+                    callback("web_search failed: " + err + " (Jina search needs an API key — set one in Settings → Web tools)", true, []);
+                    return;
+                }
+                if (text.length > 4000) text = text.substring(0, 4000) + "...";
+                var srcs = self._extractUrlsFromText(text);
+                callback("Web search results for: " + query + "\n" + text, false, srcs);
+            });
+        }
+        return;
+    }
+
+    callback("Unknown tool: " + name, true, []);
+};
+
+/**
+ * Build a Jina Reader URL for a given target URL.
+ * @param {string} targetUrl - URL to read
+ * @returns {string} Jina Reader URL
+ */
+ApiAbstraction.prototype._buildJinaReaderUrl = function(targetUrl) {
+    var normalized = targetUrl.trim();
+    if (normalized.indexOf("http://") !== 0 && normalized.indexOf("https://") !== 0) {
+        normalized = "https://" + normalized;
+    }
+    // Jina Reader expects the full target URL (with scheme) appended directly:
+    //   https://r.jina.ai/https://example.com
+    // The old "https://r.jina.ai/http/<url>" form returns HTTP 400. Claude Generated
+    return "https://r.jina.ai/" + normalized;
+};
+
+/**
+ * Generic GET call to Jina AI services.
+ * @param {string} url - Full Jina URL
+ * @param {string} apiKey - Optional Authorization token
+ * @param {function} callback - (error, text)
+ */
+ApiAbstraction.prototype._jinaCall = function(url, apiKey, callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.setRequestHeader("Accept", "text/plain");
+    if (apiKey) xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
+    xhr.timeout = 30000;
+
+    xhr.ontimeout = function() { callback("timeout", ""); };
+    xhr.onerror = function() { callback("network error", ""); };
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === XMLHttpRequest.DONE) {
+            if (xhr.status === 200) {
+                callback(null, xhr.responseText || "");
+            } else {
+                var msg = "HTTP " + xhr.status;
+                try {
+                    var err = JSON.parse(xhr.responseText);
+                    if (err && err.error) msg = (typeof err.error === 'string') ? err.error : (err.error.message || msg);
+                } catch (e) { /* keep msg */ }
+                callback(msg, "");
+            }
+        }
+    };
+    try {
+        xhr.send();
+    } catch (e) {
+        callback("send failed: " + e.toString(), "");
+    }
+};
+
+/**
+ * Jina Search via the official REST endpoint (requires API key).
+ * @param {string} query
+ * @param {string} apiKey
+ * @param {number} maxResults
+ * @param {function} callback - (error, resultsArray)
+ */
+ApiAbstraction.prototype._jinaSearchCall = function(query, apiKey, maxResults, callback) {
+    // Jina Search API is GET https://s.jina.ai/<query> with a Bearer key and JSON Accept header.
+    // (The previously used api.jina.ai/v1/search endpoint does not exist — returns HTTP 404.)
+    // Claude Generated
+    var url = "https://s.jina.ai/" + encodeURIComponent(query);
+    logInfo("ApiAbstraction", "Jina Search API: GET " + url);
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.timeout = 30000;
+
+    xhr.ontimeout = function() { callback("timeout", null); };
+    xhr.onerror = function() { callback("network error", null); };
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === XMLHttpRequest.DONE) {
+            if (xhr.status === 200) {
+                try {
+                    var resp = JSON.parse(xhr.responseText);
+                    var data = (resp.data || resp.results || []);
+                    var out = [];
+                    for (var i = 0; i < data.length && i < maxResults; i++) {
+                        var d = data[i] || {};
+                        out.push({
+                            title: d.title || d.url || "untitled",
+                            url: d.url || "",
+                            content: d.content || d.description || d.snippet || ""
+                        });
+                    }
+                    callback(null, out);
+                } catch (e) {
+                    callback("invalid JSON response: " + e.toString(), null);
+                }
+            } else {
+                var msg = "HTTP " + xhr.status;
+                try {
+                    var err = JSON.parse(xhr.responseText);
+                    if (err && err.error) msg = (typeof err.error === 'string') ? err.error : (err.error.message || msg);
+                } catch (e) { /* keep msg */ }
+                callback(msg, null);
+            }
+        }
+    };
+    try {
+        xhr.send();
+    } catch (e) {
+        callback("send failed: " + e.toString(), null);
+    }
+};
+
+/**
+ * Extract likely URLs from a Jina free-search text block to build sources.
+ * @param {string} text
+ * @returns {array} Array of {title, url}
+ */
+ApiAbstraction.prototype._extractUrlsFromText = function(text) {
+    var urls = [];
+    var seen = {};
+    if (!text) return urls;
+    // Markdown-style links: [title](url)
+    var mdRe = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+    var m;
+    while ((m = mdRe.exec(text)) !== null) {
+        if (!seen[m[2]]) { seen[m[2]] = true; urls.push({ title: m[1] || m[2], url: m[2] }); }
+    }
+    // Plain http(s) URLs
+    var plainRe = /(https?:\/\/[\w\-._~:/?#\[\]@!$&'()*+,;=%]+)/g;
+    while ((m = plainRe.exec(text)) !== null) {
+        if (!seen[m[1]]) { seen[m[1]] = true; urls.push({ title: m[1], url: m[1] }); }
+    }
+    return urls;
+};
+
+/**
  * Build the tool list an alias should expose to the LLM.
- * Only Ollama with web tools enabled gets any tools.
+ * Tools are exposed when web tools are enabled, regardless of provider type,
+ * so they can be backed by Ollama Cloud or Jina AI. Claude Generated.
  * @param {object} resolved - Resolved provider object
  * @returns {array} Array of tool definitions
  */
 ApiAbstraction.prototype._buildOllamaTools = function(resolved) {
     var tools = [];
     if (!resolved) return tools;
-    if (resolved._type && resolved._type !== 'ollama') return tools;
-    if (resolved._enableWebSearch) tools.push(OLLAMA_WEB_SEARCH_TOOL);
-    if (resolved._enableWebFetch) tools.push(OLLAMA_WEB_FETCH_TOOL);
+    // Only offer a tool when the session enables it AND at least one configured backend can
+    // serve that capability - otherwise the model would call a tool that always fails. Claude Generated
+    if (resolved._enableWebSearch && this._resolveWebToolBackends(resolved, 'web_search').length) {
+        tools.push(OLLAMA_WEB_SEARCH_TOOL);
+    }
+    if (resolved._enableWebFetch && this._resolveWebToolBackends(resolved, 'web_fetch').length) {
+        tools.push(OLLAMA_WEB_FETCH_TOOL);
+    }
     return tools;
+};
+
+// --- Provider-agnostic tool calling (web_search / web_fetch agent loop) ---
+// The loop keeps messages in a neutral shape and each provider family (openai-compatible,
+// ollama, anthropic, gemini) has one request builder and one response parser. This decouples
+// web tools from the chat provider: the tools run with whichever chat model is selected, as
+// long as that model supports function calling. Claude Generated.
+
+// Determine the tool-calling dialect from the resolved provider type. Unknown/custom types are
+// treated as OpenAI-compatible (the most common case). Claude Generated
+ApiAbstraction.prototype._toolDialect = function(resolved) {
+    var t = (resolved && (resolved.type || resolved._type)) || '';
+    if (t === 'gemini' || t === 'anthropic' || t === 'ollama') return t;
+    return 'openai';
+};
+
+// Recursively strip JSON-schema keys Gemini rejects (e.g. `default`) and upper-case `type`
+// values to match Gemini's Schema.Type enum. Claude Generated
+function _sanitizeGeminiSchema(schema) {
+    if (!schema || typeof schema !== 'object') return schema;
+    if (Array.isArray(schema)) return schema.map(_sanitizeGeminiSchema);
+    var out = {};
+    for (var k in schema) {
+        if (!schema.hasOwnProperty(k)) continue;
+        if (k === 'default') continue;
+        if (k === 'type' && typeof schema[k] === 'string') { out[k] = schema[k].toUpperCase(); continue; }
+        out[k] = _sanitizeGeminiSchema(schema[k]);
+    }
+    return out;
+}
+
+/**
+ * Build a native, non-streaming chat request for one tool-loop iteration.
+ * @param {string} dialect - 'openai' | 'ollama' | 'anthropic' | 'gemini'
+ * @param {string} model
+ * @param {array} msgs - neutral messages: {role:'user'|'assistant'|'tool', content, toolCalls?, toolCallId?, name?}
+ * @param {array} tools - OpenAI-format tool specs ({type:'function', function:{...}})
+ * @param {object} opts - { systemPrompt, temperature, maxTokens }
+ * @returns {object} provider-native request body
+ */
+ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, tools, opts) {
+    opts = opts || {};
+    var temp = (typeof opts.temperature === 'number') ? opts.temperature : 0.7;
+    var maxTokens = opts.maxTokens || 2048;
+    var sys = opts.systemPrompt || "";
+    var hasTools = tools && tools.length > 0;
+    var force = !!opts.forceNoTools;
+    var i, m, t, tc;
+
+    if (dialect === 'gemini') {
+        var contents = [];
+        for (i = 0; i < msgs.length; i++) {
+            m = msgs[i];
+            if (m.role === 'system') continue;
+            if (m.role === 'tool') {
+                // Coalesce a run of tool results into one user turn (roles must alternate).
+                var gfr = [];
+                while (i < msgs.length && msgs[i].role === 'tool') {
+                    gfr.push({ functionResponse: { name: msgs[i].name || 'tool', response: { result: msgs[i].content || "" } } });
+                    i++;
+                }
+                i--;
+                contents.push({ role: 'user', parts: gfr });
+            } else if ((m.role === 'assistant' || m.role === 'bot')) {
+                var gparts = [];
+                if (m.content) gparts.push({ text: m.content });
+                if (m.toolCalls) for (t = 0; t < m.toolCalls.length; t++) gparts.push({ functionCall: { name: m.toolCalls[t].name, args: m.toolCalls[t].args || {} } });
+                if (!gparts.length) gparts.push({ text: "" });
+                contents.push({ role: 'model', parts: gparts });
+            } else {
+                contents.push({ role: 'user', parts: [{ text: m.content || "" }] });
+            }
+        }
+        var greq = { contents: contents, generationConfig: { temperature: temp, maxOutputTokens: maxTokens } };
+        if (sys) greq.systemInstruction = { parts: [{ text: sys }] };
+        if (hasTools) {
+            greq.tools = [{ function_declarations: tools.map(function(x) {
+                return { name: x.function.name, description: x.function.description, parameters: _sanitizeGeminiSchema(x.function.parameters) };
+            }) }];
+            greq.tool_config = { function_calling_config: { mode: force ? 'NONE' : 'AUTO' } };
+        }
+        return greq;
+    }
+
+    if (dialect === 'anthropic') {
+        var amsgs = [];
+        for (i = 0; i < msgs.length; i++) {
+            m = msgs[i];
+            if (m.role === 'system') continue;
+            if (m.role === 'tool') {
+                // Coalesce a run of tool results into one user turn (roles must alternate).
+                var atr = [];
+                while (i < msgs.length && msgs[i].role === 'tool') {
+                    atr.push({ type: 'tool_result', tool_use_id: msgs[i].toolCallId || "", content: msgs[i].content || "" });
+                    i++;
+                }
+                i--;
+                amsgs.push({ role: 'user', content: atr });
+            } else if ((m.role === 'assistant' || m.role === 'bot')) {
+                var ablocks = [];
+                if (m.content) ablocks.push({ type: 'text', text: m.content });
+                if (m.toolCalls) for (t = 0; t < m.toolCalls.length; t++) { tc = m.toolCalls[t]; ablocks.push({ type: 'tool_use', id: tc.id || ('call_' + t), name: tc.name, input: tc.args || {} }); }
+                if (!ablocks.length) ablocks.push({ type: 'text', text: "" });
+                amsgs.push({ role: 'assistant', content: ablocks });
+            } else {
+                amsgs.push({ role: 'user', content: m.content || "" });
+            }
+        }
+        var areq = { model: model, messages: amsgs, max_tokens: maxTokens, temperature: temp };
+        if (sys) areq.system = sys;
+        if (hasTools) {
+            areq.tools = tools.map(function(x) {
+                return { name: x.function.name, description: x.function.description, input_schema: x.function.parameters };
+            });
+            if (force) areq.tool_choice = { type: 'none' };
+        }
+        return areq;
+    }
+
+    if (dialect === 'ollama') {
+        var omsgs = [];
+        if (sys) omsgs.push({ role: 'system', content: sys });
+        for (i = 0; i < msgs.length; i++) {
+            m = msgs[i];
+            if (m.role === 'system') continue;
+            if ((m.role === 'assistant' || m.role === 'bot')) {
+                var oam = { role: 'assistant', content: m.content || "" };
+                if (m.toolCalls && m.toolCalls.length) oam.tool_calls = m.toolCalls.map(function(x) { return { function: { name: x.name, arguments: x.args || {} } }; });
+                omsgs.push(oam);
+            } else if (m.role === 'tool') {
+                omsgs.push({ role: 'tool', content: m.content || "", tool_name: m.name || "" });
+            } else {
+                omsgs.push({ role: m.role, content: m.content || "" });
+            }
+        }
+        var oreq = { model: model, messages: omsgs, stream: false };
+        // Ollama has no tool_choice; withholding the tools forces a textual answer.
+        if (hasTools && !force) oreq.tools = tools;
+        return oreq;
+    }
+
+    // OpenAI-compatible (default)
+    var msgsOut = [];
+    if (sys) msgsOut.push({ role: 'system', content: sys });
+    for (i = 0; i < msgs.length; i++) {
+        m = msgs[i];
+        if (m.role === 'system') continue;
+        if ((m.role === 'assistant' || m.role === 'bot')) {
+            var oaam = { role: 'assistant', content: m.content || "" };
+            if (m.toolCalls && m.toolCalls.length) oaam.tool_calls = m.toolCalls.map(function(x, idx) {
+                return { id: x.id || ('call_' + idx), type: 'function', function: { name: x.name, arguments: JSON.stringify(x.args || {}) } };
+            });
+            msgsOut.push(oaam);
+        } else if (m.role === 'tool') {
+            msgsOut.push({ role: 'tool', tool_call_id: m.toolCallId || "", content: m.content || "" });
+        } else {
+            msgsOut.push({ role: m.role, content: m.content || "" });
+        }
+    }
+    var oareq = { model: model, messages: msgsOut, temperature: temp, max_tokens: maxTokens, stream: false };
+    if (hasTools) { oareq.tools = tools; oareq.tool_choice = force ? 'none' : 'auto'; }
+    return oareq;
+};
+
+/**
+ * Parse a provider-native chat response into a neutral shape.
+ * @returns {object|null} { content: string, toolCalls: [{id, name, args}] } or null if the
+ *                        response is malformed for openai/ollama (missing message).
+ */
+ApiAbstraction.prototype._parseToolLoopResponse = function(dialect, response) {
+    function parseArgs(a) {
+        if (a && typeof a === 'object') return a;
+        if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return { _raw: a }; } }
+        return {};
+    }
+    // Some models (e.g. GLM on Ollama) return message.content as an array of parts or an object
+    // rather than a plain string. Coerce to a string so we never stream "[object Object]". Claude Generated
+    function coerceContent(c) {
+        if (typeof c === 'string') return c;
+        if (c === null || typeof c === 'undefined') return "";
+        if (Array.isArray(c)) {
+            var s = "";
+            for (var j = 0; j < c.length; j++) {
+                var p = c[j];
+                if (typeof p === 'string') s += p;
+                else if (p && typeof p.text === 'string') s += p.text;
+                else if (p && typeof p.content === 'string') s += p.content;
+            }
+            return s;
+        }
+        if (typeof c === 'object' && typeof c.text === 'string') return c.text;
+        return String(c);
+    }
+    var content = "";
+    var toolCalls = [];
+    var i;
+
+    if (dialect === 'gemini') {
+        var cand = response && response.candidates && response.candidates[0];
+        var parts = (cand && cand.content && cand.content.parts) ? cand.content.parts : [];
+        for (i = 0; i < parts.length; i++) {
+            if (parts[i].text) content += parts[i].text;
+            if (parts[i].functionCall) toolCalls.push({ id: undefined, name: parts[i].functionCall.name, args: parts[i].functionCall.args || {} });
+        }
+        return { content: content, toolCalls: toolCalls };
+    }
+
+    if (dialect === 'anthropic') {
+        var blocks = (response && response.content) ? response.content : [];
+        for (i = 0; i < blocks.length; i++) {
+            if (blocks[i].type === 'text') content += blocks[i].text || "";
+            else if (blocks[i].type === 'tool_use') toolCalls.push({ id: blocks[i].id, name: blocks[i].name, args: blocks[i].input || {} });
+        }
+        return { content: content, toolCalls: toolCalls };
+    }
+
+    var msg = (dialect === 'ollama')
+        ? (response && response.message)
+        : (response && response.choices && response.choices[0] && response.choices[0].message);
+    if (!msg) return null;
+    content = coerceContent(msg.content);
+    var tcs = msg.tool_calls || [];
+    for (i = 0; i < tcs.length; i++) {
+        var fn = tcs[i].function || {};
+        toolCalls.push({ id: tcs[i].id, name: fn.name, args: parseArgs(fn.arguments) });
+    }
+    return { content: content, toolCalls: toolCalls };
 };
 
 /**
@@ -1325,10 +1810,11 @@ ApiAbstraction.prototype._buildOllamaTools = function(resolved) {
  */
 ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model, messages, callback, errorCallback, streamCallback, options) {
     var self = this;
+    var dialect = this._toolDialect(resolved);
     var tools = this._buildOllamaTools(resolved);
     if (!tools.length) {
         // Should not happen - generate() only routes here when tools exist
-        errorCallback && errorCallback("No Ollama tools enabled for alias " + aliasId);
+        errorCallback && errorCallback("No web tools enabled for alias " + aliasId);
         return;
     }
 
@@ -1398,21 +1884,10 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
 
     function runIteration() {
         iteration++;
-        // On the final allowed iteration we withhold the tools so the model must answer
-        // with what it has gathered instead of requesting yet another tool call.
+        // On the final allowed iteration we force the model to answer instead of calling more
+        // tools. We keep the tool definitions in the request (Anthropic/Gemini reject tool_use
+        // history without a tools field) but set tool_choice/mode to "none". Claude Generated
         var isLastIteration = (iteration >= maxIterations);
-        var toolsThisRound = isLastIteration ? [] : tools;
-
-        var reqOptions = {
-            apiKey: apiKey,
-            streaming: false,
-            tools: toolsThisRound,
-            timeout: resolved._timeout * 3,
-            enableThinking: resolved._enableThinking,
-            temperature: 0.7,
-            maxTokens: 2048,
-            systemPrompt: options.systemPrompt
-        };
 
         var url = buildEndpointUrl(resolved, 'chat', { model: model }, { apiKey: apiKey });
         if (!url) {
@@ -1420,24 +1895,30 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             return;
         }
         var headers = buildHeaders(resolved, apiKey);
-        var requestData = buildRequestData(resolved, model, workingMessages, reqOptions);
+        // Provider-agnostic request: native tool schema + native message threading. Claude Generated
+        var requestData = self._buildToolLoopRequest(dialect, model, workingMessages, tools, {
+            systemPrompt: options.systemPrompt,
+            temperature: 0.7,
+            maxTokens: 2048,
+            forceNoTools: isLastIteration
+        });
 
-        logInfo("ApiAbstraction", "Ollama tool loop iteration " + iteration + "/" + maxIterations
-                + (isLastIteration ? " (final, tools withheld)" : " (tools: " + toolsThisRound.length + ")"));
-        logVerbose("ApiAbstraction", "Ollama tool loop body: " + JSON.stringify(requestData).substring(0, 500));
+        logInfo("ApiAbstraction", "Web tool loop (" + dialect + ") iteration " + iteration + "/" + maxIterations
+                + (isLastIteration ? " (final, tools forced off)" : ""));
+        logVerbose("ApiAbstraction", "Web tool loop body: " + JSON.stringify(requestData).substring(0, 500));
 
         var xhr = new XMLHttpRequest();
         xhr.open("POST", url, true);
         for (var hn in headers) {
             if (headers.hasOwnProperty(hn)) xhr.setRequestHeader(hn, headers[hn]);
         }
-        xhr.timeout = reqOptions.timeout;
+        xhr.timeout = resolved._timeout * 3;
 
         xhr.ontimeout = function() {
-            errorCallback && errorCallback("Ollama tool loop: request timeout (iteration " + iteration + ")");
+            errorCallback && errorCallback("Web tool loop: request timeout (iteration " + iteration + ")");
         };
         xhr.onerror = function() {
-            errorCallback && errorCallback("Ollama tool loop: network error (iteration " + iteration + ")");
+            errorCallback && errorCallback("Web tool loop: network error (iteration " + iteration + ")");
         };
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
@@ -1450,7 +1931,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
                         msg = typeof err.error === 'string' ? err.error : (err.error.message || msg);
                     }
                 } catch (e) { /* keep msg */ }
-                errorCallback && errorCallback("Ollama tool loop: " + msg);
+                errorCallback && errorCallback("Web tool loop: " + msg);
                 return;
             }
 
@@ -1458,32 +1939,32 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             try {
                 response = JSON.parse(xhr.responseText);
             } catch (e) {
-                errorCallback && errorCallback("Ollama tool loop: invalid JSON response");
+                errorCallback && errorCallback("Web tool loop: invalid JSON response");
                 return;
             }
 
-            var assistantMessage = response && response.message ? response.message : null;
-            if (!assistantMessage) {
-                errorCallback && errorCallback("Ollama tool loop: response missing message");
+            var parsed = self._parseToolLoopResponse(dialect, response);
+            if (!parsed) {
+                errorCallback && errorCallback("Web tool loop: response missing message");
                 return;
             }
 
-            // Append the assistant's reply (may include content and/or tool_calls)
+            var toolCalls = parsed.toolCalls || [];
+            // Append the assistant's reply (neutral form; may include content and/or tool calls)
             workingMessages.push({
                 role: "assistant",
-                content: assistantMessage.content || "",
-                tool_calls: assistantMessage.tool_calls || undefined
+                content: parsed.content || "",
+                toolCalls: toolCalls.length ? toolCalls : undefined
             });
 
-            var toolCalls = assistantMessage.tool_calls;
-            var willCallTools = toolCalls && toolCalls.length > 0 && !isLastIteration;
+            var willCallTools = toolCalls.length > 0 && !isLastIteration;
 
             if (willCallTools) {
                 // Stream any commentary the model produced alongside its tool calls
-                if (assistantMessage.content) emit(assistantMessage.content + "\n");
+                if (parsed.content) emit(parsed.content + "\n");
                 executeToolCallsSequentially(toolCalls, 0, function(err) {
                     if (err) {
-                        errorCallback && errorCallback("Ollama tool: " + err);
+                        errorCallback && errorCallback("Web tool: " + err);
                         return;
                     }
                     runIteration();
@@ -1492,12 +1973,12 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             }
 
             // No (further) tool calls - this is the final answer
-            finish(assistantMessage.content || "");
+            finish(parsed.content || "");
         };
         try {
             xhr.send(JSON.stringify(requestData));
         } catch (e) {
-            errorCallback && errorCallback("Ollama tool loop: send failed: " + e.toString());
+            errorCallback && errorCallback("Web tool loop: send failed: " + e.toString());
         }
     }
 
@@ -1530,37 +2011,28 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             done(null);
             return;
         }
+        // Neutral tool call shape produced by _parseToolLoopResponse: { id, name, args }
         var call = calls[idx] || {};
-        // Ollama tool_calls: { function: { name, arguments } }; arguments may be string or object
-        var fn = call.function || {};
-        var name = fn.name || "";
-        var rawArgs = fn.arguments;
-        var args = {};
-        if (rawArgs !== undefined && rawArgs !== null) {
-            if (typeof rawArgs === 'string') {
-                try { args = JSON.parse(rawArgs); } catch (e) { args = { _raw: rawArgs }; }
-            } else if (typeof rawArgs === 'object') {
-                args = rawArgs;
-            }
-        }
+        var name = call.name || "";
+        var args = call.args || {};
 
-        logInfo("ApiAbstraction", "Ollama tool call: " + name + " args=" + JSON.stringify(args).substring(0, 200));
+        logInfo("ApiAbstraction", "Web tool call: " + name + " args=" + JSON.stringify(args).substring(0, 200));
         logToolStart(name, args);
 
         self.executeToolCall(aliasId, resolved, name, args, function(result, isError, resultSources) {
-            // Append tool result message.
-            // Ollama expects role:"tool" with content + tool_name (NOT tool_call_id like OpenAI).
-            // See https://docs.ollama.com/capabilities/web-search - Claude Generated
+            // Append the tool result as a neutral tool message; _buildToolLoopRequest converts it
+            // to each provider's native form (tool_name / tool_call_id / functionResponse). Claude Generated
             var toolMsg = {
                 role: "tool",
                 content: result || "",
-                tool_name: name
+                name: name,
+                toolCallId: call.id
             };
             workingMessages.push(toolMsg);
             if (!isError) {
                 addSources(resultSources);
             } else {
-                logError("ApiAbstraction", "Ollama tool " + name + " returned error: " + result);
+                logError("ApiAbstraction", "Web tool " + name + " returned error: " + result);
                 // Continue the loop even on tool error so the LLM can react
             }
 

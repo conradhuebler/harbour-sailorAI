@@ -67,6 +67,14 @@
         <source>• Ollama (local or remote)</source>
         <translation>• Ollama (local or remote)</translation>
     </message>
+    <message>
+        <source>Acknowledgements</source>
+        <translation>Acknowledgements</translation>
+    </message>
+    <message>
+        <source>Opal.DragDrop by Mirian Margiani (GPL-3.0)</source>
+        <translation>Opal.DragDrop by Mirian Margiani (GPL-3.0)</translation>
+    </message>
 </context>
 <context>
     <name>AddProviderAliasDialog</name>
@@ -217,38 +225,6 @@
     <message>
         <source>Optional description to help identify this provider configuration</source>
         <translation>Optional description to help identify this provider configuration</translation>
-    </message>
-    <message>
-        <source>Web tools</source>
-        <translation>Web tools</translation>
-    </message>
-    <message>
-        <source>Enable web search</source>
-        <translation>Enable web search</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
-        <translation>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</translation>
-    </message>
-    <message>
-        <source>Enable web fetch</source>
-        <translation>Enable web fetch</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
-        <translation>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</translation>
-    </message>
-    <message>
-        <source>Web search API key (optional)</source>
-        <translation>Web search API key (optional)</translation>
-    </message>
-    <message>
-        <source>Using provider API key</source>
-        <translation>Using provider API key</translation>
-    </message>
-    <message>
-        <source>If empty, the provider API key is used.</source>
-        <translation>If empty, the provider API key is used.</translation>
     </message>
     <message>
         <source>Sign up or get API key</source>
@@ -795,38 +771,6 @@ Preview</translation>
         <translation>Optional description to help identify this provider configuration</translation>
     </message>
     <message>
-        <source>Web tools</source>
-        <translation>Web tools</translation>
-    </message>
-    <message>
-        <source>Enable web search</source>
-        <translation>Enable web search</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
-        <translation>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</translation>
-    </message>
-    <message>
-        <source>Enable web fetch</source>
-        <translation>Enable web fetch</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
-        <translation>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</translation>
-    </message>
-    <message>
-        <source>Web search API key (optional)</source>
-        <translation>Web search API key (optional)</translation>
-    </message>
-    <message>
-        <source>Using provider API key</source>
-        <translation>Using provider API key</translation>
-    </message>
-    <message>
-        <source>If empty, the provider API key is used.</source>
-        <translation>If empty, the provider API key is used.</translation>
-    </message>
-    <message>
         <source>Sign up or get API key</source>
         <translation>Sign up or get API key</translation>
     </message>
@@ -1216,12 +1160,24 @@ Preview</translation>
         <translation>New chats start with this model, regardless of provider.</translation>
     </message>
     <message>
+        <source>Web tools</source>
+        <translation>Web tools</translation>
+    </message>
+    <message>
+        <source>Used for web_search / web_fetch via Ollama Cloud</source>
+        <translation>Used for web_search / web_fetch via Ollama Cloud</translation>
+    </message>
+    <message>
+        <source>Needed for Jina Search; Jina Reader works without a key</source>
+        <translation>Needed for Jina Search; Jina Reader works without a key</translation>
+    </message>
+    <message>
         <source>Max web tool iterations</source>
         <translation>Max web tool iterations</translation>
     </message>
     <message>
-        <source>How many web_search / web_fetch rounds an Ollama model may run before a final answer is forced.</source>
-        <translation>How many web_search / web_fetch rounds an Ollama model may run before a final answer is forced.</translation>
+        <source>How many web_search / web_fetch rounds a model may run before a final answer is forced.</source>
+        <translation>How many web_search / web_fetch rounds a model may run before a final answer is forced.</translation>
     </message>
     <message>
         <source>3 — minimal</source>
@@ -1250,6 +1206,58 @@ Preview</translation>
     <message>
         <source>Tell the model to always reply in the device language (%1).</source>
         <translation>Tell the model to always reply in the device language (%1).</translation>
+    </message>
+    <message>
+        <source>Ollama Cloud</source>
+        <translation>Ollama Cloud</translation>
+    </message>
+    <message>
+        <source>Jina AI</source>
+        <translation>Jina AI</translation>
+    </message>
+    <message>
+        <source>Ollama web tools API key (optional)</source>
+        <translation>Ollama web tools API key (optional)</translation>
+    </message>
+    <message>
+        <source>Jina API key (optional)</source>
+        <translation>Jina API key (optional)</translation>
+    </message>
+    <message>
+        <source>Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.</source>
+        <translation>Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.</translation>
+    </message>
+    <message>
+        <source>Search + Fetch</source>
+        <translation>Search + Fetch</translation>
+    </message>
+    <message>
+        <source>Search only</source>
+        <translation>Search only</translation>
+    </message>
+    <message>
+        <source>Fetch only</source>
+        <translation>Fetch only</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Disabled</translation>
+    </message>
+    <message>
+        <source>no API key</source>
+        <translation>no API key</translation>
+    </message>
+    <message>
+        <source>Required for web_search and web_fetch via Ollama Cloud.</source>
+        <translation>Required for web_search and web_fetch via Ollama Cloud.</translation>
+    </message>
+    <message>
+        <source>Jina Reader (web_fetch) works without a key; a key enables Jina Search.</source>
+        <translation>Jina Reader (web_fetch) works without a key; a key enables Jina Search.</translation>
+    </message>
+    <message>
+        <source>Import key from %1</source>
+        <translation>Import key from %1</translation>
     </message>
 </context>
 <context>
@@ -1326,6 +1334,33 @@ Preview</translation>
     <message>
         <source>No web-tool calls recorded.</source>
         <translation>No web-tool calls recorded.</translation>
+    </message>
+</context>
+<context>
+    <name>WebToolBackendDialog</name>
+    <message>
+        <source>API key (optional)</source>
+        <translation>API key (optional)</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation>Web search</translation>
+    </message>
+    <message>
+        <source>Use this backend for web_search (finding pages).</source>
+        <translation>Use this backend for web_search (finding pages).</translation>
+    </message>
+    <message>
+        <source>Web fetch</source>
+        <translation>Web fetch</translation>
+    </message>
+    <message>
+        <source>Use this backend for web_fetch (reading a page).</source>
+        <translation>Use this backend for web_fetch (reading a page).</translation>
     </message>
 </context>
 <context>

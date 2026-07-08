@@ -23,10 +23,6 @@ Dialog {
     // Claude Generated: provider metadata for signup/API-key link
     property var providerTypes: LLMApi.getProviderTypes()
     property string providerSignupUrl: providerTypes[providerType] ? (providerTypes[providerType].signupUrl || "") : ""
-    // Web tool flags (Ollama only) - Claude Generated
-    property bool enableWebSearch: true
-    property bool enableWebFetch: true
-    property string webSearchApiKey: ""
 
     // Claude Generated: favorite model optional — can be (re)selected later.
     canAccept: aliasName.trim() !== "" && apiUrl.trim() !== "" && !fetchingModels
@@ -312,55 +308,6 @@ Dialog {
 
             Item { height: Theme.paddingLarge }
 
-            // Web tools - Ollama only - Claude Generated
-            SectionHeader {
-                text: qsTr("Web tools")
-                visible: providerType === "ollama"
-            }
-
-            Column {
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                spacing: Theme.paddingSmall
-                visible: providerType === "ollama"
-
-                TextSwitch {
-                    id: webSearchSwitch
-                    text: qsTr("Enable web search")
-                    description: qsTr("Let the model call Ollama's web_search tool when it needs fresh information.")
-                    checked: enableWebSearch
-                    onCheckedChanged: enableWebSearch = checked
-                }
-
-                TextSwitch {
-                    id: webFetchSwitch
-                    text: qsTr("Enable web fetch")
-                    description: qsTr("Let the model call Ollama's web_fetch tool to read a specific page.")
-                    checked: enableWebFetch
-                    onCheckedChanged: enableWebFetch = checked
-                }
-
-                TextField {
-                    id: webSearchApiKeyField
-                    label: qsTr("Web search API key (optional)")
-                    width: parent.width
-                    text: webSearchApiKey
-                    onTextChanged: webSearchApiKey = text
-                    echoMode: TextInput.Password
-                    placeholderText: apiKey.trim() !== "" ? qsTr("Using provider API key") : ""
-                }
-
-                Label {
-                    width: parent.width
-                    text: qsTr("If empty, the provider API key is used.")
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    wrapMode: Text.WordWrap
-                }
-            }
-
-            Item { height: Theme.paddingLarge }
-
             // Section 4: Additional Settings
             SectionHeader {
                 text: qsTr("Additional settings")
@@ -494,11 +441,6 @@ Dialog {
     Component.onCompleted: {
         DebugLogger.logVerbose("EditProviderAliasDialog", "Dialog opened for alias: " + aliasId);
 
-        // Load web tool state from alias (defaults are ollama=true, others=false)
-        enableWebSearch = LLMApi.getAliasWebSearchMode(aliasId);
-        enableWebFetch = LLMApi.getAliasWebFetchMode(aliasId);
-        webSearchApiKey = LLMApi.getAliasWebSearchApiKey(aliasId);
-
         // First try to get real models from LLMApi
         var realModels = LLMApi.getAliasModels(aliasId);
         if (realModels && realModels.length > 0) {
@@ -520,10 +462,5 @@ Dialog {
 
     onAccepted: {
         DebugLogger.logInfo("EditProviderAliasDialog", "Updating alias: " + aliasId + " (" + aliasName + ") with favorite model: " + favoriteModel);
-
-        // Persist web tool settings before closing - Claude Generated
-        LLMApi.setAliasWebSearchMode(aliasId, enableWebSearch);
-        LLMApi.setAliasWebFetchMode(aliasId, enableWebFetch);
-        LLMApi.setAliasWebSearchApiKey(aliasId, webSearchApiKey);
     }
 }

@@ -67,6 +67,14 @@
         <source>• Ollama (local or remote)</source>
         <translation>• Ollama (paikallinen tai etä)</translation>
     </message>
+    <message>
+        <source>Acknowledgements</source>
+        <translation>Kiitokset</translation>
+    </message>
+    <message>
+        <source>Opal.DragDrop by Mirian Margiani (GPL-3.0)</source>
+        <translation>Opal.DragDrop, tekijä Mirian Margiani (GPL-3.0)</translation>
+    </message>
 </context>
 <context>
     <name>AddProviderAliasDialog</name>
@@ -217,38 +225,6 @@
     <message>
         <source>Optional description to help identify this provider configuration</source>
         <translation>Valinnainen kuvaus tämän palveluntarjoajan tunnistamiseen</translation>
-    </message>
-    <message>
-        <source>Web tools</source>
-        <translation>Verkkotyökalut</translation>
-    </message>
-    <message>
-        <source>Enable web search</source>
-        <translation>Ota verkkohaku käyttöön</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
-        <translation>Antaa mallin kutsua Ollaman web_search-työkalua, kun se tarvitsee tuoreita tietoja.</translation>
-    </message>
-    <message>
-        <source>Enable web fetch</source>
-        <translation>Ota web fetch käyttöön</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
-        <translation>Antaa mallin kutsua Ollaman web_fetch-työkalua tietyn sivun lukemiseen.</translation>
-    </message>
-    <message>
-        <source>Web search API key (optional)</source>
-        <translation>Verkkohaun API-avain (valinnainen)</translation>
-    </message>
-    <message>
-        <source>Using provider API key</source>
-        <translation>Käytetään palveluntarjoajan API-avainta</translation>
-    </message>
-    <message>
-        <source>If empty, the provider API key is used.</source>
-        <translation>Jos tyhjä, käytetään palveluntarjoajan API-avainta.</translation>
     </message>
     <message>
         <source>Sign up or get API key</source>
@@ -795,38 +771,6 @@ Esikatselu</translation>
         <translation>Valinnainen kuvaus tämän palveluntarjoajan tunnistamiseen</translation>
     </message>
     <message>
-        <source>Web tools</source>
-        <translation>Verkkotyökalut</translation>
-    </message>
-    <message>
-        <source>Enable web search</source>
-        <translation>Ota verkkohaku käyttöön</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_search tool when it needs fresh information.</source>
-        <translation>Antaa mallin kutsua Ollaman web_search-työkalua, kun se tarvitsee tuoreita tietoja.</translation>
-    </message>
-    <message>
-        <source>Enable web fetch</source>
-        <translation>Ota web fetch käyttöön</translation>
-    </message>
-    <message>
-        <source>Let the model call Ollama&apos;s web_fetch tool to read a specific page.</source>
-        <translation>Antaa mallin kutsua Ollaman web_fetch-työkalua tietyn sivun lukemiseen.</translation>
-    </message>
-    <message>
-        <source>Web search API key (optional)</source>
-        <translation>Verkkohaun API-avain (valinnainen)</translation>
-    </message>
-    <message>
-        <source>Using provider API key</source>
-        <translation>Käytetään palveluntarjoajan API-avainta</translation>
-    </message>
-    <message>
-        <source>If empty, the provider API key is used.</source>
-        <translation>Jos tyhjä, käytetään palveluntarjoajan API-avainta.</translation>
-    </message>
-    <message>
         <source>Sign up or get API key</source>
         <translation>Rekisteröidy tai hanki API-avain</translation>
     </message>
@@ -1220,7 +1164,7 @@ Esikatselu</translation>
         <translation>Verkkotyökalujen enimmäiskierrokset</translation>
     </message>
     <message>
-        <source>How many web_search / web_fetch rounds an Ollama model may run before a final answer is forced.</source>
+        <source>How many web_search / web_fetch rounds a model may run before a final answer is forced.</source>
         <translation>Kuinka monta web_search-/web_fetch-kierrosta Ollama-malli voi suorittaa ennen kuin lopullinen vastaus pakotetaan.</translation>
     </message>
     <message>
@@ -1250,6 +1194,70 @@ Esikatselu</translation>
     <message>
         <source>Tell the model to always reply in the device language (%1).</source>
         <translation>Käske mallia vastaamaan aina laitteen kielellä (%1).</translation>
+    </message>
+    <message>
+        <source>Web tools</source>
+        <translation>Verkkotyökalut</translation>
+    </message>
+    <message>
+        <source>Ollama Cloud</source>
+        <translation>Ollama Cloud</translation>
+    </message>
+    <message>
+        <source>Jina AI</source>
+        <translation>Jina AI</translation>
+    </message>
+    <message>
+        <source>Used for web_search / web_fetch via Ollama Cloud</source>
+        <translation>Käytetään web_search / web_fetch -toimintoihin Ollama Cloudin kautta</translation>
+    </message>
+    <message>
+        <source>Jina API key (optional)</source>
+        <translation>Jina-API-avain (valinnainen)</translation>
+    </message>
+    <message>
+        <source>Needed for Jina Search; Jina Reader works without a key</source>
+        <translation>Tarvitaan Jina-hakuun; Jina Reader toimii ilman avainta</translation>
+    </message>
+    <message>
+        <source>Ollama web tools API key (optional)</source>
+        <translation>Ollama-verkkotyökalujen API-avain (valinnainen)</translation>
+    </message>
+    <message>
+        <source>Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.</source>
+        <translation>Aseta prioriteetti vetämällä. Ylintä käytössä olevaa taustajärjestelmää käytetään ensin; jos se epäonnistuu, kokeillaan seuraavaa.</translation>
+    </message>
+    <message>
+        <source>Search + Fetch</source>
+        <translation>Haku + Nouto</translation>
+    </message>
+    <message>
+        <source>Search only</source>
+        <translation>Vain haku</translation>
+    </message>
+    <message>
+        <source>Fetch only</source>
+        <translation>Vain nouto</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Poistettu käytöstä</translation>
+    </message>
+    <message>
+        <source>no API key</source>
+        <translation>ei API-avainta</translation>
+    </message>
+    <message>
+        <source>Required for web_search and web_fetch via Ollama Cloud.</source>
+        <translation>Vaaditaan web_search- ja web_fetch-toimintoihin Ollama Cloudin kautta.</translation>
+    </message>
+    <message>
+        <source>Jina Reader (web_fetch) works without a key; a key enables Jina Search.</source>
+        <translation>Jina Reader (web_fetch) toimii ilman avainta; avain ottaa käyttöön Jina-haun.</translation>
+    </message>
+    <message>
+        <source>Import key from %1</source>
+        <translation>Tuo avain kohteesta %1</translation>
     </message>
 </context>
 <context>
@@ -1326,6 +1334,33 @@ Esikatselu</translation>
     <message>
         <source>No web-tool calls recorded.</source>
         <translation>Ei tallennettuja Web-Tool-kutsuja.</translation>
+    </message>
+</context>
+<context>
+    <name>WebToolBackendDialog</name>
+    <message>
+        <source>API key (optional)</source>
+        <translation>API-avain (valinnainen)</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation>Verkkohaku</translation>
+    </message>
+    <message>
+        <source>Use this backend for web_search (finding pages).</source>
+        <translation>Käytä tätä taustajärjestelmää web_search-toimintoon (sivujen etsintä).</translation>
+    </message>
+    <message>
+        <source>Web fetch</source>
+        <translation>Verkkonouto</translation>
+    </message>
+    <message>
+        <source>Use this backend for web_fetch (reading a page).</source>
+        <translation>Käytä tätä taustajärjestelmää web_fetch-toimintoon (sivun luku).</translation>
     </message>
 </context>
 <context>
