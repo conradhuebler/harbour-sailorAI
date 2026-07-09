@@ -73,7 +73,7 @@ Page {
         defaultValue: ""
     }
     // Claude Generated: ordered web-tool backend priority/fallback list as JSON, e.g.
-    // [{"provider":"ollama","enabled":true},{"provider":"jina","enabled":true}].
+    // [{"provider":"ollama","search":true,"fetch":true},{"provider":"jina","search":true,"fetch":true}].
     ConfigurationValue {
         id: webToolOrderConfig
         key: "/SailorAI/web_tool_order"

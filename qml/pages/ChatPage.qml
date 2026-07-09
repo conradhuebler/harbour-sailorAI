@@ -452,7 +452,7 @@ Page {
         defaultValue: ""
     }
     // Ordered web-tool backend priority/fallback list as JSON, e.g.
-    // [{"provider":"ollama","enabled":true},{"provider":"jina","enabled":true}]. Claude Generated
+    // [{"provider":"ollama","search":true,"fetch":true},{"provider":"jina","search":true,"fetch":true}]. Claude Generated
     ConfigurationValue {
         id: webToolOrderConfig
         key: "/SailorAI/web_tool_order"
@@ -666,8 +666,17 @@ Page {
     function loadAliases() {
         availableAliases = LLMApi.getProviderAliases();
         DebugLogger.logInfo("ChatPage", "Loaded " + availableAliases.length + " provider aliases");
-        
+
         if (availableAliases.length > 0) {
+            // Reloads (returning from a dialog/settings, alias config change) must never
+            // reset a valid in-session selection — otherwise the chat silently jumps back
+            // to the stored last/default provider mid-conversation. Only pick a provider
+            // when none is selected or the selected one no longer exists. Claude Generated
+            if (selectedAliasId && availableAliases.indexOf(selectedAliasId) !== -1) {
+                loadModels();
+                return;
+            }
+
             // New chats always start from the configured general default model (any
             // provider); existing chats restore the last used selection. - Claude Generated
             if (currentConversationId <= 0 && defaultProviderAliasConfig.value &&

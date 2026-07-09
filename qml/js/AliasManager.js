@@ -48,8 +48,7 @@ function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, 
         favoriteModel: favoriteModel || "",
         favoriteModels: favoriteModel ? [favoriteModel] : [],
         visionModels: [],
-        enableThinking: enableThinking || false,
-        isDefault: false
+        enableThinking: enableThinking || false
     };
 
     providerAliases[aliasId] = alias;
@@ -61,78 +60,13 @@ function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, 
 }
 
 /**
- * Initialize default aliases from provider config
- * Creates one alias per provider type with sensible defaults
- * @param {object} config - Loaded API configuration
- */
-function initDefaultAliases(config) {
-    if (!config || !config.api_endpoints) return;
-
-    var defaults = {
-        "openai": {
-            aliasId: "openai",
-            name: "ChatGPT"
-        },
-        "anthropic": {
-            aliasId: "anthropic",
-            name: "Claude"
-        },
-        "gemini": {
-            aliasId: "gemini",
-            name: "Gemini"
-        },
-        "ollama": {
-            aliasId: "ollama",
-            name: "Ollama"
-        }
-    };
-
-    for (var type in defaults) {
-        if (!defaults.hasOwnProperty(type)) continue;
-        if (!config.api_endpoints[type]) continue;
-
-        var def = defaults[type];
-        var template = config.api_endpoints[type];
-
-        // Skip if alias already exists
-        if (providerAliases[def.aliasId]) continue;
-
-        var alias = {
-            name: def.name,
-            type: type,
-            url: template.base_url,
-            api_key: "",
-            port: "",
-            description: template.description || "",
-            timeout: 30000,
-            favoriteModel: "",
-            favoriteModels: [],
-            visionModels: [],
-            enableThinking: false,
-            isDefault: true
-        };
-
-        providerAliases[def.aliasId] = alias;
-        aliasAvailability[def.aliasId] = "unchecked";
-        aliasModels[def.aliasId] = [];
-    }
-
-    logInfo("AliasManager", "Initialized default aliases: " + Object.keys(providerAliases).join(", "));
-}
-
-/**
- * Remove a provider alias (cannot remove defaults)
+ * Remove a provider alias
  * @param {string} aliasId - Alias identifier
  * @returns {boolean} True if removed
  */
 function removeAlias(aliasId) {
     if (!providerAliases[aliasId]) {
         logError("AliasManager", "Alias not found: " + aliasId);
-        return false;
-    }
-
-    if (providerAliases[aliasId].isDefault) {
-        logError("AliasManager", "Cannot remove default alias: " + aliasId);
         return false;
     }
 
@@ -180,12 +114,10 @@ function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteM
         return false;
     }
 
-    if (!alias.isDefault) {
-        if (name) alias.name = name;
-        if (url) alias.url = url;
-        if (description) alias.description = description;
-        if (timeout) alias.timeout = timeout;
-    }
+    if (name) alias.name = name;
+    if (url) alias.url = url;
+    if (description) alias.description = description;
+    if (timeout) alias.timeout = timeout;
 
     // API key and favorites can always be updated
     if (apiKey !== undefined && apiKey !== null) alias.api_key = apiKey;
