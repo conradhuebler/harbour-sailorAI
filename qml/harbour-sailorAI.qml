@@ -26,15 +26,21 @@ ApplicationWindow
     // Shape: { mode: "camera" | "share", prompt: string, imagePath: string }
     property var pendingPhotoAction: null
 
-    // Claude Generated: D-Bus adaptor — handles "Open with" (X-Maemo-* MIME open).
-    // Service name matches harbour.harbour-sailorAI as used by Sailjail / X-Maemo-Service.
+    // Claude Generated: D-Bus adaptor — handles homescreen launch and "Open with"
+    // (X-Maemo-* MIME open). Service name must stay harbour.harbour-sailorAI
+    // (Sailjail only allows owning OrganizationName.ApplicationName); path and
+    // iface use underscores because D-Bus forbids hyphens there.
     DBusAdaptor {
         service: "harbour.harbour-sailorAI"
-        path: "/harbour/harbour-sailorAI"
-        iface: "harbour.harbour-sailorAI"
+        path: "/harbour/harbour_sailorAI"
+        iface: "harbour.harbour_sailorAI"
 
         function openUrl(url) {
-            var path = url.toString()
+            // Called without arguments on a plain launcher tap; with a URL
+            // (string or list) when opening a file. Always raise the window.
+            app.activate()
+            if (url === undefined || url === null) return
+            var path = Array.isArray(url) ? (url.length > 0 ? url[0].toString() : "") : url.toString()
             if (path.indexOf("file://") === 0) path = path.substring(7)
             if (path !== "") dispatchPhotoAction({ "mode": "share", "imagePath": path, "prompt": "" })
         }

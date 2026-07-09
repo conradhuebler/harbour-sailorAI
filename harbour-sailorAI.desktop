@@ -2,7 +2,7 @@
 Type=Application
 X-Nemo-Application-Type=silica-qt5
 Icon=harbour-sailorAI
-Exec=sailjail -p harbour-sailorAI /usr/bin/sailfish-qml harbour-sailorAI
+Exec=sailfish-qml harbour-sailorAI
 Name=SailorAI
 Name[de]=SailorAI
 Name[fr]=SailorAI
@@ -11,8 +11,8 @@ X-Nemo-Single-Instance=yes
 MimeType=image/jpeg;image/png;image/gif;image/webp;image/bmp;
 X-Share-Methods=sailorAI_share;
 X-Maemo-Service=harbour.harbour-sailorAI
-X-Maemo-Object-Path=/harbour/harbour-sailorAI
-X-Maemo-Method=harbour.harbour-sailorAI.openUrl
+X-Maemo-Object-Path=/harbour/harbour_sailorAI
+X-Maemo-Method=harbour.harbour_sailorAI.openUrl
 
 # Übersetzbare Beschreibung
 Comment=Chat with your favourite LLM
@@ -20,8 +20,8 @@ Comment[de]=Chatte mit deinem Lieblings-LLM
 Comment[fr]=Discutez avec votre LLM préféré
 Comment[fi]=Keskustele suosikki-LLM:si kanssa
 
-# Kategorien für den Store
-Categories=Network;Monitor;Utility
+# Kategorien für den Store — single main category to avoid duplicate launcher entries
+Categories=Network
 # Version der App
 X-Nemo-Application-Version=1.0.0
 
@@ -36,4 +36,5 @@ SupportsMultipleFiles=no
 [X-Sailjail]
 OrganizationName=harbour
 ApplicationName=harbour-sailorAI
-Permissions=Internet;WebView;Camera
+Permissions=Internet;WebView;Camera;Pictures;Documents;RemovableMedia
+ExecDBus=/usr/bin/sailfish-qml harbour-sailorAI

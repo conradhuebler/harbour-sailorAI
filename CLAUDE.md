@@ -210,6 +210,10 @@ Add provider to the available types in the provider creation dialog.
 
 ## Common Issues and Solutions
 
+### App Not Launching from Homescreen (D-Bus Activation)
+- With `X-Maemo-Service` set, lipstick launches the app via D-Bus method call — D-Bus **object paths and interface names must not contain hyphens** (only `[A-Za-z0-9_]`), so use `/harbour/harbour_sailorAI` and `harbour.harbour_sailorAI`.
+- The **service (bus) name** `harbour.harbour-sailorAI` keeps its hyphen: bus names allow it, and Sailjail only permits owning `OrganizationName.ApplicationName`. Keep `.desktop` `ExecDBus` identical to the D-Bus `.service` `Exec` line (absolute path).
+
 ### Model Selection Not Persisting
 - Check `saveCurrentSelection()` calls in `ProviderAliasDialog.accepted`
 - Verify `ConfigurationValue` keys are correct
