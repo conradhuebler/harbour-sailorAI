@@ -761,10 +761,10 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     // configurable iteration cap. Works for Ollama Cloud and Jina AI backends. Claude Generated
     if (resolved._enableWebSearch || resolved._enableWebFetch) {
         // Overlay the global web-tool backend order/keys supplied by ChatPage via options.
-        // _webToolOrder is the ordered priority list [{provider, enabled}, ...]; _webToolProvider
-        // is kept as a single-backend fallback for older callers. Claude Generated
+        // _webToolOrder is the ordered priority list [{provider, search, fetch}, ...]. No
+        // order supplied means no web tool backends — there is deliberately no implicit
+        // single-backend default. Claude Generated
         resolved._webToolOrder = (callerOptions && callerOptions.webToolOrder) ? callerOptions.webToolOrder : null;
-        resolved._webToolProvider = (callerOptions && callerOptions.webToolProvider) ? callerOptions.webToolProvider : "ollama";
         resolved._ollamaWebApiKey = (callerOptions && callerOptions.ollamaWebApiKey) ? callerOptions.ollamaWebApiKey : "";
         resolved._jinaApiKey = (callerOptions && callerOptions.jinaApiKey) ? callerOptions.jinaApiKey : "";
         this._generateWithTools(aliasId, resolved, model, messages, callback, errorCallback, streamCallback, options);
@@ -891,8 +891,9 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
     }
 
     if (!images || images.length === 0) {
-        // No images - fall back to regular generate
-        this.generate(aliasId, model, prompt, history, callback, errorCallback, streamCallback);
+        // No images - fall back to regular generate, keeping the caller options (system
+        // prompt, web-tool order/keys) so the tool loop sees the real config. Claude Generated
+        this.generate(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options);
         return;
     }
 
@@ -1178,8 +1179,9 @@ ApiAbstraction.prototype.executeToolCall = function(aliasId, resolved, name, arg
 /**
  * Resolve the ordered list of backend ids that are enabled for a given capability, from the
  * global config (Settings → Web tools). Each order entry carries independent `search` and
- * `fetch` flags (older `{enabled}` entries are treated as both). Falls back to a single-backend
- * list based on the legacy _webToolProvider when no order is configured. Claude Generated
+ * `fetch` flags; a capability counts as enabled only when its flag is explicitly true, and
+ * no configured order means no backends — a backend the user disabled (or never enabled)
+ * is never used implicitly. Claude Generated
  * @param {object} resolved
  * @param {string} name - 'web_search' or 'web_fetch'
  * @returns {string[]} ordered backend ids, e.g. ["ollama", "jina"]
@@ -1187,22 +1189,13 @@ ApiAbstraction.prototype.executeToolCall = function(aliasId, resolved, name, arg
 ApiAbstraction.prototype._resolveWebToolBackends = function(resolved, name) {
     var order = resolved._webToolOrder;
     var capKey = (name === 'web_fetch') ? 'fetch' : 'search';
-    if (order && order.length) {
-        // An explicit order is configured: honour the per-capability flags exactly, even if
-        // that leaves the list empty (no capable backend → no phantom fallback).
-        var backends = [];
-        for (var i = 0; i < order.length; i++) {
-            var entry = order[i];
-            if (!entry || !entry.provider) continue;
-            // Prefer the per-capability flag; fall back to the legacy `enabled` flag.
-            var on = (typeof entry[capKey] !== 'undefined') ? (entry[capKey] !== false)
-                                                            : (entry.enabled !== false);
-            if (on) backends.push(entry.provider);
-        }
-        return backends;
+    var backends = [];
+    if (!order || !order.length) return backends;
+    for (var i = 0; i < order.length; i++) {
+        var entry = order[i];
+        if (entry && entry.provider && entry[capKey] === true) backends.push(entry.provider);
     }
-    // No order configured (legacy/unset): fall back to the single legacy provider.
-    return [resolved._webToolProvider || "ollama"];
+    return backends;
 };
 
 /**

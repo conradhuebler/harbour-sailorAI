@@ -440,12 +440,7 @@ Page {
         defaultValue: 8
     }
 
-    // Claude Generated: global web tool backend and API keys
-    ConfigurationValue {
-        id: webToolProviderConfig
-        key: "/SailorAI/web_tool_provider"
-        defaultValue: "ollama"
-    }
+    // Claude Generated: global web tool API keys
     ConfigurationValue {
         id: ollamaWebApiKeyConfig
         key: "/SailorAI/ollama_web_api_key"
@@ -464,24 +459,19 @@ Page {
         defaultValue: ""
     }
 
-    // Parse the stored backend order into an array for the tool loop. Falls back to a
-    // single-entry list derived from the legacy web_tool_provider when unset. Claude Generated
+    // Parse the stored backend order into an array for the tool loop. No or invalid
+    // config means no backends — web tools stay off until the user configures them in
+    // Settings → Web tools (no implicit default backend). Claude Generated
     function parseWebToolOrder() {
         var raw = webToolOrderConfig.value;
-        if (raw && raw.length) {
-            try {
-                var arr = JSON.parse(raw);
-                if (Array.isArray(arr) && arr.length) return arr;
-            } catch (e) {
-                DebugLogger.logError("ChatPage", "Invalid web_tool_order JSON: " + e);
-            }
+        if (!raw || !raw.length) return [];
+        try {
+            var arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+        } catch (e) {
+            DebugLogger.logError("ChatPage", "Invalid web_tool_order JSON: " + e);
         }
-        // Unconfigured default: both backends, both capabilities on (legacy provider first).
-        // Entries carry independent search/fetch flags. Claude Generated
-        var first = webToolProviderConfig.value || "ollama";
-        var second = (first === "jina") ? "ollama" : "jina";
-        return [{ provider: first, search: true, fetch: true },
-                { provider: second, search: true, fetch: true }];
+        return [];
     }
 
     // Claude Generated: opt-in deterministic auto web_fetch of URLs found in the user's message
@@ -958,7 +948,6 @@ Page {
             { toolLabels: webToolLabels(), maxToolIterations: maxToolIterConfig.value,
               autoFetchUrls: autoWebFetch, systemPrompt: buildSystemPrompt(),
               webToolOrder: parseWebToolOrder(),
-              webToolProvider: webToolProviderConfig.value,
               ollamaWebApiKey: ollamaWebApiKeyConfig.value,
               jinaApiKey: jinaApiKeyConfig.value }
         );
@@ -1093,7 +1082,6 @@ Page {
                         // System-language instruction and global web-tool backend for multimodal chats too. Claude Generated
                         { systemPrompt: buildSystemPrompt(),
                           webToolOrder: parseWebToolOrder(),
-                          webToolProvider: webToolProviderConfig.value,
                           ollamaWebApiKey: ollamaWebApiKeyConfig.value,
                           jinaApiKey: jinaApiKeyConfig.value }
                     );

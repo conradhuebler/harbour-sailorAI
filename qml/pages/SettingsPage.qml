@@ -61,12 +61,7 @@ Page {
         defaultValue: false
     }
 
-    // Claude Generated: global web tool backend and API keys
-    ConfigurationValue {
-        id: webToolProviderConfig
-        key: "/SailorAI/web_tool_provider"
-        defaultValue: "ollama"
-    }
+    // Claude Generated: global web tool API keys
     ConfigurationValue {
         id: ollamaWebApiKeyConfig
         key: "/SailorAI/ollama_web_api_key"
@@ -95,8 +90,9 @@ Page {
         return provider;
     }
 
-    // (Re)load the backend order into webToolOrderModel, migrating from the legacy single
-    // web_tool_provider value and ensuring every known backend appears exactly once. Claude Generated
+    // (Re)load the backend order into webToolOrderModel, ensuring every known backend
+    // appears exactly once. A capability is enabled only when its flag is explicitly
+    // true. Claude Generated
     function loadWebToolOrder() {
         var arr = [];
         var raw = webToolOrderConfig.value;
@@ -105,13 +101,8 @@ Page {
                 DebugLogger.logError("SettingsPage", "Invalid web_tool_order JSON: " + e);
             }
         }
-        var firstRun = (!Array.isArray(arr) || !arr.length);
-        if (firstRun) {
-            // First run / migration: enable every known backend for both capabilities so there
-            // is a real fallback chain out of the box, legacy single choice first. Claude Generated
-            var first = webToolProviderConfig.value || "ollama";
-            arr = [{ provider: first, search: true, fetch: true }];
-        }
+        if (!Array.isArray(arr)) arr = [];
+        var firstRun = !arr.length;
         // Append any known backend missing from the stored order. On first run new backends are
         // enabled (build the default chain); for an existing config they are added disabled so a
         // future backend never turns itself on silently. Claude Generated
@@ -125,12 +116,13 @@ Page {
         webToolOrderModel.clear();
         for (var i = 0; i < arr.length; i++) {
             if (!arr[i] || knownWebToolBackends.indexOf(arr[i].provider) === -1) continue;
-            // Normalize legacy single-flag entries ({enabled}) into per-capability flags.
-            var legacy = (typeof arr[i].search === 'undefined' && typeof arr[i].fetch === 'undefined');
-            var search = legacy ? (arr[i].enabled !== false) : (arr[i].search !== false);
-            var fetch = legacy ? (arr[i].enabled !== false) : (arr[i].fetch !== false);
-            webToolOrderModel.append({ provider: arr[i].provider, search: search, fetch: fetch });
+            webToolOrderModel.append({ provider: arr[i].provider,
+                                       search: arr[i].search === true,
+                                       fetch: arr[i].fetch === true });
         }
+        // Materialize the first-run default immediately so the chat tool loop sees the same
+        // backend list the settings UI shows (it reads only the stored config). Claude Generated
+        if (firstRun) saveWebToolOrder();
     }
 
     // Serialize webToolOrderModel back to the config. Claude Generated
