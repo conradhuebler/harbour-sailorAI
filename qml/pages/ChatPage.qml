@@ -881,8 +881,7 @@ Page {
         DebugLogger.logVerbose("ChatPage", "Built history with " + history.length + " messages (excluding current prompt)");
         
         // Check if streaming is supported
-        var providerAlias = LLMApi.getProviderAlias(selectedAliasId);
-        var supportsStreaming = providerAlias && providerAlias.supportsStreaming;
+        var supportsStreaming = LLMApi.aliasSupportsStreaming(selectedAliasId);
         
         if (supportsStreaming) {
             // Add empty bot message for streaming (will be saved to DB when complete)
@@ -910,7 +909,6 @@ Page {
             selectedAliasId,
             selectedModel,
             prompt,
-            alias.api_key,
             history,
             function(response) {
                 if (!supportsStreaming) {
@@ -1002,7 +1000,7 @@ Page {
             }
 
             // Check if streaming is supported for multimodal requests
-            var supportsStreaming = alias.supportsStreaming;
+            var supportsStreaming = LLMApi.aliasSupportsStreaming(selectedAliasId);
             DebugLogger.logInfo("ChatPage", "Multimodal request streaming: " + supportsStreaming);
 
             if (supportsStreaming) {
@@ -1049,7 +1047,6 @@ Page {
                         selectedAliasId,
                         selectedModel,
                         prompt,
-                        alias.api_key,
                         history,
                         imgs,
                         function(response) {

@@ -40,7 +40,7 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **cover/CoverPage.qml**: App cover for minimized state
 
 ### Backend (JavaScript)
-- **js/LLMApi.js**: Pure JavaScript unified LLM interface with streaming support, alias-based provider management
+- **js/LLMApi.js**: QML facade over the API abstraction layer — the only LLM entry point for QML. Holds the ApiAbstraction singleton + embedded provider config (`_apiConfig`), plus QML-specific helpers (image base64 encoding, per-session web-tool override, Ollama account check). Pulls DebugLogger/ConfigLoader/EndpointBuilder/AliasManager/ApiAbstraction into one scope via `Qt.include` (so some AliasManager functions like `isModelVisionCapable` are callable as `LLMApi.*` without a wrapper — never add a same-name wrapper, it would recurse)
 - **js/DebugLogger.js**: Comprehensive logging system with configurable levels (None, Normal, Info, Verbose)
 - **js/DatabaseQueries.js**: SQLite database operations via QtQuick.LocalStorage
 - **js/ExportFunctions.js**: Conversation formatting for Markdown / plain text export
@@ -87,10 +87,10 @@ The application uses Nemo.Configuration for persistent settings:
 - **pages/ChatPage.qml:50-90**: Provider/model selection persistence functions
 
 ### Provider Management  
-- **js/LLMApi.js:19-51**: Provider type definitions - add new providers here
-- **js/LLMApi.js:478-650**: Main generation function with streaming logic
-- **js/LLMApi.js:435-475**: Server-Sent Events processing for streaming
-- **js/LLMApi.js:61-143**: Provider alias management functions
+- **js/LLMApi.js** (`_apiConfig`): embedded provider type definitions - add new providers here
+- **js/ApiAbstraction.js** (`generate`/`generateWithImages`): main generation with streaming logic
+- **js/ApiAbstraction.js** (`processStreamChunk`): Server-Sent Events processing for streaming
+- **js/AliasManager.js**: provider alias management (CRUD, resolve, favorites, vision tags)
 
 ### UI Components
 - **pages/SettingsPage.qml:298-466**: Provider alias list with edit/delete/test functionality
@@ -187,22 +187,25 @@ The web-tool loop emits a **Sources** block so that `MarkdownRenderer.js` can de
 
 ## Adding New Providers
 
-### 1. Define Provider Type (LLMApi.js:19-51)
+### 1. Define Provider Type (LLMApi.js, `_apiConfig.api_endpoints`)
 ```javascript
 "newprovider": {
     "name": "New Provider Name",
-    "defaultUrl": "https://api.newprovider.com/v1",
-    "defaultModels": ["model1", "model2"],
-    "authHeader": "Authorization",
-    "authPrefix": "Bearer ",
-    "supportsStreaming": true
+    "type": "newprovider",
+    "description": "…", "signupUrl": "…",
+    "base_url": "https://api.newprovider.com/v1",
+    "endpoints": { "chat": "/chat", "models": "/models", "streaming": "/chat" },
+    "authentication": { "header": "Authorization", "prefix": "Bearer " },
+    "features": { "supportsStreaming": true, "supportsImages": false, "supportsThinking": false },
+    "defaultModels": [],
+    "headers": { "required": ["Content-Type"], "optional": {} }
 }
 ```
 
-### 2. Add URL Construction Logic (LLMApi.js:520-590)
+### 2. Add URL Construction Logic (EndpointBuilder.js / ApiAbstraction.js)
 Handle provider-specific URL patterns and authentication headers.
 
-### 3. Add Streaming Format (LLMApi.js:458-463)
+### 3. Add Streaming Format (ApiAbstraction.js, `processStreamChunk`)
 If provider supports streaming, add response parsing logic in `processStreamChunk()`.
 
 ### 4. Update Settings UI (SettingsPage.qml)

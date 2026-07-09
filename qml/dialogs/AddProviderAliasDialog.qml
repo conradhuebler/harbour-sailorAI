@@ -100,7 +100,7 @@ Dialog {
                             text: providerTypes[modelData] ? providerTypes[modelData].name : modelData
                             onClicked: {
                                 providerType = modelData;
-                                apiUrl = providerTypes[modelData] ? providerTypes[modelData].defaultUrl : "";
+                                apiUrl = providerTypes[modelData] ? providerTypes[modelData].base_url : "";
                                 serverPreset = "";
                                 loadModelsForType(modelData);
                                 // Claude Generated: auto-fill description suggestion for this provider type
@@ -410,7 +410,7 @@ Dialog {
     Component.onCompleted: {
         // Auto-fill URL from provider config
         if (providerTypes[providerType]) {
-            apiUrl = providerTypes[providerType].defaultUrl;
+            apiUrl = providerTypes[providerType].base_url;
         }
         // Claude Generated: pre-fill description suggestion on first load
         applySuggestedDescription();

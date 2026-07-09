@@ -75,17 +75,8 @@ Dialog {
             }
             
             // Get cached models first
-            var cachedModels = LLMApi.getAliasModels(selectedAliasId);
-            var rawModels = [];
-            
-            // If no cached models, use default models from alias
-            if (cachedModels.length === 0 && alias.defaultModels) {
-                rawModels = alias.defaultModels.slice(); // Copy array
-                DebugLogger.logInfo("ProviderAliasDialog", "Using default models for " + selectedAliasId + ": " + rawModels.length);
-            } else {
-                rawModels = cachedModels;
-                DebugLogger.logInfo("ProviderAliasDialog", "Using cached models for " + selectedAliasId + ": " + rawModels.length);
-            }
+            var rawModels = LLMApi.getAliasModels(selectedAliasId);
+            DebugLogger.logInfo("ProviderAliasDialog", "Using cached models for " + selectedAliasId + ": " + rawModels.length);
             
             // Sort models with favorites first
             availableModels = sortModelsByFavorites(rawModels, selectedAliasId);

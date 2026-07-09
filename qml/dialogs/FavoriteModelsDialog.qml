@@ -30,14 +30,13 @@ Dialog {
         // Get current favorites
         selectedFavorites = LLMApi.getAliasFavoriteModels(selectedAliasId);
         
-        // Start with cached models + default models
+        // Start with cached models
         var cachedModels = LLMApi.getAliasModels(selectedAliasId);
-        var defaultModels = alias.defaultModels || [];
-        
+
         // Combine and deduplicate
         var combinedModels = [];
         var seen = {};
-        
+
         // Add cached models first
         for (var i = 0; i < cachedModels.length; i++) {
             if (!seen[cachedModels[i]]) {
@@ -45,15 +44,7 @@ Dialog {
                 seen[cachedModels[i]] = true;
             }
         }
-        
-        // Add default models
-        for (var j = 0; j < defaultModels.length; j++) {
-            if (!seen[defaultModels[j]]) {
-                combinedModels.push(defaultModels[j]);
-                seen[defaultModels[j]] = true;
-            }
-        }
-        
+
         // Add favorites that might not be in other lists
         for (var k = 0; k < selectedFavorites.length; k++) {
             if (!seen[selectedFavorites[k]]) {
@@ -199,15 +190,6 @@ Dialog {
                                     truncationMode: TruncationMode.Fade
                                 }
 
-                                Label {
-                                    text: LLMApi.getModelInfo(selectedAliasId, modelData)
-                                    width: parent.width
-                                    font.pixelSize: Theme.fontSizeExtraSmall
-                                    color: Theme.secondaryColor
-                                    wrapMode: Text.WordWrap
-                                    visible: text !== ""
-                                    height: visible ? implicitHeight : 0
-                                }
                             }
                         }
 

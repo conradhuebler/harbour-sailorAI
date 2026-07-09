@@ -372,22 +372,13 @@ Dialog {
     }
 
     function loadModelsForType(type) {
-        // Get alias to access its defaultModels
-        var alias = LLMApi.getProviderAlias(aliasId);
-        if (alias && alias.defaultModels) {
-            var rawModels = alias.defaultModels.slice(); // Copy array
-            // Sort models with favorites first
-            availableModels = sortModelsByFavorites(rawModels, aliasId);
-            if (availableModels.length > 0) {
-                favoriteModel = availableModels[0];
-            }
-            DebugLogger.logVerbose("EditProviderAliasDialog", "Loaded " + availableModels.length + " default models from alias");
-        } else {
-            // Ultimate fallback: empty array
-            availableModels = [];
-            favoriteModel = "";
-            DebugLogger.logWarning("EditProviderAliasDialog", "No default models found for type: " + type);
+        // Nothing fetched yet for this type: surface the alias favorites so they stay
+        // selectable until a real model list is fetched. Claude Generated
+        availableModels = sortModelsByFavorites([], aliasId);
+        if (availableModels.length > 0) {
+            favoriteModel = availableModels[0];
         }
+        DebugLogger.logVerbose("EditProviderAliasDialog", "Seeded " + availableModels.length + " favorite models for type: " + type);
     }
 
     function fetchModelsFromProvider() {

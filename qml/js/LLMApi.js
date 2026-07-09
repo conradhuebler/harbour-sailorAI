@@ -1,6 +1,8 @@
-// LLM API Compatibility Shim
-// Delegates to ApiAbstraction layer - provides backward-compatible function names
-// Claude Generated - Copyright (C) 2024-2025 Conrad Hübler <Conrad.Huebler@gmx.net>
+// LLM API — QML facade for the API abstraction layer
+// Single entry point for all QML code: holds the ApiAbstraction singleton and the
+// embedded provider configuration, plus QML-specific helpers (image encoding,
+// per-session web-tool override, Ollama account check).
+// Claude Generated - Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 
 .pragma library
 
@@ -127,51 +129,31 @@ var _apiConfig = {
 // Singleton API instance
 var _api = new ApiAbstraction(_apiConfig);
 
-// --- Provider type info (backward compatibility) ---
+// --- Provider type info ---
 
+// Map of provider type id → native provider template (name, description, signupUrl,
+// base_url, features, ...) straight from the embedded config. Claude Generated
 function getProviderTypes() {
     var types = {};
     var ids = _api.getProviderIds();
     for (var i = 0; i < ids.length; i++) {
         var p = _api.getProvider(ids[i]);
-        if (p) {
-            types[ids[i]] = {
-                name: p.name,
-                description: p.description || "",
-                signupUrl: p.signupUrl || "",
-                defaultUrl: p.base_url,
-                defaultModels: p.defaultModels || [],
-                authHeader: p.authentication ? p.authentication.header : "",
-                authPrefix: p.authentication ? p.authentication.prefix : "",
-                supportsStreaming: p.features ? p.features.supportsStreaming : false
-            };
-        }
+        if (p) types[ids[i]] = p;
     }
     return types;
 }
 
-// --- Helper: enrich alias with backward-compat properties ---
-
-function _enrichAlias(aliasId) {
+// Whether the alias's provider type supports streaming responses. Claude Generated
+function aliasSupportsStreaming(aliasId) {
     var alias = _api.getAlias(aliasId);
-    if (!alias) return;
-    var provider = _api.getProvider(alias.type);
-    if (provider) {
-        alias.supportsStreaming = provider.features.supportsStreaming;
-        alias.defaultModels = provider.defaultModels || [];
-        alias.authHeader = provider.authentication.header;
-        alias.authPrefix = provider.authentication.prefix;
-    }
+    var provider = alias ? _api.getProvider(alias.type) : null;
+    return !!(provider && provider.features && provider.features.supportsStreaming);
 }
 
 // --- Alias CRUD ---
 
 function addProviderAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking) {
-    var result = _api.addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking);
-    if (result) {
-        _enrichAlias(aliasId);
-    }
-    return result;
+    return _api.addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking);
 }
 
 function removeProviderAlias(aliasId) {
@@ -198,29 +180,6 @@ function getAliasAvailability(aliasId) {
 
 function checkAliasAvailability(aliasId, callback) {
     return _api.checkAvailability(aliasId, callback);
-}
-
-function checkAllAliasesAvailability(callback) {
-    var aliases = getProviderAliases();
-    var completed = 0;
-    var results = {};
-
-    if (aliases.length === 0) {
-        callback(results);
-        return;
-    }
-
-    for (var i = 0; i < aliases.length; i++) {
-        (function(id) {
-            checkAliasAvailability(id, function(available, status) {
-                completed++;
-                results[id] = {available: available, status: status};
-                if (completed === aliases.length) {
-                    callback(results);
-                }
-            });
-        })(aliases[i]);
-    }
 }
 
 // Claude Generated: Verify an Ollama.com account via POST /api/me.
@@ -287,10 +246,6 @@ function getAliasModels(aliasId) {
     return _api.getAliasModels(aliasId);
 }
 
-function getModelInfo(aliasId, modelName) {
-    return "";
-}
-
 // Vision capability helpers (isModelVisionCapable, isModelVisionKnown,
 // checkOllamaModelVision) come directly from AliasManager.js, which is loaded via
 // Qt.include above. Qt.include merges those functions into this library's scope, so
@@ -324,10 +279,6 @@ function getAliasFavoriteModel(aliasId) {
     return _api.getFavoriteModel(aliasId);
 }
 
-function setAliasFavoriteModel(aliasId, model) {
-    return _api.setFavoriteModel(aliasId, model);
-}
-
 function getAliasFavoriteModels(aliasId) {
     return _api.getFavoriteModels(aliasId);
 }
@@ -336,23 +287,11 @@ function setAliasFavoriteModels(aliasId, models) {
     return _api.setFavoriteModels(aliasId, models);
 }
 
-function addAliasFavoriteModel(aliasId, model) {
-    return _api.addFavoriteModel(aliasId, model);
-}
-
-function removeAliasFavoriteModel(aliasId, model) {
-    return _api.removeFavoriteModel(aliasId, model);
-}
-
 function isAliasFavoriteModel(aliasId, model) {
     return _api.isFavoriteModel(aliasId, model);
 }
 
 // --- Manual vision tags ---
-
-function getAliasVisionModels(aliasId) {
-    return getVisionModels(aliasId);
-}
 
 function isAliasVisionModelTagged(aliasId, model) {
     return isVisionModelTagged(aliasId, model);
@@ -360,16 +299,6 @@ function isAliasVisionModelTagged(aliasId, model) {
 
 function toggleAliasVisionModel(aliasId, model) {
     return toggleVisionModel(aliasId, model);
-}
-
-// --- Thinking mode ---
-
-function setAliasThinkingMode(aliasId, enabled) {
-    return _api.setThinkingMode(aliasId, enabled);
-}
-
-function getAliasThinkingMode(aliasId) {
-    return _api.getThinkingMode(aliasId);
 }
 
 // --- Web tools ---
@@ -380,11 +309,6 @@ function getAliasThinkingMode(aliasId) {
 
 function loadProviderAliases(jsonStr) {
     _api.loadAliases(jsonStr);
-    // Enrich loaded aliases with backward-compat properties
-    var ids = _api.getAliasIds();
-    for (var i = 0; i < ids.length; i++) {
-        _enrichAlias(ids[i]);
-    }
 }
 
 function saveProviderAliases() {
@@ -393,15 +317,14 @@ function saveProviderAliases() {
 
 // --- Content generation ---
 
-function generateContent(aliasId, model, prompt, apiKey, history, callback, errorCallback, streamCallback, options) {
-    // apiKey parameter is ignored - resolved from alias internally
-    // options (optional): { toolLabels, maxToolIterations } - only used by the Ollama tool loop. Claude Generated
+// The API key is resolved from the alias internally.
+// options (optional): { systemPrompt, toolLabels, maxToolIterations, webToolOrder,
+// ollamaWebApiKey, jinaApiKey, autoFetchUrls } - Claude Generated
+function generateContent(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options) {
     _api.generate(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options);
 }
 
-function generateContentWithImages(aliasId, model, prompt, apiKey, history, images, callback, errorCallback, streamCallback, options) {
-    // apiKey parameter is ignored - resolved from alias internally
-    // options (optional): { systemPrompt, ... } - Claude Generated
+function generateContentWithImages(aliasId, model, prompt, history, images, callback, errorCallback, streamCallback, options) {
     _api.generateWithImages(aliasId, model, prompt, history, images, callback, errorCallback, streamCallback, options);
 }
 

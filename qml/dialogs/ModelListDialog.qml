@@ -129,16 +129,6 @@ Dialog {
                             font.pixelSize: Theme.fontSizeSmall
                             truncationMode: TruncationMode.Fade
                         }
-
-                        Label {
-                            width: parent.width
-                            text: LLMApi.getModelInfo(aliasId, modelData.name)
-                            color: Theme.secondaryColor
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            wrapMode: Text.WordWrap
-                            visible: text !== ""
-                            height: visible ? implicitHeight : 0
-                        }
                     }
 
                     menu: ContextMenu {
