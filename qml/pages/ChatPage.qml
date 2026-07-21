@@ -565,6 +565,25 @@ Page {
         return "No Provider";
     }
 
+    // Opened by tapping the page header, which already shows the current provider/model.
+    // Claude Generated
+    function openModelPicker() {
+        var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
+            "headerTitle": qsTr("Select model"),
+            "selectedAliasId": selectedAliasId,
+            "selectedModel": selectedModel
+        })
+        picker.modelSelected.connect(function(aliasId, model) {
+            selectedAliasId = aliasId
+            selectedModel = model
+            saveCurrentSelection()
+            loadModels()
+            // The old dialog handler omitted this, leaving currentModelSupportsVision
+            // stale from the previous model after a switch. Claude Generated
+            updateVisionCapability()
+        })
+    }
+
     // Save current selection to configuration
     function saveCurrentSelection() {
         if (selectedAliasId) {
@@ -697,40 +716,6 @@ Page {
         }
     }
 
-    function sortModelsByFavorites(models, aliasId) {
-        var favorites = LLMApi.getAliasFavoriteModels(aliasId) || [];
-        var list = (models || []).slice();
-
-        // When nothing has been fetched/cached yet, surface the favorites so they
-        // stay selectable. Once a real (non-empty) list exists it is authoritative:
-        // a favorite missing from it was removed on the server and must NOT be
-        // re-injected here (see reconcileFavorites). - Claude Generated
-        if (list.length === 0) {
-            list = favorites.slice();
-        }
-
-        var favoriteModels = [];
-        var otherModels = [];
-
-        // Separate favorites from non-favorites
-        for (var i = 0; i < list.length; i++) {
-            if (favorites.indexOf(list[i]) !== -1) {
-                favoriteModels.push(list[i]);
-            } else {
-                otherModels.push(list[i]);
-            }
-        }
-
-        // Sort favorites by their order in the favorites list
-        favoriteModels.sort(function(a, b) {
-            return favorites.indexOf(a) - favorites.indexOf(b);
-        });
-        otherModels.sort();
-
-        // Return favorites first, then other models
-        return favoriteModels.concat(otherModels);
-    }
-
     function loadModels() {
         if (selectedAliasId) {
             var favoriteModel = LLMApi.getAliasFavoriteModel(selectedAliasId);
@@ -741,7 +726,7 @@ Page {
             var haveAuthoritative = cachedModels.length > 0;
 
             // Sort models with favorites first (favorites surfaced when no cache yet)
-            availableModels = sortModelsByFavorites(cachedModels, selectedAliasId);
+            availableModels = LLMApi.sortModelsByFavorites(cachedModels, selectedAliasId);
 
             DebugLogger.logInfo("ChatPage", "Loading models for " + selectedAliasId + " - Available: " + availableModels.length + ", Favorite: " + (favoriteModel || "none") + ", authoritative: " + haveAuthoritative);
 
@@ -1167,18 +1152,7 @@ Page {
             }
             MenuItem {
                 text: qsTr("Provider") + ": " + getProviderDisplayName()
-                onClicked: {
-                    var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/ProviderAliasDialog.qml"), {
-                        "selectedAliasId": selectedAliasId,
-                        "selectedModel": selectedModel
-                    })
-                    dialog.accepted.connect(function() {
-                        selectedAliasId = dialog.selectedAliasId
-                        selectedModel = dialog.selectedModel
-                        saveCurrentSelection()
-                        loadModels()
-                    })
-                }
+                onClicked: openModelPicker()
             }
             MenuItem {
                 text: qsTr("Back to Conversations")
@@ -1206,7 +1180,17 @@ Page {
             PageHeader {
                 id: pageHeader
                 title: displayConversationName(conversationName)
-                description: getProviderDisplayName() + " (" + selectedModel + ")"
+                // The " ▾" marks the header as the tap target for the model picker.
+                // A glyph, deliberately not translatable. Claude Generated
+                description: getProviderDisplayName() + " (" + selectedModel + ") ▾"
+
+                // preventStealing stays at its default false, so a vertical drag on the
+                // header still reaches mainFlickable and opens the PullDownMenu.
+                // Claude Generated
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: openModelPicker()
+                }
             }
 
             // Chat messages area - properly fills remaining space

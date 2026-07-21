@@ -449,6 +449,10 @@ Aperçu</translation>
         <source>Share message</source>
         <translation>Partager le message</translation>
     </message>
+    <message>
+        <source>Select model</source>
+        <translation>Sélectionner un modèle</translation>
+    </message>
 </context>
 <context>
     <name>ConversationDialog</name>
@@ -618,6 +622,10 @@ Aperçu</translation>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
         <translation>Tirer vers le bas pour accéder aux paramètres ou appuyer sur &apos;Nouvelle discussion&apos; pour commencer</translation>
+    </message>
+    <message>
+        <source>Model for this chat</source>
+        <translation>Modèle pour cette conversation</translation>
     </message>
 </context>
 <context>
@@ -855,33 +863,6 @@ Aperçu</translation>
     </message>
 </context>
 <context>
-    <name>FavoriteModelsDialog</name>
-    <message>
-        <source>Manage favorite models</source>
-        <translation>Gérer les modèles favoris</translation>
-    </message>
-    <message>
-        <source>Save (%1)</source>
-        <translation>Enregistrer (%1)</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Annuler</translation>
-    </message>
-    <message>
-        <source>Provider: %1</source>
-        <translation>Fournisseur : %1</translation>
-    </message>
-    <message>
-        <source>%1 favorite models selected</source>
-        <translation>%1 modèles favoris sélectionnés</translation>
-    </message>
-    <message>
-        <source>Available models (%1)</source>
-        <translation>Modèles disponibles (%1)</translation>
-    </message>
-</context>
-<context>
     <name>InfoDialog</name>
     <message>
         <source>Information</source>
@@ -893,7 +874,19 @@ Aperçu</translation>
     </message>
 </context>
 <context>
-    <name>ModelListDialog</name>
+    <name>ModelPickerPage</name>
+    <message>
+        <source>Select model</source>
+        <translation>Sélectionner un modèle</translation>
+    </message>
+    <message>
+        <source>Refresh models</source>
+        <translation>Actualiser les modèles</translation>
+    </message>
+    <message>
+        <source>Search models</source>
+        <translation>Rechercher des modèles</translation>
+    </message>
     <message>
         <source>Unmark as vision-capable</source>
         <translation>Retirer la compatibilité vision</translation>
@@ -903,63 +896,56 @@ Aperçu</translation>
         <translation>Marquer comme compatible vision</translation>
     </message>
     <message>
+        <source>No providers configured</source>
+        <translation>Aucun fournisseur configuré</translation>
+    </message>
+    <message>
+        <source>No matching models</source>
+        <translation>Aucun modèle correspondant</translation>
+    </message>
+    <message>
+        <source>No models available</source>
+        <translation>Aucun modèle disponible</translation>
+    </message>
+    <message>
+        <source>Add a provider in the settings first.</source>
+        <translation>Ajouter d’abord un fournisseur dans les paramètres.</translation>
+    </message>
+    <message>
+        <source>Try a different search term.</source>
+        <translation>Essayer un autre terme de recherche.</translation>
+    </message>
+    <message>
+        <source>Pull down to refresh the model list.</source>
+        <translation>Tirer vers le bas pour actualiser la liste des modèles.</translation>
+    </message>
+    <message>
+        <source>Loading models</source>
+        <translation>Chargement des modèles</translation>
+    </message>
+    <message>
         <source>Models</source>
         <translation>Modèles</translation>
     </message>
     <message>
-        <source>Close</source>
-        <translation>Fermer</translation>
+        <source>Search results</source>
+        <translation>Résultats de recherche</translation>
     </message>
     <message>
         <source>Favorites</source>
         <translation>Favoris</translation>
     </message>
     <message>
-        <source>All Models</source>
-        <translation>Tous les modèles</translation>
+        <source>All providers</source>
+        <translation>Tous les fournisseurs</translation>
     </message>
     <message>
-        <source>No models loaded</source>
-        <translation>Aucun modèle chargé</translation>
+        <source>Loading models…</source>
+        <translation>Chargement des modèles…</translation>
     </message>
     <message>
-        <source>Tap &apos;Refresh Models&apos; to fetch from provider</source>
-        <translation>Appuyer sur &apos;Actualiser les modèles&apos; pour récupérer depuis le fournisseur</translation>
-    </message>
-    <message>
-        <source>Refresh Models</source>
-        <translation>Actualiser les modèles</translation>
-    </message>
-    <message>
-        <source>Fetching models…</source>
-        <translation>Récupération des modèles…</translation>
-    </message>
-</context>
-<context>
-    <name>ProviderAliasDialog</name>
-    <message>
-        <source>Select Provider &amp; Model</source>
-        <translation>Sélectionner fournisseur &amp; modèle</translation>
-    </message>
-    <message>
-        <source>Select</source>
-        <translation>Sélectionner</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Annuler</translation>
-    </message>
-    <message>
-        <source>Provider</source>
-        <translation>Fournisseur</translation>
-    </message>
-    <message>
-        <source>Model</source>
-        <translation>Modèle</translation>
-    </message>
-    <message>
-        <source>Manage favorites</source>
-        <translation>Gérer les favoris</translation>
+        <source>No models. Pull down to refresh.</source>
+        <translation>Aucun modèle. Tirer vers le bas pour actualiser.</translation>
     </message>
 </context>
 <context>
@@ -1258,6 +1244,18 @@ Aperçu</translation>
     <message>
         <source>Import key from %1</source>
         <translation>Importer la clé depuis %1</translation>
+    </message>
+    <message>
+        <source>Favorite models</source>
+        <translation>Modèles favoris</translation>
+    </message>
+    <message>
+        <source>Model for photo actions</source>
+        <translation>Modèle pour les actions photo</translation>
+    </message>
+    <message>
+        <source>Ollama models may need the vision tag — long-press a model.</source>
+        <translation>Les modèles Ollama peuvent nécessiter la marque vision — appui long sur un modèle.</translation>
     </message>
 </context>
 <context>

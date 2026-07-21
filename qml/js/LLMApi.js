@@ -253,8 +253,11 @@ function getAliasModels(aliasId) {
 // NOTE: Do NOT redeclare them with the same name in this file - a same-name wrapper
 // would shadow the AliasManager version and recurse into itself. - Claude Generated
 
-function fetchModelsForAlias(aliasId, callback) {
-    _api.fetchModelsForAlias(aliasId, callback || null, null);
+// errorCallback is not optional for callers that track pending fetches: AliasManager's
+// xhr.ontimeout routes ONLY to errorCallback, so a timing-out host would otherwise call
+// nothing at all and leave a busy counter stuck forever. - Claude Generated
+function fetchModelsForAlias(aliasId, callback, errorCallback) {
+    _api.fetchModelsForAlias(aliasId, callback || null, errorCallback || null);
 }
 
 /**

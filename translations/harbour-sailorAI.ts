@@ -449,6 +449,10 @@ Preview</translation>
         <source>Share message</source>
         <translation>Share message</translation>
     </message>
+    <message>
+        <source>Select model</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ConversationDialog</name>
@@ -618,6 +622,10 @@ Preview</translation>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
         <translation>Pull down to access settings or tap &apos;New Chat&apos; to start</translation>
+    </message>
+    <message>
+        <source>Model for this chat</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -855,33 +863,6 @@ Preview</translation>
     </message>
 </context>
 <context>
-    <name>FavoriteModelsDialog</name>
-    <message>
-        <source>Manage favorite models</source>
-        <translation>Manage favorite models</translation>
-    </message>
-    <message>
-        <source>Save (%1)</source>
-        <translation>Save (%1)</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
-        <source>Provider: %1</source>
-        <translation>Provider: %1</translation>
-    </message>
-    <message>
-        <source>%1 favorite models selected</source>
-        <translation>%1 favorite models selected</translation>
-    </message>
-    <message>
-        <source>Available models (%1)</source>
-        <translation>Available models (%1)</translation>
-    </message>
-</context>
-<context>
     <name>InfoDialog</name>
     <message>
         <source>Information</source>
@@ -893,73 +874,78 @@ Preview</translation>
     </message>
 </context>
 <context>
-    <name>ModelListDialog</name>
+    <name>ModelPickerPage</name>
+    <message>
+        <source>Select model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search models</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Unmark as vision-capable</source>
-        <translation>Unmark as vision-capable</translation>
+        <translation type="unfinished">Unmark as vision-capable</translation>
     </message>
     <message>
         <source>Mark as vision-capable</source>
-        <translation>Mark as vision-capable</translation>
+        <translation type="unfinished">Mark as vision-capable</translation>
+    </message>
+    <message>
+        <source>No providers configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No matching models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No models available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a provider in the settings first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try a different search term.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down to refresh the model list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loading models</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Models</source>
-        <translation>Models</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Close</source>
-        <translation>Close</translation>
+        <source>Search results</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Favorites</source>
-        <translation>Favorites</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>All Models</source>
-        <translation>All Models</translation>
+        <source>All providers</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No models loaded</source>
-        <translation>No models loaded</translation>
+        <source>Loading models…</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tap &apos;Refresh Models&apos; to fetch from provider</source>
-        <translation>Tap &apos;Refresh Models&apos; to fetch from provider</translation>
-    </message>
-    <message>
-        <source>Refresh Models</source>
-        <translation>Refresh Models</translation>
-    </message>
-    <message>
-        <source>Fetching models…</source>
-        <translation>Fetching models…</translation>
-    </message>
-</context>
-<context>
-    <name>ProviderAliasDialog</name>
-    <message>
-        <source>Select Provider &amp; Model</source>
-        <translation>Select Provider &amp; Model</translation>
-    </message>
-    <message>
-        <source>Select</source>
-        <translation>Select</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Cancel</translation>
-    </message>
-    <message>
-        <source>Provider</source>
-        <translation>Provider</translation>
-    </message>
-    <message>
-        <source>Model</source>
-        <translation>Model</translation>
-    </message>
-    <message>
-        <source>Manage favorites</source>
-        <translation>Manage favorites</translation>
+        <source>No models. Pull down to refresh.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1258,6 +1244,18 @@ Preview</translation>
     <message>
         <source>Import key from %1</source>
         <translation>Import key from %1</translation>
+    </message>
+    <message>
+        <source>Favorite models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model for photo actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ollama models may need the vision tag — long-press a model.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

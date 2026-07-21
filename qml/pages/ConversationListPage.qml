@@ -163,8 +163,8 @@ Page {
                 var cachedModels = LLMApi.getAliasModels(aliasId);
                 if (cachedModels.length === 0) {
                     DebugLogger.logInfo("ConversationListPage", "Auto-fetching models for: " + aliasId);
-                    // reconcileFavorites runs inside the fetch; persist any pruning
-                    // of favorites whose models were removed on the server.
+                    // Persists the freshly cached model list. Favorites are never pruned:
+                    // one naming a model the server dropped is hidden, not removed.
                     LLMApi.fetchModelsForAlias(aliasId, function(models) {
                         providerAliasesConfig.value = LLMApi.saveProviderAliases();
                         updateCoverStatistics();
@@ -309,6 +309,33 @@ Page {
         openChatTimer.restart()
     }
 
+    // --- New chat with an explicitly picked model ------------------------------
+    property string _pendingAliasId: ""
+    property string _pendingModel: ""
+
+    // Same reason as openChatTimer above: modelSelected is emitted synchronously, so a
+    // handler that pushed ChatPage straight away would run before the picker pops itself
+    // and would push underneath the page being removed. Claude Generated
+    Timer {
+        id: newChatWithModelTimer
+        interval: 1
+        repeat: false
+        onTriggered: newConversationWithProvider(_pendingAliasId, _pendingModel)
+    }
+
+    function openModelPickerForNewChat() {
+        var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
+            "headerTitle": qsTr("Model for this chat"),
+            "selectedAliasId": defaultProviderAliasConfig.value || lastSelectedAlias.value,
+            "selectedModel": defaultModelConfig.value || lastSelectedModel.value
+        })
+        picker.modelSelected.connect(function(aliasId, model) {
+            _pendingAliasId = aliasId
+            _pendingModel = model
+            newChatWithModelTimer.restart()
+        })
+    }
+
     // Claude Generated: Open camera, then on capture swap to a fresh chat.
     function openPhotoAction(prompt, name) {
         var camPage = pageStack.push(Qt.resolvedUrl("CameraCapturePage.qml"))
@@ -432,18 +459,7 @@ Page {
                         icon.source: "image://theme/icon-m-chat"
                         enabled: app.hasActiveProviders
                         onClicked: newConversation()
-                        onPressAndHold: {
-                            var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/ProviderAliasDialog.qml"), {
-                                "selectedAliasId": defaultProviderAliasConfig.value || lastSelectedAlias.value,
-                                "selectedModel": defaultModelConfig.value || lastSelectedModel.value
-                            });
-                            dialog.accepted.connect(function() {
-                                var aliasId = dialog.selectedAliasId;
-                                var model = dialog.selectedModel;
-                                pageStack.pop(null, PageStackAction.Immediate);
-                                newConversationWithProvider(aliasId, model);
-                            });
-                        }
+                        onPressAndHold: openModelPickerForNewChat()
                     }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter

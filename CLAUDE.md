@@ -33,9 +33,10 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **pages/ChatPage.qml**: Core chat interface with real-time streaming, conversation management, SQLite persistence, provider/model selection
 - **pages/ConversationListPage.qml**: Conversation management with create/rename/delete/export functionality
 - **pages/SettingsPage.qml**: Provider configuration UI with dynamic alias management and debug controls
-- **dialogs/ProviderAliasDialog.qml**: Provider and model selection dialog
+- **pages/ModelPickerPage.qml**: The single model/provider selector (model-first, cross-provider). Cross-provider favorites sit flat at the top; below, one Silica `ExpandingSection` per provider holds its full model list, loaded lazily on expand (`ExpandingSectionGroup` = one open at a time). Searching hides the accordion and lists all hits flat. Per-row favorite star and Ollama vision tagging. `mode: "pick"` emits `modelSelected(aliasId, model)` then pops; `mode: "curate"` (+ `aliasFilter`) shows one provider flat and toggles favorites in place. Callers set `headerTitle` so the purpose is visible (chat / new-chat default / photo default / favorites).
+  - The `SearchField` must stay a **static child of the page Column**, never inside a view's `header:` — a model rebuild recreates the header item, which drops focus and closes the keyboard mid-word. Typing is debounced (250 ms) into `activeQuery`.
+  - Favorite/vision state in rows is bound via the `dataRevision` counter, since plain function calls are not reactive. Toggling bumps it instead of rebuilding, so rows never move under the finger.
 - **dialogs/AddProviderAliasDialog.qml**: Create new provider configurations
-- **dialogs/ModelListDialog.qml**: Display available models with favorites-first sorting
 - **dialogs/ExportDialog.qml**: Export conversation as Markdown or plain text (copy / share via Sailfish.Pickers.SharePage)
 - **cover/CoverPage.qml**: App cover for minimized state
 
@@ -90,13 +91,10 @@ The application uses Nemo.Configuration for persistent settings:
 - **js/LLMApi.js** (`_apiConfig`): embedded provider type definitions - add new providers here
 - **js/ApiAbstraction.js** (`generate`/`generateWithImages`): main generation with streaming logic
 - **js/ApiAbstraction.js** (`processStreamChunk`): Server-Sent Events processing for streaming
-- **js/AliasManager.js**: provider alias management (CRUD, resolve, favorites, vision tags)
+- **js/AliasManager.js**: provider alias management (CRUD, resolve, favorites, vision tags, `sortModelsByFavorites`)
 
 ### UI Components
-- **pages/SettingsPage.qml:298-466**: Provider alias list with edit/delete/test functionality
-- **dialogs/ProviderAliasDialog.qml**: Provider and model selection dialog
-- **dialogs/AddProviderAliasDialog.qml**: New provider creation with real-time model fetching
-- **dialogs/ModelListDialog.qml**: Model display with favorites-first sorting
+See the Frontend (QML) list above for the per-file breakdown.
 
 ### Database & Settings
 - **pages/ChatPage.qml:90-102**: Message saving to SQLite database
@@ -109,7 +107,16 @@ Translation files are in the `translations/` directory using Qt's `.ts` format.
 **Mandatory translation policy (Claude must follow):**
 - **Every** user-visible string in QML must be wrapped in `qsTr(...)`. Never hardcode display text.
 - Whenever strings are added/changed, immediately update **all** languages: English (source), German (`-de.ts`), French (`-fr.ts`), Finnish (`-fi.ts`). Do not leave `type="unfinished"` entries.
-- Workflow: run `lupdate-qt5 harbour-sailorAI.pro` to sync the `.ts` files, then fill in the `<translation>` for de/fr/fi (en is the source text).
+- Workflow: sync the `.ts` files with the **`-recursive` form**, then fill in the `<translation>` for de/fr/fi (en is the source text):
+  ```bash
+  lupdate-qt5 -recursive qml -ts translations/harbour-sailorAI.ts \
+      translations/harbour-sailorAI-de.ts \
+      translations/harbour-sailorAI-fr.ts \
+      translations/harbour-sailorAI-fi.ts
+  ```
+  Never run `lupdate-qt5 harbour-sailorAI.pro` — the `.pro` lists only a few QML files in `DISTFILES`, so that form wipes every translation of a file it does not see.
+- A QML translation context is the **file's base name**: moving a string to another file orphans its translations. Harvest the old de/fr/fi values (`git show HEAD:translations/harbour-sailorAI-de.ts`) before running lupdate. lupdate's same-text heuristic may carry a value over but leave it flagged `type="unfinished"` — drop the attribute rather than re-translating.
+- Gate: `grep -c 'type="unfinished"' translations/harbour-sailorAI-{de,fr,fi}.ts` must print `0` three times.
 - Also localize user-facing keys in `harbour-sailorAI.desktop` (`Name[..]`, `Comment[..]`, share `Description[..]`) for de/fr/fi.
 
 ## Streaming Implementation
@@ -217,8 +224,13 @@ Add provider to the available types in the provider creation dialog.
 - With `X-Maemo-Service` set, lipstick launches the app via D-Bus method call — D-Bus **object paths and interface names must not contain hyphens** (only `[A-Za-z0-9_]`), so use `/harbour/harbour_sailorAI` and `harbour.harbour_sailorAI`.
 - The **service (bus) name** `harbour.harbour-sailorAI` keeps its hyphen: bus names allow it, and Sailjail only permits owning `OrganizationName.ApplicationName`. Keep `.desktop` `ExecDBus` identical to the D-Bus `.service` `Exec` line (absolute path).
 
+### Favorites or Vision Tags Revert After Leaving a Page
+- Every favorite/vision mutation **must** be followed by `providerAliasesConfig.value = LLMApi.saveProviderAliases()`. `AliasManager` mutates only its in-memory `providerAliases`; `ChatPage.onStatusChanged` (→ `PageStatus.Active`) reloads from `/SailorAI/provider_aliases`, so an unsaved change is silently overwritten from stale JSON.
+- Use `setAliasFavoriteModels(id, array)` to add a favorite, **not** `addFavoriteModel()` — the latter does not resync the scalar `alias.favoriteModel` that `getAliasFavoriteModel()` reads.
+- Favorites are never pruned: a favorite naming a model the server dropped is hidden by `sortModelsByFavorites`, not deleted.
+
 ### Model Selection Not Persisting
-- Check `saveCurrentSelection()` calls in `ProviderAliasDialog.accepted`
+- Check `saveCurrentSelection()` calls in the `ModelPickerPage.modelSelected` handler
 - Verify `ConfigurationValue` keys are correct
 - Ensure `restoreLastSelection()` runs on app startup
 

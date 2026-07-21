@@ -449,6 +449,10 @@ Esikatselu</translation>
         <source>Share message</source>
         <translation>Jaa viesti</translation>
     </message>
+    <message>
+        <source>Select model</source>
+        <translation>Valitse malli</translation>
+    </message>
 </context>
 <context>
     <name>ConversationDialog</name>
@@ -618,6 +622,10 @@ Esikatselu</translation>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
         <translation>Avaa asetukset vetämällä alas tai aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
+    </message>
+    <message>
+        <source>Model for this chat</source>
+        <translation>Tämän keskustelun malli</translation>
     </message>
 </context>
 <context>
@@ -855,33 +863,6 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
-    <name>FavoriteModelsDialog</name>
-    <message>
-        <source>Manage favorite models</source>
-        <translation>Hallitse suosikkimalleja</translation>
-    </message>
-    <message>
-        <source>Save (%1)</source>
-        <translation>Tallenna (%1)</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Peruuta</translation>
-    </message>
-    <message>
-        <source>Provider: %1</source>
-        <translation>Palveluntarjoaja: %1</translation>
-    </message>
-    <message>
-        <source>%1 favorite models selected</source>
-        <translation>%1 suosikkimallia valittu</translation>
-    </message>
-    <message>
-        <source>Available models (%1)</source>
-        <translation>Saatavilla olevat mallit (%1)</translation>
-    </message>
-</context>
-<context>
     <name>InfoDialog</name>
     <message>
         <source>Information</source>
@@ -893,7 +874,19 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
-    <name>ModelListDialog</name>
+    <name>ModelPickerPage</name>
+    <message>
+        <source>Select model</source>
+        <translation>Valitse malli</translation>
+    </message>
+    <message>
+        <source>Refresh models</source>
+        <translation>Päivitä mallit</translation>
+    </message>
+    <message>
+        <source>Search models</source>
+        <translation>Hae malleja</translation>
+    </message>
     <message>
         <source>Unmark as vision-capable</source>
         <translation>Poista näkökyky-merkintä</translation>
@@ -903,63 +896,56 @@ Esikatselu</translation>
         <translation>Merkitse näkökykyiseksi</translation>
     </message>
     <message>
+        <source>No providers configured</source>
+        <translation>Ei määritettyjä palveluntarjoajia</translation>
+    </message>
+    <message>
+        <source>No matching models</source>
+        <translation>Ei vastaavia malleja</translation>
+    </message>
+    <message>
+        <source>No models available</source>
+        <translation>Ei malleja saatavilla</translation>
+    </message>
+    <message>
+        <source>Add a provider in the settings first.</source>
+        <translation>Lisää ensin palveluntarjoaja asetuksista.</translation>
+    </message>
+    <message>
+        <source>Try a different search term.</source>
+        <translation>Kokeile toista hakusanaa.</translation>
+    </message>
+    <message>
+        <source>Pull down to refresh the model list.</source>
+        <translation>Vedä alas päivittääksesi malliluettelon.</translation>
+    </message>
+    <message>
+        <source>Loading models</source>
+        <translation>Ladataan malleja</translation>
+    </message>
+    <message>
         <source>Models</source>
         <translation>Mallit</translation>
     </message>
     <message>
-        <source>Close</source>
-        <translation>Sulje</translation>
+        <source>Search results</source>
+        <translation>Hakutulokset</translation>
     </message>
     <message>
         <source>Favorites</source>
         <translation>Suosikit</translation>
     </message>
     <message>
-        <source>All Models</source>
-        <translation>Kaikki mallit</translation>
+        <source>All providers</source>
+        <translation>Kaikki palveluntarjoajat</translation>
     </message>
     <message>
-        <source>No models loaded</source>
-        <translation>Malleja ei ladattu</translation>
+        <source>Loading models…</source>
+        <translation>Ladataan malleja…</translation>
     </message>
     <message>
-        <source>Tap &apos;Refresh Models&apos; to fetch from provider</source>
-        <translation>Napauta &apos;Päivitä mallit&apos; hakeaksesi palveluntarjoajalta</translation>
-    </message>
-    <message>
-        <source>Refresh Models</source>
-        <translation>Päivitä mallit</translation>
-    </message>
-    <message>
-        <source>Fetching models…</source>
-        <translation>Haetaan malleja…</translation>
-    </message>
-</context>
-<context>
-    <name>ProviderAliasDialog</name>
-    <message>
-        <source>Select Provider &amp; Model</source>
-        <translation>Valitse palveluntarjoaja &amp; malli</translation>
-    </message>
-    <message>
-        <source>Select</source>
-        <translation>Valitse</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation>Peruuta</translation>
-    </message>
-    <message>
-        <source>Provider</source>
-        <translation>Palveluntarjoaja</translation>
-    </message>
-    <message>
-        <source>Model</source>
-        <translation>Malli</translation>
-    </message>
-    <message>
-        <source>Manage favorites</source>
-        <translation>Hallitse suosikkeja</translation>
+        <source>No models. Pull down to refresh.</source>
+        <translation>Ei malleja. Vedä alas päivittääksesi.</translation>
     </message>
 </context>
 <context>
@@ -1258,6 +1244,18 @@ Esikatselu</translation>
     <message>
         <source>Import key from %1</source>
         <translation>Tuo avain kohteesta %1</translation>
+    </message>
+    <message>
+        <source>Favorite models</source>
+        <translation>Suosikkimallit</translation>
+    </message>
+    <message>
+        <source>Model for photo actions</source>
+        <translation>Kuvatoimintojen malli</translation>
+    </message>
+    <message>
+        <source>Ollama models may need the vision tag — long-press a model.</source>
+        <translation>Ollama-mallit voivat tarvita näkökyky-merkinnän — paina mallia pitkään.</translation>
     </message>
 </context>
 <context>

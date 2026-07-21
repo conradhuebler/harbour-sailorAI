@@ -16,6 +16,18 @@ Page {
     property var availableAliases: []
     property var currentAlias: null
 
+    // The provider rows render their favorites/type summary from plain JS expressions,
+    // which do not re-evaluate on their own. The model picker now persists favorites
+    // itself instead of handing back an accepted signal, so refresh whenever this page
+    // comes back to the front - this also covers returning from Edit and Delete.
+    // Claude Generated
+    onStatusChanged: {
+        if (status === PageStatus.Active) {
+            loadAvailableAliases();
+            loadCurrentAlias();
+        }
+    }
+
     // Configuration for debug level
     ConfigurationValue {
         id: debugLevelConfig
@@ -256,21 +268,20 @@ Page {
         }
     }
 
-    function showProviderModels(aliasId) {
+    // Favorites are curated in the model picker's "curate" mode: the row tap toggles the
+    // star instead of selecting. The picker persists each change itself, so there is no
+    // accepted-handler to save here - the refresh happens in onStatusChanged when this
+    // page becomes active again. Claude Generated
+    function manageFavorites(aliasId) {
         var alias = LLMApi.getProviderAlias(aliasId);
+        if (!alias) return;
 
-        if (alias) {
-            // Open the favorite management dialog
-            var favDialog = pageStack.push(Qt.resolvedUrl("../dialogs/FavoriteModelsDialog.qml"), {
-                "selectedAliasId": aliasId
-            });
-            favDialog.accepted.connect(function() {
-                providerAliasesConfig.value = LLMApi.saveProviderAliases();
-                loadAvailableAliases();
-                loadCurrentAlias();
-                DebugLogger.logInfo("SettingsPage", "Favorites updated for provider: " + aliasId);
-            });
-        }
+        pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
+            "headerTitle": qsTr("Favorite models"),
+            "headerDescription": alias.name,
+            "mode": "curate",
+            "aliasFilter": aliasId
+        });
     }
 
     function createNewAlias() {
@@ -384,10 +395,12 @@ Page {
                     width: parent.width
                     contentHeight: Theme.itemSizeMedium
 
+                    // The row shows plumbing (type, API key, availability), so it opens
+                    // plumbing. Favorites moved to the model picker. Claude Generated
                     onClicked: {
                         currentAliasId = modelData;
                         loadCurrentAlias();
-                        showProviderModels(modelData);
+                        editAlias(modelData);
                     }
 
                     Row {
@@ -472,7 +485,7 @@ Page {
                     menu: ContextMenu {
                         MenuItem {
                             text: qsTr("Manage favorites")
-                            onClicked: showProviderModels(modelData)
+                            onClicked: manageFavorites(modelData)
                         }
                         MenuItem {
                             text: qsTr("Edit")
@@ -515,14 +528,15 @@ Page {
                     return qsTr("Not set");
                 }
                 onClicked: {
-                    var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/ProviderAliasDialog.qml"), {
+                    var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
+                        "headerTitle": qsTr("Model for new chats"),
                         "selectedAliasId": defaultProviderAliasConfig.value,
                         "selectedModel": defaultModelConfig.value
                     });
-                    dialog.accepted.connect(function() {
-                        defaultProviderAliasConfig.value = dialog.selectedAliasId;
-                        defaultModelConfig.value = dialog.selectedModel;
-                        DebugLogger.logInfo("SettingsPage", "Default model set: " + dialog.selectedAliasId + " / " + dialog.selectedModel);
+                    picker.modelSelected.connect(function(aliasId, model) {
+                        defaultProviderAliasConfig.value = aliasId;
+                        defaultModelConfig.value = model;
+                        DebugLogger.logInfo("SettingsPage", "Default model set: " + aliasId + " / " + model);
                     });
                 }
             }
@@ -565,14 +579,16 @@ Page {
                     return qsTr("Not set");
                 }
                 onClicked: {
-                    var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/ProviderAliasDialog.qml"), {
+                    var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
+                        "headerTitle": qsTr("Model for photo actions"),
+                        "headerDescription": qsTr("Ollama models may need the vision tag — long-press a model."),
                         "selectedAliasId": visionProviderAliasConfig.value,
                         "selectedModel": visionModelConfig.value
                     });
-                    dialog.accepted.connect(function() {
-                        visionProviderAliasConfig.value = dialog.selectedAliasId;
-                        visionModelConfig.value = dialog.selectedModel;
-                        DebugLogger.logInfo("SettingsPage", "Vision default set: " + dialog.selectedAliasId + " / " + dialog.selectedModel);
+                    picker.modelSelected.connect(function(aliasId, model) {
+                        visionProviderAliasConfig.value = aliasId;
+                        visionModelConfig.value = model;
+                        DebugLogger.logInfo("SettingsPage", "Vision default set: " + aliasId + " / " + model);
                     });
                 }
             }

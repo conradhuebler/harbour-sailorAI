@@ -336,45 +336,10 @@ Dialog {
         }
     }
 
-    function sortModelsByFavorites(models, aliasId) {
-        var favorites = LLMApi.getAliasFavoriteModels(aliasId) || [];
-        var list = (models || []).slice();
-
-        // When nothing is fetched/cached yet, surface favorites so they stay
-        // selectable. A non-empty list is authoritative - a favorite missing from
-        // it was removed on the server and is not re-injected. - Claude Generated
-        if (list.length === 0) {
-            list = favorites.slice();
-        }
-
-        var favoriteModels = [];
-        var otherModels = [];
-
-        // Separate favorites from non-favorites
-        for (var i = 0; i < list.length; i++) {
-            if (favorites.indexOf(list[i]) !== -1) {
-                favoriteModels.push(list[i]);
-            } else {
-                otherModels.push(list[i]);
-            }
-        }
-
-        // Sort favorites by their order in the favorites list
-        favoriteModels.sort(function(a, b) {
-            return favorites.indexOf(a) - favorites.indexOf(b);
-        });
-
-        // Sort non-favorites alphabetically
-        otherModels.sort();
-
-        // Return favorites first, then other models
-        return favoriteModels.concat(otherModels);
-    }
-
     function loadModelsForType(type) {
         // Nothing fetched yet for this type: surface the alias favorites so they stay
         // selectable until a real model list is fetched. Claude Generated
-        availableModels = sortModelsByFavorites([], aliasId);
+        availableModels = LLMApi.sortModelsByFavorites([], aliasId);
         if (availableModels.length > 0) {
             favoriteModel = availableModels[0];
         }
@@ -393,7 +358,7 @@ Dialog {
         LLMApi.fetchModelsForType(providerType, apiUrl, apiKey.trim(), function(models) {
             fetchingModels = false;
             if (models.length > 0) {
-                availableModels = sortModelsByFavorites(models, aliasId);
+                availableModels = LLMApi.sortModelsByFavorites(models, aliasId);
                 if (favoriteModel === "" && availableModels.length > 0) {
                     favoriteModel = availableModels[0];
                 }
@@ -436,7 +401,7 @@ Dialog {
         var realModels = LLMApi.getAliasModels(aliasId);
         if (realModels && realModels.length > 0) {
             // Sort models with favorites first
-            availableModels = sortModelsByFavorites(realModels, aliasId);
+            availableModels = LLMApi.sortModelsByFavorites(realModels, aliasId);
             DebugLogger.logInfo("EditProviderAliasDialog", "Loaded " + realModels.length + " real models from LLMApi");
         } else {
             // Fallback to default models

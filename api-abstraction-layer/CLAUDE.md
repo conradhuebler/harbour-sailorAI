@@ -10,9 +10,18 @@ A flexible, provider-agnostic REST API abstraction layer that enables seamless s
 
 - **config/api_endpoints.json**: Central configuration defining all supported providers
 - **src/js/ApiAbstraction.js**: JavaScript implementation with QML compatibility
+- **src/js/AliasManager.js**: Provider alias management (CRUD, resolve, availability, models, favorites, vision tags). Also owns `sortModelsByFavorites(models, aliasId)` — the single source of truth for favorites-first ordering, reachable from QML as `LLMApi.sortModelsByFavorites()` via the `Qt.include` merge (no wrapper — a same-name wrapper in LLMApi.js would recurse)
 - **src/js/ConfigLoader.js**: Configuration loading and validation utilities
 - **src/js/EndpointBuilder.js**: Dynamic endpoint construction with variable substitution
 - **src/js/AuthenticationHandler.js**: Provider-agnostic authentication management
+
+### ⚠️ src/js is the master copy
+
+`harbour-sailorAI.pro` (`QMAKE_POST_LINK`) copies `ApiAbstraction.js`, `AliasManager.js`, `EndpointBuilder.js` and `ConfigLoader.js` from `api-abstraction-layer/src/js/` into `qml/js/` **on every build**. Edit the `src/js/` copy first and mirror it to `qml/js/`; editing only `qml/js/` means the next build silently reverts the change. Verify with `diff qml/js/AliasManager.js api-abstraction-layer/src/js/AliasManager.js` after building. (`DebugLogger.js` is *not* in that list — it is hand-maintained in both places.)
+
+### Callback contract
+
+`fetchModels(aliasId, config, callback, errorCallback)` routes `xhr.ontimeout` **only** to `errorCallback`. A caller that tracks in-flight fetches must pass one, or a timing-out host will call nothing at all and leave the counter stuck.
 
 ### Configuration Structure
 

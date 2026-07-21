@@ -443,6 +443,45 @@ function isFavoriteModel(aliasId, model) {
     return favorites.indexOf(model) !== -1;
 }
 
+/**
+ * Order a model list favorites-first, then the rest alphabetically.
+ * Single source of truth for the whole app - callers reach it as
+ * LLMApi.sortModelsByFavorites() via the Qt.include merge in LLMApi.js.
+ * - Claude Generated
+ */
+function sortModelsByFavorites(models, aliasId) {
+    var favorites = getFavoriteModels(aliasId) || [];
+    var list = (models || []).slice();
+
+    // When nothing has been fetched/cached yet, surface the favorites so they
+    // stay selectable. Once a real (non-empty) list exists it is authoritative:
+    // a favorite missing from it was removed on the server and must NOT be
+    // re-injected here. Note there is no pruning pass anywhere - such a stale
+    // favorite is hidden, never deleted from the alias. - Claude Generated
+    if (list.length === 0) {
+        list = favorites.slice();
+    }
+
+    var favoriteModels = [];
+    var otherModels = [];
+
+    for (var i = 0; i < list.length; i++) {
+        if (favorites.indexOf(list[i]) !== -1) {
+            favoriteModels.push(list[i]);
+        } else {
+            otherModels.push(list[i]);
+        }
+    }
+
+    // Favorites keep the user's preference order; the rest is alphabetical.
+    favoriteModels.sort(function(a, b) {
+        return favorites.indexOf(a) - favorites.indexOf(b);
+    });
+    otherModels.sort();
+
+    return favoriteModels.concat(otherModels);
+}
+
 // --- Vision capability detection (Ollama /api/show, with per-alias cache) ---
 
 function isModelVisionKnown(aliasId, modelName) {
