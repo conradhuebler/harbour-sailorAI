@@ -30,8 +30,12 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 
 ### Frontend (QML)
 - **harbour-sailorAI.qml**: Main application window
-- **pages/ChatPage.qml**: Core chat interface with real-time streaming, conversation management, SQLite persistence, provider/model selection
-- **pages/ConversationListPage.qml**: Conversation management with create/rename/delete/export functionality
+- **pages/ChatPage.qml**: Core chat interface with real-time streaming, conversation management, SQLite persistence, provider/model selection. Also the task-run target (see Tasks below): `taskId`/`autoSendText`/`taskWebSearch`/`taskAutoWebFetch` properties
+- **pages/ConversationListPage.qml**: The tab **host** (initialPage). Holds the shared plumbing — cover stats, photo/share actions, timers, `newConversation()`, `displayConversationName()`/`sectionLabel()`/`formatConversationTimespan()` — and hosts a `TabHeader` + `SlideshowView` with two tabs (Chats, Tasks). Keeps a `loadConversations()` shim forwarding to `chatsTab`, so ChatPage's duck-typed `previousPage.loadConversations()` still works. `chatsTab`/`tasksTab` are set by the Loaders' `onLoaded`
+- **pages/ChatsTab.qml**: Chats tab content (root `Item`, not a Page). The conversation list + New Chat/Describe/Translate actions + its own pulley (Settings/About/Show-hide task runs). Reaches host helpers via `hostPage`; exposes `count` for the cover
+- **pages/TasksTab.qml**: Tasks tab content (root `Item`). Lists task templates; one-tap Run `IconButton` per row; tap opens `TaskRunsPage`
+- **pages/TaskEditPage.qml**: Create/edit a task (`Dialog`) — name, prompt `TextArea`, model via `ModelPickerPage`, tri-state web-search/auto-fetch ComboBoxes
+- **pages/TaskRunsPage.qml**: One task's run history; pulley Run now / Edit task
 - **pages/SettingsPage.qml**: Provider configuration UI with dynamic alias management and debug controls
 - **pages/ModelPickerPage.qml**: The single model/provider selector (model-first, cross-provider). Cross-provider favorites sit flat at the top; below, one Silica `ExpandingSection` per provider holds its full model list, loaded lazily on expand (`ExpandingSectionGroup` = one open at a time). Searching hides the accordion and lists all hits flat. Per-row favorite star and Ollama vision tagging. `mode: "pick"` emits `modelSelected(aliasId, model)` then pops; `mode: "curate"` (+ `aliasFilter`) shows one provider flat and toggles favorites in place. Callers set `headerTitle` so the purpose is visible (chat / new-chat default / photo default / favorites).
   - The `SearchField` must stay a **static child of the page Column**, never inside a view's `header:` — a model rebuild recreates the header item, which drops focus and closes the keyboard mid-word. Typing is debounced (250 ms) into `activeQuery`.
@@ -43,7 +47,8 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 ### Backend (JavaScript)
 - **js/LLMApi.js**: QML facade over the API abstraction layer — the only LLM entry point for QML. Holds the ApiAbstraction singleton + embedded provider config (`_apiConfig`), plus QML-specific helpers (image base64 encoding, per-session web-tool override, Ollama account check). Pulls DebugLogger/ConfigLoader/EndpointBuilder/AliasManager/ApiAbstraction into one scope via `Qt.include` (so some AliasManager functions like `isModelVisionCapable` are callable as `LLMApi.*` without a wrapper — never add a same-name wrapper, it would recurse)
 - **js/DebugLogger.js**: Comprehensive logging system with configurable levels (None, Normal, Info, Verbose)
-- **js/DatabaseQueries.js**: SQLite database operations via QtQuick.LocalStorage
+- **components/SimpleDatabase.qml**: The real SQLite backend (`app.database`) via QtQuick.LocalStorage — conversations, messages, tasks. Schema bootstraps idempotently on every start (`CREATE TABLE IF NOT EXISTS` + try/catch `ALTER TABLE ADD COLUMN`); there is no version bump
+- **js/TaskRunner.js**: Single home for the task-run push contract (`conversationId: 0` + provider in the push object + `autoSendText`), shared by TasksTab and TaskRunsPage
 - **js/ExportFunctions.js**: Conversation formatting for Markdown / plain text export
 
 ### Key Components
@@ -77,8 +82,9 @@ The application uses Nemo.Configuration for persistent settings:
 - **Provider Aliases**: `/SailorAI/provider_aliases` - JSON of all configured provider aliases
 - **Debug Level**: `/SailorAI/debug_level` - Current debug logging level (0-3)
 - **Last Selection**: `/SailorAI/last_selected_alias` and `/SailorAI/last_selected_model` - User's last choice
+- **Show Task Runs**: `/SailorAI/show_task_runs` - view filter (default false). When false, task-run conversations are hidden from the Chats list; toggled from the Chats-tab pulley. Read by `ChatsTab` and passed to `loadConversations(includeTasks)`
 - **Date/Time in System Prompt**: `/SailorAI/include_date_time_in_system_prompt` - Opt-in to prepend the current date/time to the system prompt
-- **Web Tools (global, decoupled from chat provider)**: `/SailorAI/web_tool_order` — JSON priority/fallback list of backends with **independent per-capability flags**, e.g. `[{"provider":"ollama","search":true,"fetch":true},{"provider":"jina","search":true,"fetch":true}]`. Both Ollama Cloud and Jina AI support both capabilities (Jina: `s.jina.ai` search, `r.jina.ai` fetch). `executeToolCall`/`_resolveWebToolBackends(resolved, name)` build the list of backends enabled for that capability and fall back to the next on error; `_buildOllamaTools` only offers a tool when a capable backend exists. Reorder UX in Settings uses the vendored **Opal.DragDrop** module (`qml/modules/Opal/DragDrop`, GPL-3.0, relative-imported); tapping a row opens `dialogs/WebToolBackendDialog.qml` (search/fetch switches + API key). Keys/cap: `/SailorAI/ollama_web_api_key`, `/SailorAI/jina_api_key`, `/SailorAI/max_tool_iter`. Per-session chat toggles: `/SailorAI/web_search_enabled`, `/SailorAI/auto_web_fetch`. **No implicit backend**: a capability flag counts only when explicitly `true`, and an unset/invalid `web_tool_order` means no backends (legacy `/SailorAI/web_tool_provider` and the `{enabled}` entry shape were removed — a disabled backend is never used as fallback). Opening Settings → Web tools once materializes the default order. The Ollama backend calls `https://ollama.com/api/web_search` directly with the global bearer token; no Ollama provider alias is needed. The **agent loop is provider-agnostic** (`_generateWithTools` + `_buildToolLoopRequest`/`_parseToolLoopResponse` keyed by `_toolDialect`): web tools work with OpenAI-compatible, Anthropic, Gemini and Ollama chat models (any model that supports function calling), not just Ollama.
+- **Web Tools (global, decoupled from chat provider)**: `/SailorAI/web_tool_order` — JSON priority/fallback list of backends with **independent per-capability flags**, e.g. `[{"provider":"ollama","search":true,"fetch":true},{"provider":"jina","search":true,"fetch":true}]`. Both Ollama Cloud and Jina AI support both capabilities (Jina: `s.jina.ai` search, `r.jina.ai` fetch). `executeToolCall`/`_resolveWebToolBackends(resolved, name)` build the list of backends enabled for that capability and fall back to the next on error; `_buildOllamaTools` only offers a tool when a capable backend exists. Reorder UX in Settings uses the vendored **Opal.DragDrop** module (`qml/modules/Opal/DragDrop`, GPL-3.0, relative-imported); tapping a row opens `dialogs/WebToolBackendDialog.qml` (search/fetch switches + API key). Keys/cap: `/SailorAI/ollama_web_api_key`, `/SailorAI/jina_api_key`, `/SailorAI/max_tool_iter`. Global chat toggles: `/SailorAI/web_search_enabled`, `/SailorAI/auto_web_fetch` — the 🔍/🔗 buttons in a chat write these **global** keys directly (there is no per-session override; only Markdown has one). A **task run** overrides them locally via ChatPage's `taskWebSearch`/`taskAutoWebFetch` so it never rewrites the user's global defaults. **No implicit backend**: a capability flag counts only when explicitly `true`, and an unset/invalid `web_tool_order` means no backends (legacy `/SailorAI/web_tool_provider` and the `{enabled}` entry shape were removed — a disabled backend is never used as fallback). Opening Settings → Web tools once materializes the default order. The Ollama backend calls `https://ollama.com/api/web_search` directly with the global bearer token; no Ollama provider alias is needed. The **agent loop is provider-agnostic** (`_generateWithTools` + `_buildToolLoopRequest`/`_parseToolLoopResponse` keyed by `_toolDialect`): web tools work with OpenAI-compatible, Anthropic, Gemini and Ollama chat models (any model that supports function calling), not just Ollama.
 
 ## Key Files for Modifications
 
@@ -179,18 +185,28 @@ The web-tool loop emits a **Sources** block so that `MarkdownRenderer.js` can de
 
 ## Database Schema
 
-### Conversations Table
-- `id`: INTEGER PRIMARY KEY
-- `name`: TEXT (conversation title)
-- `created_at`: DATETIME
-- `updated_at`: DATETIME
+Bootstrapped in one transaction in `components/SimpleDatabase.qml` on every start: `CREATE TABLE IF NOT EXISTS` for tables, and **individually try/catch-wrapped** `ALTER TABLE ADD COLUMN` for new columns (one shared catch would roll the whole bootstrap back). No version bump, no foreign keys. Two indices: `idx_messages_conversation`, `idx_conversations_task`.
 
-### Messages Table
-- `id`: INTEGER PRIMARY KEY
-- `conversation_id`: INTEGER (foreign key)
-- `role`: TEXT ('user', 'bot', 'error')
-- `message`: TEXT (content)
-- `timestamp`: INTEGER (Unix timestamp)
+### conversations
+- `id` INTEGER PK AUTOINCREMENT, `name` TEXT
+- `kind` TEXT — `NULL`/absent = normal chat, `'task'` = a task run (added via ALTER)
+- `task_id` INTEGER — the owning task for a run (added via ALTER)
+
+### messages
+- `id` INTEGER PK, `conversation_id` INTEGER, `role` TEXT (`'user'`/`'bot'`/`'error'`), `message` TEXT, `timestamp` INTEGER (JS `Date.now()` millis), `provider_alias` TEXT, `model_name` TEXT, `image_paths` TEXT (JSON array or NULL)
+
+### tasks
+- `id` INTEGER PK, `name` TEXT, `prompt` TEXT, `provider_alias` TEXT, `model_name` TEXT
+- `web_search` / `auto_web_fetch` INTEGER — tri-state: `-1` inherit global, `0` off, `1` on
+- `created_at`, `last_run_at`, `run_count` INTEGER (denormalised)
+
+## Tasks (reusable, manually-run prompt templates)
+
+Not a scheduler — a task is run when the user taps Run (Harbour cannot wake a closed app; `Nemo.KeepAlive` only holds a live process). Each run is an ordinary conversation stamped `kind='task'`+`task_id`, so streaming/markdown/web-tools/export are reused and follow-up questions work. The run contract lives in `js/TaskRunner.js`:
+- **Push everything in the `push(url, {...})` object**, never assign after — object properties apply before `Component.onCompleted`, so `loadAliases()` keeps the task's model. Assigning after (as `newConversationWithProvider` does for a chat) would send on the wrong model.
+- **`conversationId: 0`** (lazy create): all prefill/auto-send gates require `<= 0`; `saveMessage()` stamps `kind`/`task_id` at first send via `createTaskConversation()`.
+- **`autoSendText: true`** fires the prompt with no keystroke (the `initialImages.length > 0` gate at ChatPage was widened to also accept text-only).
+- Deleting a task **orphans** its runs (`kind`/`task_id` set NULL) — they reappear as normal chats; nothing is destroyed.
 
 ## Adding New Providers
 
@@ -219,6 +235,13 @@ If provider supports streaming, add response parsing logic in `processStreamChun
 Add provider to the available types in the provider creation dialog.
 
 ## Common Issues and Solutions
+
+### Task Runs Leaking into / Hiding the Chat List
+- Filtering conversations by kind **must** use `COALESCE(c.kind,'chat') <> 'task'`, never a bare `c.kind <> 'task'` — `kind` is `NULL` for every conversation created before the column existed, and `NULL <> 'task'` is `NULL` (not true), which would hide the entire pre-existing chat history.
+- `loadConversations()` falls back to `loadConversationsSimple()` in its catch. **Both** take `includeTasks` and the flag **must** be forwarded into the fallback call, or a transient error leaks task runs into the chat list. `includeTasks` has no default on purpose — every caller passes it explicitly.
+
+### A Task Run Uses the Wrong Model on First Run After a Fresh Install
+- If the model cache is cold, `loadModels()` may fire an async `fetchModelsForAlias()` whose callback changes `selectedModel` **after** the run already auto-sent. `autoFetchModelsForAllProviders()` warms the cache at startup, so this only bites the very first run on a fresh install with a slow provider. A Timer does not help (it does not wait for the network); accepted as-is.
 
 ### App Not Launching from Homescreen (D-Bus Activation)
 - With `X-Maemo-Service` set, lipstick launches the app via D-Bus method call — D-Bus **object paths and interface names must not contain hyphens** (only `[A-Za-z0-9_]`), so use `/harbour/harbour_sailorAI` and `harbour.harbour_sailorAI`.

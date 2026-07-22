@@ -75,6 +75,10 @@
         <source>Opal.DragDrop by Mirian Margiani (GPL-3.0)</source>
         <translation>Opal.DragDrop, tekijä Mirian Margiani (GPL-3.0)</translation>
     </message>
+    <message>
+        <source>Tab header by Michał Szczepaniak, from Musikilo (GPL-3.0)</source>
+        <translation>Välilehtien otsikko: Michał Szczepaniak, Musikilo (GPL-3.0)</translation>
+    </message>
 </context>
 <context>
     <name>AddProviderAliasDialog</name>
@@ -455,6 +459,77 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>ChatsTab</name>
+    <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <source>Hide task runs</source>
+        <translation>Piilota tehtäväajot</translation>
+    </message>
+    <message>
+        <source>Show task runs</source>
+        <translation>Näytä tehtäväajot</translation>
+    </message>
+    <message>
+        <source>Conversations</source>
+        <translation>Keskustelut</translation>
+    </message>
+    <message>
+        <source>New Chat</source>
+        <translation>Uusi keskustelu</translation>
+    </message>
+    <message>
+        <source>Please describe this photo in %1.</source>
+        <translation>Kuvaile tämä valokuva kielellä %1.</translation>
+    </message>
+    <message>
+        <source>Describe</source>
+        <translation>Kuvaile</translation>
+    </message>
+    <message>
+        <source>Please translate all text visible in this photo to %1.</source>
+        <translation>Käännä kaikki tässä valokuvassa näkyvä teksti kielelle %1.</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <translation>Käännä</translation>
+    </message>
+    <message>
+        <source>Conversation %1</source>
+        <translation>Keskustelu %1</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Nimeä uudelleen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Deleting conversation</source>
+        <translation>Poistetaan keskustelua</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Vie</translation>
+    </message>
+    <message>
+        <source>No conversations yet</source>
+        <translation>Ei keskusteluja vielä</translation>
+    </message>
+    <message>
+        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
+        <translation>Avaa asetukset vetämällä alas tai aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
+    </message>
+</context>
+<context>
     <name>ConversationDialog</name>
     <message>
         <source>Conversations</source>
@@ -479,10 +554,6 @@ Esikatselu</translation>
 </context>
 <context>
     <name>ConversationListPage</name>
-    <message>
-        <source>Export</source>
-        <translation>Vie</translation>
-    </message>
     <message>
         <source>Today</source>
         <translation>Tänään</translation>
@@ -556,40 +627,12 @@ Esikatselu</translation>
         <translation>Uusi keskustelu</translation>
     </message>
     <message>
-        <source>New Chat</source>
-        <translation>Uusi keskustelu</translation>
-    </message>
-    <message>
-        <source>Please describe this photo in %1.</source>
-        <translation>Kuvaile tämä valokuva kielellä %1.</translation>
-    </message>
-    <message>
-        <source>Please translate all text visible in this photo to %1.</source>
-        <translation>Käännä kaikki tässä valokuvassa näkyvä teksti kielelle %1.</translation>
-    </message>
-    <message>
-        <source>Describe</source>
-        <translation>Kuvaile</translation>
-    </message>
-    <message>
-        <source>Translate</source>
-        <translation>Käännä</translation>
-    </message>
-    <message>
         <source>Describe photo</source>
         <translation>Kuvaile valokuva</translation>
     </message>
     <message>
         <source>Translate photo</source>
         <translation>Käännä valokuva</translation>
-    </message>
-    <message>
-        <source>Settings</source>
-        <translation>Asetukset</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>Tietoja</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -600,32 +643,16 @@ Esikatselu</translation>
         <translation>Keskustelu %1</translation>
     </message>
     <message>
-        <source>Conversations</source>
+        <source>Model for this chat</source>
+        <translation>Tämän keskustelun malli</translation>
+    </message>
+    <message>
+        <source>Chats</source>
         <translation>Keskustelut</translation>
     </message>
     <message>
-        <source>Rename</source>
-        <translation>Nimeä uudelleen</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Poista</translation>
-    </message>
-    <message>
-        <source>Deleting conversation</source>
-        <translation>Poistetaan keskustelua</translation>
-    </message>
-    <message>
-        <source>No conversations yet</source>
-        <translation>Ei keskusteluja vielä</translation>
-    </message>
-    <message>
-        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
-        <translation>Avaa asetukset vetämällä alas tai aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
-    </message>
-    <message>
-        <source>Model for this chat</source>
-        <translation>Tämän keskustelun malli</translation>
+        <source>Tasks</source>
+        <translation>Tehtävät</translation>
     </message>
 </context>
 <context>
@@ -1317,6 +1344,167 @@ Esikatselu</translation>
     <message>
         <source>Table width</source>
         <translation>Taulukon leveys</translation>
+    </message>
+</context>
+<context>
+    <name>TaskEditPage</name>
+    <message>
+        <source>Not set</source>
+        <translation>Ei asetettu</translation>
+    </message>
+    <message>
+        <source>Edit task</source>
+        <translation>Muokkaa tehtävää</translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation>Uusi tehtävä</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Task name</source>
+        <translation>Tehtävän nimi</translation>
+    </message>
+    <message>
+        <source>e.g. Weekly news digest</source>
+        <translation>esim. Viikon uutiskooste</translation>
+    </message>
+    <message>
+        <source>Prompt</source>
+        <translation>Kehote</translation>
+    </message>
+    <message>
+        <source>The instruction sent every time this task runs</source>
+        <translation>Ohje, joka lähetetään aina tämän tehtävän suorituksessa</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Malli</translation>
+    </message>
+    <message>
+        <source>Model for this task</source>
+        <translation>Tämän tehtävän malli</translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation>Verkkohaku</translation>
+    </message>
+    <message>
+        <source>Inherit global</source>
+        <translation>Peri yleinen</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Päällä</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Auto-fetch URLs</source>
+        <translation>Nouda URL:t automaattisesti</translation>
+    </message>
+</context>
+<context>
+    <name>TaskRunsPage</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Palveluntarjoaja ei käytettävissä</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>Edit task</source>
+        <translation>Muokkaa tehtävää</translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation>Suorita nyt</translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation>Tehtävä</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Deleting run</source>
+        <translation>Poistetaan ajoa</translation>
+    </message>
+    <message>
+        <source>No runs yet</source>
+        <translation>Ei ajoja vielä</translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;Run now&apos; to start</source>
+        <translation>Vedä alas ja napauta &apos;Suorita nyt&apos;</translation>
+    </message>
+</context>
+<context>
+    <name>TasksTab</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Palveluntarjoaja ei käytettävissä</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation>Uusi tehtävä</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>Tehtävät</translation>
+    </message>
+    <message>
+        <source>No model</source>
+        <translation>Ei mallia</translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation>%1 ajoa</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Suorita</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation>Poistetaan tehtävää</translation>
+    </message>
+    <message>
+        <source>No tasks yet</source>
+        <translation>Ei tehtäviä vielä</translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;New task&apos; to create one</source>
+        <translation>Vedä alas ja napauta &apos;Uusi tehtävä&apos;</translation>
     </message>
 </context>
 <context>

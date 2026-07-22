@@ -75,6 +75,10 @@
         <source>Opal.DragDrop by Mirian Margiani (GPL-3.0)</source>
         <translation>Opal.DragDrop von Mirian Margiani (GPL-3.0)</translation>
     </message>
+    <message>
+        <source>Tab header by Michał Szczepaniak, from Musikilo (GPL-3.0)</source>
+        <translation>Tab-Kopf von Michał Szczepaniak, aus Musikilo (GPL-3.0)</translation>
+    </message>
 </context>
 <context>
     <name>AddProviderAliasDialog</name>
@@ -455,6 +459,77 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>ChatsTab</name>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Über</translation>
+    </message>
+    <message>
+        <source>Hide task runs</source>
+        <translation>Task-Läufe verbergen</translation>
+    </message>
+    <message>
+        <source>Show task runs</source>
+        <translation>Task-Läufe zeigen</translation>
+    </message>
+    <message>
+        <source>Conversations</source>
+        <translation>Gespräche</translation>
+    </message>
+    <message>
+        <source>New Chat</source>
+        <translation>Neuer Chat</translation>
+    </message>
+    <message>
+        <source>Please describe this photo in %1.</source>
+        <translation>Bitte beschreibe dieses Foto auf %1.</translation>
+    </message>
+    <message>
+        <source>Describe</source>
+        <translation>Beschreiben</translation>
+    </message>
+    <message>
+        <source>Please translate all text visible in this photo to %1.</source>
+        <translation>Bitte übersetze den gesamten sichtbaren Text in diesem Foto ins %1.</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <translation>Übersetzen</translation>
+    </message>
+    <message>
+        <source>Conversation %1</source>
+        <translation>Gespräch %1</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Umbenennen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Deleting conversation</source>
+        <translation>Gespräch löschen</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>No conversations yet</source>
+        <translation>Noch keine Gespräche</translation>
+    </message>
+    <message>
+        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
+        <translation>Zum Einstellungen aufrufen nach unten ziehen oder auf &apos;Neuer Chat&apos; tippen</translation>
+    </message>
+</context>
+<context>
     <name>ConversationDialog</name>
     <message>
         <source>Conversations</source>
@@ -479,10 +554,6 @@ Vorschau</translation>
 </context>
 <context>
     <name>ConversationListPage</name>
-    <message>
-        <source>Export</source>
-        <translation>Exportieren</translation>
-    </message>
     <message>
         <source>Today</source>
         <translation>Heute</translation>
@@ -556,40 +627,12 @@ Vorschau</translation>
         <translation>Neue Konversation</translation>
     </message>
     <message>
-        <source>New Chat</source>
-        <translation>Neuer Chat</translation>
-    </message>
-    <message>
-        <source>Please describe this photo in %1.</source>
-        <translation>Bitte beschreibe dieses Foto auf %1.</translation>
-    </message>
-    <message>
-        <source>Please translate all text visible in this photo to %1.</source>
-        <translation>Bitte übersetze den gesamten sichtbaren Text in diesem Foto ins %1.</translation>
-    </message>
-    <message>
-        <source>Describe</source>
-        <translation>Beschreiben</translation>
-    </message>
-    <message>
-        <source>Translate</source>
-        <translation>Übersetzen</translation>
-    </message>
-    <message>
         <source>Describe photo</source>
         <translation>Foto beschreiben</translation>
     </message>
     <message>
         <source>Translate photo</source>
         <translation>Foto übersetzen</translation>
-    </message>
-    <message>
-        <source>Settings</source>
-        <translation>Einstellungen</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>Über</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -600,32 +643,16 @@ Vorschau</translation>
         <translation>Gespräch %1</translation>
     </message>
     <message>
-        <source>Conversations</source>
-        <translation>Gespräche</translation>
-    </message>
-    <message>
-        <source>Rename</source>
-        <translation>Umbenennen</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Löschen</translation>
-    </message>
-    <message>
-        <source>Deleting conversation</source>
-        <translation>Gespräch löschen</translation>
-    </message>
-    <message>
-        <source>No conversations yet</source>
-        <translation>Noch keine Gespräche</translation>
-    </message>
-    <message>
-        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
-        <translation>Zum Einstellungen aufrufen nach unten ziehen oder auf &apos;Neuer Chat&apos; tippen</translation>
-    </message>
-    <message>
         <source>Model for this chat</source>
         <translation>Modell für diesen Chat</translation>
+    </message>
+    <message>
+        <source>Chats</source>
+        <translation>Chats</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>Tasks</translation>
     </message>
 </context>
 <context>
@@ -1317,6 +1344,167 @@ Vorschau</translation>
     <message>
         <source>Table width</source>
         <translation>Tabellenbreite</translation>
+    </message>
+</context>
+<context>
+    <name>TaskEditPage</name>
+    <message>
+        <source>Not set</source>
+        <translation>Nicht gesetzt</translation>
+    </message>
+    <message>
+        <source>Edit task</source>
+        <translation>Task bearbeiten</translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation>Neuer Task</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Task name</source>
+        <translation>Task-Name</translation>
+    </message>
+    <message>
+        <source>e.g. Weekly news digest</source>
+        <translation>z. B. Wöchentliche News</translation>
+    </message>
+    <message>
+        <source>Prompt</source>
+        <translation>Prompt</translation>
+    </message>
+    <message>
+        <source>The instruction sent every time this task runs</source>
+        <translation>Die Anweisung, die bei jedem Lauf dieses Tasks gesendet wird</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>Model for this task</source>
+        <translation>Modell für diesen Task</translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation>Websuche</translation>
+    </message>
+    <message>
+        <source>Inherit global</source>
+        <translation>Global übernehmen</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>An</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Auto-fetch URLs</source>
+        <translation>URLs automatisch abrufen</translation>
+    </message>
+</context>
+<context>
+    <name>TaskRunsPage</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Anbieter nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Der Anbieter dieses Tasks ist nicht mehr eingerichtet. Bearbeite den Task und wähle ein Modell.</translation>
+    </message>
+    <message>
+        <source>Edit task</source>
+        <translation>Task bearbeiten</translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation>Jetzt ausführen</translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation>Task</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Deleting run</source>
+        <translation>Lauf löschen</translation>
+    </message>
+    <message>
+        <source>No runs yet</source>
+        <translation>Noch keine Läufe</translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;Run now&apos; to start</source>
+        <translation>Nach unten ziehen und auf &apos;Jetzt ausführen&apos; tippen</translation>
+    </message>
+</context>
+<context>
+    <name>TasksTab</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Anbieter nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Der Anbieter dieses Tasks ist nicht mehr eingerichtet. Bearbeite den Task und wähle ein Modell.</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Über</translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation>Neuer Task</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>Tasks</translation>
+    </message>
+    <message>
+        <source>No model</source>
+        <translation>Kein Modell</translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation>%1 Läufe</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Ausführen</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Bearbeiten</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation>Task löschen</translation>
+    </message>
+    <message>
+        <source>No tasks yet</source>
+        <translation>Noch keine Tasks</translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;New task&apos; to create one</source>
+        <translation>Nach unten ziehen und auf &apos;Neuer Task&apos; tippen</translation>
     </message>
 </context>
 <context>

@@ -150,6 +150,23 @@ Page {
                     wrapMode: Text.WordWrap
                 }
             }
+
+            // Claude Generated: attribution for the vendored tab header (GPL-3.0)
+            BackgroundItem {
+                width: parent.width
+                height: Theme.itemSizeMedium
+                onClicked: Qt.openUrlExternally("https://github.com/nierro92/harbour-tidalplayer")
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("Tab header by Michał Szczepaniak, from Musikilo (GPL-3.0)")
+                    color: Theme.highlightColor
+                    font.pixelSize: Theme.fontSizeSmall
+                    wrapMode: Text.WordWrap
+                }
+            }
         }
     }
 }

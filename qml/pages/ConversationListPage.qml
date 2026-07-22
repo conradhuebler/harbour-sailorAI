@@ -1,18 +1,20 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
+import "../components"
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
-import "../js/DateUtils.js" as DateUtils
-import "../js/DatabaseQueries.js" as DatabaseQueries
 
 Page {
     id: page
     objectName: "conversationListPage"
 
-    ListModel {
-        id: conversationList
-    }
+    // Tab content Items, wired up by the SlideshowView Loaders' onLoaded. The list itself
+    // lives in ChatsTab now; this page is the host that keeps all the shared plumbing
+    // (cover stats, photo actions, timers) and stays the identity that cover actions and
+    // ChatPage's loadConversations() call reach. Claude Generated
+    property Item chatsTab: null
+    property Item tasksTab: null
 
     // Debug level configuration
     ConfigurationValue {
@@ -107,9 +109,11 @@ Page {
     }
 
     function updateCoverStatistics() {
-        // Update app-wide statistics for cover
+        // Update app-wide statistics for cover. The count is the Chats tab's visible rows,
+        // so with task runs hidden the cover shows "visible chats", not every conversation.
+        // Claude Generated
         app.activeProviderCount = getActiveProviderCount();
-        app.conversationCount = conversationList.count;
+        app.conversationCount = chatsTab ? chatsTab.count : 0;
         app.hasActiveProviders = hasActiveProviders();
         
         DebugLogger.logVerbose("ConversationListPage", "Updated cover stats: " + 
@@ -208,18 +212,11 @@ Page {
         }
     }
 
-    // Database operations now handled by DatabaseManager singleton
-
+    // Forwarding shim: the real list lives in ChatsTab. This keeps the duck-typed
+    // pageStack.previousPage.loadConversations() call in ChatPage working after the
+    // restructure - the host Page is still what previousPage resolves to. Claude Generated
     function loadConversations() {
-        conversationList.clear();
-        var conversations = app.database.loadConversations();
-        for (var i = 0; i < conversations.length; i++) {
-            var c = conversations[i];
-            c.section_key = DateUtils.getDateSectionKey(c.last_activity);
-            conversationList.append(c);
-        }
-        DebugLogger.logInfo("ConversationListPage", "Loaded " + conversations.length + " conversations");
-        updateCoverStatistics();
+        if (chatsTab) chatsTab.loadConversations();
     }
 
     // Map DateUtils section key -> localized header text.
@@ -359,15 +356,6 @@ Page {
         })
     }
 
-    function deleteConversation(conversationId) {
-        if (app.database.deleteConversation(conversationId)) {
-            DebugLogger.logInfo("ConversationListPage", "Deleted conversation: " + conversationId);
-            loadConversations();
-        } else {
-            DebugLogger.logError("ConversationListPage", "Failed to delete conversation: " + conversationId);
-        }
-    }
-
     // Claude Generated: Consume the queued photo action exactly once. Deferred via timer so it runs
     // after the app is foregrounded and the page stack has settled (cover/D-Bus activation can fire
     // this while the app is still transitioning). Cleared before dispatch so overlapping triggers
@@ -423,221 +411,40 @@ Page {
         loadConversations();
     }
 
-    SilicaFlickable {
-        anchors.fill: parent
-        contentHeight: column.height
+    // Tab host: TabHeader at the top, SlideshowView filling the rest. No PageHeader here -
+    // each tab carries its own. No outer PullDownMenu either: each tab owns its pulley, so
+    // pull-down works anywhere on a tab's list (an outer menu would only be reachable over
+    // the inert TabHeader). Claude Generated
+    TabHeader {
+        id: tabHeader
+        anchors { top: parent.top; left: parent.left; right: parent.right }
+        listView: swipeView
+        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat"]
+        textArray: [qsTr("Chats"), qsTr("Tasks")]
+    }
 
-        PullDownMenu {
-            MenuItem {
-                text: qsTr("Settings")
-                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
-            }
-            MenuItem {
-                text: qsTr("About")
-                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
-            }
-        }
+    SlideshowView {
+        id: swipeView
+        anchors { top: tabHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+        itemWidth: width
+        itemHeight: height
+        orientation: Qt.Horizontal
+        model: 2
 
-        Column {
-            id: column
-            width: parent.width
-            spacing: Theme.paddingLarge
+        property var tabPages: ["ChatsTab.qml", "TasksTab.qml"]
 
-            PageHeader {
-                title: "SailorAI"
-                description: qsTr("Conversations")
-            }
-
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Theme.itemSizeMedium
-
-                Column {
-                    spacing: Theme.paddingSmall
-                    IconButton {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        icon.source: "image://theme/icon-m-chat"
-                        enabled: app.hasActiveProviders
-                        onClicked: newConversation()
-                        onPressAndHold: openModelPickerForNewChat()
-                    }
-                    Label {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: qsTr("New Chat")
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: app.hasActiveProviders ? Theme.primaryColor : Theme.secondaryColor
-                    }
-                }
-
-                Column {
-                    spacing: Theme.paddingSmall
-                    IconButton {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        icon.source: "image://theme/icon-m-camera"
-                        enabled: app.hasActiveProviders
-                        onClicked: openPhotoAction(
-                            qsTr("Please describe this photo in %1.").arg(Qt.locale().nativeLanguageName),
-                            "Describe photo")
-                    }
-                    Label {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: qsTr("Describe")
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: app.hasActiveProviders ? Theme.primaryColor : Theme.secondaryColor
-                    }
-                }
-
-                Column {
-                    spacing: Theme.paddingSmall
-                    IconButton {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        icon.source: "image://theme/icon-m-region"
-                        enabled: app.hasActiveProviders
-                        onClicked: openPhotoAction(
-                            qsTr("Please translate all text visible in this photo to %1.").arg(Qt.locale().nativeLanguageName),
-                            "Translate photo")
-                    }
-                    Label {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: qsTr("Translate")
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: app.hasActiveProviders ? Theme.primaryColor : Theme.secondaryColor
-                    }
-                }
-            }
-
-            SilicaListView {
-                width: parent.width
-                // Bind to contentHeight so section headers expand the list naturally.
-                height: contentHeight > 0 ? contentHeight : 200
-                interactive: false  // outer SilicaFlickable handles scrolling
-                model: conversationList
-
-                section.property: "section_key"
-                section.delegate: SectionHeader {
-                    text: sectionLabel(section)
-                }
-
-                delegate: ListItem {
-                    contentHeight: Theme.itemSizeLarge
-                    
-                    onClicked: {
-                        pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {
-                            "conversationId": model.id,
-                            "conversationName": model.name
-                        });
-                    }
-
-                    Column {
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.horizontalPageMargin
-                        anchors.right: messageCountBadge.left
-                        anchors.rightMargin: Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.paddingSmall
-                        
-                        Label {
-                            text: model.name ? displayConversationName(model.name) : qsTr("Conversation %1").arg(model.id)
-                            width: parent.width
-                            font.pixelSize: Theme.fontSizeMedium
-                            color: Theme.primaryColor
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            elide: Text.ElideRight
-                        }
-                        
-                        Row {
-                            spacing: Theme.paddingMedium
-                            
-                            Label {
-                                text: formatConversationTimespan(model.first_activity, model.last_activity)
-                                font.pixelSize: Theme.fontSizeExtraSmall
-                                color: Theme.secondaryColor
-                            }
-                            
-                            Label {
-                                visible: !!model.last_provider && !!model.last_model
-                                text: {
-                                    if (model.last_provider && model.last_model) {
-                                        // Get provider display name
-                                        var alias = LLMApi.getProviderAlias(model.last_provider);
-                                        var providerName = alias ? alias.name : model.last_provider;
-                                        return providerName + " (" + model.last_model + ")";
-                                    }
-                                    return "";
-                                }
-                                font.pixelSize: Theme.fontSizeExtraSmall
-                                color: Theme.highlightColor
-                                elide: Text.ElideRight
-                            }
-                        }
-                    }
-                    
-                    Rectangle {
-                        id: messageCountBadge
-                        visible: model.message_count > 0
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(Theme.iconSizeSmall, countLabel.implicitWidth + Theme.paddingSmall * 2)
-                        height: Theme.iconSizeSmall
-                        radius: height / 2
-                        color: Theme.rgba(Theme.highlightBackgroundColor, 0.6)
-                        
-                        Label {
-                            id: countLabel
-                            anchors.centerIn: parent
-                            text: model.message_count
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.highlightColor
-                        }
-                    }
-
-                    menu: ContextMenu {
-                        MenuItem {
-                            text: qsTr("Rename")
-                            onClicked: {
-                                var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/RenameDialog.qml"), {
-                                    "originalName": model.name || qsTr("Conversation %1").arg(model.id)
-                                });
-                                dialog.accepted.connect(function() {
-                                    if (app.database.updateConversationName(model.id, dialog.newName)) {
-                                        DebugLogger.logInfo("ConversationListPage", "Renamed conversation " + model.id + " to: " + dialog.newName);
-                                        loadConversations();
-                                    } else {
-                                        DebugLogger.logError("ConversationListPage", "Failed to rename conversation: " + model.id);
-                                    }
-                                });
-                            }
-                        }
-                        MenuItem {
-                            text: qsTr("Delete")
-                            onClicked: {
-                                // Find the ListItem to apply remorse action
-                                var listItem = parent.parent.parent; // Navigate from MenuItem -> ContextMenu -> ListItem
-                                listItem.remorseAction(qsTr("Deleting conversation"), function() {
-                                    deleteConversation(model.id);
-                                });
-                            }
-                        }
-                        MenuItem {
-                            text: qsTr("Export")
-                            onClicked: {
-                                var displayName = model.name ? displayConversationName(model.name) : qsTr("Conversation %1").arg(model.id)
-                                pageStack.push(Qt.resolvedUrl("../dialogs/ExportDialog.qml"), {
-                                    "conversationId": model.id,
-                                    "conversationName": displayName
-                                })
-                            }
-                        }
-                    }
-                }
-
-                ViewPlaceholder {
-                    enabled: conversationList.count === 0
-                    text: qsTr("No conversations yet")
-                    hintText: qsTr("Pull down to access settings or tap 'New Chat' to start")
-                }
+        delegate: Loader {
+            width: swipeView.itemWidth
+            height: swipeView.height
+            // Synchronous, so chatsTab is guaranteed set before the host's
+            // Component.onCompleted runs its loadConversations() shim. Claude Generated
+            asynchronous: false
+            active: true
+            source: Qt.resolvedUrl(swipeView.tabPages[index])
+            onLoaded: {
+                item.hostPage = page
+                if (index === 0) page.chatsTab = item
+                else page.tasksTab = item
             }
         }
     }

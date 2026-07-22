@@ -75,6 +75,10 @@
         <source>Opal.DragDrop by Mirian Margiani (GPL-3.0)</source>
         <translation>Opal.DragDrop by Mirian Margiani (GPL-3.0)</translation>
     </message>
+    <message>
+        <source>Tab header by Michał Szczepaniak, from Musikilo (GPL-3.0)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AddProviderAliasDialog</name>
@@ -455,6 +459,77 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>ChatsTab</name>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished">Settings</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="unfinished">About</translation>
+    </message>
+    <message>
+        <source>Hide task runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show task runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Conversations</source>
+        <translation type="unfinished">Conversations</translation>
+    </message>
+    <message>
+        <source>New Chat</source>
+        <translation type="unfinished">New Chat</translation>
+    </message>
+    <message>
+        <source>Please describe this photo in %1.</source>
+        <translation type="unfinished">Please describe this photo in %1.</translation>
+    </message>
+    <message>
+        <source>Describe</source>
+        <translation type="unfinished">Describe</translation>
+    </message>
+    <message>
+        <source>Please translate all text visible in this photo to %1.</source>
+        <translation type="unfinished">Please translate all text visible in this photo to %1.</translation>
+    </message>
+    <message>
+        <source>Translate</source>
+        <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Conversation %1</source>
+        <translation type="unfinished">Conversation %1</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished">Rename</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Delete</translation>
+    </message>
+    <message>
+        <source>Deleting conversation</source>
+        <translation type="unfinished">Deleting conversation</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished">Export</translation>
+    </message>
+    <message>
+        <source>No conversations yet</source>
+        <translation type="unfinished">No conversations yet</translation>
+    </message>
+    <message>
+        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
+        <translation type="unfinished">Pull down to access settings or tap &apos;New Chat&apos; to start</translation>
+    </message>
+</context>
+<context>
     <name>ConversationDialog</name>
     <message>
         <source>Conversations</source>
@@ -479,10 +554,6 @@ Preview</translation>
 </context>
 <context>
     <name>ConversationListPage</name>
-    <message>
-        <source>Export</source>
-        <translation>Export</translation>
-    </message>
     <message>
         <source>Today</source>
         <translation>Today</translation>
@@ -556,40 +627,12 @@ Preview</translation>
         <translation>New Conversation</translation>
     </message>
     <message>
-        <source>New Chat</source>
-        <translation>New Chat</translation>
-    </message>
-    <message>
-        <source>Please describe this photo in %1.</source>
-        <translation>Please describe this photo in %1.</translation>
-    </message>
-    <message>
-        <source>Please translate all text visible in this photo to %1.</source>
-        <translation>Please translate all text visible in this photo to %1.</translation>
-    </message>
-    <message>
-        <source>Describe</source>
-        <translation>Describe</translation>
-    </message>
-    <message>
-        <source>Translate</source>
-        <translation>Translate</translation>
-    </message>
-    <message>
         <source>Describe photo</source>
         <translation>Describe photo</translation>
     </message>
     <message>
         <source>Translate photo</source>
         <translation>Translate photo</translation>
-    </message>
-    <message>
-        <source>Settings</source>
-        <translation>Settings</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>About</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -600,31 +643,15 @@ Preview</translation>
         <translation>Conversation %1</translation>
     </message>
     <message>
-        <source>Conversations</source>
-        <translation>Conversations</translation>
-    </message>
-    <message>
-        <source>Rename</source>
-        <translation>Rename</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Delete</translation>
-    </message>
-    <message>
-        <source>Deleting conversation</source>
-        <translation>Deleting conversation</translation>
-    </message>
-    <message>
-        <source>No conversations yet</source>
-        <translation>No conversations yet</translation>
-    </message>
-    <message>
-        <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
-        <translation>Pull down to access settings or tap &apos;New Chat&apos; to start</translation>
-    </message>
-    <message>
         <source>Model for this chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tasks</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1317,6 +1344,167 @@ Preview</translation>
     <message>
         <source>Table width</source>
         <translation>Table width</translation>
+    </message>
+</context>
+<context>
+    <name>TaskEditPage</name>
+    <message>
+        <source>Not set</source>
+        <translation type="unfinished">Not set</translation>
+    </message>
+    <message>
+        <source>Edit task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Task name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Weekly news digest</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prompt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The instruction sent every time this task runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model for this task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation type="unfinished">Web search</translation>
+    </message>
+    <message>
+        <source>Inherit global</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto-fetch URLs</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TaskRunsPage</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Delete</translation>
+    </message>
+    <message>
+        <source>Deleting run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No runs yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;Run now&apos; to start</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TasksTab</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished">Settings</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="unfinished">About</translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished">Edit</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Delete</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No tasks yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;New task&apos; to create one</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

@@ -6,6 +6,9 @@ Dialog {
     
     property string originalName: ""
     property alias newName: textField.text
+    // Overridable so the dialog can be reused (e.g. renaming a task). The existing string
+    // stays the default, so its de/fr/fi translations are untouched. Claude Generated
+    property string headerTitle: qsTr("Rename Conversation")
     
     SilicaFlickable {
         anchors.fill: parent
@@ -17,7 +20,7 @@ Dialog {
             spacing: Theme.paddingLarge
             
             DialogHeader {
-                title: qsTr("Rename Conversation")
+                title: headerTitle
             }
 
             TextField {

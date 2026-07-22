@@ -5,7 +5,6 @@ import Sailfish.Share 1.0
 import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
-import "../js/DatabaseQueries.js" as DatabaseQueries
 import "../js/MarkdownRenderer.js" as Markdown
 
 Page {
@@ -22,6 +21,15 @@ Page {
     // Initial state for photo actions (set by cover or in-app camera actions)
     property string initialPrompt: ""
     property var initialImages: []
+
+    // Task-run support (set by TasksTab when a task is executed). taskId > 0 marks this
+    // conversation as a task run; autoSendText fires the initial prompt without a keystroke;
+    // taskWebSearch/taskAutoWebFetch are tri-state overrides (-1 inherit global, 0 off, 1 on)
+    // so a task run never rewrites the user's global web-tool defaults. - Claude Generated
+    property int taskId: 0
+    property bool autoSendText: false
+    property int taskWebSearch: -1
+    property int taskAutoWebFetch: -1
 
     ListModel {
         id: chatModel
@@ -414,7 +422,11 @@ Page {
         key: "/SailorAI/web_search_enabled"
         defaultValue: true
     }
-    property bool webSearchEnabled: webSearchEnabledConfig.value === true || webSearchEnabledConfig.value === "true"
+    // A task run honours its own tri-state override; a normal chat reads the global default.
+    // Claude Generated
+    property bool webSearchEnabled: taskWebSearch >= 0
+        ? taskWebSearch === 1
+        : (webSearchEnabledConfig.value === true || webSearchEnabledConfig.value === "true")
 
     // Claude Generated: global default for Markdown rendering. A per-session override lets
     // the user switch raw/plain view without changing the default.
@@ -480,7 +492,10 @@ Page {
         key: "/SailorAI/auto_web_fetch"
         defaultValue: false
     }
-    property bool autoWebFetch: autoWebFetchConfig.value === true || autoWebFetchConfig.value === "true"
+    // Task-run override, see webSearchEnabled. Claude Generated
+    property bool autoWebFetch: taskAutoWebFetch >= 0
+        ? taskAutoWebFetch === 1
+        : (autoWebFetchConfig.value === true || autoWebFetchConfig.value === "true")
 
     // Claude Generated: make the model answer in the device language (default on)
     ConfigurationValue {
@@ -780,9 +795,13 @@ Page {
 
     // Claude Generated: save a message to the DB and return the new row id.
     function saveMessage(role, message, providerAlias, modelName, images) {
-        // Lazy conversation creation: new chats start with conversationId=0
+        // Lazy conversation creation: new chats start with conversationId=0. A task run
+        // stamps kind='task'+task_id here so it is filtered out of the normal chat list.
+        // Claude Generated
         if (currentConversationId <= 0) {
-            currentConversationId = app.database.createConversation(conversationName || "New Conversation");
+            currentConversationId = taskId > 0
+                ? app.database.createTaskConversation(conversationName || "New Conversation", taskId)
+                : app.database.createConversation(conversationName || "New Conversation");
             if (currentConversationId <= 0) {
                 DebugLogger.logError("ChatPage", "Cannot create conversation for first message");
                 return -1;
@@ -1691,7 +1710,12 @@ Page {
                     enabled: currentAliasSupportsWebTools
                     icon.source: "image://theme/icon-m-search"
                     opacity: webSearchEnabled ? 1.0 : 0.4
-                    onClicked: webSearchEnabledConfig.value = !webSearchEnabled
+                    // In a task run, flip the run-local override so the global default is
+                    // left untouched; in a normal chat, write the global config. Claude Generated
+                    onClicked: {
+                        if (taskId > 0) taskWebSearch = webSearchEnabled ? 0 : 1
+                        else webSearchEnabledConfig.value = !webSearchEnabled
+                    }
                 }
 
                 // Opt-in auto web_fetch toggle: when on, URLs in the user's message are fetched
@@ -1702,7 +1726,11 @@ Page {
                     enabled: currentAliasSupportsWebFetch
                     icon.source: "image://theme/icon-m-link"
                     opacity: autoWebFetch ? 1.0 : 0.4
-                    onClicked: autoWebFetchConfig.value = !autoWebFetch
+                    // See the web-search toggle above. Claude Generated
+                    onClicked: {
+                        if (taskId > 0) taskAutoWebFetch = autoWebFetch ? 0 : 1
+                        else autoWebFetchConfig.value = !autoWebFetch
+                    }
                 }
 
                 // Claude Generated: per-session Markdown rendering toggle. The session override
@@ -1818,11 +1846,14 @@ Page {
             textField.text = initialPrompt
         }
 
-        // Auto-send photo actions only when enabled and the active model can do vision;
-        // otherwise leave it pre-filled so the user can pick a model and send manually.
-        if (currentConversationId <= 0 && initialPrompt.length > 0 && initialImages.length > 0) {
-            var autoSend = (photoActionAutoSendConfig.value === true || photoActionAutoSendConfig.value === "true")
-            if (autoSend && currentModelSupportsVision) {
+        // Auto-send: a task run fires its text prompt straight away (autoSendText); a photo
+        // action auto-sends only when enabled AND the model can do vision. Vision is
+        // irrelevant to a text-only run, so it is required only when images are present.
+        // Claude Generated
+        if (currentConversationId <= 0 && initialPrompt.length > 0
+                && (initialImages.length > 0 || autoSendText)) {
+            var autoSend = autoSendText || (photoActionAutoSendConfig.value === true || photoActionAutoSendConfig.value === "true")
+            if (autoSend && (currentModelSupportsVision || initialImages.length === 0)) {
                 sendButton.clicked()
             } else if (autoSend && !currentModelSupportsVision) {
                 DebugLogger.logInfo("ChatPage", "Auto-send skipped: selected model is not vision-capable")
