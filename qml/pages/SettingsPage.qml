@@ -84,6 +84,8 @@ Page {
         key: "/SailorAI/jina_api_key"
         defaultValue: ""
     }
+    ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
+    ConfigurationValue { id: assistantCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
     // Claude Generated: ordered web-tool backend priority/fallback list as JSON, e.g.
     // [{"provider":"ollama","search":true,"fetch":true},{"provider":"jina","search":true,"fetch":true}].
     ConfigurationValue {
@@ -815,6 +817,40 @@ Page {
                 description: qsTr("Tell the model the current date and time for each request.")
                 checked: includeDateTimeInSystemPromptConfig.value === true || includeDateTimeInSystemPromptConfig.value === "true"
                 onClicked: includeDateTimeInSystemPromptConfig.value = checked
+            }
+
+            // Claude Generated: folders (device / Nextcloud) the assistant may read
+            SectionHeader {
+                text: qsTr("Assistant")
+            }
+
+            BackgroundItem {
+                width: parent.width
+                onClicked: pageStack.push(Qt.resolvedUrl("AssistantFoldersPage.qml"))
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    truncationMode: TruncationMode.Fade
+                    text: qsTr("Assistant folders")
+                }
+            }
+
+            TextSwitch {
+                id: assistantCalendarSwitch
+                text: qsTr("Calendar access")
+                description: qsTr("The assistant may look up events in your Sailfish calendar, including synced accounts.")
+                checked: assistantCalendarConfig.value === true || assistantCalendarConfig.value === "true"
+                onClicked: assistantCalendarConfig.value = checked
+            }
+
+            TextSwitch {
+                text: qsTr("Allow creating events")
+                description: qsTr("Off by default. When on, the assistant may add new events to your default calendar.")
+                enabled: assistantCalendarSwitch.checked
+                checked: assistantCalendarWriteConfig.value === true || assistantCalendarWriteConfig.value === "true"
+                onClicked: assistantCalendarWriteConfig.value = checked
             }
 
             Item {

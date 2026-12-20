@@ -307,6 +307,45 @@
     </message>
 </context>
 <context>
+    <name>AssistantFoldersPage</name>
+    <message>
+        <source>Add folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders the assistant may read, on this device or in Nextcloud. It sees nothing outside them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No folders yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down to add a folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CameraCapturePage</name>
     <message>
         <source>Camera not available</source>
@@ -406,6 +445,10 @@
     <message>
         <source>Translate photo</source>
         <translation>Translate photo</translation>
+    </message>
+    <message>
+        <source>📁 %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Retry</source>
@@ -890,6 +933,111 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>FolderEditDialog</name>
+    <message>
+        <source>Add folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Name (the assistant uses it)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Available to the assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scan login QR code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Login data received. Choose the folder and test the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder in Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder on this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Access works: %n item(s) in the folder.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Access failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow the assistant to create files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may create new text files in the folder; it replaces an existing file only when it explicitly says so.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FolderTypePage</name>
+    <message>
+        <source>Add folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A folder in Documents, Downloads or on the memory card. Read only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>InfoDialog</name>
     <message>
         <source>Information</source>
@@ -972,6 +1120,48 @@ Preview</translation>
     </message>
     <message>
         <source>No models. Pull down to refresh.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudFolderPage</name>
+    <message>
+        <source>Use this folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parent folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read the folder: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No subfolders. Pull down to use this folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudQrScanPage</name>
+    <message>
+        <source>Scan QR code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hold the camera over the QR code that Nextcloud shows when you create an app password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not a Nextcloud login code.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1103,6 +1293,30 @@ Preview</translation>
     <message>
         <source>Favorites: ★ %1</source>
         <translation>Favorites: ★ %1</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow creating events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>API key set</source>

@@ -759,7 +759,11 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     // a live "search log" is streamed during the loop so the UI is not stuck on an
     // empty bubble. The optional `options` object carries localized tool labels and the
     // configurable iteration cap. Works for Ollama Cloud and Jina AI backends. Claude Generated
-    if (resolved._enableWebSearch || resolved._enableWebFetch) {
+    var assistantCfg = (callerOptions && callerOptions.assistant) ? callerOptions.assistant : null;
+    var assistantOn = (typeof assistantToolDefinitions === 'function') && assistantToolDefinitions(assistantCfg).length > 0;
+    if (resolved._enableWebSearch || resolved._enableWebFetch || assistantOn) {
+        // Assistant tools config (folders, calendar; Settings → Assistant); null when not offered. Claude Generated
+        resolved._assistant = assistantOn ? assistantCfg : null;
         // Overlay the global web-tool backend order/keys supplied by ChatPage via options.
         // _webToolOrder is the ordered priority list [{provider, search, fetch}, ...]. No
         // order supplied means no web tool backends — there is deliberately no implicit
@@ -1144,6 +1148,18 @@ if (typeof module !== 'undefined' && module.exports) {
  *                              array of { title, url } collected from this call (may be []).
  */
 ApiAbstraction.prototype.executeToolCall = function(aliasId, resolved, name, args, callback) {
+    // Assistant tools (folders, calendar) run against the user's own data, not a web backend. Claude Generated
+    if (typeof isAssistantTool === 'function' && isAssistantTool(name)) {
+        if (!resolved._assistant) {
+            callback("Assistant tools are not enabled.", true, []);
+            return;
+        }
+        logInfo("ApiAbstraction", "executeToolCall " + name + " (assistant)");
+        executeAssistantTool(resolved._assistant, name, args, function(text, isError) {
+            callback(text, isError, []);
+        });
+        return;
+    }
     var backends = this._resolveWebToolBackends(resolved, name);
     var self = this;
 
@@ -1555,6 +1571,10 @@ ApiAbstraction.prototype._buildOllamaTools = function(resolved) {
     if (resolved._enableWebFetch && this._resolveWebToolBackends(resolved, 'web_fetch').length) {
         tools.push(OLLAMA_WEB_FETCH_TOOL);
     }
+    // Assistant tools: folder_* (list/read/search, write only when a Nextcloud folder allows it), calendar_*. Claude Generated
+    if (resolved._assistant && typeof assistantToolDefinitions === 'function') {
+        tools = tools.concat(assistantToolDefinitions(resolved._assistant));
+    }
     return tools;
 };
 
@@ -1807,7 +1827,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
     var tools = this._buildOllamaTools(resolved);
     if (!tools.length) {
         // Should not happen - generate() only routes here when tools exist
-        errorCallback && errorCallback("No web tools enabled for alias " + aliasId);
+        errorCallback && errorCallback("No tools enabled for alias " + aliasId);
         return;
     }
 
@@ -1816,6 +1836,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
     var labelSearching = labels.searching || "Searching the web: %1";
     var labelReading = labels.reading || "Reading page: %1";
     var labelSources = labels.sourcesHeader || "Sources";
+    var labelFolder = labels.folder || "Folder: %1";
 
     var apiKey = resolved._apiKey;
     var maxIterations = (typeof options.maxToolIterations === 'number' && options.maxToolIterations > 0)
@@ -1991,6 +2012,11 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         } else if (name === 'web_fetch') {
             var u = (args && args.url) ? String(args.url) : "";
             line = fmt(labelReading, u);
+        } else if (typeof isAssistantTool === 'function' && isAssistantTool(name)) {
+            // Assistant access, e.g. "📁 read Wissen: Notes/idea.md" or "📁 events 2026-12-21" (label from the caller)
+            var target = (args && args.folder ? String(args.folder) + ": " : "")
+                         + ((args && (args.path || args.query || args.from || args.title)) ? String(args.path || args.query || args.from || args.title) : "/");
+            line = fmt(labelFolder, name.substring(6) + " " + target);
         } else {
             return;
         }

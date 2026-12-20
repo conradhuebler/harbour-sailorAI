@@ -6,6 +6,7 @@ import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/MarkdownRenderer.js" as Markdown
+import "../components"
 
 Page {
     id: page
@@ -486,6 +487,44 @@ Page {
         return [];
     }
 
+    // Claude Generated: folder tools (Settings → Assistant folders). The list is stored as JSON
+    // (/SailorAI/assistant_folders); the single-Nextcloud keys of the first version are only
+    // read as a fallback until the list is saved once.
+    ConfigurationValue { id: assistantFoldersConfig; key: "/SailorAI/assistant_folders"; defaultValue: "" }
+    ConfigurationValue { id: nextcloudEnabledConfig; key: "/SailorAI/nextcloud_enabled"; defaultValue: false }
+    ConfigurationValue { id: nextcloudServerConfig; key: "/SailorAI/nextcloud_server"; defaultValue: "" }
+    ConfigurationValue { id: nextcloudUserConfig; key: "/SailorAI/nextcloud_user"; defaultValue: "" }
+    ConfigurationValue { id: nextcloudPasswordConfig; key: "/SailorAI/nextcloud_app_password"; defaultValue: "" }
+    ConfigurationValue { id: nextcloudRootConfig; key: "/SailorAI/nextcloud_root"; defaultValue: "" }
+    ConfigurationValue { id: nextcloudWriteConfig; key: "/SailorAI/nextcloud_write_allowed"; defaultValue: false }
+
+    LocalDirLister { id: localDirLister }
+    CalendarAccess { id: calendarAccess }
+    ConfigurationValue { id: calendarEnabledConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
+    ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+
+    function assistantOptions() {
+        var legacy = {
+            enabled: nextcloudEnabledConfig.value === true || nextcloudEnabledConfig.value === "true",
+            server: nextcloudServerConfig.value,
+            user: nextcloudUserConfig.value,
+            password: nextcloudPasswordConfig.value,
+            root: nextcloudRootConfig.value,
+            writeAllowed: nextcloudWriteConfig.value === true || nextcloudWriteConfig.value === "true"
+        };
+        var list = LLMApi.usableFolders(LLMApi.parseAssistantFolders(assistantFoldersConfig.value, legacy));
+        return {
+            folders: list,
+            localList: localDirLister.list,
+            calendar: {
+                enabled: calendarEnabledConfig.value === true || calendarEnabledConfig.value === "true",
+                writeAllowed: calendarWriteConfig.value === true || calendarWriteConfig.value === "true",
+                list: calendarAccess.list,
+                create: calendarAccess.create
+            }
+        };
+    }
+
     // Claude Generated: opt-in deterministic auto web_fetch of URLs found in the user's message
     ConfigurationValue {
         id: autoWebFetchConfig
@@ -555,6 +594,7 @@ Page {
         return {
             searching: qsTr("🔍 Searching: %1"),
             reading: qsTr("📄 Reading: %1"),
+            folder: qsTr("📁 %1"),
             sourcesHeader: qsTr("Sources"),
             sourcesSummary: qsTr("📚 Sources (%1)"),
             sourcesTitle: qsTr("Sources"),
@@ -960,7 +1000,8 @@ Page {
               autoFetchUrls: autoWebFetch, systemPrompt: buildSystemPrompt(),
               webToolOrder: parseWebToolOrder(),
               ollamaWebApiKey: ollamaWebApiKeyConfig.value,
-              jinaApiKey: jinaApiKeyConfig.value }
+              jinaApiKey: jinaApiKeyConfig.value,
+              assistant: assistantOptions() }
         );
         }; if (canOverride) LLMApi.withTemporaryWebToolOverride(selectedAliasId, webSearchEnabled, webSearchEnabled, doCall); else doCall();
     }
@@ -1093,7 +1134,8 @@ Page {
                         { systemPrompt: buildSystemPrompt(),
                           webToolOrder: parseWebToolOrder(),
                           ollamaWebApiKey: ollamaWebApiKeyConfig.value,
-                          jinaApiKey: jinaApiKeyConfig.value }
+                          jinaApiKey: jinaApiKeyConfig.value,
+                          assistant: assistantOptions() }
                     );
                     };
                     if (canOverrideImgs) {

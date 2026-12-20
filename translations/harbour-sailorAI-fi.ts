@@ -307,6 +307,60 @@
     </message>
 </context>
 <context>
+    <name>AssistantFoldersPage</name>
+    <message>
+        <source>Calendar test</source>
+        <translation type="vanished">Kalenteritesti</translation>
+    </message>
+    <message>
+        <source>Add folder</source>
+        <translation>Lisää kansio</translation>
+    </message>
+    <message>
+        <source>Assistant folders</source>
+        <translation>Avustajan kansiot</translation>
+    </message>
+    <message>
+        <source>Folders the assistant may read, on this device or in Nextcloud. It sees nothing outside them.</source>
+        <translation>Kansiot, joita avustaja saa lukea, tällä laitteella tai Nextcloudissa. Se ei näe mitään niiden ulkopuolelta.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation>Tämä laite</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>pois</translation>
+    </message>
+    <message>
+        <source>No folders yet</source>
+        <translation>Ei vielä kansioita</translation>
+    </message>
+    <message>
+        <source>Pull down to add a folder</source>
+        <translation>Vedä alas lisätäksesi kansion</translation>
+    </message>
+</context>
+<context>
+    <name>CalendarTestPage</name>
+    <message>
+        <source>Calendar test</source>
+        <translation type="vanished">Kalenteritesti</translation>
+    </message>
+    <message>
+        <source>Events in the next 14 days: %1</source>
+        <translation type="vanished">Tapahtumia seuraavan 14 päivän aikana: %1</translation>
+    </message>
+</context>
+<context>
     <name>CameraCapturePage</name>
     <message>
         <source>Camera not available</source>
@@ -406,6 +460,10 @@
     <message>
         <source>Translate photo</source>
         <translation>Käännä kuva</translation>
+    </message>
+    <message>
+        <source>📁 %1</source>
+        <translation>📁 %1</translation>
     </message>
     <message>
         <source>Retry</source>
@@ -890,6 +948,111 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>FolderEditDialog</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Lisää kansio</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Muokkaa kansiota</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Name (the assistant uses it)</source>
+        <translation>Nimi (avustaja käyttää sitä)</translation>
+    </message>
+    <message>
+        <source>e.g. Notes</source>
+        <translation>esim. Muistiinpanot</translation>
+    </message>
+    <message>
+        <source>Available to the assistant</source>
+        <translation>Avustajan käytettävissä</translation>
+    </message>
+    <message>
+        <source>Scan login QR code</source>
+        <translation>Skannaa kirjautumis-QR-koodi</translation>
+    </message>
+    <message>
+        <source>Login data received. Choose the folder and test the connection.</source>
+        <translation>Kirjautumistiedot vastaanotettu. Valitse kansio ja testaa yhteys.</translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation>Palvelimen osoite</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Käyttäjätunnus</translation>
+    </message>
+    <message>
+        <source>App password</source>
+        <translation>Sovellussalasana</translation>
+    </message>
+    <message>
+        <source>Folder in Nextcloud</source>
+        <translation>Kansio Nextcloudissa</translation>
+    </message>
+    <message>
+        <source>Folder on this device</source>
+        <translation>Kansio tällä laitteella</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Valitse kansio</translation>
+    </message>
+    <message>
+        <source>Test access</source>
+        <translation>Testaa käyttö</translation>
+    </message>
+    <message numerus="yes">
+        <source>Access works: %n item(s) in the folder.</source>
+        <translation>
+            <numerusform>Käyttö toimii: %n kohde kansiossa.</numerusform>
+            <numerusform>Käyttö toimii: %n kohdetta kansiossa.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Access failed: %1</source>
+        <translation>Käyttö epäonnistui: %1</translation>
+    </message>
+    <message>
+        <source>Allow the assistant to create files</source>
+        <translation>Salli avustajan luoda tiedostoja</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may create new text files in the folder; it replaces an existing file only when it explicitly says so.</source>
+        <translation>Oletuksena pois. Kun päällä, avustaja voi luoda kansioon uusia tekstitiedostoja; se korvaa olemassa olevan tiedoston vain, jos se nimenomaisesti niin ilmoittaa.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTypePage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Lisää kansio</translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation>Tämä laite</translation>
+    </message>
+    <message>
+        <source>A folder in Documents, Downloads or on the memory card. Read only.</source>
+        <translation>Kansio Asiakirjoissa, Latauksissa tai muistikortilla. Vain luku.</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
+        <translation>Kansio Nextcloudissasi. Kirjautuminen sovellussalasanalla tai QR-koodilla.</translation>
+    </message>
+</context>
+<context>
     <name>InfoDialog</name>
     <message>
         <source>Information</source>
@@ -973,6 +1136,48 @@ Esikatselu</translation>
     <message>
         <source>No models. Pull down to refresh.</source>
         <translation>Ei malleja. Vedä alas päivittääksesi.</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudFolderPage</name>
+    <message>
+        <source>Use this folder</source>
+        <translation>Käytä tätä kansiota</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Valitse kansio</translation>
+    </message>
+    <message>
+        <source>All files</source>
+        <translation>Kaikki tiedostot</translation>
+    </message>
+    <message>
+        <source>Parent folder</source>
+        <translation>Ylempi kansio</translation>
+    </message>
+    <message>
+        <source>Could not read the folder: %1</source>
+        <translation>Kansiota ei voitu lukea: %1</translation>
+    </message>
+    <message>
+        <source>No subfolders. Pull down to use this folder.</source>
+        <translation>Ei alikansioita. Vedä alas käyttääksesi tätä kansiota.</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudQrScanPage</name>
+    <message>
+        <source>Scan QR code</source>
+        <translation>Skannaa QR-koodi</translation>
+    </message>
+    <message>
+        <source>Hold the camera over the QR code that Nextcloud shows when you create an app password.</source>
+        <translation>Pidä kameraa Nextcloudin sovellussalasanaa luotaessa näyttämän QR-koodin päällä.</translation>
+    </message>
+    <message>
+        <source>This is not a Nextcloud login code.</source>
+        <translation>Tämä ei ole Nextcloud-kirjautumiskoodi.</translation>
     </message>
 </context>
 <context>
@@ -1207,6 +1412,30 @@ Esikatselu</translation>
     <message>
         <source>Tell the model to always reply in the device language (%1).</source>
         <translation>Käske mallia vastaamaan aina laitteen kielellä (%1).</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation>Avustaja</translation>
+    </message>
+    <message>
+        <source>Assistant folders</source>
+        <translation>Avustajan kansiot</translation>
+    </message>
+    <message>
+        <source>Calendar access</source>
+        <translation>Kalenterin käyttö</translation>
+    </message>
+    <message>
+        <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
+        <translation>Avustaja saa hakea tapahtumia Sailfish-kalenteristasi, myös synkronoiduilta tileiltä.</translation>
+    </message>
+    <message>
+        <source>Allow creating events</source>
+        <translation>Salli tapahtumien luominen</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
     </message>
     <message>
         <source>Web tools</source>

@@ -40,6 +40,9 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **pages/ModelPickerPage.qml**: The single model/provider selector (model-first, cross-provider). Cross-provider favorites sit flat at the top; below, one Silica `ExpandingSection` per provider holds its full model list, loaded lazily on expand (`ExpandingSectionGroup` = one open at a time). Searching hides the accordion and lists all hits flat. Per-row favorite star and Ollama vision tagging. `mode: "pick"` emits `modelSelected(aliasId, model)` then pops; `mode: "curate"` (+ `aliasFilter`) shows one provider flat and toggles favorites in place. Callers set `headerTitle` so the purpose is visible (chat / new-chat default / photo default / favorites).
   - The `SearchField` must stay a **static child of the page Column**, never inside a view's `header:` — a model rebuild recreates the header item, which drops focus and closes the keyboard mid-word. Typing is debounced (250 ms) into `activeQuery`.
   - Favorite/vision state in rows is bound via the `dataRevision` counter, since plain function calls are not reactive. Toggling bumps it instead of rebuilding, so rows never move under the finger.
+- **pages/AssistantFoldersPage.qml** / **dialogs/FolderEditDialog.qml** / **pages/FolderTypePage.qml**: Settings → Assistant → *Assistant folders*. A list of folders the assistant may read — type `local` (device path, read-only, picked via `Sailfish.Pickers.FolderPickerPage`) or `nextcloud` (WebDAV; server/user/app password, folder picked in **pages/NextcloudFolderPage.qml**, login scannable via **pages/NextcloudQrScanPage.qml** = `Amber.QrFilter`, package `qr-filter-qml-plugin`). Stored as JSON in `/SailorAI/assistant_folders`; the first version's single-Nextcloud keys (`/SailorAI/nextcloud_*`) are only a read-fallback until the list is saved once.
+- **components/LocalDirLister.qml**: directory listing for local folders (one `FolderListModel`, one request at a time). This device's `FolderListModel` has **no `status`**, so rows are collected after a short timer.
+- **components/CalendarAccess.qml**: `org.nemomobile.calendar` (`AgendaModel`, `Calendar.createNewEvent()`) behind the calendar tools.
 - **dialogs/AddProviderAliasDialog.qml**: Create new provider configurations
 - **dialogs/ExportDialog.qml**: Export conversation as Markdown or plain text (copy / share via Sailfish.Pickers.SharePage)
 - **cover/CoverPage.qml**: App cover for minimized state
@@ -48,6 +51,7 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **js/LLMApi.js**: QML facade over the API abstraction layer — the only LLM entry point for QML. Holds the ApiAbstraction singleton + embedded provider config (`_apiConfig`), plus QML-specific helpers (image base64 encoding, per-session web-tool override, Ollama account check). Pulls DebugLogger/ConfigLoader/EndpointBuilder/AliasManager/ApiAbstraction into one scope via `Qt.include` (so some AliasManager functions like `isModelVisionCapable` are callable as `LLMApi.*` without a wrapper — never add a same-name wrapper, it would recurse)
 - **js/DebugLogger.js**: Comprehensive logging system with configurable levels (None, Normal, Info, Verbose)
 - **components/SimpleDatabase.qml**: The real SQLite backend (`app.database`) via QtQuick.LocalStorage — conversations, messages, tasks. Schema bootstraps idempotently on every start (`CREATE TABLE IF NOT EXISTS` + try/catch `ALTER TABLE ADD COLUMN`); there is no version bump
+- **js/FolderTools.js** / **js/CalendarTools.js**: assistant tools for the agent loop — `folder_list/read/search/write` (Nextcloud writing only when the folder allows it, never overwrites without `overwrite=true`; local is read-only) and `calendar_events/search/create` (create only when enabled). Entry points `assistantToolDefinitions` / `isAssistantTool` / `executeAssistantTool`, called from `ApiAbstraction.js` behind `typeof` guards; ChatPage passes `options.assistant = { folders, localList, calendar }`. Settings keys: `/SailorAI/assistant_folders`, `/SailorAI/assistant_calendar_enabled`, `/SailorAI/assistant_calendar_write`
 - **js/TaskRunner.js**: Single home for the task-run push contract (`conversationId: 0` + provider in the push object + `autoSendText`), shared by TasksTab and TaskRunsPage
 - **js/ExportFunctions.js**: Conversation formatting for Markdown / plain text export
 
@@ -63,6 +67,10 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
   - ✅ **Ollama Local** - with streaming
 - **Web Tools**: Optional `web_search` / `web_fetch` tools backed by **Ollama Cloud** or **Jina AI**, configured **globally** (Settings → Web tools) and usable with any chat provider — no Ollama provider alias required
 - **UI Features**: Live streaming responses, persistent provider/model selection, conversation history, message timestamps, copy functionality, retry mechanism, comprehensive error handling
+
+## Building without the SDK
+
+`scripts/build-rpm.sh` builds the noarch RPM with plain `rpmbuild` + `lrelease6` (output `rpm-out/noarch/`; Qt Creator/SDK builds also work). Install on the device with `devel-su rpm -U --replacepkgs --force <rpm>`.
 
 ## Dependencies
 
@@ -242,6 +250,14 @@ Add provider to the available types in the provider creation dialog.
 
 ### A Task Run Uses the Wrong Model on First Run After a Fresh Install
 - If the model cache is cold, `loadModels()` may fire an async `fetchModelsForAlias()` whose callback changes `selectedModel` **after** the run already auto-sent. `autoFetchModelsForAllProviders()` warms the cache at startup, so this only bites the very first run on a fresh install with a slow provider. A Timer does not help (it does not wait for the network); accepted as-is.
+
+### Sandboxed App Cannot Read Calendar / Accounts / Contacts (privileged data)
+- The `Calendar`/`Accounts`/`Contacts` permissions mount `~/.local/share/system/privileged/<X>`, but the app only gets the **`privileged` group (995)** if the desktop file also lists the **`Privileged`** permission (as jolla-calendar does). Without it the directory is mounted but unreadable: `AgendaModel` returns 0 events, libaccounts finds 0 accounts, no error. Current profile: `Permissions=Internet;WebView;Camera;Pictures;Documents;Downloads;RemovableMedia;Calendar;Privileged`. Whether `Privileged` is allowed for Harbour store apps is unknown — this app is distributed privately.
+- A changed `Permissions` line needs the app to be fully closed and restarted; check with `sailjail -D -p harbour-sailorAI.desktop -- …`.
+- `plugin/accounts/` (untracked C++ QML plugin reading SFOS accounts via libaccounts/signon) is **not used**: Nextcloud login uses an app password instead. It could be revived now that `Privileged` works.
+
+### Nextcloud WebDAV from QML
+- QML `XMLHttpRequest` can send `PROPFIND`, but **only with an XML body** (without it the server answers 400); `POST` + `X-HTTP-Method-Override` gives 501. `PUT` with `If-None-Match: *` refuses to overwrite (412).
 
 ### App Not Launching from Homescreen (D-Bus Activation)
 - With `X-Maemo-Service` set, lipstick launches the app via D-Bus method call — D-Bus **object paths and interface names must not contain hyphens** (only `[A-Za-z0-9_]`), so use `/harbour/harbour_sailorAI` and `harbour.harbour_sailorAI`.

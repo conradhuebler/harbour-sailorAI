@@ -37,6 +37,7 @@ Requires:
   - libsailfishapp-launcher
   - nemo-qml-plugin-dbus-qt5
   - sailfishshare-components
+  - qr-filter-qml-plugin
 
 # Update share cache so SailorAI appears in the Sailfish share sheet
 PostInstall: |

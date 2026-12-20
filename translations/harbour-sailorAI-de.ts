@@ -307,6 +307,60 @@
     </message>
 </context>
 <context>
+    <name>AssistantFoldersPage</name>
+    <message>
+        <source>Calendar test</source>
+        <translation type="vanished">Kalendertest</translation>
+    </message>
+    <message>
+        <source>Add folder</source>
+        <translation>Ordner hinzufügen</translation>
+    </message>
+    <message>
+        <source>Assistant folders</source>
+        <translation>Assistenten-Ordner</translation>
+    </message>
+    <message>
+        <source>Folders the assistant may read, on this device or in Nextcloud. It sees nothing outside them.</source>
+        <translation>Ordner, die der Assistent lesen darf, auf diesem Gerät oder in der Nextcloud. Außerhalb davon sieht er nichts.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation>Dieses Gerät</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <source>No folders yet</source>
+        <translation>Noch keine Ordner</translation>
+    </message>
+    <message>
+        <source>Pull down to add a folder</source>
+        <translation>Nach unten ziehen, um einen Ordner hinzuzufügen</translation>
+    </message>
+</context>
+<context>
+    <name>CalendarTestPage</name>
+    <message>
+        <source>Calendar test</source>
+        <translation type="vanished">Kalendertest</translation>
+    </message>
+    <message>
+        <source>Events in the next 14 days: %1</source>
+        <translation type="vanished">Termine in den nächsten 14 Tagen: %1</translation>
+    </message>
+</context>
+<context>
     <name>CameraCapturePage</name>
     <message>
         <source>Camera not available</source>
@@ -406,6 +460,10 @@
     <message>
         <source>Translate photo</source>
         <translation>Foto übersetzen</translation>
+    </message>
+    <message>
+        <source>📁 %1</source>
+        <translation>📁 %1</translation>
     </message>
     <message>
         <source>Retry</source>
@@ -890,6 +948,111 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>FolderEditDialog</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Ordner hinzufügen</translation>
+    </message>
+    <message>
+        <source>Edit folder</source>
+        <translation>Ordner bearbeiten</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Name (the assistant uses it)</source>
+        <translation>Name (der Assistent verwendet ihn)</translation>
+    </message>
+    <message>
+        <source>e.g. Notes</source>
+        <translation>z. B. Notizen</translation>
+    </message>
+    <message>
+        <source>Available to the assistant</source>
+        <translation>Für den Assistenten verfügbar</translation>
+    </message>
+    <message>
+        <source>Scan login QR code</source>
+        <translation>Anmelde-QR-Code scannen</translation>
+    </message>
+    <message>
+        <source>Login data received. Choose the folder and test the connection.</source>
+        <translation>Anmeldedaten übernommen. Wähle den Ordner und teste die Verbindung.</translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation>Serveradresse</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Benutzername</translation>
+    </message>
+    <message>
+        <source>App password</source>
+        <translation>App-Passwort</translation>
+    </message>
+    <message>
+        <source>Folder in Nextcloud</source>
+        <translation>Ordner in Nextcloud</translation>
+    </message>
+    <message>
+        <source>Folder on this device</source>
+        <translation>Ordner auf diesem Gerät</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Ordner wählen</translation>
+    </message>
+    <message>
+        <source>Test access</source>
+        <translation>Zugriff testen</translation>
+    </message>
+    <message numerus="yes">
+        <source>Access works: %n item(s) in the folder.</source>
+        <translation>
+            <numerusform>Zugriff funktioniert: %n Element im Ordner.</numerusform>
+            <numerusform>Zugriff funktioniert: %n Elemente im Ordner.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Access failed: %1</source>
+        <translation>Zugriff fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>Allow the assistant to create files</source>
+        <translation>Assistenten das Anlegen von Dateien erlauben</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may create new text files in the folder; it replaces an existing file only when it explicitly says so.</source>
+        <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Textdateien im Ordner anlegen; eine vorhandene Datei ersetzt er nur, wenn er es ausdrücklich angibt.</translation>
+    </message>
+</context>
+<context>
+    <name>FolderTypePage</name>
+    <message>
+        <source>Add folder</source>
+        <translation>Ordner hinzufügen</translation>
+    </message>
+    <message>
+        <source>This device</source>
+        <translation>Dieses Gerät</translation>
+    </message>
+    <message>
+        <source>A folder in Documents, Downloads or on the memory card. Read only.</source>
+        <translation>Ein Ordner in Dokumenten, Downloads oder auf der Speicherkarte. Nur lesend.</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
+        <translation>Ein Ordner in deiner Nextcloud. Anmeldung mit App-Passwort oder QR-Code.</translation>
+    </message>
+</context>
+<context>
     <name>InfoDialog</name>
     <message>
         <source>Information</source>
@@ -973,6 +1136,48 @@ Vorschau</translation>
     <message>
         <source>No models. Pull down to refresh.</source>
         <translation>Keine Modelle. Zum Aktualisieren herunterziehen.</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudFolderPage</name>
+    <message>
+        <source>Use this folder</source>
+        <translation>Diesen Ordner verwenden</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Ordner wählen</translation>
+    </message>
+    <message>
+        <source>All files</source>
+        <translation>Alle Dateien</translation>
+    </message>
+    <message>
+        <source>Parent folder</source>
+        <translation>Übergeordneter Ordner</translation>
+    </message>
+    <message>
+        <source>Could not read the folder: %1</source>
+        <translation>Ordner konnte nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <source>No subfolders. Pull down to use this folder.</source>
+        <translation>Keine Unterordner. Nach unten ziehen, um diesen Ordner zu verwenden.</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudQrScanPage</name>
+    <message>
+        <source>Scan QR code</source>
+        <translation>QR-Code scannen</translation>
+    </message>
+    <message>
+        <source>Hold the camera over the QR code that Nextcloud shows when you create an app password.</source>
+        <translation>Halte die Kamera über den QR-Code, den Nextcloud beim Erstellen eines App-Passworts anzeigt.</translation>
+    </message>
+    <message>
+        <source>This is not a Nextcloud login code.</source>
+        <translation>Das ist kein Nextcloud-Anmeldecode.</translation>
     </message>
 </context>
 <context>
@@ -1207,6 +1412,30 @@ Vorschau</translation>
     <message>
         <source>Tell the model to always reply in the device language (%1).</source>
         <translation>Weist das Modell an, immer in der Gerätesprache (%1) zu antworten.</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation>Assistent</translation>
+    </message>
+    <message>
+        <source>Assistant folders</source>
+        <translation>Assistenten-Ordner</translation>
+    </message>
+    <message>
+        <source>Calendar access</source>
+        <translation>Kalenderzugriff</translation>
+    </message>
+    <message>
+        <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
+        <translation>Der Assistent darf Termine in deinem Sailfish-Kalender nachschlagen, auch aus synchronisierten Konten.</translation>
+    </message>
+    <message>
+        <source>Allow creating events</source>
+        <translation>Anlegen von Terminen erlauben</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Termine in deinem Standardkalender anlegen.</translation>
     </message>
     <message>
         <source>Web tools</source>

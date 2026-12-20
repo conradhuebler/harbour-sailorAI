@@ -12,6 +12,8 @@ Qt.include("ConfigLoader.js")
 Qt.include("EndpointBuilder.js")
 Qt.include("AliasManager.js")
 Qt.include("ApiAbstraction.js")
+Qt.include("FolderTools.js")
+Qt.include("CalendarTools.js")
 
 // Embedded API configuration (avoids XHR on qrc://)
 var _apiConfig = {
@@ -322,7 +324,7 @@ function saveProviderAliases() {
 
 // The API key is resolved from the alias internally.
 // options (optional): { systemPrompt, toolLabels, maxToolIterations, webToolOrder,
-// ollamaWebApiKey, jinaApiKey, autoFetchUrls } - Claude Generated
+// ollamaWebApiKey, jinaApiKey, autoFetchUrls, folders } - Claude Generated
 function generateContent(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options) {
     _api.generate(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options);
 }

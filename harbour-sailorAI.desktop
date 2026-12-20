@@ -36,5 +36,5 @@ SupportsMultipleFiles=no
 [X-Sailjail]
 OrganizationName=harbour
 ApplicationName=harbour-sailorAI
-Permissions=Internet;WebView;Camera;Pictures;Documents;RemovableMedia
+Permissions=Internet;WebView;Camera;Pictures;Documents;Downloads;RemovableMedia;Calendar;Privileged
 ExecDBus=/usr/bin/sailfish-qml harbour-sailorAI
