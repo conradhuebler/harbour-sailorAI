@@ -410,6 +410,7 @@ var COMPACT_TOOL_LINE_DEFAULTS = {
     folder_read: "Folder %1: read %2",
     folder_search: "Folder %1: search \"%2\"",
     folder_write: "Folder %1: write %2",
+    folder_write_overwrite: "Folder %1: replace %2",
     calendar_events: "Calendar: events %1",
     calendar_search: "Calendar: search \"%1\"",
     calendar_create: "Calendar: create \"%1\"",
@@ -455,7 +456,9 @@ function compactToolLine(templates, name, args) {
     } else {
         a1 = _compactToolArg(args.query);
     }
-    var template = templates[name] || COMPACT_TOOL_LINE_DEFAULTS[name];
+    // A write that may replace an existing file says so in its line. Claude Generated
+    var key = (name === "folder_write" && args.overwrite === true) ? "folder_write_overwrite" : name;
+    var template = templates[key] || COMPACT_TOOL_LINE_DEFAULTS[key];
     if (!template) {
         template = templates.other || COMPACT_TOOL_LINE_DEFAULTS.other;
         a1 = name;

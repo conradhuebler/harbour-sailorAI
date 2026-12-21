@@ -2303,7 +2303,9 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         } else {
             return;
         }
-        if (loggedLines[line]) return;
+        // A write is shown every time, also a repeated one (e.g. the retry with overwrite=true),
+        // so no write to the user's files goes unseen. Claude Generated
+        if (loggedLines[line] && name !== 'folder_write') return;
         loggedLines[line] = true;
         emit(line + "\n");
     }

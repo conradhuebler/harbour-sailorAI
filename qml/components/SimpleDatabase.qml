@@ -108,7 +108,10 @@ QtObject {
                     // Compaction of long assistant conversations (see docs/ASSISTANT.md): summary of the
                     // older messages, summary_upto = messages.id of the last message it covers,
                     // carry_over = summary of the previous day, carry_day = that day. Claude Generated
-                    var convCols = [['summary', 'TEXT'], ['summary_upto', 'INTEGER'], ['carry_over', 'TEXT'], ['carry_day', 'TEXT']];
+                    // folder_access: "Folder access" of a normal chat (FolderTools.js
+                    // parseChatFolderAccess; NULL = off). Claude Generated
+                    var convCols = [['summary', 'TEXT'], ['summary_upto', 'INTEGER'], ['carry_over', 'TEXT'], ['carry_day', 'TEXT'],
+                                    ['folder_access', 'TEXT']];
                     for (var cc = 0; cc < convCols.length; cc++) {
                         try {
                             tx.executeSql('ALTER TABLE conversations ADD COLUMN ' + convCols[cc][0] + ' ' + convCols[cc][1]);
@@ -515,6 +518,34 @@ QtObject {
             return true;
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "saveCarryOver failed: " + e.toString());
+            return false;
+        }
+    }
+
+    // Claude Generated: the stored "Folder access" of a chat (JSON text, "" = off)
+    function folderAccess(conversationId) {
+        var out = "";
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT folder_access FROM conversations WHERE id = ?", [conversationId]);
+                if (rs.rows.length > 0) out = rs.rows.item(0).folder_access || "";
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "folderAccess failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // Claude Generated: store the "Folder access" of a chat ("" or null = off)
+    function saveFolderAccess(conversationId, text) {
+        try {
+            getDatabase().transaction(function(tx) {
+                tx.executeSql("UPDATE conversations SET folder_access = ? WHERE id = ?", [text ? text : null, conversationId]);
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Folder access of conversation " + conversationId + ": " + (text ? text : "off"));
+            return true;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "saveFolderAccess failed: " + e.toString());
             return false;
         }
     }

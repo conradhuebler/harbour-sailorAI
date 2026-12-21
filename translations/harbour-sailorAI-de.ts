@@ -468,18 +468,18 @@
     </message>
     <message>
         <source>Folders</source>
-        <translation>Ordner</translation>
+        <translation type="vanished">Ordner</translation>
     </message>
     <message numerus="yes">
         <source>%n folder(s) available</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>%n Ordner verfügbar</numerusform>
             <numerusform>%n Ordner verfügbar</numerusform>
         </translation>
     </message>
     <message>
         <source>None yet. Device or Nextcloud folders.</source>
-        <translation>Noch keine. Ordner auf dem Gerät oder in der Nextcloud.</translation>
+        <translation type="vanished">Noch keine. Ordner auf dem Gerät oder in der Nextcloud.</translation>
     </message>
     <message>
         <source>What it remembers</source>
@@ -803,6 +803,50 @@
         <translation>Links in deiner Nachricht und die besten Suchergebnisse werden vor der Antwort vollständig gelesen. Gilt für alle Chats.</translation>
     </message>
     <message>
+        <source>Files</source>
+        <translation>Dateien</translation>
+    </message>
+    <message>
+        <source>Folder access</source>
+        <translation>Ordnerzugriff</translation>
+    </message>
+    <message>
+        <source>The model may list, read and search the chosen folders, and create files in Nextcloud folders that allow writing, when you ask for it. Each access is shown in the chat. Applies to this chat only; new chats start without it.</source>
+        <translation>Das Modell darf die gewählten Ordner auflisten, lesen und durchsuchen und in Nextcloud-Ordnern, die Schreiben erlauben, Dateien anlegen, wenn du darum bittest. Jeder Zugriff wird im Chat angezeigt. Gilt nur für diesen Chat; neue Chats beginnen ohne.</translation>
+    </message>
+    <message>
+        <source>No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.</source>
+        <translation>Noch keine Ordner eingerichtet. Füge Geräte- oder Nextcloud-Ordner unter Einstellungen → Assistent → Ordner hinzu.</translation>
+    </message>
+    <message>
+        <source>Set up folders</source>
+        <translation>Ordner einrichten</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>All folders</source>
+        <translation>Alle Ordner</translation>
+    </message>
+    <message>
+        <source>Selected folders</source>
+        <translation>Ausgewählte Ordner</translation>
+    </message>
+    <message>
+        <source>Nextcloud, may create files</source>
+        <translation>Nextcloud, darf Dateien anlegen</translation>
+    </message>
+    <message>
+        <source>Nextcloud, read only</source>
+        <translation>Nextcloud, nur lesen</translation>
+    </message>
+    <message>
+        <source>Device, read only</source>
+        <translation>Gerät, nur lesen</translation>
+    </message>
+    <message>
         <source>Display and context</source>
         <translation>Anzeige und Kontext</translation>
     </message>
@@ -970,6 +1014,14 @@
         <translation>KI antwortet...</translation>
     </message>
     <message>
+        <source>📁 Folder access: %1</source>
+        <translation>📁 Ordnerzugriff: %1</translation>
+    </message>
+    <message>
+        <source>📁 Folder access on, but none of the chosen folders is available</source>
+        <translation>📁 Ordnerzugriff an, aber keiner der gewählten Ordner ist verfügbar</translation>
+    </message>
+    <message>
         <source>Earlier messages are summarised for the model</source>
         <translation>Frühere Nachrichten werden für das Modell zusammengefasst</translation>
     </message>
@@ -990,6 +1042,10 @@ Vorschau</translation>
     <message>
         <source>Copy</source>
         <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Foto aufnehmen</translation>
     </message>
     <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
@@ -1018,6 +1074,10 @@ Vorschau</translation>
     <message>
         <source>Folder %1: write %2</source>
         <translation>Ordner %1: schreibe %2</translation>
+    </message>
+    <message>
+        <source>Folder %1: replace %2</source>
+        <translation>Ordner %1: ersetze %2</translation>
     </message>
     <message>
         <source>Calendar: events %1</source>
@@ -2700,11 +2760,19 @@ Vorschau</translation>
     </message>
     <message>
         <source>folders, notes</source>
-        <translation>Ordner, Notizen</translation>
+        <translation type="vanished">Ordner, Notizen</translation>
     </message>
     <message>
         <source>Folders, notes, calendar, mail, chat history</source>
-        <translation>Ordner, Notizen, Kalender, Mail, Chatverlauf</translation>
+        <translation type="vanished">Ordner, Notizen, Kalender, Mail, Chatverlauf</translation>
+    </message>
+    <message>
+        <source>notes</source>
+        <translation>Notizen</translation>
+    </message>
+    <message>
+        <source>Notes, calendar, mail, chat history</source>
+        <translation>Notizen, Kalender, Mail, Chatverlauf</translation>
     </message>
     <message numerus="yes">
         <source>%n kind(s) on</source>
@@ -2768,6 +2836,10 @@ Vorschau</translation>
     <message>
         <source>Chat</source>
         <translation>Chat</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Ordner</translation>
     </message>
     <message>
         <source>Notifications</source>
@@ -3004,6 +3076,17 @@ Vorschau</translation>
     <message>
         <source>images up to %1 px</source>
         <translation>Bilder bis %1 px</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s) available</source>
+        <translation>
+            <numerusform>%n Ordner verfügbar</numerusform>
+            <numerusform>%n Ordner verfügbar</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>None yet. Device or Nextcloud folders.</source>
+        <translation>Noch keine. Ordner auf dem Gerät oder in der Nextcloud.</translation>
     </message>
     <message>
         <source>Jina AI</source>

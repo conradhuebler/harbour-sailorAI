@@ -105,6 +105,20 @@ Page {
 
     function isOn(v) { return v === true || v === "true" }
 
+    // Claude Generated: folders (device and Nextcloud) are used by the assistant and, per chat, by normal
+    // chats, so they are set up here and not under Assistant. Same keys as AssistantFoldersPage.
+    ConfigurationValue { id: foldersConfig; key: "/SailorAI/assistant_folders"; defaultValue: "" }
+    ConfigurationValue { id: legacyEnabled; key: "/SailorAI/nextcloud_enabled"; defaultValue: false }
+    ConfigurationValue { id: legacyServer; key: "/SailorAI/nextcloud_server"; defaultValue: "" }
+    ConfigurationValue { id: legacyUser; key: "/SailorAI/nextcloud_user"; defaultValue: "" }
+    ConfigurationValue { id: legacyPassword; key: "/SailorAI/nextcloud_app_password"; defaultValue: "" }
+    ConfigurationValue { id: legacyRoot; key: "/SailorAI/nextcloud_root"; defaultValue: "" }
+    ConfigurationValue { id: legacyWrite; key: "/SailorAI/nextcloud_write_allowed"; defaultValue: false }
+    readonly property var usableFolders: LLMApi.usableFolders(LLMApi.parseAssistantFolders(foldersConfig.value, {
+        enabled: isOn(legacyEnabled.value), server: legacyServer.value, user: legacyUser.value,
+        password: legacyPassword.value, root: legacyRoot.value, writeAllowed: isOn(legacyWrite.value)
+    }))
+
     // One line of state under each sub-page row (UX_REVIEW F8). It reads config values, so
     // the bindings that call it update when a sub-page changes a setting. Claude Generated
     function subPageState(key) {
@@ -117,6 +131,10 @@ Page {
             var dim = parseInt(imageMaxDimensionConfig.value, 10);
             parts.push(dim >= 99999 ? qsTr("images unchanged") : qsTr("images up to %1 px").arg(dim));
             return parts.join(" · ");
+        }
+        if (key === "folders") {
+            return usableFolders.length > 0 ? qsTr("%n folder(s) available", "", usableFolders.length)
+                                            : qsTr("None yet. Device or Nextcloud folders.");
         }
         if (key === "web") {
             var arr = [];
@@ -135,8 +153,8 @@ Page {
             if (isOn(assistantCalendarConfig.value)) on.push(qsTr("Calendar"));
             if (isOn(assistantMailConfig.value)) on.push(qsTr("Mail"));
             if (isOn(assistantChatsConfig.value)) on.push(qsTr("Chat history"));
-            return on.length ? on.join(" · ") + " · " + qsTr("folders, notes")
-                             : qsTr("Folders, notes, calendar, mail, chat history");
+            return on.length ? on.join(" · ") + " · " + qsTr("notes")
+                             : qsTr("Notes, calendar, mail, chat history");
         }
         if (key === "notifications") {
             var kinds = 0;
@@ -492,6 +510,7 @@ Page {
             Repeater {
                 model: [
                     { key: "chat", title: qsTr("Chat"), page: "ChatSettingsPage.qml" },
+                    { key: "folders", title: qsTr("Folders"), page: "AssistantFoldersPage.qml" },
                     { key: "web", title: qsTr("Web tools"), page: "WebToolsSettingsPage.qml" },
                     { key: "assistant", title: qsTr("Assistant"), page: "AssistantSettingsPage.qml" },
                     { key: "notifications", title: qsTr("Notifications"), page: "NotificationSettingsPage.qml" },

@@ -447,21 +447,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Folders</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n folder(s) available</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>None yet. Device or Nextcloud folders.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>What it remembers</source>
         <translation type="unfinished"></translation>
     </message>
@@ -684,6 +669,50 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model may list, read and search the chosen folders, and create files in Nextcloud folders that allow writing, when you ask for it. Each access is shown in the chat. Applies to this chat only; new chats start without it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud, may create files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud, read only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Device, read only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Display and context</source>
         <translation type="unfinished"></translation>
     </message>
@@ -843,6 +872,14 @@
         <translation>AI is responding...</translation>
     </message>
     <message>
+        <source>📁 Folder access: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>📁 Folder access on, but none of the chosen folders is available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Earlier messages are summarised for the model</source>
         <translation type="unfinished"></translation>
     </message>
@@ -863,6 +900,10 @@ Preview</translation>
     <message>
         <source>Copy</source>
         <translation>Copy</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
@@ -890,6 +931,10 @@ Preview</translation>
     </message>
     <message>
         <source>Folder %1: write %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder %1: replace %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2505,6 +2550,17 @@ Preview</translation>
         <source>images up to %1 px</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <source>%n folder(s) available</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>None yet. Device or Nextcloud folders.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>No backend switched on</source>
         <translation type="unfinished"></translation>
@@ -2519,14 +2575,6 @@ Preview</translation>
     </message>
     <message>
         <source>Chat history</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>folders, notes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Folders, notes, calendar, mail, chat history</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2589,6 +2637,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Notifications</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2623,6 +2675,14 @@ Preview</translation>
     <message>
         <source>API key set</source>
         <translation>API key set</translation>
+    </message>
+    <message>
+        <source>notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes, calendar, mail, chat history</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Manage favorites</source>

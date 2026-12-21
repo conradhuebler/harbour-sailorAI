@@ -468,18 +468,18 @@
     </message>
     <message>
         <source>Folders</source>
-        <translation>Dossiers</translation>
+        <translation type="vanished">Dossiers</translation>
     </message>
     <message numerus="yes">
         <source>%n folder(s) available</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>%n dossier disponible</numerusform>
             <numerusform>%n dossiers disponibles</numerusform>
         </translation>
     </message>
     <message>
         <source>None yet. Device or Nextcloud folders.</source>
-        <translation>Aucun pour l&apos;instant. Dossiers de l&apos;appareil ou de Nextcloud.</translation>
+        <translation type="vanished">Aucun pour l&apos;instant. Dossiers de l&apos;appareil ou de Nextcloud.</translation>
     </message>
     <message>
         <source>What it remembers</source>
@@ -803,6 +803,50 @@
         <translation>Les liens de votre message et les premiers résultats de recherche sont lus en entier avant la réponse. S&apos;applique à tous les chats.</translation>
     </message>
     <message>
+        <source>Files</source>
+        <translation>Fichiers</translation>
+    </message>
+    <message>
+        <source>Folder access</source>
+        <translation>Accès aux dossiers</translation>
+    </message>
+    <message>
+        <source>The model may list, read and search the chosen folders, and create files in Nextcloud folders that allow writing, when you ask for it. Each access is shown in the chat. Applies to this chat only; new chats start without it.</source>
+        <translation>Le modèle peut lister, lire et parcourir les dossiers choisis, et créer des fichiers dans les dossiers Nextcloud qui autorisent l’écriture, quand vous le demandez. Chaque accès est affiché dans la discussion. S’applique à cette discussion uniquement ; les nouvelles discussions commencent sans.</translation>
+    </message>
+    <message>
+        <source>No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.</source>
+        <translation>Aucun dossier n’est encore configuré. Ajoutez des dossiers de l’appareil ou Nextcloud dans Paramètres → Assistant → Dossiers.</translation>
+    </message>
+    <message>
+        <source>Set up folders</source>
+        <translation>Configurer les dossiers</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Dossiers</translation>
+    </message>
+    <message>
+        <source>All folders</source>
+        <translation>Tous les dossiers</translation>
+    </message>
+    <message>
+        <source>Selected folders</source>
+        <translation>Dossiers choisis</translation>
+    </message>
+    <message>
+        <source>Nextcloud, may create files</source>
+        <translation>Nextcloud, peut créer des fichiers</translation>
+    </message>
+    <message>
+        <source>Nextcloud, read only</source>
+        <translation>Nextcloud, lecture seule</translation>
+    </message>
+    <message>
+        <source>Device, read only</source>
+        <translation>Appareil, lecture seule</translation>
+    </message>
+    <message>
         <source>Display and context</source>
         <translation>Affichage et contexte</translation>
     </message>
@@ -970,6 +1014,14 @@
         <translation>L&apos;IA répond...</translation>
     </message>
     <message>
+        <source>📁 Folder access: %1</source>
+        <translation>📁 Accès aux dossiers : %1</translation>
+    </message>
+    <message>
+        <source>📁 Folder access on, but none of the chosen folders is available</source>
+        <translation>📁 Accès aux dossiers activé, mais aucun des dossiers choisis n’est disponible</translation>
+    </message>
+    <message>
         <source>Earlier messages are summarised for the model</source>
         <translation>Les messages précédents sont résumés pour le modèle</translation>
     </message>
@@ -990,6 +1042,10 @@ Aperçu</translation>
     <message>
         <source>Copy</source>
         <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Prendre une photo</translation>
     </message>
     <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
@@ -1018,6 +1074,10 @@ Aperçu</translation>
     <message>
         <source>Folder %1: write %2</source>
         <translation>Dossier %1 : écrire %2</translation>
+    </message>
+    <message>
+        <source>Folder %1: replace %2</source>
+        <translation>Dossier %1 : remplacer %2</translation>
     </message>
     <message>
         <source>Calendar: events %1</source>
@@ -2700,11 +2760,19 @@ Aperçu</translation>
     </message>
     <message>
         <source>folders, notes</source>
-        <translation>dossiers, notes</translation>
+        <translation type="vanished">dossiers, notes</translation>
     </message>
     <message>
         <source>Folders, notes, calendar, mail, chat history</source>
-        <translation>Dossiers, notes, calendrier, courrier, historique des chats</translation>
+        <translation type="vanished">Dossiers, notes, calendrier, courrier, historique des chats</translation>
+    </message>
+    <message>
+        <source>notes</source>
+        <translation>notes</translation>
+    </message>
+    <message>
+        <source>Notes, calendar, mail, chat history</source>
+        <translation>Notes, calendrier, courrier, historique des chats</translation>
     </message>
     <message numerus="yes">
         <source>%n kind(s) on</source>
@@ -2768,6 +2836,10 @@ Aperçu</translation>
     <message>
         <source>Chat</source>
         <translation>Discussion</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Dossiers</translation>
     </message>
     <message>
         <source>Notifications</source>
@@ -3004,6 +3076,17 @@ Aperçu</translation>
     <message>
         <source>images up to %1 px</source>
         <translation>images jusqu&apos;à %1 px</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s) available</source>
+        <translation>
+            <numerusform>%n dossier disponible</numerusform>
+            <numerusform>%n dossiers disponibles</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>None yet. Device or Nextcloud folders.</source>
+        <translation>Aucun pour l&apos;instant. Dossiers de l&apos;appareil ou de Nextcloud.</translation>
     </message>
     <message>
         <source>Jina AI</source>

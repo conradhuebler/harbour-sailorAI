@@ -28,8 +28,9 @@ Page {
     // taskWebSearch/taskAutoWebFetch are tri-state overrides (-1 inherit global, 0 off, 1 on)
     // so a task run never rewrites the user's global web-tool defaults. - Claude Generated
     property int taskId: 0
-    // Claude Generated: assistant day conversation (Assistant tab). Only here the folder, calendar,
-    // mail and chat-history tools are offered; normal chats and tasks never get them.
+    // Claude Generated: assistant day conversation (Assistant tab). Only here the calendar, mail,
+    // chat-history, note and to-do tools are offered; normal chats get at most the folder tools
+    // (chat option "Folder access", see chatFolderAccess).
     property bool assistantMode: false
     // An automatic (scheduled) assistant run: read tools only, nothing that changes data
     property bool unattended: false
@@ -253,6 +254,30 @@ Page {
 
                 PageHeader { title: qsTr("Attach") }
 
+                // Claude Generated: take a photo with the camera (openCameraAction was unused before)
+                BackgroundItem {
+                    visible: page.currentModelSupportsVision
+                    width: parent.width
+                    height: Theme.itemSizeLarge
+                    onClicked: {
+                        pageStack.pop(page, PageStackAction.Immediate)
+                        page.openCameraAction("")
+                    }
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.horizontalPageMargin
+                        spacing: Theme.paddingLarge
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: "image://theme/icon-m-camera"
+                        }
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Take photo")
+                        }
+                    }
+                }
+
                 BackgroundItem {
                     visible: page.currentModelSupportsVision
                     width: parent.width
@@ -365,30 +390,48 @@ Page {
         }
     }
 
-    // Resize a large image using QML Canvas.
+    property int _scaledImageCounter: 0
+
+    // Resize a large image (decoded scaled, then grabbed from an Image item).
     // Dimensions are set before loadImage() so the canvas is the right size when onPaint fires.
     function resizeImageFile(imageUrl, maxWidth, maxHeight, callback) {
-        var tmpImg = Qt.createQmlObject('import QtQuick 2.0; Image { source: "' + imageUrl + '"; cache: false }', page);
-        function proceed() {
-            var origW = tmpImg.implicitWidth;
-            var origH = tmpImg.implicitHeight;
+        // Claude Generated: decode scaled (sourceSize: a 50 MP photo is never held at full size), render the
+        // Image item with grabToImage and save it as a small JPEG next to the original (at most 4
+        // reusable files), then encode that file. Canvas.loadImage() of the full photo never finished on
+        // the device, and Canvas.drawImage(Image item) drew a black picture.
+        var tmpImg = Qt.createQmlObject('import QtQuick 2.0; Image { source: "' + imageUrl + '"; cache: false; sourceSize: Qt.size(' + Math.round(maxWidth) + ', ' + Math.round(maxHeight) + ') }', page);
+        function fail(msg) {
+            DebugLogger.logError("ChatPage", msg);
             tmpImg.destroy();
-            if (origW <= 0 || origH <= 0) {
-                DebugLogger.logError("ChatPage", "Image has zero dimensions, skipping resize");
-                callback(null);
-                return;
-            }
-            var scale = Math.min(maxWidth / origW, maxHeight / origH, 1.0);
-            var w = Math.round(origW * scale);
-            var h = Math.round(origH * scale);
-            DebugLogger.logInfo("ChatPage", "Resizing image from " + origW + "x" + origH + " to " + w + "x" + h);
-            imageResizeCanvas.pendingCallback = callback;
-            imageResizeCanvas.pendingSource = imageUrl;
-            imageResizeCanvas.imageReady = false;
-            // Set dimensions first, then load — onPaint from dimension change is ignored (imageReady=false)
-            imageResizeCanvas.width = w;
-            imageResizeCanvas.height = h;
-            imageResizeCanvas.loadImage(imageUrl);
+            callback(null);
+        }
+        function proceed() {
+            var w = Math.round(tmpImg.implicitWidth);
+            var h = Math.round(tmpImg.implicitHeight);
+            if (w <= 0 || h <= 0) { fail("Image has zero dimensions, skipping resize"); return; }
+            tmpImg.width = w;
+            tmpImg.height = h;
+            tmpImg.x = -w - 10;   // in the scene (grabToImage needs that) but out of sight
+            tmpImg.y = 0;
+            _scaledImageCounter = (_scaledImageCounter + 1) % 4;
+            var slash = imageUrl.lastIndexOf("/");
+            var outPath = imageUrl.substring(0, slash + 1).replace("file://", "") + "sailorAI_scaled_" + _scaledImageCounter + ".jpg";
+            DebugLogger.logInfo("ChatPage", "Resizing image to " + w + "x" + h + " (decoded scaled, limit " + maxWidth + ")");
+            var started = tmpImg.grabToImage(function(result) {
+                var saved = result.saveToFile(outPath);
+                tmpImg.destroy();
+                if (!saved) { DebugLogger.logError("ChatPage", "Could not save the scaled image to " + outPath); callback(null); return; }
+                LLMApi.encodeImages([outPath], function(enc) {
+                    if (enc && enc.length > 0) {
+                        DebugLogger.logInfo("ChatPage", "Resized image to " + w + "x" + h + " (" + enc[0].data.length + " chars)");
+                        callback({ data: enc[0].data, mimeType: enc[0].mimeType || "image/jpeg" });
+                    } else {
+                        DebugLogger.logError("ChatPage", "Could not read the scaled image back");
+                        callback(null);
+                    }
+                });
+            }, Qt.size(w, h));
+            if (!started) fail("grabToImage could not start");
         }
         if (tmpImg.status === Image.Ready) {
             proceed();
@@ -606,10 +649,9 @@ Page {
         return opts;
     }
 
-    function assistantOptions() {
-        if (!assistantMode) return null;
-        // An unattended page, or a scheduled task started in this open chat. Claude Generated
-        var unattended = page.unattended || page.nextRequestUnattended;
+    // Claude Generated: the configured folders the tools may use (Settings → Assistant →
+    // Folders, enabled and complete); in an unattended request without write rights.
+    function usableAssistantFolders(unattended) {
         var legacy = {
             enabled: nextcloudEnabledConfig.value === true || nextcloudEnabledConfig.value === "true",
             server: nextcloudServerConfig.value,
@@ -628,6 +670,49 @@ Page {
                 return copy
             })
         }
+        return list;
+    }
+
+    // --- Folder access in a normal chat (ChatOptionsPage, docs/ASSISTANT.md "Folders in normal
+    // chats"). Off by default; null = off, else { all, ids } (FolderTools.js chatFolderSelection).
+    // Stored per conversation (conversations.folder_access); a new chat starts off. Claude Generated
+    property var chatFolderAccess: null
+    readonly property bool folderAccessOn: !assistantMode && chatFolderAccess !== null
+    // Names of the folders this chat may use, for the indicator above the input (the binding
+    // also tracks the folder settings read inside chatFolders)
+    readonly property string chatFolderNames: folderAccessOn
+        ? chatFolders(false).map(function(f) { return f.name }).join(", ")
+        : ""
+
+    // The folders of this chat (selection applied); [] when access is off
+    function chatFolders(unattended) {
+        if (!folderAccessOn) return [];
+        return LLMApi.chatFolderSelection(usableAssistantFolders(unattended), chatFolderAccess);
+    }
+
+    // access: null (off) or { all: bool, ids: [keys] }; saved when the conversation exists,
+    // otherwise when it is created with the first message (saveMessage)
+    function setFolderAccess(access) {
+        if (assistantMode) return
+        chatFolderAccess = access ? { all: access.all === true, ids: (access.ids || []).slice() } : null
+        if (currentConversationId > 0) app.database.saveFolderAccess(currentConversationId, LLMApi.chatFolderAccessText(chatFolderAccess))
+        DebugLogger.logInfo("ChatPage", "Folder access: " + (chatFolderAccess ? LLMApi.chatFolderAccessText(chatFolderAccess) : "off")
+                            + " (conversation " + currentConversationId + ")")
+    }
+
+    // Tool config of a normal chat: folder tools only (cfg.foldersOnly), null when off or
+    // when none of the chosen folders is usable
+    function chatFolderOptions() {
+        var list = chatFolders(page.unattended || page.nextRequestUnattended);
+        if (!list.length) return null;
+        return { foldersOnly: true, folders: list, localList: localDirLister.list };
+    }
+
+    function assistantOptions() {
+        if (!assistantMode) return chatFolderOptions();
+        // An unattended page, or a scheduled task started in this open chat. Claude Generated
+        var unattended = page.unattended || page.nextRequestUnattended;
+        var list = usableAssistantFolders(unattended);
         return {
             folders: list,
             localList: localDirLister.list,
@@ -1028,7 +1113,8 @@ Page {
     }
 
     // Characters of the tool definitions this request will carry (for the estimate): assistant
-    // tools in the assistant, otherwise only the web tools when the chat's web toggle is on.
+    // tools in the assistant, otherwise the web tools when the chat's web toggle is on and the
+    // folder tools when its Folder access is on.
     // Claude Generated
     function requestToolChars() {
         return LLMApi.compactToolChars(LLMApi.requestToolDefinitions(assistantOptions(), webSearchEnabled, parseWebToolOrder()));
@@ -1386,6 +1472,11 @@ Page {
                  ? "The current date and time is " + Qt.formatDateTime(new Date(), "dddd yyyy-MM-dd hh:mm:ss t") + "."
                  : dateTimeSystemPrompt();
         if (dt) parts.push(dt);
+        if (!assistantMode) {
+            // Folder access of a normal chat: which folders, touched only on request. Claude Generated
+            var folderHint = LLMApi.chatFolderPromptSection(chatFolders(page.unattended || page.nextRequestUnattended));
+            if (folderHint) parts.push(folderHint);
+        }
         if (assistantMode) {
             parts.push(assistantSystemPrompt());
             var notes = LLMApi.memoryPromptSection(LLMApi.parseMemory(assistantMemoryConfig.value));
@@ -1419,6 +1510,7 @@ Page {
                 folder_read: qsTr("Folder %1: read %2"),
                 folder_search: qsTr("Folder %1: search “%2”"),
                 folder_write: qsTr("Folder %1: write %2"),
+                folder_write_overwrite: qsTr("Folder %1: replace %2"),
                 calendar_events: qsTr("Calendar: events %1"),
                 calendar_search: qsTr("Calendar: search “%1”"),
                 calendar_create: qsTr("Calendar: create “%1”"),
@@ -1752,6 +1844,8 @@ Page {
                 return -1;
             }
             DebugLogger.logInfo("ChatPage", "Created conversation lazily: " + currentConversationId);
+            // Folder access chosen before the first message. Claude Generated
+            if (folderAccessOn) app.database.saveFolderAccess(currentConversationId, LLMApi.chatFolderAccessText(chatFolderAccess));
         }
 
         // Use current selection if not provided
@@ -2530,6 +2624,29 @@ Page {
         anchors.bottomMargin: Theme.paddingMedium
         spacing: Theme.paddingSmall
         
+        // Claude Generated: folder access of this chat is on (tap: chat options)
+        BackgroundItem {
+            id: folderAccessIndicator
+            visible: folderAccessOn
+            width: parent.width
+            height: visible ? folderAccessLabel.height + Theme.paddingSmall : 0
+            onClicked: pageStack.push(Qt.resolvedUrl("ChatOptionsPage.qml"), { "chatPage": page })
+
+            Label {
+                id: folderAccessLabel
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                x: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                text: chatFolderNames.length > 0
+                      ? qsTr("📁 Folder access: %1").arg(chatFolderNames)
+                      : qsTr("📁 Folder access on, but none of the chosen folders is available")
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: folderAccessIndicator.highlighted ? Theme.highlightColor : Theme.secondaryHighlightColor
+                horizontalAlignment: Text.AlignHCenter
+                truncationMode: TruncationMode.Fade
+            }
+        }
+
         // Claude Generated: the last request sent a summary instead of the older messages (not stored)
         Label {
             visible: compactedForModel
@@ -2730,6 +2847,11 @@ Page {
 
         if (currentConversationId > 0) {
             loadChat(currentConversationId);
+            // Folder access stored for this chat (normal chats only). Claude Generated
+            if (!assistantMode) {
+                chatFolderAccess = LLMApi.parseChatFolderAccess(app.database.folderAccess(currentConversationId));
+                if (chatFolderAccess) DebugLogger.logInfo("ChatPage", "Folder access loaded: " + LLMApi.chatFolderAccessText(chatFolderAccess));
+            }
         }
 
         // Ask the model's context window early (any chat), so a send need not wait for it

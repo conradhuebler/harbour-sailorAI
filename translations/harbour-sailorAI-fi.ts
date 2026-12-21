@@ -468,18 +468,18 @@
     </message>
     <message>
         <source>Folders</source>
-        <translation>Kansiot</translation>
+        <translation type="vanished">Kansiot</translation>
     </message>
     <message numerus="yes">
         <source>%n folder(s) available</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>%n kansio käytettävissä</numerusform>
             <numerusform>%n kansiota käytettävissä</numerusform>
         </translation>
     </message>
     <message>
         <source>None yet. Device or Nextcloud folders.</source>
-        <translation>Ei vielä yhtään. Laitteen tai Nextcloudin kansiot.</translation>
+        <translation type="vanished">Ei vielä yhtään. Laitteen tai Nextcloudin kansiot.</translation>
     </message>
     <message>
         <source>What it remembers</source>
@@ -803,6 +803,50 @@
         <translation>Viestisi linkit ja parhaat hakutulokset luetaan kokonaan ennen vastausta. Koskee kaikkia keskusteluja.</translation>
     </message>
     <message>
+        <source>Files</source>
+        <translation>Tiedostot</translation>
+    </message>
+    <message>
+        <source>Folder access</source>
+        <translation>Kansioiden käyttö</translation>
+    </message>
+    <message>
+        <source>The model may list, read and search the chosen folders, and create files in Nextcloud folders that allow writing, when you ask for it. Each access is shown in the chat. Applies to this chat only; new chats start without it.</source>
+        <translation>Malli saa listata, lukea ja hakea valittuja kansioita sekä luoda tiedostoja Nextcloud-kansioihin, jotka sallivat kirjoittamisen, kun pyydät. Jokainen käyttökerta näytetään keskustelussa. Koskee vain tätä keskustelua; uudet keskustelut alkavat ilman.</translation>
+    </message>
+    <message>
+        <source>No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.</source>
+        <translation>Kansioita ei ole vielä määritetty. Lisää laitteen tai Nextcloudin kansioita kohdassa Asetukset → Avustaja → Kansiot.</translation>
+    </message>
+    <message>
+        <source>Set up folders</source>
+        <translation>Määritä kansiot</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Kansiot</translation>
+    </message>
+    <message>
+        <source>All folders</source>
+        <translation>Kaikki kansiot</translation>
+    </message>
+    <message>
+        <source>Selected folders</source>
+        <translation>Valitut kansiot</translation>
+    </message>
+    <message>
+        <source>Nextcloud, may create files</source>
+        <translation>Nextcloud, saa luoda tiedostoja</translation>
+    </message>
+    <message>
+        <source>Nextcloud, read only</source>
+        <translation>Nextcloud, vain luku</translation>
+    </message>
+    <message>
+        <source>Device, read only</source>
+        <translation>Laite, vain luku</translation>
+    </message>
+    <message>
         <source>Display and context</source>
         <translation>Näyttö ja konteksti</translation>
     </message>
@@ -970,6 +1014,14 @@
         <translation>Tekoäly vastaa...</translation>
     </message>
     <message>
+        <source>📁 Folder access: %1</source>
+        <translation>📁 Kansioiden käyttö: %1</translation>
+    </message>
+    <message>
+        <source>📁 Folder access on, but none of the chosen folders is available</source>
+        <translation>📁 Kansioiden käyttö päällä, mutta mikään valituista kansioista ei ole saatavilla</translation>
+    </message>
+    <message>
         <source>Earlier messages are summarised for the model</source>
         <translation>Aiemmat viestit tiivistetään mallia varten</translation>
     </message>
@@ -990,6 +1042,10 @@ Esikatselu</translation>
     <message>
         <source>Copy</source>
         <translation>Kopioi</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Ota kuva</translation>
     </message>
     <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
@@ -1018,6 +1074,10 @@ Esikatselu</translation>
     <message>
         <source>Folder %1: write %2</source>
         <translation>Kansio %1: kirjoita %2</translation>
+    </message>
+    <message>
+        <source>Folder %1: replace %2</source>
+        <translation>Kansio %1: korvaa %2</translation>
     </message>
     <message>
         <source>Calendar: events %1</source>
@@ -2700,11 +2760,19 @@ Esikatselu</translation>
     </message>
     <message>
         <source>folders, notes</source>
-        <translation>kansiot, muistiinpanot</translation>
+        <translation type="vanished">kansiot, muistiinpanot</translation>
     </message>
     <message>
         <source>Folders, notes, calendar, mail, chat history</source>
-        <translation>Kansiot, muistiinpanot, kalenteri, sähköposti, keskusteluhistoria</translation>
+        <translation type="vanished">Kansiot, muistiinpanot, kalenteri, sähköposti, keskusteluhistoria</translation>
+    </message>
+    <message>
+        <source>notes</source>
+        <translation>muistiinpanot</translation>
+    </message>
+    <message>
+        <source>Notes, calendar, mail, chat history</source>
+        <translation>Muistiinpanot, kalenteri, posti, keskusteluhistoria</translation>
     </message>
     <message numerus="yes">
         <source>%n kind(s) on</source>
@@ -2768,6 +2836,10 @@ Esikatselu</translation>
     <message>
         <source>Chat</source>
         <translation>Keskustelu</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Kansiot</translation>
     </message>
     <message>
         <source>Notifications</source>
@@ -3004,6 +3076,17 @@ Esikatselu</translation>
     <message>
         <source>images up to %1 px</source>
         <translation>kuvat enintään %1 px</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s) available</source>
+        <translation>
+            <numerusform>%n kansio käytettävissä</numerusform>
+            <numerusform>%n kansiota käytettävissä</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>None yet. Device or Nextcloud folders.</source>
+        <translation>Ei vielä yhtään. Laitteen tai Nextcloudin kansiot.</translation>
     </message>
     <message>
         <source>Jina AI</source>

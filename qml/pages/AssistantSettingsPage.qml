@@ -1,5 +1,5 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// Assistant settings: what the assistant may read (calendar, mail, chat history, folders),
+// Assistant settings: what the assistant may read (calendar, mail, chat history, to-dos; folders are in Settings -> Folders),
 // and what it remembers (notes, previous-day summary). Compaction moved to Settings -> Chat.
 // Moved out of SettingsPage.qml (UX_REVIEW F6, F8, section 4); every ConfigurationValue key
 // and default is unchanged. Reached from Settings, the Assistant tab's Sources row and its
@@ -23,25 +23,11 @@ Page {
     // setting: it applies to every chat (switch in Settings -> Chat, window per provider;
     // docs/ASSISTANT.md "Compaction"). Claude Generated
     ConfigurationValue { id: assistantCarryOverConfig; key: "/SailorAI/assistant_carry_over"; defaultValue: true }
-    // Read only here, for the state lines of the Folders and Notes rows (same keys and
-    // defaults as AssistantFoldersPage / AssistantMemoryPage / ChatPage)
-    ConfigurationValue { id: foldersConfig; key: "/SailorAI/assistant_folders"; defaultValue: "" }
-    ConfigurationValue { id: legacyEnabled; key: "/SailorAI/nextcloud_enabled"; defaultValue: false }
-    ConfigurationValue { id: legacyServer; key: "/SailorAI/nextcloud_server"; defaultValue: "" }
-    ConfigurationValue { id: legacyUser; key: "/SailorAI/nextcloud_user"; defaultValue: "" }
-    ConfigurationValue { id: legacyPassword; key: "/SailorAI/nextcloud_app_password"; defaultValue: "" }
-    ConfigurationValue { id: legacyRoot; key: "/SailorAI/nextcloud_root"; defaultValue: "" }
-    ConfigurationValue { id: legacyWrite; key: "/SailorAI/nextcloud_write_allowed"; defaultValue: false }
+    // Read only here, for the state line of the Notes row (same key as AssistantMemoryPage)
     ConfigurationValue { id: memoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
 
     function isOn(v) { return v === true || v === "true" }
 
-    // The folders the assistant can really use (enabled and complete), as ChatPage computes
-    // them. Bound to the config values, so the row updates when coming back. Claude Generated
-    readonly property var usableFolders: LLMApi.usableFolders(LLMApi.parseAssistantFolders(foldersConfig.value, {
-        enabled: isOn(legacyEnabled.value), server: legacyServer.value, user: legacyUser.value,
-        password: legacyPassword.value, root: legacyRoot.value, writeAllowed: isOn(legacyWrite.value)
-    }))
     readonly property var notes: LLMApi.parseMemory(memoryConfig.value)
 
     SilicaFlickable {
@@ -102,44 +88,6 @@ Page {
                 description: qsTr("The assistant can read your to-dos and add new ones. It can only suggest that something is done.")
                 checked: isOn(assistantTodosConfig.value)
                 onClicked: assistantTodosConfig.value = checked
-            }
-
-            BackgroundItem {
-                id: foldersRow
-                width: parent.width
-                height: Theme.itemSizeMedium
-                onClicked: pageStack.push(Qt.resolvedUrl("AssistantFoldersPage.qml"))
-
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theme.horizontalPageMargin
-                    anchors.right: foldersArrow.left
-                    anchors.rightMargin: Theme.paddingMedium
-
-                    Label {
-                        width: parent.width
-                        truncationMode: TruncationMode.Fade
-                        color: foldersRow.highlighted ? Theme.highlightColor : Theme.primaryColor
-                        text: qsTr("Folders")
-                    }
-                    Label {
-                        width: parent.width
-                        truncationMode: TruncationMode.Fade
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: Theme.secondaryColor
-                        text: page.usableFolders.length > 0
-                              ? qsTr("%n folder(s) available", "", page.usableFolders.length)
-                              : qsTr("None yet. Device or Nextcloud folders.")
-                    }
-                }
-                Image {
-                    id: foldersArrow
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.horizontalPageMargin
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: "image://theme/icon-m-right?" + (foldersRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                }
             }
 
             SectionHeader { text: qsTr("What it remembers") }

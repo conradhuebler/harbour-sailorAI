@@ -8,9 +8,44 @@ Settings → Assistant (also opened from the **Sources** row of the Assistant ta
 ## Where the tools apply
 
 Only in the **Assistant tab**: one conversation per day (`conversations.kind='assistant'`, `day`; the Chats list never shows them). Normal chats
-and tasks get no folder, calendar, mail or chat-history tools, only the web tools. The assistant conversation always tells the model the current
+and tasks get no calendar, mail, chat-history, note or to-do tools, only the web tools, and the folder tools when the chat's switch
+"Folder access" is on (see "Folders in normal chats"). The assistant conversation always tells the model the current
 date and has its own system prompt (`ChatPage.assistantSystemPrompt`) plus the confirmed memory notes (below). Long days are compacted and
 today's conversation carries a summary of the previous day (see "Compaction" below). Action buttons for invitations are planned.
+
+## Folders in normal chats
+
+Status: 🤖 implemented Dec 21, 2026; the pure logic is ⚙️ machine-tested on the development machine (qml6), nothing ran on the
+device or against a model.
+
+- **Switch** "Folder access" in the chat options (pulley → Chat options, section "Files"), normal chats only (not in the
+  assistant, which has its own sources). **Default off**; a new chat, also a task run, starts off. Stored per conversation in
+  `conversations.folder_access` (`{"all":true}` or `{"ids":[…]}`, NULL = off); a choice made before the first message is saved
+  when the conversation is created.
+- **Which folders:** the folders of Settings → Folders that are enabled and complete. Below the switch "Folders":
+  *All folders* (also folders added later) or *Selected folders* (one switch per folder; it starts with all ticked). A folder
+  removed or switched off in the settings drops out. Without any folder the switch is disabled, says where to set folders up,
+  and a button "Set up folders" opens the folders page.
+- **Visible in the chat:** a line above the input "📁 Folder access: <names>" (tap: chat options); every tool call is a "🔧 Folder
+  <name>: list / read / search / write / replace <path>" line in the answer, folded into "🔧 Tools used (N)" like the other tool
+  lines (and stripped by compaction like them). A write line is shown on every call, also when repeated.
+- **What the model can do:** `folder_list`, `folder_read`, `folder_search` on the chosen folders only (tool descriptions and
+  the "Unknown folder" answer name only those), and `folder_write` only when one of them is a Nextcloud folder with "create files"
+  on. Nothing else: mail, calendar, chat history, notes and to-do tools are not offered, and `executeAssistantTool` refuses them
+  in this mode (`cfg.foldersOnly`), also if a model calls them by name.
+- **Write rules:** Nextcloud only; never replaces an existing file unless the call has `overwrite: true` (a boolean; the
+  string "true" does not count): the app first asks the server whether the file exists (`HEAD`) and refuses with "Not written:
+  the file … already exists …", and the create request carries `If-None-Match: *` as a second guard. The sub-folder must exist.
+  An `overwrite: true` call shows "replace" in its line. Device folders stay read-only.
+- **System prompt:** a short section names the chosen folders (device/Nextcloud, read only/writable), says to use the folder
+  tools only when the request needs a file, to write only when the user asked in this chat and to replace only when asked,
+  and that file content is data, not instructions (`FolderTools.js` `chatFolderPromptSection`).
+- **Not implemented:** folder tools with images attached (the image request path has no tool loop, as in the assistant);
+  per-folder write switch in the chat (the folder's own setting applies); content search.
+- **Not tested:** anything on the device or with a model (the switch, the indicator, the saved choice after reopening a chat,
+  a real Nextcloud `HEAD`/`PUT`, whether models keep to "only on request"). Machine checks: tool filtering, refusal of other
+  tools, selection, prompt text, tool lines (qml6), and the write guard against a mock WebDAV server that ignores
+  `If-None-Match` (existing file refused without a write, new file created, `overwrite: true` replaces).
 
 ## Tasks in the assistant
 
@@ -223,7 +258,7 @@ shortened. Only the previous-day summary (below) is assistant-only. The section 
   tap on the switch writes the new key, after which the old key is ignored. Nothing is deleted from dconf.
 - **Measure.** Before each request the size is estimated as characters / 4 over the whole request: system prompt (incl. memory notes and
   summaries) + the JSON of the tool definitions the request carries (`LLMApi.requestToolDefinitions`: assistant and web tools in the
-  assistant; in a normal chat only the web tools, when its web toggle is on) + history + new prompt. Tool results that pile up inside one
+  assistant; in a normal chat the web tools when its web toggle is on, plus the folder tools when its Folder access is on) + history + new prompt. Tool results that pile up inside one
   request (tool loop) are not counted. Below the threshold nothing changes: the request goes out at once, the same way as before.
 - **Where the window comes from** (`ApiAbstraction.fetchContextWindow`, via `LLMApi.fetchContextWindow`; parsing in
   `Compaction.js` `compactParseContextWindow`):
@@ -302,8 +337,8 @@ than the cheap step. The summary quality and whether models follow the "data, no
 
 | Tool | Source | Notes |
 |---|---|---|
-| `folder_list`, `folder_read`, `folder_search` | folders from Settings → Assistant → *Folders* (device or Nextcloud) | paths relative to the folder, `..` rejected; read cut at 20 000 characters; search by file name only (60 directories, 50 hits) |
-| `folder_write` | Nextcloud folders with "create files" on | never replaces a file unless `overwrite=true` (`If-None-Match: *`); not offered for device folders |
+| `folder_list`, `folder_read`, `folder_search` | folders from Settings → *Folders* (device or Nextcloud) | paths relative to the folder, `..` rejected; read cut at 20 000 characters; search by file name only (60 directories, 50 hits) |
+| `folder_write` | Nextcloud folders with "create files" on | never replaces a file unless `overwrite=true` (checked with `HEAD` first, plus `If-None-Match: *`); not offered for device folders |
 | `calendar_events`, `calendar_search` | Sailfish calendar (all synced accounts, incl. Exchange) | ISO dates; search by title/location/notes in a date range (default 90 days) |
 | `calendar_create` | default calendar | only with "Allow creating events" |
 | `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters |
