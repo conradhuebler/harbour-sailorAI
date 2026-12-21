@@ -33,7 +33,7 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 - **Answers keep running when you leave a chat** (saved when done; stop them from the chat, the chat list or the cover)
 
 ### Personal Assistant (private builds)
-- Optional tools for the chat: folders on the device or in Nextcloud, the Sailfish calendar (incl. Exchange) and mail (read only), each switched on in Settings → Assistant. Normal chats can use the folders too: Chat options → "Folder access" (per chat, off by default). Needs the `Privileged` sandbox permission, so this is meant for private installation, not the Harbour store.
+- Optional tools for the chat: folders on the device or in Nextcloud, the Sailfish calendar (incl. Exchange; new events only into one calendar you choose) and mail (read only), each switched on in Settings → Assistant. Normal chats can use the folders too: Chat options → "Folder access" (per chat, off by default). Needs the `Privileged` sandbox permission, so this is meant for private installation, not the Harbour store.
 - Status: 🤖 AI-generated, human production testing pending. Details and limits: [docs/ASSISTANT.md](docs/ASSISTANT.md), [docs/SFOS_SANDBOX_NOTES.md](docs/SFOS_SANDBOX_NOTES.md).
 
 ### User Experience

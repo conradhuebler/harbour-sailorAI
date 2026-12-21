@@ -434,7 +434,7 @@ function usableFolders(list) {
 
 
 // ----- Assistant entry points (used by ApiAbstraction) -----
-// cfg = { folders: [...], localList: fn, calendar: { enabled, writeAllowed, list, create },
+// cfg = { folders: [...], localList: fn, calendar: { enabled, writeAllowed, writeNotebook, notebooks, list, create },
 //         mail: { enabled, list, search, read }, chats: { enabled, list, search, read },
 //         memory: { enabled, items(), propose(text, cb) },
 //         todos: { enabled, unattended, list, get, add, markDone, reopen } (TodoTools.js) }

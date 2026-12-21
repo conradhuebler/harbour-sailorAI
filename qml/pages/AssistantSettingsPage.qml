@@ -9,6 +9,7 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
+import "../components"
 
 Page {
     id: page
@@ -17,6 +18,9 @@ Page {
     ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    // The one calendar new events go into (uid, "" = none) and its name as a display cache. Claude Generated
+    ConfigurationValue { id: calendarNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
+    ConfigurationValue { id: calendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
     // To-do list (docs/ASSISTANT.md "To-dos"), on by default. Claude Generated
     ConfigurationValue { id: assistantTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
     // The previous-day summary. Compaction of long conversations is no longer an assistant
@@ -29,6 +33,29 @@ Page {
     function isOn(v) { return v === true || v === "true" }
 
     readonly property var notes: LLMApi.parseMemory(memoryConfig.value)
+
+    // The calendar list, only while calendar access is on. Claude Generated
+    Loader {
+        id: notebooksLoader
+        active: isOn(assistantCalendarConfig.value)
+        sourceComponent: Component { CalendarNotebooks {} }
+    }
+
+    // Value of the "Calendar for new events" row: the live name, else the cached name with the
+    // reason it cannot be used. Claude Generated
+    function writeCalendarText() {
+        var uid = String(calendarNotebookConfig.value || "")
+        if (!uid) return qsTr("None chosen")
+        var cached = String(calendarNotebookNameConfig.value || "") || qsTr("(unnamed calendar)")
+        var nbs = notebooksLoader.item
+        if (!nbs || !nbs.available) return cached
+        var rev = nbs.revision // dependency
+        if (nbs.notebooks().length === 0) return cached
+        var nb = nbs.find(uid)
+        if (!nb) return qsTr("%1 (not found)").arg(cached)
+        if (nb.readOnly) return qsTr("%1 (read only)").arg(nb.name)
+        return nb.name
+    }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -62,10 +89,19 @@ Page {
 
             TextSwitch {
                 text: qsTr("Allow creating events")
-                description: qsTr("Off by default. When on, the assistant may add new events to your default calendar.")
+                description: qsTr("Off by default. When on, the assistant may add new events, only to the calendar chosen below.")
                 enabled: assistantCalendarSwitch.checked
                 checked: isOn(assistantCalendarWriteConfig.value)
                 onClicked: assistantCalendarWriteConfig.value = checked
+            }
+
+            // Claude Generated
+            ValueButton {
+                label: qsTr("Calendar for new events")
+                value: page.writeCalendarText()
+                description: qsTr("The assistant never writes to any other calendar.")
+                enabled: assistantCalendarSwitch.checked
+                onClicked: pageStack.push(Qt.resolvedUrl("CalendarPickerPage.qml"))
             }
 
             TextSwitch {

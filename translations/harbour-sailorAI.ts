@@ -419,7 +419,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <source>None chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (not found)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (read only)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may add new events, only to the calendar chosen below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar for new events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant never writes to any other calendar.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -518,6 +542,18 @@
         <source>To-dos</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>%n note(s)</source>
         <translation type="unfinished">
@@ -527,10 +563,6 @@
     </message>
     <message>
         <source>off: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>may write</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -550,6 +582,10 @@
     </message>
     <message>
         <source>Morning briefing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>may write files</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -624,6 +660,49 @@
     </message>
     <message>
         <source>Deleting day</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CalendarPickerPage</name>
+    <message>
+        <source>Calendar for new events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant adds events only to this calendar. It still reads all calendars.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant does not create events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read only: the app cannot add events here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No calendars found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The calendar list is not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app needs the Calendar permission. Without a calendar, the assistant cannot create events.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2567,6 +2646,18 @@ Preview</translation>
     </message>
     <message>
         <source>Calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

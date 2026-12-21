@@ -402,10 +402,52 @@ than the cheap step. The summary quality and whether models follow the "data, no
 | `folder_list`, `folder_read`, `folder_search` | folders from Settings → *Folders* (device or Nextcloud) | paths relative to the folder, `..` rejected; read cut at 20 000 characters; search by file name only (60 directories, 50 hits) |
 | `folder_write` | Nextcloud folders with "create files" on | never replaces a file unless `overwrite=true` (checked with `HEAD` first, plus `If-None-Match: *`); not offered for device folders |
 | `calendar_events`, `calendar_search` | Sailfish calendar (all synced accounts, incl. Exchange) | ISO dates; search by title/location/notes in a date range (default 90 days) |
-| `calendar_create` | default calendar | only with "Allow creating events" |
+| `calendar_create` | only the one calendar chosen in "Calendar for new events" | only with "Allow creating events" and a chosen, existing, writable calendar (see "Calendar for new events") |
 | `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters |
 | `mail_accounts`, `mail_list`, `mail_search`, `mail_read` | Sailfish mail store (all accounts) | read only: no send, delete or mark-as-read; body cut at 8 000 characters; search over sender/recipients/subject, not body |
 | `todo_list`, `todo_add`, `todo_done`, `todo_reopen` | the app's `todos` table | switch "To-do list" (on by default); add (unattended: only proposed), suggest done, reopen; no edit or delete (see "To-dos") |
+
+## Calendar for new events
+
+Status: 🤖 AI-generated, ⚙️ machine-tested on the desktop only (Dec 21, 2026). Not run on the device.
+
+The assistant reads **all** calendars but creates events in **one** calendar the user chooses: Settings → Assistant → row
+"Calendar for new events" (below "Allow creating events") opens `pages/CalendarPickerPage.qml`, a list of the phone's calendars
+(writable ones first; read-only ones dimmed with "Read only: the app cannot add events here" and not selectable; the first row "None"
+clears the choice). Keys: `/SailorAI/assistant_calendar_write_notebook` (notebook uid, `""` = none chosen) and
+`/SailorAI/assistant_calendar_write_notebook_name` (the name at the time of choosing, used only for display where the live list is
+not loaded: the Sources row of the Assistant tab and the Settings overview line).
+
+Rules (`calendarWriteTarget` in `qml/js/CalendarTools.js`): `calendar_create` is offered whenever "Allow creating events" is on in an
+attended chat (as before, never in unattended runs). It creates an event only if a calendar is chosen, the phone's list of calendars
+is loaded, the chosen uid is in it, and it is not read-only. Otherwise it creates nothing and returns "Not created. …" with the
+reason and the sentence that the user must choose a writable calendar in Settings → Assistant → "Calendar for new events". The tool
+is offered even without a chosen calendar on purpose: the model then gets this exact explanation instead of guessing why it cannot
+create events. On success the result names the calendar: `Created "…" on 2026-12-22 09:00 in calendar "Work".` The tool description
+and one sentence of the assistant system prompt name the calendar (or the reason it cannot be used), so the model can tell the user.
+
+On the device side, `CalendarAccess.create()` checks the uid again against the live list, then sets `calendarUid` on the new event
+before `save()`. If the event object has no `calendarUid` property, or the value does not stick, nothing is saved: the Nemo calendar
+would otherwise put the event into the default calendar. There is no fallback to the default calendar anywhere.
+
+The list comes from `NotebookModel` of `org.nemomobile.calendar`, created in `components/CalendarNotebooks.qml` with
+`Qt.createQmlObject` in try/catch (a missing type leaves the list empty and logs "NotebookModel not available"). The list is
+loaded only in assistant chats, Settings → Assistant (while calendar access is on) and the picker; each change logs one line
+"CalendarNotebooks: N calendar(s): name [uid] read-only default, …".
+
+Not verified (no device run): that `NotebookModel` exists in the phone's plugin and has the roles `uid`, `name`, `color`, `readOnly`,
+`isDefault`, `description` (taken from jolla-calendar / nemo-qml-plugin-calendar from memory; if `readOnly` has another name,
+read-only calendars show as writable and only `save()` or the sync would fail); that `calendarUid` is the property that places a new
+event (names checked only against a stub module in `tests/calendar/imports`); Exchange (ActiveSync) calendars may be listed as
+read-only, or may accept the event locally but fail to sync it, depending on the account and its calendar permission; whether the
+list is complete right after the app starts (the tool then answers "not available (yet)"). Not implemented: creating a dedicated
+calendar from the app; per-calendar read switches; editing or deleting events.
+
+Tests: `tests/qml/calendar_write_test.qml` (tool logic with a mock `cal`: refusals without switch, without calendar, read-only,
+missing, unloaded list; success names the calendar; `create()` receives the chosen uid, never the default) and
+`tests/calendar/calendar_access_test.qml` (the real `CalendarNotebooks.qml` and `CalendarAccess.qml` against a stub
+`org.nemomobile.calendar`: list mapping, `calendarUid` set before save, refusals save nothing, no save without a `calendarUid`
+property). The real Nemo calendar cannot run headless.
 
 Code: `qml/js/FolderTools.js`, `CalendarTools.js`, `MailTools.js`, `ChatTools.js`, `MemoryTools.js`, `TodoTools.js` (tool definitions and dispatch),
 `qml/components/LocalDirLister.qml`, `CalendarAccess.qml`, `MailAccess.qml`, `AccountMail.qml` (QML models behind them),
@@ -414,7 +456,8 @@ hook in `ApiAbstraction.js` (`assistantToolDefinitions`/`isAssistantTool`/`execu
 ## Settings (`Nemo.Configuration`)
 
 `/SailorAI/assistant_folders` (JSON list: name, type `local|nextcloud`, path, server, user, app password, writeAllowed, enabled),
-`/SailorAI/assistant_calendar_enabled`, `/SailorAI/assistant_calendar_write`, `/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
+`/SailorAI/assistant_calendar_enabled`, `/SailorAI/assistant_calendar_write`, `/SailorAI/assistant_calendar_write_notebook`
+(+ `_name`, see "Calendar for new events"), `/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
 `/SailorAI/assistant_todos_enabled` (default true),
 `/SailorAI/log_to_file`, `/SailorAI/assistant_carry_over` (see Compaction; compaction itself: `/SailorAI/compact_enabled` and the
 provider's `contextWindow`). Nextcloud login: app password, typed or scanned (`Amber.QrFilter`, `nc://login/...`). The
@@ -424,7 +467,8 @@ Sandbox permissions needed: see [SFOS_SANDBOX_NOTES.md](SFOS_SANDBOX_NOTES.md).
 ## Safety
 
 - Mail, calendar and files can contain text that a model reads as an instruction (prompt injection). Do not combine
-  mail access with "create events" or Nextcloud writing unless you accept that risk.
+  mail access with "create events" or Nextcloud writing unless you accept that risk. Choosing a separate calendar for new
+  events limits where such events can land.
 - The app password is stored in `dconf` like the other API keys; the account password is never used.
 - The diagnostic log (off by default) records each tool call with its arguments (up to 200 characters: search terms,
   paths, the start of a file or event text) and the outcome of the result (size, or the error text up to 160

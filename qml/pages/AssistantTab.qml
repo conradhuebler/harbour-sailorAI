@@ -62,6 +62,8 @@ Item {
     // the row changes as soon as a switch in the settings page does. Claude Generated
     ConfigurationValue { id: calendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    ConfigurationValue { id: calendarNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
+    ConfigurationValue { id: calendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
     ConfigurationValue { id: mailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: chatsConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
     ConfigurationValue { id: foldersConfig; key: "/SailorAI/assistant_folders"; defaultValue: "" }
@@ -96,13 +98,21 @@ Item {
         if (on.length === 0 && notes === 0)
             return qsTr("Nothing switched on yet. Tap to choose what the assistant may read.")
         if (isOn(todosConfig.value)) on.push(qsTr("To-dos (%n open)", "", openTodoCount)); else off.push(qsTr("To-dos"))
-        var writes = calendar && isOn(calendarWriteConfig.value)
+        // Calendar writing: into which calendar (cached name; the chat checks the live list). Claude Generated
+        var calWrite = ""
+        if (calendar && isOn(calendarWriteConfig.value)) {
+            calWrite = String(calendarNotebookConfig.value || "")
+                    ? qsTr("new events into “%1”").arg(String(calendarNotebookNameConfig.value || "") || qsTr("(unnamed calendar)"))
+                    : qsTr("new events: no calendar chosen")
+        }
+        var writes = false
         for (var i = 0; i < folders.length && !writes; i++)
             if (folders[i].type === "nextcloud" && folders[i].writeAllowed === true) writes = true
         var parts = on.slice()
         if (notes > 0) parts.push(qsTr("%n note(s)", "", notes))
         if (off.length > 0) parts.push(qsTr("off: %1").arg(off.join(", ")))
-        if (writes) parts.push(qsTr("may write"))
+        if (calWrite) parts.push(calWrite)
+        if (writes) parts.push(qsTr("may write files"))
         return parts.join(" · ")
     }
 

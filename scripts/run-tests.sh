@@ -77,7 +77,7 @@ check_duplicates() {  # [qml dir]
   local dir="${1:-qml}" log="$TMP/dupscan.log"
   python3 tests/dupscan.py --tree "$dir" > "$log" 2>&1
   local rc=$?
-  python3 tests/dupscan.py tests/qml/*.qml tests/notifications/*.qml tests/notifications/mocks/*.qml tests/fixtures/dup_clean.qml >> "$log" 2>&1 || rc=1
+  python3 tests/dupscan.py tests/qml/*.qml tests/notifications/*.qml tests/notifications/mocks/*.qml tests/calendar/*.qml tests/calendar/imports/org/nemomobile/calendar/*.qml tests/fixtures/dup_clean.qml >> "$log" 2>&1 || rc=1
   if [ $rc -eq 0 ]; then report PASS "QML duplicate members" "$(grep -m1 '^dupscan:' "$log")" "$log"
   else report FAIL "QML duplicate members" "$(grep -c ': duplicate \|PARSE ERROR' "$log") finding(s)" "$log"; fi
 }
@@ -179,6 +179,9 @@ check_logic_tests() {
   run_qml_test "chat folder access" tests/qml/chatfolders_test.qml
   run_qml_test "chat page registry" tests/qml/chat_registry_test.qml
   run_qml_test "photos in follow-ups (history)" tests/qml/history_images_test.qml
+  run_qml_test "calendar_create: chosen calendar only" tests/qml/calendar_write_test.qml
+  # real CalendarNotebooks/CalendarAccess against a stub org.nemomobile.calendar module
+  QML_IMPORT_PATH="$ROOT/tests/calendar/imports" run_qml_test "calendar list + create (stub Nemo calendar)" tests/calendar/calendar_access_test.qml
   # notifications + mail watch: the real components with stub Nemo modules and mocks in a temp tree
   local nt="$TMP/notif/qml"
   mkdir -p "$nt/components" "$nt/js"

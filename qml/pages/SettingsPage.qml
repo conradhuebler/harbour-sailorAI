@@ -62,6 +62,9 @@ Page {
     ConfigurationValue { id: assistantChatsConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
+    ConfigurationValue { id: assistantCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    ConfigurationValue { id: assistantCalendarNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
+    ConfigurationValue { id: assistantCalendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
     // Notifications (NotificationSettingsPage, MailWatchPage), all off by default. Claude Generated
     ConfigurationValue { id: notifyDueConfig; key: "/SailorAI/notify_due_enabled"; defaultValue: false }
     ConfigurationValue { id: notifyRunConfig; key: "/SailorAI/notify_run_enabled"; defaultValue: false }
@@ -150,7 +153,14 @@ Page {
         }
         if (key === "assistant") {
             var on = [];
-            if (isOn(assistantCalendarConfig.value)) on.push(qsTr("Calendar"));
+            if (isOn(assistantCalendarConfig.value)) {
+                on.push(qsTr("Calendar"));
+                // Claude Generated: whether and where the assistant may add events
+                if (isOn(assistantCalendarWriteConfig.value))
+                    on.push(String(assistantCalendarNotebookConfig.value || "")
+                            ? qsTr("new events into “%1”").arg(String(assistantCalendarNotebookNameConfig.value || "") || qsTr("(unnamed calendar)"))
+                            : qsTr("new events: no calendar chosen"));
+            }
             if (isOn(assistantMailConfig.value)) on.push(qsTr("Mail"));
             if (isOn(assistantChatsConfig.value)) on.push(qsTr("Chat history"));
             return on.length ? on.join(" · ") + " · " + qsTr("notes")

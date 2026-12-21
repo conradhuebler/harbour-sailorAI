@@ -415,6 +415,22 @@
 <context>
     <name>AssistantSettingsPage</name>
     <message>
+        <source>None chosen</source>
+        <translation>Ei valittu</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(nimetön kalenteri)</translation>
+    </message>
+    <message>
+        <source>%1 (not found)</source>
+        <translation>%1 (ei löydy)</translation>
+    </message>
+    <message>
+        <source>%1 (read only)</source>
+        <translation>%1 (vain luku)</translation>
+    </message>
+    <message>
         <source>Assistant</source>
         <translation>Avustaja</translation>
     </message>
@@ -439,8 +455,20 @@
         <translation>Salli tapahtumien luominen</translation>
     </message>
     <message>
+        <source>Off by default. When on, the assistant may add new events, only to the calendar chosen below.</source>
+        <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia vain alla valittuun kalenteriin.</translation>
+    </message>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Kalenteri uusille tapahtumille</translation>
+    </message>
+    <message>
+        <source>The assistant never writes to any other calendar.</source>
+        <translation>Avustaja ei koskaan kirjoita muihin kalentereihin.</translation>
+    </message>
+    <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
-        <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
+        <translation type="vanished">Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
     </message>
     <message>
         <source>Mail access</source>
@@ -601,6 +629,18 @@
         <source>To-dos</source>
         <translation>To-dos</translation>
     </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation>uudet tapahtumat kalenteriin ”%1”</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(nimetön kalenteri)</translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
+        <translation>uudet tapahtumat: kalenteria ei valittu</translation>
+    </message>
     <message numerus="yes">
         <source>%n note(s)</source>
         <translation>
@@ -613,8 +653,12 @@
         <translation>pois: %1</translation>
     </message>
     <message>
+        <source>may write files</source>
+        <translation>voi kirjoittaa tiedostoja</translation>
+    </message>
+    <message>
         <source>may write</source>
-        <translation>saa kirjoittaa</translation>
+        <translation type="vanished">saa kirjoittaa</translation>
     </message>
     <message>
         <source>Tasks (%1)</source>
@@ -748,6 +792,49 @@
     <message>
         <source>Deleting day</source>
         <translation>Poistetaan päivää</translation>
+    </message>
+</context>
+<context>
+    <name>CalendarPickerPage</name>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Kalenteri uusille tapahtumille</translation>
+    </message>
+    <message>
+        <source>The assistant adds events only to this calendar. It still reads all calendars.</source>
+        <translation>Avustaja lisää tapahtumia vain tähän kalenteriin. Se lukee edelleen kaikkia kalentereita.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(nimetön kalenteri)</translation>
+    </message>
+    <message>
+        <source>The assistant does not create events</source>
+        <translation>Avustaja ei luo tapahtumia</translation>
+    </message>
+    <message>
+        <source>Read only: the app cannot add events here</source>
+        <translation>Vain luku: sovellus ei voi lisätä tapahtumia tähän</translation>
+    </message>
+    <message>
+        <source>Default calendar</source>
+        <translation>Oletuskalenteri</translation>
+    </message>
+    <message>
+        <source>No calendars found</source>
+        <translation>Kalentereita ei löytynyt</translation>
+    </message>
+    <message>
+        <source>The calendar list is not available</source>
+        <translation>Kalenteriluettelo ei ole käytettävissä</translation>
+    </message>
+    <message>
+        <source>The app needs the Calendar permission. Without a calendar, the assistant cannot create events.</source>
+        <translation>Sovellus tarvitsee kalenterin käyttöoikeuden. Ilman kalenteria avustaja ei voi luoda tapahtumia.</translation>
     </message>
 </context>
 <context>
@@ -2757,6 +2844,18 @@ Esikatselu</translation>
     <message>
         <source>Calendar</source>
         <translation>Kalenteri</translation>
+    </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation>uudet tapahtumat kalenteriin ”%1”</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(nimetön kalenteri)</translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
+        <translation>uudet tapahtumat: kalenteria ei valittu</translation>
     </message>
     <message>
         <source>Mail</source>

@@ -415,6 +415,22 @@
 <context>
     <name>AssistantSettingsPage</name>
     <message>
+        <source>None chosen</source>
+        <translation>Keiner gewählt</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(Kalender ohne Namen)</translation>
+    </message>
+    <message>
+        <source>%1 (not found)</source>
+        <translation>%1 (nicht gefunden)</translation>
+    </message>
+    <message>
+        <source>%1 (read only)</source>
+        <translation>%1 (schreibgeschützt)</translation>
+    </message>
+    <message>
         <source>Assistant</source>
         <translation>Assistent</translation>
     </message>
@@ -439,8 +455,20 @@
         <translation>Anlegen von Terminen erlauben</translation>
     </message>
     <message>
+        <source>Off by default. When on, the assistant may add new events, only to the calendar chosen below.</source>
+        <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Termine anlegen, nur in dem unten gewählten Kalender.</translation>
+    </message>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Kalender für neue Termine</translation>
+    </message>
+    <message>
+        <source>The assistant never writes to any other calendar.</source>
+        <translation>In andere Kalender schreibt der Assistent nie.</translation>
+    </message>
+    <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
-        <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Termine in deinem Standardkalender anlegen.</translation>
+        <translation type="vanished">Standardmäßig aus. Wenn an, darf der Assistent neue Termine in deinem Standardkalender anlegen.</translation>
     </message>
     <message>
         <source>Mail access</source>
@@ -601,6 +629,18 @@
         <source>To-dos</source>
         <translation>To-dos</translation>
     </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation>neue Termine in „%1“</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(Kalender ohne Namen)</translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
+        <translation>neue Termine: kein Kalender gewählt</translation>
+    </message>
     <message numerus="yes">
         <source>%n note(s)</source>
         <translation>
@@ -613,8 +653,12 @@
         <translation>aus: %1</translation>
     </message>
     <message>
+        <source>may write files</source>
+        <translation>darf Dateien schreiben</translation>
+    </message>
+    <message>
         <source>may write</source>
-        <translation>darf schreiben</translation>
+        <translation type="vanished">darf schreiben</translation>
     </message>
     <message>
         <source>Tasks (%1)</source>
@@ -748,6 +792,49 @@
     <message>
         <source>Deleting day</source>
         <translation>Tag wird gelöscht</translation>
+    </message>
+</context>
+<context>
+    <name>CalendarPickerPage</name>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Kalender für neue Termine</translation>
+    </message>
+    <message>
+        <source>The assistant adds events only to this calendar. It still reads all calendars.</source>
+        <translation>Der Assistent legt Termine nur in diesem Kalender an. Lesen kann er weiterhin alle Kalender.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keiner</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(Kalender ohne Namen)</translation>
+    </message>
+    <message>
+        <source>The assistant does not create events</source>
+        <translation>Der Assistent legt keine Termine an</translation>
+    </message>
+    <message>
+        <source>Read only: the app cannot add events here</source>
+        <translation>Schreibgeschützt: die App kann hier keine Termine anlegen</translation>
+    </message>
+    <message>
+        <source>Default calendar</source>
+        <translation>Standardkalender</translation>
+    </message>
+    <message>
+        <source>No calendars found</source>
+        <translation>Keine Kalender gefunden</translation>
+    </message>
+    <message>
+        <source>The calendar list is not available</source>
+        <translation>Die Kalenderliste ist nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>The app needs the Calendar permission. Without a calendar, the assistant cannot create events.</source>
+        <translation>Die App braucht die Kalender-Berechtigung. Ohne Kalender kann der Assistent keine Termine anlegen.</translation>
     </message>
 </context>
 <context>
@@ -2757,6 +2844,18 @@ Vorschau</translation>
     <message>
         <source>Calendar</source>
         <translation>Kalender</translation>
+    </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation>neue Termine in „%1“</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(Kalender ohne Namen)</translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
+        <translation>neue Termine: kein Kalender gewählt</translation>
     </message>
     <message>
         <source>Mail</source>

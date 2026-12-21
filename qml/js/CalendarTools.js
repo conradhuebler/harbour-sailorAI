@@ -2,8 +2,13 @@
 // Calendar tools for the agent loop: calendar_events / calendar_search / calendar_create.
 // They use the Sailfish OS calendar (all synced accounts, e.g. Exchange) through
 // components/CalendarAccess.qml, which ChatPage passes in as cfg.calendar:
-//   { enabled, writeAllowed, list(fromDate, toDate, cb(events, err)), create(event, cb(ok, msg)) }
-// Creating events is only offered when writeAllowed is true. Claude Generated.
+//   { enabled, writeAllowed, writeNotebook, notebooks(), list(fromDate, toDate, cb(events, err)),
+//     create(event, cb(ok, msg)) }
+// Reading covers all calendars. Writing goes ONLY into the one calendar (notebook) the user chose
+// in Settings -> Assistant (writeNotebook = its uid; notebooks() = [{ uid, name, readOnly }] as the
+// phone lists them now). calendar_create is offered while writeAllowed is true; it refuses with a
+// clear text when no usable calendar is chosen, and never falls back to the default calendar.
+// Claude Generated.
 
 var CALENDAR_MAX_EVENTS = 60;
 
@@ -28,9 +33,14 @@ function calendarToolDefinitions(cal) {
             }, required: ["query"] } } }
     ];
     if (cal.writeAllowed === true) {
+        var target = calendarWriteTarget(cal);
+        var what = target.ok
+                ? "Create a new event in the user's calendar \"" + target.notebook.name
+                  + "\" (the only calendar you may write to; tell the user this name). "
+                : "Creating events is not possible right now: " + target.reason + " Calling this tool only returns that explanation. ";
         tools.push({ type: "function", function: {
             name: "calendar_create",
-            description: "Create a new event in the user's default calendar. " + dates,
+            description: what + dates,
             parameters: { type: "object", properties: {
                 title: { type: "string", description: "Event title." },
                 start: { type: "string", description: "Start, e.g. 2026-12-21T14:00, or a day for an all-day event." },
@@ -41,6 +51,41 @@ function calendarToolDefinitions(cal) {
             }, required: ["title", "start"] } } });
     }
     return tools;
+}
+
+// Claude Generated: the one calendar new events may go into. Returns
+// { ok: true, notebook: { uid, name, readOnly } } or { ok: false, notebook, reason } where reason
+// is a sentence for the model (what is wrong and that the user chooses the calendar in Settings).
+var CALENDAR_CHOOSE_HINT = "The user must choose a writable calendar in Settings → Assistant → \"Calendar for new events\". Tell the user so; do not create the event anywhere else.";
+function calendarWriteTarget(cal) {
+    if (!cal || cal.enabled !== true)
+        return { ok: false, notebook: null, reason: "Calendar access is not enabled in Settings → Assistant." };
+    if (cal.writeAllowed !== true)
+        return { ok: false, notebook: null, reason: "Creating events is switched off in Settings → Assistant (\"Allow creating events\")." };
+    var uid = String(cal.writeNotebook || "");
+    if (!uid)
+        return { ok: false, notebook: null, reason: "No calendar is chosen for new events. " + CALENDAR_CHOOSE_HINT };
+    var list = [];
+    try { list = typeof cal.notebooks === 'function' ? (cal.notebooks() || []) : []; } catch (e) { list = []; }
+    if (!list.length)
+        return { ok: false, notebook: null, reason: "The phone's list of calendars is not available (yet), so the chosen calendar cannot be checked. Nothing was created; try again in a moment. If it persists: " + CALENDAR_CHOOSE_HINT };
+    var nb = null;
+    for (var i = 0; i < list.length; i++) if (list[i] && String(list[i].uid) === uid) { nb = list[i]; break; }
+    if (!nb)
+        return { ok: false, notebook: null, reason: "The calendar chosen for new events no longer exists on the phone. " + CALENDAR_CHOOSE_HINT };
+    if (nb.readOnly === true)
+        return { ok: false, notebook: nb, reason: "The calendar \"" + nb.name + "\" chosen for new events is read-only. " + CALENDAR_CHOOSE_HINT };
+    return { ok: true, notebook: nb, reason: "" };
+}
+
+// Claude Generated: one sentence for the assistant system prompt about writing events; "" when
+// writing is off (then the tool is not offered at all).
+function calendarWritePromptLine(cal) {
+    if (!cal || cal.enabled !== true || cal.writeAllowed !== true) return "";
+    var t = calendarWriteTarget(cal);
+    if (t.ok) return "New calendar events (calendar_create) go only into the user's calendar \"" + t.notebook.name
+                     + "\"; name that calendar when you create an event. All calendars can be read.";
+    return "Creating calendar events is switched on but not possible now: " + t.reason;
 }
 
 function isCalendarTool(name) {
@@ -123,7 +168,8 @@ function executeCalendarTool(cal, name, args, callback) {
             _calResult(hits, callback, "No matching events in that period.");
         });
     } else if (name === "calendar_create") {
-        if (cal.writeAllowed !== true) { callback("Creating events is not allowed in Settings → Assistant.", true); return; }
+        var target = calendarWriteTarget(cal);
+        if (!target.ok) { callback("Not created. " + target.reason, true); return; }
         var title = String(args.title || "").trim();
         var start = _calParse(args.start);
         if (!title || !start) { callback("calendar_create needs a title and a valid start (YYYY-MM-DD or YYYY-MM-DDTHH:MM).", true); return; }
@@ -132,10 +178,14 @@ function executeCalendarTool(cal, name, args, callback) {
         if (args.end && !end) { callback("Invalid end \"" + args.end + "\".", true); return; }
         var endDate = end ? end.date : (allDay ? start.date : new Date(start.date.getTime() + 3600000));
         if (endDate < start.date) { callback("The end is before the start.", true); return; }
+        var nb = target.notebook;
         cal.create({ title: title, start: start.date, end: endDate, allDay: allDay,
-                     location: String(args.location || ""), notes: String(args.notes || "") },
+                     location: String(args.location || ""), notes: String(args.notes || ""),
+                     notebookUid: String(nb.uid), notebookName: String(nb.name || "") },
                    function(ok, message) {
-                       callback(ok ? "Created \"" + title + "\" on " + _calDay(start.date) + (allDay ? "" : " " + _calTime(start.date)) + "." : message, !ok);
+                       callback(ok ? "Created \"" + title + "\" on " + _calDay(start.date) + (allDay ? "" : " " + _calTime(start.date))
+                                     + " in calendar \"" + nb.name + "\"."
+                                   : "Not created. " + message, !ok);
                    });
     } else {
         callback("Unknown calendar tool: " + name, true);

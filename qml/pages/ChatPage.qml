@@ -623,7 +623,8 @@ Page {
     ConfigurationValue { id: nextcloudWriteConfig; key: "/SailorAI/nextcloud_write_allowed"; defaultValue: false }
 
     LocalDirLister { id: localDirLister }
-    CalendarAccess { id: calendarAccess }
+    // The calendar list is loaded only in assistant chats (calendar_create checks the chosen calendar)
+    CalendarAccess { id: calendarAccess; notebooksActive: page.assistantMode }
     ConfigurationValue { id: assistantMemoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
     ConfigurationValue { id: chatsEnabledConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
     ConfigurationValue { id: mailEnabledConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
@@ -635,6 +636,8 @@ Page {
     }
     ConfigurationValue { id: calendarEnabledConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    // The one calendar (notebook uid) new events may go into; "" = none chosen. Claude Generated
+    ConfigurationValue { id: calendarWriteNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
     // To-do list for the assistant (docs/ASSISTANT.md "To-dos"), on by default. Claude Generated
     ConfigurationValue { id: todosEnabledConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
 
@@ -719,6 +722,8 @@ Page {
             calendar: {
                 enabled: calendarEnabledConfig.value === true || calendarEnabledConfig.value === "true",
                 writeAllowed: !unattended && (calendarWriteConfig.value === true || calendarWriteConfig.value === "true"),
+                writeNotebook: String(calendarWriteNotebookConfig.value || ""),
+                notebooks: calendarAccess.notebooks,
                 list: calendarAccess.list,
                 create: calendarAccess.create
             },
@@ -1544,7 +1549,21 @@ Page {
              + "with due_time was called in this turn, and pass on what its result says about the notification. "
              // Time awareness (observed: planned an event that had ended hours ago). Claude Generated
              + "Before you plan or list today's schedule, compare the current time above with the start and end of every event: "
-             + "an event that has already ended is in the past, say so; plan only from now on, never in the past.";
+             + "an event that has already ended is in the past, say so; plan only from now on, never in the past."
+             // Which calendar new events go into (CalendarTools.js calendarWritePromptLine). Claude Generated
+             + assistantCalendarWriteLine();
+    }
+
+    // Claude Generated: " <sentence>" about the calendar for new events, "" when writing is off
+    function assistantCalendarWriteLine() {
+        try {
+            var opts = assistantOptions();
+            var line = opts && opts.calendar ? LLMApi.calendarWritePromptLine(opts.calendar) : "";
+            return line ? " " + line : "";
+        } catch (e) {
+            DebugLogger.logNormal("ChatPage", "calendar write line failed: " + e);
+            return "";
+        }
     }
 
     // extraSection (optional): appended after the assistant part, e.g. the summary of the older

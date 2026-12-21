@@ -415,6 +415,22 @@
 <context>
     <name>AssistantSettingsPage</name>
     <message>
+        <source>None chosen</source>
+        <translation>Aucun choisi</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(agenda sans nom)</translation>
+    </message>
+    <message>
+        <source>%1 (not found)</source>
+        <translation>%1 (introuvable)</translation>
+    </message>
+    <message>
+        <source>%1 (read only)</source>
+        <translation>%1 (lecture seule)</translation>
+    </message>
+    <message>
         <source>Assistant</source>
         <translation>Assistant</translation>
     </message>
@@ -439,8 +455,20 @@
         <translation>Autoriser la création d&apos;événements</translation>
     </message>
     <message>
+        <source>Off by default. When on, the assistant may add new events, only to the calendar chosen below.</source>
+        <translation>Désactivé par défaut. Activé, l'assistant peut ajouter des événements, uniquement dans l'agenda choisi ci-dessous.</translation>
+    </message>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Agenda pour les nouveaux événements</translation>
+    </message>
+    <message>
+        <source>The assistant never writes to any other calendar.</source>
+        <translation>L'assistant n'écrit jamais dans un autre agenda.</translation>
+    </message>
+    <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
-        <translation>Désactivé par défaut. Si activé, l&apos;assistant peut ajouter de nouveaux événements à votre calendrier par défaut.</translation>
+        <translation type="vanished">Désactivé par défaut. Si activé, l&apos;assistant peut ajouter de nouveaux événements à votre calendrier par défaut.</translation>
     </message>
     <message>
         <source>Mail access</source>
@@ -601,6 +629,18 @@
         <source>To-dos</source>
         <translation>To-dos</translation>
     </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation>nouveaux événements dans « %1 »</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(agenda sans nom)</translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
+        <translation>nouveaux événements : aucun agenda choisi</translation>
+    </message>
     <message numerus="yes">
         <source>%n note(s)</source>
         <translation>
@@ -613,8 +653,12 @@
         <translation>désactivé : %1</translation>
     </message>
     <message>
+        <source>may write files</source>
+        <translation>peut écrire des fichiers</translation>
+    </message>
+    <message>
         <source>may write</source>
-        <translation>peut écrire</translation>
+        <translation type="vanished">peut écrire</translation>
     </message>
     <message>
         <source>Tasks (%1)</source>
@@ -748,6 +792,49 @@
     <message>
         <source>Deleting day</source>
         <translation>Suppression de la journée</translation>
+    </message>
+</context>
+<context>
+    <name>CalendarPickerPage</name>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Agenda pour les nouveaux événements</translation>
+    </message>
+    <message>
+        <source>The assistant adds events only to this calendar. It still reads all calendars.</source>
+        <translation>L'assistant ajoute des événements uniquement dans cet agenda. Il lit toujours tous les agendas.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(agenda sans nom)</translation>
+    </message>
+    <message>
+        <source>The assistant does not create events</source>
+        <translation>L'assistant ne crée pas d'événements</translation>
+    </message>
+    <message>
+        <source>Read only: the app cannot add events here</source>
+        <translation>Lecture seule : l'application ne peut pas ajouter d'événements ici</translation>
+    </message>
+    <message>
+        <source>Default calendar</source>
+        <translation>Agenda par défaut</translation>
+    </message>
+    <message>
+        <source>No calendars found</source>
+        <translation>Aucun agenda trouvé</translation>
+    </message>
+    <message>
+        <source>The calendar list is not available</source>
+        <translation>La liste des agendas n'est pas disponible</translation>
+    </message>
+    <message>
+        <source>The app needs the Calendar permission. Without a calendar, the assistant cannot create events.</source>
+        <translation>L'application a besoin de l'autorisation Agenda. Sans agenda, l'assistant ne peut pas créer d'événements.</translation>
     </message>
 </context>
 <context>
@@ -2757,6 +2844,18 @@ Aperçu</translation>
     <message>
         <source>Calendar</source>
         <translation>Calendrier</translation>
+    </message>
+    <message>
+        <source>new events into “%1”</source>
+        <translation>nouveaux événements dans « %1 »</translation>
+    </message>
+    <message>
+        <source>(unnamed calendar)</source>
+        <translation>(agenda sans nom)</translation>
+    </message>
+    <message>
+        <source>new events: no calendar chosen</source>
+        <translation>nouveaux événements : aucun agenda choisi</translation>
     </message>
     <message>
         <source>Mail</source>
