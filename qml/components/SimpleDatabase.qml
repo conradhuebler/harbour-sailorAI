@@ -117,6 +117,18 @@ QtObject {
                         }
                     }
 
+                    // To-dos (docs/ASSISTANT.md "To-dos"): filled by hand and by the assistant.
+                    // status: 'open' | 'proposed' (added by an unattended run, waits for the
+                    // user) | 'done'; origin: 'user' | 'assistant'; done_by: NULL | 'user' |
+                    // 'assistant' (= the user accepted the assistant's suggestion);
+                    // done_proposed: 1 = the assistant suggests "done", only the user's accept
+                    // sets status 'done'. due: 'YYYY-MM-DD' or NULL. Times in ms. Claude Generated
+                    DebugLogger.logVerbose("SimpleDatabase", "Inside transaction - creating todos table");
+                    tx.executeSql('CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, notes TEXT, due TEXT, '
+                                  + 'status TEXT, origin TEXT, done_by TEXT, done_proposed INTEGER, created_at INTEGER, '
+                                  + 'updated_at INTEGER, done_at INTEGER, source TEXT)');
+                    tx.executeSql('CREATE INDEX IF NOT EXISTS idx_todos_status ON todos(status)');
+
                     // CREATE INDEX IF NOT EXISTS is idempotent, so no try/catch needed.
                     // The messages index is overdue independently of tasks: loadConversations()
                     // runs two correlated subqueries per conversation against it.
@@ -730,6 +742,197 @@ QtObject {
             DebugLogger.logError("SimpleDatabase", "Failed to touch task run: " + e.toString());
             return false;
         }
+    }
+
+    // --- To-dos ------------------------------------------------------------------
+    // Synchronous like the rest of this file, exceptions logged, sentinels returned (id | 0,
+    // bool, [] or null). Only ids and sizes are logged, never titles or notes. Who may do which
+    // transition is decided by the callers (TodoTab: the user; TodoTools.js via ChatPage: the
+    // assistant), the WHERE clauses only keep each transition to its valid start state.
+    // The SQL texts live in one map so they can be checked outside QML (one line each).
+    // Claude Generated
+
+    readonly property int todoTitleMax: 200
+    readonly property int todoNotesMax: 2000
+    readonly property int todoSourceMax: 200
+
+    readonly property var todoSql: ({
+        insert: "INSERT INTO todos (title, notes, due, status, origin, done_by, done_proposed, created_at, updated_at, done_at, source) VALUES (?, ?, ?, ?, ?, NULL, 0, ?, ?, NULL, ?)",
+        update: "UPDATE todos SET title = ?, notes = ?, due = ?, updated_at = ? WHERE id = ?",
+        get: "SELECT * FROM todos WHERE id = ?",
+        setDone: "UPDATE todos SET status = 'done', done_by = ?, done_at = ?, done_proposed = 0, updated_at = ? WHERE id = ? AND status IN ('open', 'done')",
+        setOpen: "UPDATE todos SET status = 'open', done_by = NULL, done_at = NULL, done_proposed = 0, updated_at = ? WHERE id = ? AND status IN ('open', 'done')",
+        reopen: "UPDATE todos SET status = 'open', done_by = NULL, done_at = NULL, done_proposed = 0, updated_at = ? WHERE id = ? AND status = 'done'",
+        acceptProposed: "UPDATE todos SET status = 'open', updated_at = ? WHERE id = ? AND status = 'proposed'",
+        dismissProposed: "DELETE FROM todos WHERE id = ? AND status = 'proposed'",
+        setDoneProposed: "UPDATE todos SET done_proposed = ?, updated_at = ? WHERE id = ? AND status = 'open'",
+        acceptDoneProposal: "UPDATE todos SET status = 'done', done_by = 'assistant', done_at = ?, done_proposed = 0, updated_at = ? WHERE id = ? AND status = 'open' AND done_proposed = 1",
+        remove: "DELETE FROM todos WHERE id = ?",
+        listOpen: "SELECT * FROM todos WHERE status = 'open' ORDER BY CASE WHEN due IS NULL OR due = '' THEN 1 ELSE 0 END, due, created_at, id LIMIT ?",
+        listProposed: "SELECT * FROM todos WHERE status = 'proposed' ORDER BY created_at, id LIMIT ?",
+        listSuggestedDone: "SELECT * FROM todos WHERE status = 'open' AND done_proposed = 1 ORDER BY CASE WHEN due IS NULL OR due = '' THEN 1 ELSE 0 END, due, created_at, id LIMIT ?",
+        listDone: "SELECT * FROM todos WHERE status = 'done' ORDER BY done_at DESC, id DESC LIMIT ?",
+        counts: "SELECT SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_count, SUM(CASE WHEN status = 'proposed' OR (status = 'open' AND done_proposed = 1) THEN 1 ELSE 0 END) AS suggested_count, SUM(CASE WHEN status = 'open' AND due IS NOT NULL AND due <> '' AND due < ? THEN 1 ELSE 0 END) AS overdue_count, SUM(CASE WHEN status = 'open' AND due = ? THEN 1 ELSE 0 END) AS today_count, SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done_count FROM todos"
+    })
+
+    // Title: whitespace collapsed, trimmed, cut at todoTitleMax. Claude Generated
+    function todoCleanTitle(title) {
+        return String(title || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "").substring(0, todoTitleMax);
+    }
+
+    // 'YYYY-MM-DD' of a real calendar day, otherwise null. Claude Generated
+    function todoCleanDue(due) {
+        var s = String(due || "").replace(/^\s+|\s+$/g, "");
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+        if (!m) return null;
+        var d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+        if (d.getFullYear() !== parseInt(m[1], 10) || d.getMonth() !== parseInt(m[2], 10) - 1
+                || d.getDate() !== parseInt(m[3], 10)) return null;
+        return s;
+    }
+
+    // A row as a plain object without NULLs (ListModel cannot hold null). Claude Generated
+    function _todoRow(r) {
+        return { id: r.id, title: r.title || "", notes: r.notes || "", due: r.due || "",
+                 status: r.status || "open", origin: r.origin || "user", done_by: r.done_by || "",
+                 done_proposed: r.done_proposed === 1 ? 1 : 0, created_at: r.created_at || 0,
+                 updated_at: r.updated_at || 0, done_at: r.done_at || 0, source: r.source || "" };
+    }
+
+    // status: 'open' (by hand, or the assistant in an attended chat) | 'proposed' (the assistant
+    // in an unattended run). Returns the new id, 0 on failure or an empty title. Claude Generated
+    function createTodo(title, notes, due, origin, status, source) {
+        var t = todoCleanTitle(title);
+        if (!t) return 0;
+        try {
+            var id = 0;
+            var now = Date.now();
+            getDatabase().transaction(function(tx) {
+                var rs = tx.executeSql(todoSql.insert,
+                    [t, String(notes || "").substring(0, todoNotesMax) || null, todoCleanDue(due),
+                     status === "proposed" ? "proposed" : "open", origin === "assistant" ? "assistant" : "user",
+                     now, now, String(source || "").replace(/^\s+|\s+$/g, "").substring(0, todoSourceMax) || null]);
+                id = parseInt(rs.insertId, 10) || 0;
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Created to-do " + id + " (" + (status === "proposed" ? "proposed" : "open")
+                                + ", " + (origin === "assistant" ? "assistant" : "user") + ", " + t.length + " characters)");
+            return id;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "createTodo failed: " + e.toString());
+            return 0;
+        }
+    }
+
+    // Runs one UPDATE/DELETE of todoSql; true when a row changed. Claude Generated
+    function _todoWrite(what, sql, args, id) {
+        try {
+            var changed = 0;
+            getDatabase().transaction(function(tx) {
+                changed = tx.executeSql(sql, args).rowsAffected;
+            });
+            DebugLogger.logInfo("SimpleDatabase", "To-do " + id + ": " + what + (changed > 0 ? "" : " (no change)"));
+            return changed > 0;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "To-do " + id + ": " + what + " failed: " + e.toString());
+            return false;
+        }
+    }
+
+    // The user's edit (title, notes, due date; status and source stay). Claude Generated
+    function updateTodo(id, title, notes, due) {
+        var t = todoCleanTitle(title);
+        if (!t) return false;
+        return _todoWrite("update", todoSql.update,
+                          [t, String(notes || "").substring(0, todoNotesMax) || null, todoCleanDue(due), Date.now(), id], id);
+    }
+
+    // The user ticks off (done = true) or unticks an item. Claude Generated
+    function setTodoDone(id, done) {
+        var now = Date.now();
+        return done ? _todoWrite("done (user)", todoSql.setDone, ["user", now, now, id], id)
+                    : _todoWrite("open again (user)", todoSql.setOpen, [now, id], id);
+    }
+
+    // The assistant's todo_reopen: only a done item becomes open again. Claude Generated
+    function reopenTodo(id) {
+        return _todoWrite("reopened", todoSql.reopen, [Date.now(), id], id);
+    }
+
+    // A suggested item (unattended run): Accept makes it open, Dismiss deletes it. Claude Generated
+    function acceptProposedTodo(id) {
+        return _todoWrite("suggestion accepted", todoSql.acceptProposed, [Date.now(), id], id);
+    }
+
+    function dismissProposedTodo(id) {
+        return _todoWrite("suggestion dismissed", todoSql.dismissProposed, [id], id);
+    }
+
+    // The assistant's todo_done sets the flag (never the status); the user's Reject clears it.
+    // Claude Generated
+    function setTodoDoneProposed(id, flag) {
+        return _todoWrite(flag ? "done suggested" : "done suggestion cleared", todoSql.setDoneProposed,
+                          [flag ? 1 : 0, Date.now(), id], id);
+    }
+
+    // The user accepts the assistant's "done": done_by = 'assistant'. Claude Generated
+    function acceptTodoDoneProposal(id) {
+        var now = Date.now();
+        return _todoWrite("done suggestion accepted", todoSql.acceptDoneProposal, [now, now, id], id);
+    }
+
+    function rejectTodoDoneProposal(id) {
+        return setTodoDoneProposed(id, false);
+    }
+
+    function deleteTodo(id) {
+        return _todoWrite("deleted", todoSql.remove, [id], id);
+    }
+
+    // One item or null. Claude Generated
+    function getTodo(id) {
+        var out = null;
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql(todoSql.get, [id]);
+                if (rs.rows.length > 0) out = _todoRow(rs.rows.item(0));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "getTodo failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // which: 'open' (due date first, items without one last, then age) | 'proposed' |
+    // 'suggestedDone' (open with done_proposed) | 'done' (most recent first). Claude Generated
+    function loadTodos(which, limit) {
+        var sql = which === "proposed" ? todoSql.listProposed
+                : which === "suggestedDone" ? todoSql.listSuggestedDone
+                : which === "done" ? todoSql.listDone : todoSql.listOpen;
+        var out = [];
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql(sql, [limit > 0 ? limit : -1]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(_todoRow(rs.rows.item(i)));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "loadTodos(" + which + ") failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // { open, suggested, overdue, today, done } for today = 'YYYY-MM-DD'. Claude Generated
+    function todoCounts(today) {
+        var out = { open: 0, suggested: 0, overdue: 0, today: 0, done: 0 };
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var r = tx.executeSql(todoSql.counts, [today, today]).rows.item(0);
+                out = { open: r.open_count || 0, suggested: r.suggested_count || 0,
+                        overdue: r.overdue_count || 0, today: r.today_count || 0, done: r.done_count || 0 };
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "todoCounts failed: " + e.toString());
+        }
+        return out;
     }
 
     Component.onCompleted: {

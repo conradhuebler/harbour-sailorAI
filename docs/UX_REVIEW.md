@@ -409,6 +409,12 @@ editing step. Assistant tool lines: "🔧 " + translated text, folded like the w
 stripped by compaction. The tool-log dialog still shows the 📄 icon for assistant rows (`ToolLogDialog.qml` not changed).
 "Advanced LLM Parameters" and `AdvancedSettingsDialog.qml` are removed.
 
+**Status (Dec 21, 2026, 🤖), to-do list:** the strip has **four tabs** now (Chats · Tasks/Aufgaben · Assistant · To-dos,
+icon `icon-m-acknowledge`). `TabHeader.qml` gives each label the tab's width minus a small margin and lets the font shrink to fit
+(`fontSizeMode: Text.HorizontalFit`, down to `fontSizeTiny`); before, the label's width was bound to the column's (the icon's)
+and a long label ran into its neighbours. Existing labels were not shortened (the longest are fr "Discussions" and fi
+"Keskustelut"; they shrink). Not checked on the device.
+
 ## 6. Open questions
 
 - **Q1. Should the tab strip stay pinned while a list is scrolled?** Pinned is what the stock apps do, but needs an

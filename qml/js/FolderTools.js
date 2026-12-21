@@ -414,7 +414,8 @@ function usableFolders(list) {
 // ----- Assistant entry points (used by ApiAbstraction) -----
 // cfg = { folders: [...], localList: fn, calendar: { enabled, writeAllowed, list, create },
 //         mail: { enabled, list, search, read }, chats: { enabled, list, search, read },
-//         memory: { enabled, items(), propose(text, cb) } }
+//         memory: { enabled, items(), propose(text, cb) },
+//         todos: { enabled, unattended, list, get, add, markDone, reopen } (TodoTools.js) }
 
 function assistantToolDefinitions(cfg) {
     if (!cfg) return [];
@@ -423,6 +424,7 @@ function assistantToolDefinitions(cfg) {
     if (typeof mailToolDefinitions === 'function') tools = tools.concat(mailToolDefinitions(cfg.mail));
     if (typeof chatToolDefinitions === 'function') tools = tools.concat(chatToolDefinitions(cfg.chats));
     if (typeof memoryToolDefinitions === 'function') tools = tools.concat(memoryToolDefinitions(cfg.memory));
+    if (typeof todoToolDefinitions === 'function') tools = tools.concat(todoToolDefinitions(cfg.todos));   // Claude Generated
     return tools;
 }
 
@@ -430,7 +432,8 @@ function isAssistantTool(name) {
     return _isFolderTool(name) || (typeof isCalendarTool === 'function' && isCalendarTool(name))
            || (typeof isMailTool === 'function' && isMailTool(name))
            || (typeof isChatTool === 'function' && isChatTool(name))
-           || (typeof isMemoryTool === 'function' && isMemoryTool(name));
+           || (typeof isMemoryTool === 'function' && isMemoryTool(name))
+           || (typeof isTodoTool === 'function' && isTodoTool(name));
 }
 
 // Entry point used by ApiAbstraction.executeToolCall. callback(text, isError)
@@ -443,6 +446,8 @@ function executeAssistantTool(cfg, name, args, callback) {
         executeChatTool(cfg.chats, name, args, callback);
     } else if (typeof isMemoryTool === 'function' && isMemoryTool(name)) {
         executeMemoryTool(cfg.memory, name, args, callback);
+    } else if (typeof isTodoTool === 'function' && isTodoTool(name)) {
+        executeTodoTool(cfg.todos, name, args, callback);   // Claude Generated
     } else {
         _executeFolderTool(cfg, name, args, callback);
     }

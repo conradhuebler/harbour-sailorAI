@@ -17,6 +17,8 @@ Page {
     ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    // To-do list (docs/ASSISTANT.md "To-dos"), on by default. Claude Generated
+    ConfigurationValue { id: assistantTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
     // The previous-day summary. Compaction of long conversations is no longer an assistant
     // setting: it applies to every chat (switch in Settings -> Chat, window per provider;
     // docs/ASSISTANT.md "Compaction"). Claude Generated
@@ -92,6 +94,14 @@ Page {
                 description: qsTr("Earlier chats in this app (assistant days and normal chats, not task runs). Read only.")
                 checked: isOn(assistantChatsConfig.value)
                 onClicked: assistantChatsConfig.value = checked
+            }
+
+            // Claude Generated
+            TextSwitch {
+                text: qsTr("To-do list")
+                description: qsTr("The assistant can read your to-dos and add new ones. It can only suggest that something is done.")
+                checked: isOn(assistantTodosConfig.value)
+                onClicked: assistantTodosConfig.value = checked
             }
 
             BackgroundItem {

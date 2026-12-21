@@ -459,6 +459,14 @@
         <translation>Frühere Chats in dieser App (Assistenten-Tage und normale Chats, keine Aufgaben-Läufe). Nur lesen.</translation>
     </message>
     <message>
+        <source>To-do list</source>
+        <translation>To-do-Liste</translation>
+    </message>
+    <message>
+        <source>The assistant can read your to-dos and add new ones. It can only suggest that something is done.</source>
+        <translation>Der Assistent kann deine To-dos lesen und neue hinzufügen. Dass etwas erledigt ist, kann er nur vorschlagen.</translation>
+    </message>
+    <message>
         <source>Folders</source>
         <translation>Ordner</translation>
     </message>
@@ -581,6 +589,17 @@
     <message>
         <source>Nothing switched on yet. Tap to choose what the assistant may read.</source>
         <translation>Noch nichts eingeschaltet. Tippen, um zu wählen, was der Assistent lesen darf.</translation>
+    </message>
+    <message numerus="yes">
+        <source>To-dos (%n open)</source>
+        <translation>
+            <numerusform>To-dos (%n offen)</numerusform>
+            <numerusform>To-dos (%n offen)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s)</source>
@@ -1019,6 +1038,22 @@ Vorschau</translation>
         <translation>Notizen: schlage eine Notiz vor</translation>
     </message>
     <message>
+        <source>To-dos: list</source>
+        <translation>To-dos: Liste</translation>
+    </message>
+    <message>
+        <source>To-dos: add an item</source>
+        <translation>To-dos: Eintrag hinzufügen</translation>
+    </message>
+    <message>
+        <source>To-dos: suggest done</source>
+        <translation>To-dos: als erledigt vorschlagen</translation>
+    </message>
+    <message>
+        <source>To-dos: reopen an item</source>
+        <translation>To-dos: Eintrag wieder öffnen</translation>
+    </message>
+    <message>
         <source>Tool: %1</source>
         <translation>Werkzeug: %1</translation>
     </message>
@@ -1439,6 +1474,10 @@ Vorschau</translation>
     <message>
         <source>Assistant</source>
         <translation>Assistent</translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -2889,6 +2928,180 @@ Vorschau</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation>Nach unten ziehen und auf &apos;Neue Aufgabe&apos; tippen</translation>
+    </message>
+</context>
+<context>
+    <name>TodoEditDialog</name>
+    <message>
+        <source>New to-do</source>
+        <translation>Neues To-do</translation>
+    </message>
+    <message>
+        <source>Edit to-do</source>
+        <translation>To-do bearbeiten</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Added by the assistant.</source>
+        <translation>Vom Assistenten hinzugefügt.</translation>
+    </message>
+    <message>
+        <source>Title: %1 of %2 characters</source>
+        <translation>Titel: %1 von %2 Zeichen</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>What needs doing?</source>
+        <translation>Was ist zu tun?</translation>
+    </message>
+    <message>
+        <source>Due date</source>
+        <translation>Fällig am</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Kein Datum</translation>
+    </message>
+    <message>
+        <source>Clear due date</source>
+        <translation>Fälligkeit entfernen</translation>
+    </message>
+    <message>
+        <source>Notes: %1 of %2 characters</source>
+        <translation>Notizen: %1 von %2 Zeichen</translation>
+    </message>
+    <message>
+        <source>Notes (optional)</source>
+        <translation>Notizen (optional)</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Quelle: %1</translation>
+    </message>
+</context>
+<context>
+    <name>TodoTab</name>
+    <message>
+        <source>Suggested</source>
+        <translation>Vorgeschlagen</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Offen</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Erledigt</translation>
+    </message>
+    <message>
+        <source>today</source>
+        <translation>heute</translation>
+    </message>
+    <message>
+        <source>tomorrow</source>
+        <translation>morgen</translation>
+    </message>
+    <message>
+        <source>Done %1</source>
+        <translation>Erledigt %1</translation>
+    </message>
+    <message>
+        <source>suggested by the assistant</source>
+        <translation>vom Assistenten vorgeschlagen</translation>
+    </message>
+    <message>
+        <source>Overdue: %1</source>
+        <translation>Überfällig: %1</translation>
+    </message>
+    <message>
+        <source>Due %1</source>
+        <translation>Fällig %1</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Quelle: %1</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>New to-do</source>
+        <translation>Neues To-do</translation>
+    </message>
+    <message>
+        <source>Deleting to-do</source>
+        <translation>To-do wird gelöscht</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Annehmen</translation>
+    </message>
+    <message>
+        <source>Accept: mark done</source>
+        <translation>Annehmen: erledigt</translation>
+    </message>
+    <message>
+        <source>Reject: keep open</source>
+        <translation>Ablehnen: bleibt offen</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Bearbeiten</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Verwerfen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation>Assistent</translation>
+    </message>
+    <message>
+        <source>Suggested by the assistant</source>
+        <translation>Vom Assistenten vorgeschlagen</translation>
+    </message>
+    <message>
+        <source>Assistant suggests: done</source>
+        <translation>Assistent schlägt vor: erledigt</translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation>Ablehnen</translation>
+    </message>
+    <message>
+        <source>Hide done items</source>
+        <translation>Erledigte ausblenden</translation>
+    </message>
+    <message>
+        <source>Show done items (%1)</source>
+        <translation>Erledigte anzeigen (%1)</translation>
+    </message>
+    <message>
+        <source>Only the latest %1 are shown.</source>
+        <translation>Nur die letzten %1 werden angezeigt.</translation>
+    </message>
+    <message>
+        <source>Nothing open</source>
+        <translation>Nichts offen</translation>
+    </message>
+    <message>
+        <source>No to-dos yet</source>
+        <translation>Noch keine To-dos</translation>
+    </message>
+    <message>
+        <source>Pull down to add one. The assistant can add to-dos too.</source>
+        <translation>Nach unten ziehen, um eins hinzuzufügen. Auch der Assistent kann To-dos anlegen.</translation>
     </message>
 </context>
 <context>

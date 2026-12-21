@@ -39,10 +39,13 @@ Item {
             daysModel.append({ id: days[i].id, name: days[i].name, day: days[i].day,
                                count: days[i].message_count })
         }
+        // Open to-dos for the Sources row. Claude Generated
+        openTodoCount = app.database.todoCounts(today).open
         DebugLogger.logInfo("AssistantTab", "Loaded " + daysModel.count + " earlier days, today " + todayCount + " messages")
     }
 
     property int todayCount: 0
+    property int openTodoCount: 0
     property bool hasBriefing: false
 
     ConfigurationValue { id: lastAliasConfig; key: "/SailorAI/last_selected_alias"; defaultValue: "" }
@@ -63,6 +66,7 @@ Item {
     ConfigurationValue { id: legacyRoot; key: "/SailorAI/nextcloud_root"; defaultValue: "" }
     ConfigurationValue { id: legacyWrite; key: "/SailorAI/nextcloud_write_allowed"; defaultValue: false }
     ConfigurationValue { id: memoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
+    ConfigurationValue { id: todosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
 
     function isOn(v) { return v === true || v === "true" }
 
@@ -82,8 +86,10 @@ Item {
         if (isOn(mailConfig.value)) on.push(qsTr("Mail")); else off.push(qsTr("Mail"))
         if (folders.length > 0) on.push(qsTr("%n folder(s)", "", folders.length)); else off.push(qsTr("Folders"))
         if (isOn(chatsConfig.value)) on.push(qsTr("Chat history")); else off.push(qsTr("Chat history"))
+        // The to-do list is on by default, so it does not count for the first-run hint. Claude Generated
         if (on.length === 0 && notes === 0)
             return qsTr("Nothing switched on yet. Tap to choose what the assistant may read.")
+        if (isOn(todosConfig.value)) on.push(qsTr("To-dos (%n open)", "", openTodoCount)); else off.push(qsTr("To-dos"))
         var writes = calendar && isOn(calendarWriteConfig.value)
         for (var i = 0; i < folders.length && !writes; i++)
             if (folders[i].type === "nextcloud" && folders[i].writeAllowed === true) writes = true
@@ -190,7 +196,10 @@ Item {
         "Prepare my morning briefing. 1) Calendar: my events today and tomorrow, with times. "
         + "2) Mail: the newest mails since yesterday evening (use mail_list, with unread_only where useful, and mail_search if needed); "
         + "group them by importance, name sender and subject and say in one sentence what each is about and whether I need to reply or act. "
-        + "3) Point out requests for appointments or answers that are still open. Keep it short, use bullet points, and do not take any action."
+        + "3) Point out requests for appointments or answers that are still open. "
+        // Claude Generated: to-dos (only new briefing tasks; existing ones keep their text)
+        + "4) To-dos: name my overdue open to-dos and those due today (use todo_list). "
+        + "Keep it short, use bullet points, and do not take any action."
 
     function setupBriefing() {
         var dlg = pageStack.push(Qt.resolvedUrl("TaskEditPage.qml"), {

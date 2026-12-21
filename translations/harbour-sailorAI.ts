@@ -439,6 +439,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>To-do list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant can read your to-dos and add new ones. It can only suggest that something is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Folders</source>
         <translation type="unfinished"></translation>
     </message>
@@ -512,6 +520,17 @@
     </message>
     <message>
         <source>Nothing switched on yet. Tap to choose what the assistant may read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>To-dos (%n open)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>To-dos</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -925,6 +944,22 @@ Preview</translation>
     </message>
     <message>
         <source>Notes: propose a note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos: list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos: add an item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos: suggest done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos: reopen an item</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1343,6 +1378,10 @@ Preview</translation>
     </message>
     <message>
         <source>Assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2607,6 +2646,180 @@ Preview</translation>
     </message>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TodoEditDialog</name>
+    <message>
+        <source>New to-do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit to-do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Added by the assistant.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title: %1 of %2 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What needs doing?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Due date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear due date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes: %1 of %2 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TodoTab</name>
+    <message>
+        <source>Suggested</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>today</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>tomorrow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>suggested by the assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overdue: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Due %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished">Settings</translation>
+    </message>
+    <message>
+        <source>New to-do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleting to-do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accept: mark done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reject: keep open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished">Edit</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Delete</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggested by the assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant suggests: done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide done items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show done items (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the latest %1 are shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No to-dos yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down to add one. The assistant can add to-dos too.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -222,7 +222,8 @@ Page {
             "contextWindow": LLMApi.getAliasContextWindow(aliasId)   // Claude Generated: 0 = Automatic
         });
         dialog.accepted.connect(function() {
-            if (LLMApi.updateProviderAlias(aliasId, dialog.aliasName, dialog.apiUrl, dialog.apiKey, dialog.description, 10000, dialog.favoriteModel, false, dialog.contextWindow)) {
+            if (LLMApi.updateProviderAlias(aliasId, dialog.aliasName, dialog.apiUrl, dialog.apiKey, dialog.description, 10000, dialog.favoriteModel,
+                                           alias.enableThinking === true, dialog.contextWindow)) {   // keep the provider's thinking setting (was always false). Claude Generated
                 providerAliasesConfig.value = LLMApi.saveProviderAliases();
                 loadAvailableAliases();
                 DebugLogger.logInfo("SettingsPage", "Updated alias: " + aliasId);

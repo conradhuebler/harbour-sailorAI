@@ -52,11 +52,17 @@ Item {
                 delegate: BackgroundItem {
                     width: tabPageHeader.width / sectionRepeater.count
                     height: tabPageHeader.height
+                    // The label gets the tab's width (minus a small margin) and shrinks its font
+                    // to fit instead of running into the next tab (four tabs since the To-dos
+                    // tab). Before, its width was bound to the column's, i.e. the icon's.
+                    // Claude Generated
                     Column {
                         anchors.centerIn: parent
+                        width: parent.width - 2 * Theme.paddingSmall
                         spacing: Theme.paddingSmall
                         Image {
                             id: icon
+                            anchors.horizontalCenter: parent.horizontalCenter
                             height: Theme.iconSizeSmall * 1.4
                             width: Theme.iconSizeSmall * 1.4
                             source: iconArray[index]
@@ -67,6 +73,8 @@ Item {
                             horizontalAlignment: Text.AlignHCenter
                             visible: true
                             font.pixelSize: Theme.fontSizeSmall
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: Theme.fontSizeTiny
                             color: (listView.currentIndex
                                     === model.index) ? Theme.highlightColor : Theme.secondaryColor
 

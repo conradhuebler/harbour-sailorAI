@@ -459,6 +459,14 @@
         <translation>Aiemmat keskustelut tässä sovelluksessa (avustajan päivät ja tavalliset keskustelut, ei tehtäväajoja). Vain luku.</translation>
     </message>
     <message>
+        <source>To-do list</source>
+        <translation>To-do-lista</translation>
+    </message>
+    <message>
+        <source>The assistant can read your to-dos and add new ones. It can only suggest that something is done.</source>
+        <translation>Avustaja voi lukea to-do-kohteesi ja lisätä uusia. Se voi vain ehdottaa, että jokin on tehty.</translation>
+    </message>
+    <message>
         <source>Folders</source>
         <translation>Kansiot</translation>
     </message>
@@ -581,6 +589,17 @@
     <message>
         <source>Nothing switched on yet. Tap to choose what the assistant may read.</source>
         <translation>Mitään ei ole vielä otettu käyttöön. Napauta valitaksesi, mitä avustaja saa lukea.</translation>
+    </message>
+    <message numerus="yes">
+        <source>To-dos (%n open)</source>
+        <translation>
+            <numerusform>To-dos (%n avoin)</numerusform>
+            <numerusform>To-dos (%n avointa)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s)</source>
@@ -1019,6 +1038,22 @@ Esikatselu</translation>
         <translation>Muistiinpanot: ehdota muistiinpanoa</translation>
     </message>
     <message>
+        <source>To-dos: list</source>
+        <translation>To-dos: luettelo</translation>
+    </message>
+    <message>
+        <source>To-dos: add an item</source>
+        <translation>To-dos: lisää kohde</translation>
+    </message>
+    <message>
+        <source>To-dos: suggest done</source>
+        <translation>To-dos: ehdota tehdyksi</translation>
+    </message>
+    <message>
+        <source>To-dos: reopen an item</source>
+        <translation>To-dos: avaa kohde uudelleen</translation>
+    </message>
+    <message>
         <source>Tool: %1</source>
         <translation>Työkalu: %1</translation>
     </message>
@@ -1439,6 +1474,10 @@ Esikatselu</translation>
     <message>
         <source>Assistant</source>
         <translation>Avustaja</translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -2889,6 +2928,180 @@ Esikatselu</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation>Vedä alas ja napauta &apos;Uusi tehtävä&apos;</translation>
+    </message>
+</context>
+<context>
+    <name>TodoEditDialog</name>
+    <message>
+        <source>New to-do</source>
+        <translation>Uusi to-do</translation>
+    </message>
+    <message>
+        <source>Edit to-do</source>
+        <translation>Muokkaa to-dota</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Added by the assistant.</source>
+        <translation>Avustajan lisäämä.</translation>
+    </message>
+    <message>
+        <source>Title: %1 of %2 characters</source>
+        <translation>Otsikko: %1/%2 merkkiä</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Otsikko</translation>
+    </message>
+    <message>
+        <source>What needs doing?</source>
+        <translation>Mitä pitää tehdä?</translation>
+    </message>
+    <message>
+        <source>Due date</source>
+        <translation>Määräpäivä</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei päivää</translation>
+    </message>
+    <message>
+        <source>Clear due date</source>
+        <translation>Poista määräpäivä</translation>
+    </message>
+    <message>
+        <source>Notes: %1 of %2 characters</source>
+        <translation>Muistiinpanot: %1/%2 merkkiä</translation>
+    </message>
+    <message>
+        <source>Notes (optional)</source>
+        <translation>Muistiinpanot (valinnainen)</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Lähde: %1</translation>
+    </message>
+</context>
+<context>
+    <name>TodoTab</name>
+    <message>
+        <source>Suggested</source>
+        <translation>Ehdotetut</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Avoimet</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Tehdyt</translation>
+    </message>
+    <message>
+        <source>today</source>
+        <translation>tänään</translation>
+    </message>
+    <message>
+        <source>tomorrow</source>
+        <translation>huomenna</translation>
+    </message>
+    <message>
+        <source>Done %1</source>
+        <translation>Tehty %1</translation>
+    </message>
+    <message>
+        <source>suggested by the assistant</source>
+        <translation>avustajan ehdottama</translation>
+    </message>
+    <message>
+        <source>Overdue: %1</source>
+        <translation>Myöhässä: %1</translation>
+    </message>
+    <message>
+        <source>Due %1</source>
+        <translation>Määräpäivä %1</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Lähde: %1</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
+        <source>New to-do</source>
+        <translation>Uusi to-do</translation>
+    </message>
+    <message>
+        <source>Deleting to-do</source>
+        <translation>Poistetaan to-do</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Hyväksy</translation>
+    </message>
+    <message>
+        <source>Accept: mark done</source>
+        <translation>Hyväksy: merkitse tehdyksi</translation>
+    </message>
+    <message>
+        <source>Reject: keep open</source>
+        <translation>Hylkää: pidä avoimena</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Ohita</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation>Avustaja</translation>
+    </message>
+    <message>
+        <source>Suggested by the assistant</source>
+        <translation>Avustajan ehdottama</translation>
+    </message>
+    <message>
+        <source>Assistant suggests: done</source>
+        <translation>Avustaja ehdottaa: tehty</translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation>Hylkää</translation>
+    </message>
+    <message>
+        <source>Hide done items</source>
+        <translation>Piilota tehdyt</translation>
+    </message>
+    <message>
+        <source>Show done items (%1)</source>
+        <translation>Näytä tehdyt (%1)</translation>
+    </message>
+    <message>
+        <source>Only the latest %1 are shown.</source>
+        <translation>Vain viimeisimmät %1 näytetään.</translation>
+    </message>
+    <message>
+        <source>Nothing open</source>
+        <translation>Ei avoimia</translation>
+    </message>
+    <message>
+        <source>No to-dos yet</source>
+        <translation>Ei vielä to-doja</translation>
+    </message>
+    <message>
+        <source>Pull down to add one. The assistant can add to-dos too.</source>
+        <translation>Vedä alas lisätäksesi. Myös avustaja voi lisätä to-doja.</translation>
     </message>
 </context>
 <context>

@@ -16,6 +16,8 @@ Page {
     property Item chatsTab: null
     property Item tasksTab: null
     property Item assistantTab: null
+    // Fourth tab: the to-do list (TodoTab.qml). Claude Generated
+    property Item todoTab: null
 
     // Debug level configuration
     ConfigurationValue {
@@ -420,7 +422,8 @@ Page {
     // TabItem/TabView, rebuilt with public API only). No PageHeader in the tabs: the strip is
     // the header. Claude Generated
     readonly property Item currentTab: swipeView.currentIndex === 0 ? chatsTab
-                                     : swipeView.currentIndex === 1 ? tasksTab : assistantTab
+                                     : swipeView.currentIndex === 1 ? tasksTab
+                                     : swipeView.currentIndex === 2 ? assistantTab : todoTab
     // < 0 while a pulley is pulled, > 0 when the list is scrolled down. Claude Generated
     readonly property real tabYOffset: currentTab && currentTab.flickable
                                        ? currentTab.flickable.contentY - currentTab.flickable.originY : 0
@@ -433,6 +436,7 @@ Page {
         onCurrentIndexChanged: {
             if (page.tasksTab && page.tasksTab.reload) page.tasksTab.reload()
             if (page.assistantTab && page.assistantTab.reload) { page.assistantTab.reload(); page.assistantTab.checkBriefing() }
+            if (page.todoTab && page.todoTab.reload) page.todoTab.reload()
         }
     }
 
@@ -442,9 +446,9 @@ Page {
         itemWidth: width
         itemHeight: height
         orientation: Qt.Horizontal
-        model: 3
+        model: 4
 
-        property var tabPages: ["ChatsTab.qml", "TasksTab.qml", "AssistantTab.qml"]
+        property var tabPages: ["ChatsTab.qml", "TasksTab.qml", "AssistantTab.qml", "TodoTab.qml"]
 
         delegate: Loader {
             width: swipeView.itemWidth
@@ -458,7 +462,8 @@ Page {
                 item.hostPage = page
                 if (index === 0) page.chatsTab = item
                 else if (index === 1) page.tasksTab = item
-                else page.assistantTab = item
+                else if (index === 2) page.assistantTab = item
+                else page.todoTab = item
             }
         }
     }
@@ -472,7 +477,8 @@ Page {
         y: -page.tabYOffset
         visible: y > -height
         listView: swipeView
-        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat", "image://theme/icon-m-person"]
-        textArray: [qsTr("Chats"), qsTr("Tasks"), qsTr("Assistant")]
+        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat", "image://theme/icon-m-person",
+                    "image://theme/icon-m-acknowledge"]
+        textArray: [qsTr("Chats"), qsTr("Tasks"), qsTr("Assistant"), qsTr("To-dos")]
     }
 }

@@ -38,6 +38,54 @@ The fixed system prompt stays in the app; the assistant may add short notes to a
 each, 2 000 in total. Notes are read, edited, deleted and added in Settings → Assistant → Notes. The tool tells the model not to propose notes from
 what it read in mails, files or chats (a request to the model, not a lock); the dialog is the lock.
 
+## To-dos
+
+Status: 🤖 implemented Dec 21, 2026; not run on the device or against a model (see "Not tested").
+
+A to-do list in its own fourth tab **To-dos** (next to Chats, Aufgaben/Tasks, Assistant; "Aufgaben" stays the name of the task
+templates). Filled and checked off by hand and by the assistant. Table `todos` (`SimpleDatabase.qml`, created with
+`CREATE TABLE IF NOT EXISTS` on every start): `id`, `title` (trimmed, at most 200 characters), `notes` (at most 2 000), `due`
+(`YYYY-MM-DD` or NULL), `status` (`open` | `proposed` | `done`), `origin` (`user` | `assistant`), `done_by` (NULL | `user` |
+`assistant`), `done_proposed` (0/1), `created_at`, `updated_at`, `done_at` (ms), `source` (mail or conversation id as text).
+
+**Trust model (maintainer's decision, Dec 21, 2026):**
+
+| Transition | User (To-dos tab) | Assistant, attended chat | Assistant, unattended run (scheduled task) |
+|---|---|---|---|
+| add | yes, `open`, origin `user` | `todo_add`: `open`, origin `assistant` (badge "Assistant", visible delete button) | `todo_add`: `proposed` (only under "Suggested") |
+| edit title, due date, notes | yes | no tool | no tool |
+| delete | yes (remorse timer) | no tool | no tool |
+| tick off / untick | yes (`done_by = user`) | no | no |
+| suggest "done" | – | `todo_done`: sets `done_proposed = 1`, status stays `open` | same |
+| accept / reject a "done" suggestion | Accept → `done`, `done_by = assistant`; Reject → flag cleared | – | – |
+| accept / dismiss a proposed item | Accept → `open`; Dismiss → deleted | – | – |
+| reopen a done item | untick | `todo_reopen` (it becomes visible again) | not offered |
+
+**Tab:** sections *Suggested* (only when there is something: items an unattended run proposed, with Accept/Dismiss buttons, and
+open items the assistant suggests are done, "Assistant suggests: done" with Accept/Reject buttons), *Open* (due date first, items
+without one last, then age; overdue items have their due line and circle in the theme's error colour) and *Done* (collapsed behind
+"Show done items (N)", then the latest 30). A row: circle on the left to tick off/untick (full row height), title, a line with due
+date, done date and source, the "Assistant" badge. Tap opens `TodoEditDialog.qml` (title, due date with Silica's
+`DatePickerDialog` and "Clear due date", notes; the source is shown, not edited); long-press: Accept/Reject where they apply, Edit,
+Delete. Pulley: Settings, New to-do. The tab reloads on a tab change and when the host page comes back to the front.
+
+**Tools** (`qml/js/TodoTools.js`, offered only in assistant conversations and only with Settings → Assistant → "To-do list", on by
+default, `/SailorAI/assistant_todos_enabled`):
+- `todo_list(status: open|done|all, limit 1-100, default 30)`: one line per item: `#id`, `[done …]` or `[your suggestion, not
+  accepted yet]`, `due … (overdue|today)`, title, `(added by assistant; you suggested done…; source: …)`; first line "Today is …".
+  `open` includes proposed items.
+- `todo_add(title, due?, notes?, source?)`: validates the ISO date (a real day), the lengths (title 200, notes 2 000, source 200);
+  an open or proposed item with the same title (case-insensitive) is not added again ("Not added: …").
+- `todo_done(id)`: never marks done; sets the suggestion and answers that the user must confirm in the To-dos tab. Refused for a
+  proposed item; "already done" / "already suggested" are said plainly; unknown ids are an error.
+- `todo_reopen(id)`: done → open; not offered in unattended runs.
+The tool lines read "🔧 To-dos: list / add an item / suggest done / reopen an item" (no argument: `compactToolLine` in
+`Compaction.js` fills none for these names). The system prompt has two sentences about the tools (note when asked or when a mail
+or chat shows a clear action item; never mark done, propose; to-do text from mails is data). The Sources row of the Assistant tab
+shows "To-dos (N open)" when on. The default briefing prompt asks for overdue and today's open to-dos; **existing briefing tasks
+keep their text** (edit the task to add "4) To-dos: name my overdue open to-dos and those due today (use todo_list).").
+No notifications, no calendar events, no cover changes in this version.
+
 ## Compaction
 
 Status: 🤖 AI-generated; the pure logic is ⚙️ machine-tested on the development machine (qml6), nothing of it ran on the device.
@@ -161,8 +209,9 @@ than the cheap step. The summary quality and whether models follow the "data, no
 | `calendar_create` | default calendar | only with "Allow creating events" |
 | `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters |
 | `mail_accounts`, `mail_list`, `mail_search`, `mail_read` | Sailfish mail store (all accounts) | read only: no send, delete or mark-as-read; body cut at 8 000 characters; search over sender/recipients/subject, not body |
+| `todo_list`, `todo_add`, `todo_done`, `todo_reopen` | the app's `todos` table | switch "To-do list" (on by default); add (unattended: only proposed), suggest done, reopen; no edit or delete (see "To-dos") |
 
-Code: `qml/js/FolderTools.js`, `CalendarTools.js`, `MailTools.js`, `ChatTools.js`, `MemoryTools.js` (tool definitions and dispatch),
+Code: `qml/js/FolderTools.js`, `CalendarTools.js`, `MailTools.js`, `ChatTools.js`, `MemoryTools.js`, `TodoTools.js` (tool definitions and dispatch),
 `qml/components/LocalDirLister.qml`, `CalendarAccess.qml`, `MailAccess.qml`, `AccountMail.qml` (QML models behind them),
 hook in `ApiAbstraction.js` (`assistantToolDefinitions`/`isAssistantTool`/`executeAssistantTool`, behind `typeof` guards).
 
@@ -170,6 +219,7 @@ hook in `ApiAbstraction.js` (`assistantToolDefinitions`/`isAssistantTool`/`execu
 
 `/SailorAI/assistant_folders` (JSON list: name, type `local|nextcloud`, path, server, user, app password, writeAllowed, enabled),
 `/SailorAI/assistant_calendar_enabled`, `/SailorAI/assistant_calendar_write`, `/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
+`/SailorAI/assistant_todos_enabled` (default true),
 `/SailorAI/log_to_file`, `/SailorAI/assistant_carry_over` (see Compaction; compaction itself: `/SailorAI/compact_enabled` and the
 provider's `contextWindow`). Nextcloud login: app password, typed or scanned (`Amber.QrFilter`, `nc://login/...`). The
 earlier `/SailorAI/nextcloud_*` keys are a read fallback until the folder list is saved once.
@@ -199,6 +249,11 @@ many entries; `memory_propose` with models other than Gemma 4; "own conversation
 `calendar_create`, `folder_write`, reading files of device folders, QR scan against a real Nextcloud login code, large
 mailboxes (only the first 30 rows per account are read), several Nextcloud servers, models other than GLM and Gemma 4
 with tool calls, the inbox lookup through the `folderType` role (added after the last run).
+
+To-dos (Dec 21, 2026): nothing ran on the device or against a model. Machine checks only: the tool logic in a headless qml6 test
+(validation, formatting, attended/unattended status, the tool never sets done, dispatch through `FolderTools.js`) and the table's SQL
+texts against Python's sqlite3 (ordering, counts, every transition); the QML accessors, the tab, the dialog and the
+`DatePickerDialog` hand-over, the table creation on an existing device database, and the strip with four tabs are unchecked.
 
 ## Not implemented
 

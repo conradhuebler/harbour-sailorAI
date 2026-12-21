@@ -17,6 +17,7 @@ Qt.include("CalendarTools.js")
 Qt.include("MailTools.js")
 Qt.include("ChatTools.js")
 Qt.include("MemoryTools.js")
+Qt.include("TodoTools.js")   // to-do tools of the assistant, Claude Generated
 Qt.include("Compaction.js")
 
 // Embedded API configuration (avoids XHR on qrc://)

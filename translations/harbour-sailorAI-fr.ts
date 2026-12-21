@@ -459,6 +459,14 @@
         <translation>Chats précédents dans cette application (journées de l&apos;assistant et chats normaux, pas les exécutions de tâches). Lecture seule.</translation>
     </message>
     <message>
+        <source>To-do list</source>
+        <translation>Liste de to-dos</translation>
+    </message>
+    <message>
+        <source>The assistant can read your to-dos and add new ones. It can only suggest that something is done.</source>
+        <translation>L&apos;assistant peut lire vos to-dos et en ajouter. Il peut seulement suggérer qu&apos;un élément est fait.</translation>
+    </message>
+    <message>
         <source>Folders</source>
         <translation>Dossiers</translation>
     </message>
@@ -581,6 +589,17 @@
     <message>
         <source>Nothing switched on yet. Tap to choose what the assistant may read.</source>
         <translation>Rien n&apos;est encore activé. Touchez pour choisir ce que l&apos;assistant peut lire.</translation>
+    </message>
+    <message numerus="yes">
+        <source>To-dos (%n open)</source>
+        <translation>
+            <numerusform>To-dos (%n ouvert)</numerusform>
+            <numerusform>To-dos (%n ouverts)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s)</source>
@@ -1019,6 +1038,22 @@ Aperçu</translation>
         <translation>Notes : proposer une note</translation>
     </message>
     <message>
+        <source>To-dos: list</source>
+        <translation>To-dos : liste</translation>
+    </message>
+    <message>
+        <source>To-dos: add an item</source>
+        <translation>To-dos : ajouter un élément</translation>
+    </message>
+    <message>
+        <source>To-dos: suggest done</source>
+        <translation>To-dos : proposer comme fait</translation>
+    </message>
+    <message>
+        <source>To-dos: reopen an item</source>
+        <translation>To-dos : rouvrir un élément</translation>
+    </message>
+    <message>
         <source>Tool: %1</source>
         <translation>Outil : %1</translation>
     </message>
@@ -1439,6 +1474,10 @@ Aperçu</translation>
     <message>
         <source>Assistant</source>
         <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -2889,6 +2928,180 @@ Aperçu</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation>Tirer vers le bas et appuyer sur &apos;Nouvelle tâche&apos;</translation>
+    </message>
+</context>
+<context>
+    <name>TodoEditDialog</name>
+    <message>
+        <source>New to-do</source>
+        <translation>Nouveau to-do</translation>
+    </message>
+    <message>
+        <source>Edit to-do</source>
+        <translation>Modifier le to-do</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Added by the assistant.</source>
+        <translation>Ajouté par l&apos;assistant.</translation>
+    </message>
+    <message>
+        <source>Title: %1 of %2 characters</source>
+        <translation>Titre : %1 sur %2 caractères</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titre</translation>
+    </message>
+    <message>
+        <source>What needs doing?</source>
+        <translation>Que faut-il faire ?</translation>
+    </message>
+    <message>
+        <source>Due date</source>
+        <translation>Échéance</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucune</translation>
+    </message>
+    <message>
+        <source>Clear due date</source>
+        <translation>Supprimer l&apos;échéance</translation>
+    </message>
+    <message>
+        <source>Notes: %1 of %2 characters</source>
+        <translation>Notes : %1 sur %2 caractères</translation>
+    </message>
+    <message>
+        <source>Notes (optional)</source>
+        <translation>Notes (facultatif)</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Source : %1</translation>
+    </message>
+</context>
+<context>
+    <name>TodoTab</name>
+    <message>
+        <source>Suggested</source>
+        <translation>Suggérés</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Ouverts</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Faits</translation>
+    </message>
+    <message>
+        <source>today</source>
+        <translation>aujourd&apos;hui</translation>
+    </message>
+    <message>
+        <source>tomorrow</source>
+        <translation>demain</translation>
+    </message>
+    <message>
+        <source>Done %1</source>
+        <translation>Fait le %1</translation>
+    </message>
+    <message>
+        <source>suggested by the assistant</source>
+        <translation>suggéré par l&apos;assistant</translation>
+    </message>
+    <message>
+        <source>Overdue: %1</source>
+        <translation>En retard : %1</translation>
+    </message>
+    <message>
+        <source>Due %1</source>
+        <translation>Échéance %1</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Source : %1</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Paramètres</translation>
+    </message>
+    <message>
+        <source>New to-do</source>
+        <translation>Nouveau to-do</translation>
+    </message>
+    <message>
+        <source>Deleting to-do</source>
+        <translation>Suppression du to-do</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Accepter</translation>
+    </message>
+    <message>
+        <source>Accept: mark done</source>
+        <translation>Accepter : marquer comme fait</translation>
+    </message>
+    <message>
+        <source>Reject: keep open</source>
+        <translation>Refuser : garder ouvert</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Écarter</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>Suggested by the assistant</source>
+        <translation>Suggéré par l&apos;assistant</translation>
+    </message>
+    <message>
+        <source>Assistant suggests: done</source>
+        <translation>L&apos;assistant suggère : fait</translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation>Refuser</translation>
+    </message>
+    <message>
+        <source>Hide done items</source>
+        <translation>Masquer les éléments faits</translation>
+    </message>
+    <message>
+        <source>Show done items (%1)</source>
+        <translation>Afficher les éléments faits (%1)</translation>
+    </message>
+    <message>
+        <source>Only the latest %1 are shown.</source>
+        <translation>Seuls les %1 derniers sont affichés.</translation>
+    </message>
+    <message>
+        <source>Nothing open</source>
+        <translation>Rien d&apos;ouvert</translation>
+    </message>
+    <message>
+        <source>No to-dos yet</source>
+        <translation>Pas encore de to-dos</translation>
+    </message>
+    <message>
+        <source>Pull down to add one. The assistant can add to-dos too.</source>
+        <translation>Tirez vers le bas pour en ajouter un. L&apos;assistant peut aussi ajouter des to-dos.</translation>
     </message>
 </context>
 <context>
