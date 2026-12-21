@@ -663,7 +663,8 @@ Page {
                             autoGenerateConversationTitle(message);
 
                             // Generate response with multimodal support
-                            generateResponseWithImages(message, images);
+                            // (assistant: previous-day summary and compaction first)
+                            generateWithPreparation(message, images);
 
                             // Clear input
                             textField.text = "";
@@ -735,6 +736,279 @@ Page {
         })
     }
 
+    // --- Compaction of long assistant conversations and the previous day's summary ---------
+    // Only in assistantMode. Normal chats and task runs send their history unchanged. The UI
+    // always shows all messages; only what is sent to the model is shortened. Pure logic lives
+    // in js/Compaction.js (LLMApi.compact*). See docs/ASSISTANT.md, "Compaction". Claude Generated
+    ConfigurationValue { id: compactTokensConfig; key: "/SailorAI/assistant_compact_tokens"; defaultValue: 16000 }
+    ConfigurationValue { id: compactKeepConfig; key: "/SailorAI/assistant_compact_keep"; defaultValue: 8 }
+    ConfigurationValue { id: carryOverEnabledConfig; key: "/SailorAI/assistant_carry_over"; defaultValue: true }
+
+    property string carryOverText: ""       // summary of the previous assistant day (from the DB)
+    property string carryOverDay: ""
+    property bool carryOverTried: false     // one generation attempt per opened page
+    property bool compactedForModel: false  // the last request sent a summary instead of older messages
+    property bool preparingRequest: false   // a summary is being made before the request
+    property var summaryJobs: []            // serial queue: at most one summary request at a time
+    property bool summaryJobRunning: false
+    property var summarySettle: null        // settles the summary request in flight (used by the timeout)
+
+    Timer {
+        id: summaryTimeoutTimer
+        interval: 60000
+        repeat: false
+        onTriggered: if (page.summarySettle) page.summarySettle(null, "timeout after " + interval + " ms")
+    }
+
+    // Opening today's conversation prepares the previous day's summary in the background
+    Timer {
+        id: carryOverOpenTimer
+        interval: 1500
+        repeat: false
+        onTriggered: page.runSummaryJob(function(done) { page.ensureCarryOver(done) })
+    }
+
+    function compactThresholdTokens() {
+        var v = parseInt(compactTokensConfig.value, 10);
+        return isNaN(v) || v < 0 ? 16000 : v;
+    }
+
+    function compactKeepMessages() {
+        var v = parseInt(compactKeepConfig.value, 10);
+        return isNaN(v) || v < 2 ? 8 : v;
+    }
+
+    function todayIso() {
+        return Qt.formatDate(new Date(), "yyyy-MM-dd");
+    }
+
+    // Claude Generated: the history sent to the model, from chatModel without the last entry
+    // (the prompt just added). Plain copies of user/bot entries; shared by both generate paths.
+    function buildApiHistory() {
+        var history = [];
+        for (var i = 0; i < chatModel.count - 1; i++) {
+            var msg = chatModel.get(i);
+            if (msg.role === "user" || msg.role === "bot") {
+                history.push({ role: msg.role, message: msg.message, id: msg.id > 0 ? msg.id : 0 });
+            }
+        }
+        return history;
+    }
+
+    // Claude Generated: run summary jobs one after another. job(done) must call done() once.
+    function runSummaryJob(job) {
+        summaryJobs.push(job);
+        if (!summaryJobRunning) nextSummaryJob();
+    }
+
+    function nextSummaryJob() {
+        if (summaryJobs.length === 0) {
+            summaryJobRunning = false;
+            return;
+        }
+        summaryJobRunning = true;
+        var job = summaryJobs.shift();
+        var finished = false;
+        try {
+            job(function() {
+                if (finished) return;
+                finished = true;
+                nextSummaryJob();
+            });
+        } catch (e) {
+            DebugLogger.logError("Compaction", "Summary job failed: " + e);
+            if (!finished) {
+                finished = true;
+                nextSummaryJob();
+            }
+        }
+    }
+
+    // Claude Generated: ask the chat's model for a summary: same alias/model, not streamed, no
+    // tools (no assistant option, web tools forced off for this call). cb(text, reason) is called
+    // exactly once; text is "" on error, timeout (60 s) or an empty answer.
+    function requestSummary(instruction, inputText, purpose, cb) {
+        var settled = false;
+        var started = Date.now();
+        var settle = function(text, reason) {
+            if (settled) return;
+            settled = true;
+            summaryTimeoutTimer.stop();
+            if (page.summarySettle === settle) page.summarySettle = null;
+            page.preparingRequest = false;
+            var clean = LLMApi.compactCleanSummary(text);
+            if (clean) {
+                DebugLogger.logInfo("Compaction", purpose + ": summary received, " + clean.length + " characters in "
+                                    + (Date.now() - started) + " ms");
+            } else {
+                DebugLogger.logError("Compaction", purpose + ": no summary (" + (reason || "empty answer") + ")");
+            }
+            try { cb(clean, reason); } catch (e) { DebugLogger.logError("Compaction", purpose + ": callback failed: " + e); }
+        };
+        if (!selectedAliasId || !selectedModel) {
+            settle("", "no provider/model selected");
+            return;
+        }
+        DebugLogger.logInfo("Compaction", purpose + ": requesting summary from " + selectedAliasId + " / " + selectedModel
+                            + ", input " + inputText.length + " characters (~" + LLMApi.compactEstimateTokens(inputText) + " tokens)");
+        summarySettle = settle;
+        // A message is waiting for this summary: say so instead of "AI is thinking..."
+        if (isGenerating) preparingRequest = true;
+        summaryTimeoutTimer.restart();
+        try {
+            var aliasId = selectedAliasId;
+            var model = selectedModel;
+            LLMApi.withTemporaryWebToolOverride(aliasId, false, false, function() {
+                LLMApi.generateContent(aliasId, model, inputText, [],
+                    function(response) { settle(response, "ok"); },
+                    function(error) { settle("", "error: " + String(error).substring(0, 160)); },
+                    null,
+                    { systemPrompt: instruction });
+            });
+        } catch (e) {
+            settle("", "exception: " + e);
+        }
+    }
+
+    // Claude Generated: make sure today's assistant conversation carries the summary of the most
+    // recent earlier day. Created once and stored (conversations.carry_over); a failure is logged
+    // and never blocks the message. done() is always called.
+    function ensureCarryOver(done) {
+        if (!assistantMode || currentConversationId <= 0
+                || !(carryOverEnabledConfig.value === true || carryOverEnabledConfig.value === "true")) {
+            done();
+            return;
+        }
+        var st = app.database.compactionState(currentConversationId);
+        if (!st || st.kind !== "assistant" || st.day !== todayIso()) {
+            done();
+            return;
+        }
+        if (st.carry_over) {
+            carryOverText = st.carry_over;
+            carryOverDay = st.carry_day;
+            done();
+            return;
+        }
+        if (carryOverTried) {
+            done();
+            return;
+        }
+        carryOverTried = true;
+        var prev = app.database.previousAssistantDay(st.day);
+        if (!prev) {
+            DebugLogger.logInfo("Compaction", "No earlier assistant day with messages: no previous-day summary");
+            done();
+            return;
+        }
+        var all = app.database.loadMessages(prev.id);
+        var msgs = [];
+        for (var i = 0; i < all.length; i++) {
+            var m = all[i];
+            if ((m.role === "user" || m.role === "bot") && (!prev.summary || m.id > prev.summary_upto)) {
+                msgs.push({ role: m.role, message: m.message, id: m.id });
+            }
+        }
+        if (msgs.length === 0 && !prev.summary) {
+            done();
+            return;
+        }
+        var input = LLMApi.compactBuildSummaryInput(prev.summary, msgs, Math.max(compactThresholdTokens(), 16000) * 4);
+        DebugLogger.logInfo("Compaction", "Previous day " + prev.day + ": " + msgs.length + " messages"
+                            + (prev.summary ? " plus its stored summary" : ""));
+        var convId = currentConversationId;
+        requestSummary(LLMApi.compactSummaryInstruction("day"), input, "Previous day " + prev.day, function(text, reason) {
+            if (text) {
+                app.database.saveCarryOver(convId, text, prev.day);
+                if (convId === currentConversationId) {
+                    carryOverText = text;
+                    carryOverDay = prev.day;
+                }
+            }
+            done();
+        });
+    }
+
+    // Claude Generated: build the history for the model, compacted when it is too long.
+    // cb(prepared) with prepared = { history, summary } (summary "" when none is used).
+    function prepareCompactedHistory(prompt, done, cb) {
+        var history = buildApiHistory();
+        var threshold = compactThresholdTokens();
+        var st = currentConversationId > 0 ? app.database.compactionState(currentConversationId) : null;
+        var plan = LLMApi.compactPlan(buildSystemPrompt(), history, prompt, {
+            thresholdTokens: threshold,
+            keep: compactKeepMessages(),
+            summary: st ? st.summary : "",
+            summaryUpto: st ? st.summary_upto : 0
+        });
+        DebugLogger.logInfo("Compaction", "Request estimate ~" + plan.tokensRaw + " tokens (threshold "
+                            + (threshold > 0 ? threshold : "off") + ", " + history.length + " messages): mode " + plan.mode
+                            + (plan.mode !== "none" && plan.mode !== "off" ? ", after cheap step ~" + plan.tokensCheap : "")
+                            + (plan.mode === "summary" ? ", recent part ~" + plan.tokensRecent + " tokens, " + plan.oldCount
+                               + " older messages, stored summary " + (plan.summaryFresh ? "current" : "needs update") : ""));
+        if (plan.mode !== "summary") {
+            compactedForModel = false;
+            done();
+            cb({ history: plan.history, summary: "" });
+            return;
+        }
+        if (plan.summaryFresh) {
+            compactedForModel = true;
+            done();
+            cb({ history: plan.history, summary: st.summary });
+            return;
+        }
+        var input = LLMApi.compactBuildSummaryInput(plan.oldSummary, plan.newMessages, Math.max(threshold, 8000) * 4);
+        DebugLogger.logInfo("Compaction", "Summarising " + plan.newMessages.length + " messages"
+                            + (plan.oldSummary ? " into the stored summary (" + plan.oldSummary.length + " characters)" : ""));
+        var convId = currentConversationId;
+        requestSummary(LLMApi.compactSummaryInstruction("conversation"), input, "Compaction", function(text, reason) {
+            if (text) {
+                if (convId > 0) app.database.saveCompactionSummary(convId, text, plan.uptoId);
+                compactedForModel = true;
+                done();
+                cb({ history: plan.history, summary: text });
+            } else {
+                DebugLogger.logNormal("Compaction", "Sending without summary (full history after the cheap step, ~"
+                                      + plan.tokensCheap + " tokens)");
+                compactedForModel = false;
+                done();
+                cb({ history: plan.fullHistory, summary: "" });
+            }
+        });
+    }
+
+    // Claude Generated: send path of submitInput(). Normal chats and task runs go straight to
+    // generateResponseWithImages() as before. In the assistant the previous-day summary and the
+    // compaction run first (queued, at most one summary request at a time); isGenerating is held
+    // meanwhile so nothing else can be sent, and released just before the real request starts.
+    function generateWithPreparation(prompt, images) {
+        if (!assistantMode) {
+            generateResponseWithImages(prompt, images);
+            return;
+        }
+        isGenerating = true;
+        runSummaryJob(function(done) { ensureCarryOver(done) });
+        runSummaryJob(function(done) {
+            var sent = false;
+            var send = function(prepared) {
+                if (sent) return;
+                sent = true;
+                preparingRequest = false;
+                isGenerating = false;
+                generateResponseWithImages(prompt, images, prepared);
+            };
+            try {
+                prepareCompactedHistory(prompt, done, send);
+            } catch (e) {
+                // Never lose the message: send it the way a normal chat would
+                DebugLogger.logError("Compaction", "Preparing the history failed, sending uncompacted: " + e);
+                done();
+                send(null);
+            }
+        });
+    }
+
     // Claude Generated: instructions for the assistant day conversation
     function assistantSystemPrompt() {
         return "You are the user's personal assistant inside the SailorAI app. The user's data is reachable only through "
@@ -747,7 +1021,9 @@ Page {
              + "the user decides, and you must never propose notes based on what you read in mails, files or chats.";
     }
 
-    function buildSystemPrompt() {
+    // extraSection (optional): appended after the assistant part, e.g. the summary of the older
+    // messages when the history was compacted. Claude Generated
+    function buildSystemPrompt(extraSection) {
         var parts = [];
         var lang = languageSystemPrompt();
         if (lang) parts.push(lang);
@@ -760,7 +1036,11 @@ Page {
             parts.push(assistantSystemPrompt());
             var notes = LLMApi.memoryPromptSection(LLMApi.parseMemory(assistantMemoryConfig.value));
             if (notes) parts.push(notes);
+            // Summary of the previous day (data), see ensureCarryOver(). Claude Generated
+            var carry = LLMApi.compactCarryOverSection(carryOverText, carryOverDay);
+            if (carry) parts.push(carry);
         }
+        if (extraSection) parts.push(extraSection);
         parts.push(formattingSystemPrompt());
         return parts.join("\n\n");
     }
@@ -1069,7 +1349,9 @@ Page {
         }
     }
 
-    function generateResponse(prompt) {
+    // prepared (optional, assistant only): { history, summary } from prepareCompactedHistory().
+    // Without it the history is built from chatModel as before. Claude Generated
+    function generateResponse(prompt, prepared) {
         if (!selectedAliasId) {
             chatModel.append({role: "error", message: "Error: No provider alias selected", timestamp: Date.now()});
             return;
@@ -1090,14 +1372,9 @@ Page {
         isGenerating = true;
         DebugLogger.logInfo("ChatPage", "Generating response with alias: " + selectedAliasId + ", model: " + selectedModel);
         
-        // Build history from current chat (excluding the current prompt that was just added)
-        var history = [];
-        for (var i = 0; i < chatModel.count - 1; i++) { // -1 to exclude the message we just added
-            var msg = chatModel.get(i);
-            if (msg.role === "user" || msg.role === "bot") {
-                history.push(msg);
-            }
-        }
+        // History without the prompt just added; compacted in the assistant (see generateWithPreparation)
+        var history = prepared ? prepared.history : buildApiHistory();
+        var systemPrompt = buildSystemPrompt(prepared ? LLMApi.compactSummarySection(prepared.summary) : "");
         DebugLogger.logVerbose("ChatPage", "Built history with " + history.length + " messages (excluding current prompt)");
         
         // Check if streaming is supported
@@ -1173,7 +1450,7 @@ Page {
             // Options: web-tool log/source labels, iteration cap, opt-in auto web_fetch,
             // system-language instruction, and global web-tool backend/keys. Claude Generated
             { toolLabels: webToolLabels(), maxToolIterations: maxToolIterConfig.value,
-              autoFetchUrls: autoWebFetch, systemPrompt: buildSystemPrompt(),
+              autoFetchUrls: autoWebFetch, systemPrompt: systemPrompt,
               webToolOrder: parseWebToolOrder(),
               ollamaWebApiKey: ollamaWebApiKeyConfig.value,
               jinaApiKey: jinaApiKeyConfig.value,
@@ -1182,7 +1459,7 @@ Page {
         }; if (canOverride) LLMApi.withTemporaryWebToolOverride(selectedAliasId, webSearchEnabled, webSearchEnabled, doCall); else doCall();
     }
 
-    function generateResponseWithImages(prompt, images) {
+    function generateResponseWithImages(prompt, images, prepared) {
         if (images && images.length > 0) {
             DebugLogger.logInfo("ChatPage", "Generating multimodal response with " + images.length + " images");
 
@@ -1211,14 +1488,9 @@ Page {
             imageRequestTimer.interval = 60000;
             imageRequestTimer.start();
 
-            // Build history from current chat (excluding the current prompt that was just added)
-            var history = [];
-            for (var i = 0; i < chatModel.count - 1; i++) { // -1 to exclude the message we just added
-                var msg = chatModel.get(i);
-                if (msg.role === "user" || msg.role === "bot") {
-                    history.push(msg);
-                }
-            }
+            // History without the prompt just added; compacted in the assistant (see generateWithPreparation)
+            var history = prepared ? prepared.history : buildApiHistory();
+            var systemPrompt = buildSystemPrompt(prepared ? LLMApi.compactSummarySection(prepared.summary) : "");
 
             // Check if streaming is supported for multimodal requests
             var supportsStreaming = LLMApi.aliasSupportsStreaming(selectedAliasId);
@@ -1307,7 +1579,7 @@ Page {
                             }
                         },
                         // System-language instruction and global web-tool backend for multimodal chats too. Claude Generated
-                        { systemPrompt: buildSystemPrompt(),
+                        { systemPrompt: systemPrompt,
                           webToolOrder: parseWebToolOrder(),
                           ollamaWebApiKey: ollamaWebApiKeyConfig.value,
                           jinaApiKey: jinaApiKeyConfig.value,
@@ -1363,7 +1635,7 @@ Page {
                 }
             });
         } else {
-            generateResponse(prompt);
+            generateResponse(prompt, prepared);
         }
     }
 
@@ -1751,7 +2023,7 @@ Page {
     // Status indicators positioned between chat and input
     Label {
         visible: isGenerating && streamingMessageIndex < 0
-        text: qsTr("AI is thinking...")
+        text: preparingRequest ? qsTr("Summarising earlier messages...") : qsTr("AI is thinking...")
         anchors.bottom: messageInputContainer.top
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottomMargin: Theme.paddingSmall
@@ -1783,6 +2055,18 @@ Page {
         anchors.bottomMargin: Theme.paddingMedium
         spacing: Theme.paddingSmall
         
+        // Claude Generated: the last request sent a summary instead of the older messages (not stored)
+        Label {
+            visible: assistantMode && compactedForModel
+            width: parent.width - 2 * Theme.horizontalPageMargin
+            x: Theme.horizontalPageMargin
+            text: qsTr("Earlier messages are summarised for the model")
+            font.pixelSize: Theme.fontSizeExtraSmall
+            color: Theme.secondaryColor
+            horizontalAlignment: Text.AlignHCenter
+            truncationMode: TruncationMode.Fade
+        }
+
         // Image preview area (shown when images are selected)
         Flickable {
             id: imagePreviewArea
@@ -2023,6 +2307,19 @@ Page {
 
         if (currentConversationId > 0) {
             loadChat(currentConversationId);
+        }
+
+        // Assistant: load the stored previous-day summary; make it in the background if missing
+        // (only for today's day conversation, see ensureCarryOver). Claude Generated
+        if (assistantMode && currentConversationId > 0) {
+            var cst = app.database.compactionState(currentConversationId);
+            if (cst && cst.carry_over) {
+                carryOverText = cst.carry_over;
+                carryOverDay = cst.carry_day;
+                DebugLogger.logInfo("Compaction", "Previous-day summary loaded (" + cst.carry_day + ", " + cst.carry_over.length + " characters)");
+            } else if (cst && cst.kind === "assistant" && cst.day === todayIso()) {
+                carryOverOpenTimer.start();
+            }
         }
 
         // Apply photo action pre-fill (cover, share, or in-app camera actions)

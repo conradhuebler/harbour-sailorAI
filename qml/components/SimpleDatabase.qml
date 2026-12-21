@@ -105,6 +105,18 @@ QtObject {
                         }
                     }
 
+                    // Compaction of long assistant conversations (see docs/ASSISTANT.md): summary of the
+                    // older messages, summary_upto = messages.id of the last message it covers,
+                    // carry_over = summary of the previous day, carry_day = that day. Claude Generated
+                    var convCols = [['summary', 'TEXT'], ['summary_upto', 'INTEGER'], ['carry_over', 'TEXT'], ['carry_day', 'TEXT']];
+                    for (var cc = 0; cc < convCols.length; cc++) {
+                        try {
+                            tx.executeSql('ALTER TABLE conversations ADD COLUMN ' + convCols[cc][0] + ' ' + convCols[cc][1]);
+                        } catch (e) {
+                            DebugLogger.logVerbose("SimpleDatabase", "conversations." + convCols[cc][0] + " already exists or error: " + e.toString());
+                        }
+                    }
+
                     // CREATE INDEX IF NOT EXISTS is idempotent, so no try/catch needed.
                     // The messages index is overdue independently of tasks: loadConversations()
                     // runs two correlated subqueries per conversation against it.
@@ -429,6 +441,77 @@ QtObject {
             });
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "messagesForTool failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // --- Compaction and the previous day's summary (assistant conversations) ---------
+    // Synchronous, exceptions logged. Claude Generated.
+
+    // { kind, day, summary, summary_upto, carry_over, carry_day } of one conversation, or null.
+    function compactionState(conversationId) {
+        var out = null;
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT COALESCE(kind, 'chat') AS kind, day, summary, summary_upto, carry_over, carry_day " +
+                                       "FROM conversations WHERE id = ?", [conversationId]);
+                if (rs.rows.length > 0) {
+                    var r = rs.rows.item(0);
+                    out = { kind: r.kind, day: r.day || "", summary: r.summary || "", summary_upto: r.summary_upto || 0,
+                            carry_over: r.carry_over || "", carry_day: r.carry_day || "" };
+                }
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "compactionState failed: " + e.toString());
+        }
+        return out;
+    }
+
+    function saveCompactionSummary(conversationId, summary, uptoId) {
+        try {
+            getDatabase().transaction(function(tx) {
+                tx.executeSql("UPDATE conversations SET summary = ?, summary_upto = ? WHERE id = ?", [summary, uptoId, conversationId]);
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Saved summary of conversation " + conversationId + " up to message " + uptoId
+                                + " (" + summary.length + " characters)");
+            return true;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "saveCompactionSummary failed: " + e.toString());
+            return false;
+        }
+    }
+
+    function saveCarryOver(conversationId, text, day) {
+        try {
+            getDatabase().transaction(function(tx) {
+                tx.executeSql("UPDATE conversations SET carry_over = ?, carry_day = ? WHERE id = ?", [text, day, conversationId]);
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Saved summary of " + day + " into conversation " + conversationId
+                                + " (" + text.length + " characters)");
+            return true;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "saveCarryOver failed: " + e.toString());
+            return false;
+        }
+    }
+
+    // The most recent assistant day before `day` that has user/bot messages:
+    // { id, day, summary, summary_upto } or null.
+    function previousAssistantDay(day) {
+        var out = null;
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT c.id, c.day, c.summary, c.summary_upto FROM conversations c " +
+                                       "WHERE c.kind = 'assistant' AND c.day < ? AND EXISTS (SELECT 1 FROM messages m " +
+                                       "WHERE m.conversation_id = c.id AND m.role IN ('user', 'bot')) " +
+                                       "ORDER BY c.day DESC, c.id DESC LIMIT 1", [day]);
+                if (rs.rows.length > 0) {
+                    var r = rs.rows.item(0);
+                    out = { id: r.id, day: r.day, summary: r.summary || "", summary_upto: r.summary_upto || 0 };
+                }
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "previousAssistantDay failed: " + e.toString());
         }
         return out;
     }

@@ -89,6 +89,10 @@ Page {
     ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    // Claude Generated: compaction of long assistant conversations (0 = off) and the previous-day summary
+    ConfigurationValue { id: assistantCompactTokensConfig; key: "/SailorAI/assistant_compact_tokens"; defaultValue: 16000 }
+    ConfigurationValue { id: assistantCompactKeepConfig; key: "/SailorAI/assistant_compact_keep"; defaultValue: 8 }
+    ConfigurationValue { id: assistantCarryOverConfig; key: "/SailorAI/assistant_carry_over"; defaultValue: true }
     // Claude Generated: ordered web-tool backend priority/fallback list as JSON, e.g.
     // [{"provider":"ollama","search":true,"fetch":true},{"provider":"jina","search":true,"fetch":true}].
     ConfigurationValue {
@@ -889,6 +893,53 @@ Page {
                 description: qsTr("The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.")
                 checked: assistantMailConfig.value === true || assistantMailConfig.value === "true"
                 onClicked: assistantMailConfig.value = checked
+            }
+
+            // Claude Generated: compaction of long assistant conversations (see docs/ASSISTANT.md)
+            ComboBox {
+                id: compactTokensComboBox
+                width: parent.width
+                label: qsTr("Compact long conversations at")
+                description: qsTr("When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.")
+                property var values: [0, 8000, 16000, 32000, 64000]
+                currentIndex: {
+                    var v = parseInt(assistantCompactTokensConfig.value, 10)
+                    if (isNaN(v)) v = 16000
+                    var i = values.indexOf(v)
+                    return i >= 0 ? i : 2
+                }
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("Off"); onClicked: assistantCompactTokensConfig.value = 0 }
+                    MenuItem { text: qsTr("%1k tokens").arg(8); onClicked: assistantCompactTokensConfig.value = 8000 }
+                    MenuItem { text: qsTr("%1k tokens").arg(16); onClicked: assistantCompactTokensConfig.value = 16000 }
+                    MenuItem { text: qsTr("%1k tokens").arg(32); onClicked: assistantCompactTokensConfig.value = 32000 }
+                    MenuItem { text: qsTr("%1k tokens").arg(64); onClicked: assistantCompactTokensConfig.value = 64000 }
+                }
+            }
+
+            ComboBox {
+                width: parent.width
+                enabled: compactTokensComboBox.currentIndex > 0
+                label: qsTr("Keep recent messages verbatim")
+                property var values: [4, 8, 12, 16]
+                currentIndex: {
+                    var v = parseInt(assistantCompactKeepConfig.value, 10)
+                    var i = values.indexOf(isNaN(v) ? 8 : v)
+                    return i >= 0 ? i : 1
+                }
+                menu: ContextMenu {
+                    MenuItem { text: "4"; onClicked: assistantCompactKeepConfig.value = 4 }
+                    MenuItem { text: "8"; onClicked: assistantCompactKeepConfig.value = 8 }
+                    MenuItem { text: "12"; onClicked: assistantCompactKeepConfig.value = 12 }
+                    MenuItem { text: "16"; onClicked: assistantCompactKeepConfig.value = 16 }
+                }
+            }
+
+            TextSwitch {
+                text: qsTr("Summary of the previous day")
+                description: qsTr("Today's assistant conversation starts with a short summary of the last earlier day, made once by the chat's model.")
+                checked: assistantCarryOverConfig.value === true || assistantCarryOverConfig.value === "true"
+                onClicked: assistantCarryOverConfig.value = checked
             }
 
             Item {

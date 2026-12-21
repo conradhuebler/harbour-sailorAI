@@ -60,6 +60,7 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **js/DebugLogger.js**: Comprehensive logging system with configurable levels (None, Normal, Info, Verbose)
 - **components/SimpleDatabase.qml**: The real SQLite backend (`app.database`) via QtQuick.LocalStorage — conversations, messages, tasks. Schema bootstraps idempotently on every start (`CREATE TABLE IF NOT EXISTS` + try/catch `ALTER TABLE ADD COLUMN`); there is no version bump
 - **js/FolderTools.js**, **js/CalendarTools.js**, **js/MailTools.js**, **js/ChatTools.js**, **js/MemoryTools.js**: assistant tools for the agent loop (`folder_*`, `calendar_*`, `mail_*`, `chat_*`, `memory_propose`); entry points `assistantToolDefinitions`/`isAssistantTool`/`executeAssistantTool`, hooked into `ApiAbstraction.js` behind `typeof` guards; ChatPage passes `options.assistant`. Tool list, settings keys, safety: [docs/ASSISTANT.md](docs/ASSISTANT.md)
+- **js/Compaction.js**: pure logic for compacting long assistant conversations (token estimate chars/4, tool-marker stripping, split into summary + recent window, summary request texts); `Qt.include`d into LLMApi.js (`LLMApi.compact*`). Driven by `ChatPage.generateWithPreparation` (assistant only); see docs/ASSISTANT.md "Compaction"
 - **js/TaskRunner.js**: Single home for the task-run push contract (`conversationId: 0` + provider in the push object + `autoSendText`), shared by TasksTab and TaskRunsPage
 - **js/ExportFunctions.js**: Conversation formatting for Markdown / plain text export
 
@@ -207,6 +208,8 @@ Bootstrapped in one transaction in `components/SimpleDatabase.qml` on every star
 - `id` INTEGER PK AUTOINCREMENT, `name` TEXT
 - `kind` TEXT — `NULL`/absent = normal chat, `'task'` = a task run (added via ALTER)
 - `task_id` INTEGER — the owning task for a run (added via ALTER)
+- `day` TEXT — ISO day of an assistant conversation (`kind='assistant'`)
+- `summary` TEXT, `summary_upto` INTEGER — compaction summary of the older messages and the id of the last message it covers; `carry_over` TEXT, `carry_day` TEXT — summary of the previous assistant day (all added via ALTER)
 
 ### messages
 - `id` INTEGER PK, `conversation_id` INTEGER, `role` TEXT (`'user'`/`'bot'`/`'error'`), `message` TEXT, `timestamp` INTEGER (JS `Date.now()` millis), `provider_alias` TEXT, `model_name` TEXT, `image_paths` TEXT (JSON array or NULL)

@@ -434,6 +434,14 @@
         <translation type="unfinished">Edit</translation>
     </message>
     <message>
+        <source>Delete</source>
+        <translation type="unfinished">Delete</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>daily at %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -447,6 +455,14 @@
     </message>
     <message>
         <source>Earlier days</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished">Export</translation>
+    </message>
+    <message>
+        <source>Deleting day</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -568,8 +584,16 @@
         <translation>AI is thinking...</translation>
     </message>
     <message>
+        <source>Summarising earlier messages...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>AI is responding...</source>
         <translation>AI is responding...</translation>
+    </message>
+    <message>
+        <source>Earlier messages are summarised for the model</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Image
@@ -630,7 +654,19 @@ Preview</translation>
     </message>
     <message>
         <source>Conversations</source>
-        <translation type="unfinished">Conversations</translation>
+        <translation type="obsolete">Conversations</translation>
+    </message>
+    <message>
+        <source>No AI provider set up yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To chat, add a provider with its API key (or a local Ollama server) in Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>New Chat</source>
@@ -1499,6 +1535,34 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Compact long conversations at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1k tokens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep recent messages verbatim</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Summary of the previous day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant conversation starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>API key set</source>
         <translation>API key set</translation>
     </message>
@@ -1925,10 +1989,6 @@ Preview</translation>
     </message>
     <message>
         <source>New task</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tasks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

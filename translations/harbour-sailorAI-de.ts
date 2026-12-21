@@ -392,7 +392,7 @@
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Der Anbieter dieses Tasks ist nicht mehr eingerichtet. Bearbeite den Task und wähle ein Modell.</translation>
+        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
         <source>Morning briefing</source>
@@ -442,6 +442,14 @@
         <translation>Bearbeiten</translation>
     </message>
     <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation>Aufgabe wird gelöscht</translation>
+    </message>
+    <message>
         <source>daily at %1</source>
         <translation>täglich um %1</translation>
     </message>
@@ -456,6 +464,14 @@
     <message>
         <source>Earlier days</source>
         <translation>Frühere Tage</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>Deleting day</source>
+        <translation>Tag wird gelöscht</translation>
     </message>
 </context>
 <context>
@@ -591,8 +607,16 @@
         <translation>KI denkt nach...</translation>
     </message>
     <message>
+        <source>Summarising earlier messages...</source>
+        <translation>Fasse frühere Nachrichten zusammen...</translation>
+    </message>
+    <message>
         <source>AI is responding...</source>
         <translation>KI antwortet...</translation>
+    </message>
+    <message>
+        <source>Earlier messages are summarised for the model</source>
+        <translation>Frühere Nachrichten werden für das Modell zusammengefasst</translation>
     </message>
     <message>
         <source>Image
@@ -645,15 +669,27 @@ Vorschau</translation>
     </message>
     <message>
         <source>Hide task runs</source>
-        <translation>Task-Läufe verbergen</translation>
+        <translation>Aufgaben-Läufe verbergen</translation>
     </message>
     <message>
         <source>Show task runs</source>
-        <translation>Task-Läufe zeigen</translation>
+        <translation>Aufgaben-Läufe zeigen</translation>
     </message>
     <message>
         <source>Conversations</source>
-        <translation>Gespräche</translation>
+        <translation type="vanished">Gespräche</translation>
+    </message>
+    <message>
+        <source>No AI provider set up yet</source>
+        <translation>Noch kein KI-Anbieter eingerichtet</translation>
+    </message>
+    <message>
+        <source>To chat, add a provider with its API key (or a local Ollama server) in Settings.</source>
+        <translation>Zum Chatten in den Einstellungen einen Anbieter mit seinem API-Schlüssel (oder einen lokalen Ollama-Server) hinzufügen.</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Einstellungen öffnen</translation>
     </message>
     <message>
         <source>New Chat</source>
@@ -831,7 +867,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation>Tasks</translation>
+        <translation>Aufgaben</translation>
     </message>
 </context>
 <context>
@@ -1637,6 +1673,34 @@ Vorschau</translation>
         <translation>Der Assistent darf deine Mails lesen (alle Konten der Sailfish-Mail-App). Nur lesend. Was er liest, geht an den KI-Anbieter des Chats.</translation>
     </message>
     <message>
+        <source>Compact long conversations at</source>
+        <translation>Lange Gespräche verdichten ab</translation>
+    </message>
+    <message>
+        <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
+        <translation>Wäre der an das Modell gesendete Text länger (geschätzt), werden ältere Nachrichten für das Modell zusammengefasst. Der Chat zeigt weiter alle Nachrichten.</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>%1k tokens</source>
+        <translation>%1k Tokens</translation>
+    </message>
+    <message>
+        <source>Keep recent messages verbatim</source>
+        <translation>Neueste Nachrichten wörtlich behalten</translation>
+    </message>
+    <message>
+        <source>Summary of the previous day</source>
+        <translation>Zusammenfassung des Vortags</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant conversation starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
+        <translation>Das heutige Assistenten-Gespräch beginnt mit einer kurzen Zusammenfassung des letzten früheren Tages, einmal erstellt vom Modell des Chats.</translation>
+    </message>
+    <message>
         <source>Web tools</source>
         <translation>Web-Tools</translation>
     </message>
@@ -1923,11 +1987,11 @@ Vorschau</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Der Anbieter dieses Tasks ist nicht mehr eingerichtet. Bearbeite den Task und wähle ein Modell.</translation>
+        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
         <source>Edit task</source>
-        <translation>Task bearbeiten</translation>
+        <translation>Aufgabe bearbeiten</translation>
     </message>
     <message>
         <source>Run now</source>
@@ -1935,7 +1999,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>Task</source>
-        <translation>Task</translation>
+        <translation>Aufgabe</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -1962,7 +2026,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Der Anbieter dieses Tasks ist nicht mehr eingerichtet. Bearbeite den Task und wähle ein Modell.</translation>
+        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -1974,11 +2038,11 @@ Vorschau</translation>
     </message>
     <message>
         <source>New task</source>
-        <translation>Neuer Task</translation>
+        <translation>Neue Aufgabe</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation>Tasks</translation>
+        <translation type="vanished">Tasks</translation>
     </message>
     <message>
         <source>No model</source>
@@ -2002,15 +2066,15 @@ Vorschau</translation>
     </message>
     <message>
         <source>Deleting task</source>
-        <translation>Task löschen</translation>
+        <translation>Aufgabe wird gelöscht</translation>
     </message>
     <message>
         <source>No tasks yet</source>
-        <translation>Noch keine Tasks</translation>
+        <translation>Noch keine Aufgaben</translation>
     </message>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
-        <translation>Nach unten ziehen und auf &apos;Neuer Task&apos; tippen</translation>
+        <translation>Nach unten ziehen und auf &apos;Neue Aufgabe&apos; tippen</translation>
     </message>
 </context>
 <context>

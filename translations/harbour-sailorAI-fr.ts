@@ -442,6 +442,14 @@
         <translation>Modifier</translation>
     </message>
     <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation>Suppression de la tâche</translation>
+    </message>
+    <message>
         <source>daily at %1</source>
         <translation>chaque jour à %1</translation>
     </message>
@@ -456,6 +464,14 @@
     <message>
         <source>Earlier days</source>
         <translation>Jours précédents</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exporter</translation>
+    </message>
+    <message>
+        <source>Deleting day</source>
+        <translation>Suppression de la journée</translation>
     </message>
 </context>
 <context>
@@ -591,8 +607,16 @@
         <translation>L&apos;IA réfléchit...</translation>
     </message>
     <message>
+        <source>Summarising earlier messages...</source>
+        <translation>Résumé des messages précédents...</translation>
+    </message>
+    <message>
         <source>AI is responding...</source>
         <translation>L&apos;IA répond...</translation>
+    </message>
+    <message>
+        <source>Earlier messages are summarised for the model</source>
+        <translation>Les messages précédents sont résumés pour le modèle</translation>
     </message>
     <message>
         <source>Image
@@ -653,7 +677,19 @@ Aperçu</translation>
     </message>
     <message>
         <source>Conversations</source>
-        <translation>Conversations</translation>
+        <translation type="vanished">Conversations</translation>
+    </message>
+    <message>
+        <source>No AI provider set up yet</source>
+        <translation>Aucun fournisseur d&apos;IA configuré</translation>
+    </message>
+    <message>
+        <source>To chat, add a provider with its API key (or a local Ollama server) in Settings.</source>
+        <translation>Pour discuter, ajoutez un fournisseur avec sa clé API (ou un serveur Ollama local) dans les paramètres.</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Ouvrir les paramètres</translation>
     </message>
     <message>
         <source>New Chat</source>
@@ -1637,6 +1673,34 @@ Aperçu</translation>
         <translation>L&apos;assistant peut lire vos e-mails (tous les comptes de l&apos;application Courrier de Sailfish). Lecture seule. Ce qu&apos;il lit est envoyé au fournisseur d&apos;IA du chat.</translation>
     </message>
     <message>
+        <source>Compact long conversations at</source>
+        <translation>Condenser les longues conversations à partir de</translation>
+    </message>
+    <message>
+        <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
+        <translation>Si le texte envoyé au modèle est plus long (estimation), les messages plus anciens sont résumés pour le modèle. Le chat continue d&apos;afficher tous les messages.</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>%1k tokens</source>
+        <translation>%1k jetons</translation>
+    </message>
+    <message>
+        <source>Keep recent messages verbatim</source>
+        <translation>Garder les messages récents tels quels</translation>
+    </message>
+    <message>
+        <source>Summary of the previous day</source>
+        <translation>Résumé de la veille</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant conversation starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
+        <translation>La conversation du jour avec l&apos;assistant commence par un court résumé du dernier jour précédent, créé une fois par le modèle du chat.</translation>
+    </message>
+    <message>
         <source>Web tools</source>
         <translation>Outils web</translation>
     </message>
@@ -1978,7 +2042,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation>Tâches</translation>
+        <translation type="vanished">Tâches</translation>
     </message>
     <message>
         <source>No model</source>

@@ -442,6 +442,14 @@
         <translation>Muokkaa</translation>
     </message>
     <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation>Poistetaan tehtävää</translation>
+    </message>
+    <message>
         <source>daily at %1</source>
         <translation>päivittäin klo %1</translation>
     </message>
@@ -456,6 +464,14 @@
     <message>
         <source>Earlier days</source>
         <translation>Aiemmat päivät</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Vie</translation>
+    </message>
+    <message>
+        <source>Deleting day</source>
+        <translation>Poistetaan päivää</translation>
     </message>
 </context>
 <context>
@@ -591,8 +607,16 @@
         <translation>Tekoäly miettii...</translation>
     </message>
     <message>
+        <source>Summarising earlier messages...</source>
+        <translation>Tiivistetään aiempia viestejä...</translation>
+    </message>
+    <message>
         <source>AI is responding...</source>
         <translation>Tekoäly vastaa...</translation>
+    </message>
+    <message>
+        <source>Earlier messages are summarised for the model</source>
+        <translation>Aiemmat viestit tiivistetään mallia varten</translation>
     </message>
     <message>
         <source>Image
@@ -653,7 +677,19 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Conversations</source>
-        <translation>Keskustelut</translation>
+        <translation type="vanished">Keskustelut</translation>
+    </message>
+    <message>
+        <source>No AI provider set up yet</source>
+        <translation>Tekoälypalveluntarjoajaa ei ole vielä määritetty</translation>
+    </message>
+    <message>
+        <source>To chat, add a provider with its API key (or a local Ollama server) in Settings.</source>
+        <translation>Lisää keskustelua varten asetuksissa palveluntarjoaja ja sen API-avain (tai paikallinen Ollama-palvelin).</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Avaa asetukset</translation>
     </message>
     <message>
         <source>New Chat</source>
@@ -1637,6 +1673,34 @@ Esikatselu</translation>
         <translation>Avustaja saa lukea sähköpostisi (kaikki Sailfishin Sähköposti-sovelluksen tilit). Vain luku. Se, mitä se lukee, lähetetään keskustelun tekoälypalveluntarjoajalle.</translation>
     </message>
     <message>
+        <source>Compact long conversations at</source>
+        <translation>Tiivistä pitkät keskustelut alkaen</translation>
+    </message>
+    <message>
+        <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
+        <translation>Jos malliin lähetettävä teksti olisi pidempi (arvio), vanhemmat viestit tiivistetään mallia varten. Keskustelu näyttää edelleen kaikki viestit.</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>%1k tokens</source>
+        <translation>%1k tokenia</translation>
+    </message>
+    <message>
+        <source>Keep recent messages verbatim</source>
+        <translation>Säilytä uusimmat viestit sellaisinaan</translation>
+    </message>
+    <message>
+        <source>Summary of the previous day</source>
+        <translation>Edellisen päivän yhteenveto</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant conversation starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
+        <translation>Tämän päivän avustajakeskustelu alkaa lyhyellä yhteenvedolla viimeisimmästä aiemmasta päivästä; chatin malli tekee sen kerran.</translation>
+    </message>
+    <message>
         <source>Web tools</source>
         <translation>Verkkotyökalut</translation>
     </message>
@@ -1978,7 +2042,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation>Tehtävät</translation>
+        <translation type="vanished">Tehtävät</translation>
     </message>
     <message>
         <source>No model</source>
