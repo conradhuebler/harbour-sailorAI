@@ -4,7 +4,8 @@
 // Providers below are collapsible sections holding their full model list, loaded lazily
 // on expand. Tap a row to pick (emits modelSelected, then pops); tap the star to
 // (un)favorite in place. Callers set headerTitle so the user can tell which setting
-// they are editing. Claude Generated.
+// they are editing. Long-press a row for the per-model context window (and the Ollama
+// vision tag). Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -38,7 +39,7 @@ Page {
     property string activeQuery: ""
     readonly property bool searching: activeQuery.trim() !== ""
 
-    // Bumped on every favorite/vision change. Section rows depend on it to re-evaluate
+    // Bumped on every favorite/vision/context-window change. Section rows depend on it to re-evaluate
     // their star and badge, since plain function calls are not reactive. Claude Generated
     property int dataRevision: 0
 
@@ -215,6 +216,30 @@ Page {
         DebugLogger.logInfo("ModelPickerPage", "Toggled vision tag: " + aliasId + " / " + modelName);
     }
 
+    // The model's own context window (override of the provider default) as a short row suffix,
+    // e.g. "200k" or "1M"; "" when the model has none. Claude Generated
+    function contextWindowSuffix(aliasId, modelName) {
+        var t = LLMApi.getModelContextWindowOverride(aliasId, modelName);
+        if (t <= 0) return "";
+        if (t >= 1000000) return (Math.round(t / 100000) / 10) + "M";
+        if (t >= 1000) return Math.round(t / 1000) + "k";
+        return String(t);
+    }
+
+    // Long-press "Context window…": edit the model's own window. Persisted at once, like the
+    // vision tag; only dataRevision is bumped (no rebuild). Claude Generated
+    function editContextWindow(aliasId, modelName) {
+        var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/ContextWindowDialog.qml"),
+                                    { "aliasId": aliasId, "model": modelName });
+        dialog.accepted.connect(function() {
+            LLMApi.setModelContextWindow(aliasId, modelName, dialog.tokens);
+            providerAliasesConfig.value = LLMApi.saveProviderAliases();
+            dataRevision++;
+            DebugLogger.logInfo("ModelPickerPage", "Context window of " + aliasId + " / " + modelName + ": "
+                                + (dialog.tokens > 0 ? dialog.tokens : "provider default"));
+        });
+    }
+
     function activateRow(aliasId, modelName) {
         if (_isCurate) {
             toggleFavorite(aliasId, modelName);
@@ -302,6 +327,10 @@ Page {
                         dataRevision
                         return hasVisionBadge(rowAliasId, rowModelName)
                     }
+                    property string rowWindow: {
+                        dataRevision
+                        return contextWindowSuffix(rowAliasId, rowModelName)
+                    }
                     property bool rowIsCurrent: rowAliasId === selectedAliasId
                                                 && rowModelName === selectedModel
 
@@ -314,6 +343,12 @@ Page {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Theme.paddingSmall
 
+                        Label {
+                            visible: flatRow.rowWindow !== ""
+                            text: flatRow.rowWindow
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            color: Theme.secondaryColor
+                        }
                         Label {
                             visible: flatRow.rowHasVision
                             text: "👁"
@@ -367,12 +402,18 @@ Page {
                         onClicked: toggleFavorite(flatRow.rowAliasId, flatRow.rowModelName)
                     }
 
-                    menu: isOllamaAlias(flatRow.rowAliasId) ? flatVisionMenu : null
+                    menu: flatRowMenu
 
                     Component {
-                        id: flatVisionMenu
+                        id: flatRowMenu
                         ContextMenu {
                             MenuItem {
+                                text: qsTr("Context window…")
+                                onClicked: editContextWindow(flatRow.rowAliasId, flatRow.rowModelName)
+                            }
+                            // Vision tag only for Ollama (see hasVisionBadge)
+                            MenuItem {
+                                visible: isOllamaAlias(flatRow.rowAliasId)
                                 text: flatRow.rowHasVision
                                       ? qsTr("Unmark as vision-capable")
                                       : qsTr("Mark as vision-capable")
@@ -440,6 +481,10 @@ Page {
                                             dataRevision
                                             return hasVisionBadge(section.sectionAliasId, modelData)
                                         }
+                                        property string rowWindow: {
+                                            dataRevision
+                                            return contextWindowSuffix(section.sectionAliasId, modelData)
+                                        }
                                         property bool rowIsCurrent: section.sectionAliasId === selectedAliasId
                                                                     && modelData === selectedModel
 
@@ -452,6 +497,12 @@ Page {
                                             anchors.verticalCenter: parent.verticalCenter
                                             spacing: Theme.paddingSmall
 
+                                            Label {
+                                                visible: sectionRow.rowWindow !== ""
+                                                text: sectionRow.rowWindow
+                                                font.pixelSize: Theme.fontSizeExtraSmall
+                                                color: Theme.secondaryColor
+                                            }
                                             Label {
                                                 visible: sectionRow.rowHasVision
                                                 text: "👁"
@@ -491,15 +542,21 @@ Page {
                                             onClicked: toggleFavorite(section.sectionAliasId, sectionRow.rowModel)
                                         }
 
-                                        // Only offered for Ollama: isModelVisionCapable() is
-                                        // unconditionally true for every cloud type, so a
-                                        // manual tag there would be meaningless.
-                                        menu: isOllamaAlias(section.sectionAliasId) ? sectionVisionMenu : null
+                                        menu: sectionRowMenu
 
                                         Component {
-                                            id: sectionVisionMenu
+                                            id: sectionRowMenu
                                             ContextMenu {
                                                 MenuItem {
+                                                    text: qsTr("Context window…")
+                                                    onClicked: editContextWindow(section.sectionAliasId, sectionRow.rowModel)
+                                                }
+                                                // Vision tag only offered for Ollama:
+                                                // isModelVisionCapable() is unconditionally true
+                                                // for every cloud type, so a manual tag there
+                                                // would be meaningless.
+                                                MenuItem {
+                                                    visible: isOllamaAlias(section.sectionAliasId)
                                                     text: sectionRow.rowHasVision
                                                           ? qsTr("Unmark as vision-capable")
                                                           : qsTr("Mark as vision-capable")

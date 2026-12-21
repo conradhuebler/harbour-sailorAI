@@ -1,6 +1,7 @@
 // Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// Settings → Chat: how the model answers (language, date and time), photo actions and image
-// size. Moved out of SettingsPage.qml (UX_REVIEW F8); keys and defaults are unchanged.
+// Settings → Chat: how the model answers (language, date and time), long conversations,
+// photo actions and image size. Moved out of SettingsPage.qml (UX_REVIEW F8); keys and
+// defaults are unchanged.
 // Claude Generated.
 
 import QtQuick 2.0
@@ -28,6 +29,19 @@ Page {
         id: includeDateTimeInSystemPromptConfig
         key: "/SailorAI/include_date_time_in_system_prompt"
         defaultValue: false
+    }
+    // Compaction of long conversations in every chat (decision of Dec 21, 2026; docs/ASSISTANT.md
+    // "Compaction"). "" = never written: then the old assistant key decides (a stored 0 = "Off"
+    // keeps it off, LLMApi.compactEnabledSetting). Claude Generated
+    ConfigurationValue {
+        id: compactEnabledConfig
+        key: "/SailorAI/compact_enabled"
+        defaultValue: ""
+    }
+    ConfigurationValue {
+        id: legacyCompactTokensConfig
+        key: "/SailorAI/assistant_compact_tokens"
+        defaultValue: ""
     }
     // Photo-action behaviour and dedicated vision model
     ConfigurationValue {
@@ -73,6 +87,19 @@ Page {
                 description: qsTr("Tell the model the current date and time for each request.")
                 checked: includeDateTimeInSystemPromptConfig.value === true || includeDateTimeInSystemPromptConfig.value === "true"
                 onClicked: includeDateTimeInSystemPromptConfig.value = checked
+            }
+
+            // Claude Generated: one switch; the window itself is a provider setting
+            TextSwitch {
+                id: compactSwitch
+                text: qsTr("Summarise long conversations automatically")
+                description: qsTr("Before a chat gets too long for the model, older messages are summarised for it; the chat still shows every message. The context window is set per provider.")
+                automaticCheck: false
+                checked: LLMApi.compactEnabledSetting(compactEnabledConfig.value, legacyCompactTokensConfig.value)
+                onClicked: {
+                    compactEnabledConfig.value = !checked
+                    DebugLogger.logInfo("ChatSettingsPage", "Compaction of long conversations: " + (!checked ? "on" : "off"))
+                }
             }
 
             SectionHeader { text: qsTr("Photo & Vision") }

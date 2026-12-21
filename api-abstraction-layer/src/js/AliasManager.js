@@ -29,9 +29,10 @@ var aliasModelVision = {};
  * @param {number} timeout - Request timeout in ms
  * @param {string} favoriteModel - Primary favorite model
  * @param {boolean} enableThinking - Enable thinking mode
+ * @param {number} contextWindow - Context window in tokens (optional; 0/absent = Automatic)
  * @returns {boolean} True if added successfully
  */
-function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking) {
+function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, contextWindow) {
     if (!aliasId || !type) {
         logError("AliasManager", "aliasId and type are required");
         return false;
@@ -48,7 +49,9 @@ function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, 
         favoriteModel: favoriteModel || "",
         favoriteModels: favoriteModel ? [favoriteModel] : [],
         visionModels: [],
-        enableThinking: enableThinking || false
+        enableThinking: enableThinking || false,
+        contextWindow: _normalizeAliasContextWindow(contextWindow),
+        modelContextWindows: {}
     };
 
     providerAliases[aliasId] = alias;
@@ -105,9 +108,11 @@ function getAlias(aliasId) {
  * @param {number} timeout - New timeout (optional)
  * @param {string} favoriteModel - New favorite model (optional)
  * @param {boolean} enableThinking - New thinking mode (optional)
+ * @param {number} contextWindow - Context window in tokens (optional; 0 = Automatic,
+ *                                 undefined/null = unchanged)
  * @returns {boolean} True if updated
  */
-function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking) {
+function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, contextWindow) {
     var alias = providerAliases[aliasId];
     if (!alias) {
         logError("AliasManager", "Alias not found for update: " + aliasId);
@@ -130,6 +135,9 @@ function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteM
     }
     if (typeof enableThinking !== 'undefined') {
         alias.enableThinking = enableThinking;
+    }
+    if (contextWindow !== undefined && contextWindow !== null) {
+        alias.contextWindow = _normalizeAliasContextWindow(contextWindow);
     }
 
     logInfo("AliasManager", "Updated alias: " + aliasId);
@@ -175,6 +183,12 @@ function resolveAlias(aliasId, config) {
     resolved._timeout = alias.timeout || 10000;
     resolved._favoriteModel = alias.favoriteModel;
     resolved._enableThinking = alias.enableThinking;
+    // Context window typed by the user (0 = Automatic: use what the provider reports), for the
+    // compaction threshold of every chat (docs/ASSISTANT.md "Compaction"). _contextWindow is the
+    // provider default; _modelContextWindows the per-model overrides (a copy). Resolve the value
+    // for one model with _manualContextWindowFor(). Claude Generated
+    resolved._contextWindow = _normalizeAliasContextWindow(alias.contextWindow);
+    resolved._modelContextWindows = _copyModelContextWindows(alias.modelContextWindows);
     // Web-tool enable is not persisted on the alias; it is applied transiently per call via
     // withTemporaryWebToolOverride (global per-session toggle). Claude Generated
     resolved._enableWebSearch = alias.enableWebSearch;
@@ -184,6 +198,122 @@ function resolveAlias(aliasId, config) {
     if (!resolved.type) resolved.type = alias.type;
 
     return resolved;
+}
+
+// --- Context window setting (Claude Generated) ---
+
+/**
+ * A context window value as stored: a positive integer, else 0 (= Automatic).
+ * Accepts numbers and digit strings (with optional spaces, dots or commas as thousands
+ * separators, e.g. "1,048,576").
+ */
+function _normalizeAliasContextWindow(v) {
+    if (typeof v === "string") v = v.replace(/[\s.,']/g, "");
+    var n = typeof v === "number" ? v : (typeof v === "string" && /^\d+$/.test(v) ? parseInt(v, 10) : 0);
+    return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+/**
+ * The context window set for an alias (tokens; 0 = Automatic).
+ * @param {string} aliasId - Alias identifier
+ * @returns {number}
+ */
+function getAliasContextWindow(aliasId) {
+    var alias = providerAliases[aliasId];
+    return alias ? _normalizeAliasContextWindow(alias.contextWindow) : 0;
+}
+
+/**
+ * Set the context window of an alias (0 = Automatic). Only in memory: the caller must save
+ * the aliases (providerAliasesConfig.value = LLMApi.saveProviderAliases()).
+ * @param {string} aliasId - Alias identifier
+ * @param {number|string} tokens - Window in tokens
+ * @returns {boolean} True if the alias exists
+ */
+function setAliasContextWindow(aliasId, tokens) {
+    var alias = providerAliases[aliasId];
+    if (!alias) return false;
+    alias.contextWindow = _normalizeAliasContextWindow(tokens);
+    logInfo("AliasManager", "Context window of " + aliasId + ": "
+            + (alias.contextWindow > 0 ? alias.contextWindow + " tokens" : "automatic"));
+    return true;
+}
+
+// --- Per-model context window override (Claude Generated) ---
+// alias.modelContextWindows = { "<model name>": tokens }. Lookup order for one model (the
+// "manual" window): the model's own value if > 0, else the provider default (alias.contextWindow)
+// if > 0, else 0 (none). Entries are never pruned when a model disappears (like favorites).
+
+/** A clean copy of a stored override map: only positive integer entries. */
+function _copyModelContextWindows(map) {
+    var out = {};
+    if (!map || typeof map !== "object" || Array.isArray(map)) return out;
+    for (var m in map) {
+        if (!map.hasOwnProperty(m)) continue;
+        var t = _normalizeAliasContextWindow(map[m]);
+        if (t > 0) out[m] = t;
+    }
+    return out;
+}
+
+/**
+ * The manual window for a model from a default and an override map (pure, no alias lookup).
+ * @param {number} defaultTokens - provider default (0 = none)
+ * @param {object} map - { model: tokens }
+ * @param {string} model - model name
+ * @returns {number} tokens, 0 = none
+ */
+function _manualContextWindowFor(defaultTokens, map, model) {
+    var own = (model && map && map.hasOwnProperty(model)) ? _normalizeAliasContextWindow(map[model]) : 0;
+    if (own > 0) return own;
+    var d = _normalizeAliasContextWindow(defaultTokens);
+    return d > 0 ? d : 0;
+}
+
+/**
+ * The model's own context window override (tokens; 0 = none, the provider default applies).
+ * @param {string} aliasId - Alias identifier
+ * @param {string} model - Model name
+ * @returns {number}
+ */
+function getModelContextWindowOverride(aliasId, model) {
+    var alias = providerAliases[aliasId];
+    if (!alias || !model || !alias.modelContextWindows
+            || !alias.modelContextWindows.hasOwnProperty(model)) return 0;
+    return _normalizeAliasContextWindow(alias.modelContextWindows[model]);
+}
+
+/**
+ * The manual context window for a model: its override, else the provider default, else 0.
+ * @param {string} aliasId - Alias identifier
+ * @param {string} model - Model name (empty: the provider default)
+ * @returns {number}
+ */
+function getModelContextWindow(aliasId, model) {
+    var alias = providerAliases[aliasId];
+    if (!alias) return 0;
+    return _manualContextWindowFor(alias.contextWindow, alias.modelContextWindows, model);
+}
+
+/**
+ * Set the context window override of one model; 0, empty or invalid removes it. Only in
+ * memory: the caller must save the aliases (providerAliasesConfig.value = LLMApi.saveProviderAliases()).
+ * @param {string} aliasId - Alias identifier
+ * @param {string} model - Model name
+ * @param {number|string} tokens - Window in tokens
+ * @returns {boolean} True if the alias exists and a model was given
+ */
+function setModelContextWindow(aliasId, model, tokens) {
+    var alias = providerAliases[aliasId];
+    if (!alias || !model) return false;
+    if (!alias.modelContextWindows || typeof alias.modelContextWindows !== "object"
+            || Array.isArray(alias.modelContextWindows)) alias.modelContextWindows = {};
+    var t = _normalizeAliasContextWindow(tokens);
+    if (t > 0) alias.modelContextWindows[model] = t;
+    else delete alias.modelContextWindows[model];
+    logInfo("AliasManager", "Context window of " + aliasId + " / " + model + ": "
+            + (t > 0 ? t + " tokens" : "provider default"));
+    return true;
 }
 
 /**
@@ -646,6 +776,10 @@ function loadAliases(jsonStr, config) {
             if (!alias.visionModels) {
                 alias.visionModels = [];
             }
+            // Aliases saved before the context-window setting: Automatic. Claude Generated
+            alias.contextWindow = _normalizeAliasContextWindow(alias.contextWindow);
+            // Aliases saved before the per-model override: no overrides. Claude Generated
+            alias.modelContextWindows = _copyModelContextWindows(alias.modelContextWindows);
 
             providerAliases[aliasId] = alias;
             if (!aliasAvailability[aliasId]) aliasAvailability[aliasId] = "unchecked";

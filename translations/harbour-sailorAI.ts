@@ -480,30 +480,6 @@
         <source>Today&apos;s assistant chat starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Long conversations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Compact long conversations at</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1k tokens</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Keep recent messages verbatim</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>AssistantTab</name>
@@ -1007,6 +983,14 @@ Preview</translation>
         <translation type="unfinished">Tell the model the current date and time for each request.</translation>
     </message>
     <message>
+        <source>Summarise long conversations automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Before a chat gets too long for the model, older messages are summarised for it; the chat still shows every message. The context window is set per provider.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Photo &amp; Vision</source>
         <translation type="unfinished">Photo &amp; Vision</translation>
     </message>
@@ -1172,6 +1156,84 @@ Preview</translation>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
         <translation type="obsolete">Pull down to access settings or tap &apos;New Chat&apos; to start</translation>
+    </message>
+</context>
+<context>
+    <name>ContextSizeCombo</name>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished">Custom</translation>
+    </message>
+</context>
+<context>
+    <name>ContextWindowDialog</name>
+    <message>
+        <source>Context window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancel</translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Provider default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Or enter the context window of this model in tokens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detected: asking the provider…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detected: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detected: unknown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Provider default: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Provider default: Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used: %1 tokens; long chats are summarised from %2 tokens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used: unknown; long chats are only summarised when the provider rejects a request as too long.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave empty to use the provider default. If both this value and the detected one are known, the smaller one is used.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1474,6 +1536,26 @@ Preview</translation>
         <translation>Optional — fetch models to choose, or set it later</translation>
     </message>
     <message>
+        <source>Context window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detected for %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not detected yet for this provider&apos;s model.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Additional settings</source>
         <translation>Additional settings</translation>
     </message>
@@ -1500,6 +1582,22 @@ Preview</translation>
     <message>
         <source>Verify account</source>
         <translation>Verify account</translation>
+    </message>
+    <message>
+        <source>Default context window: %1 tokens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default context window (for models without their own)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has its own value: %2 (this default does not apply to it).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used to summarise long chats before they get too long. Applies to every model of this provider without its own value; set a model&apos;s own value by long-pressing it in the model picker. Leave on Automatic if the provider reports the window; a smaller number makes chats get summarised earlier.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Account verified</source>
@@ -1717,6 +1815,10 @@ Preview</translation>
     </message>
     <message>
         <source>Search models</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Context window…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

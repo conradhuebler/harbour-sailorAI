@@ -574,6 +574,7 @@ function extractModels(response, provider) {
                         modelName = modelName.substring(7);
                     }
                     models.push(modelName);
+                    _rememberListedContextWindow(provider, modelName, model);
                 }
             }
         }
@@ -596,6 +597,7 @@ function extractModels(response, provider) {
                 var model = response.data[j];
                 if (model.id) {
                     models.push(model.id);
+                    _rememberListedContextWindow(provider, model.id, model);
                 }
             }
         }
@@ -604,13 +606,212 @@ function extractModels(response, provider) {
     return models;
 }
 
+// --- Context window of a model (docs/ASSISTANT.md "Compaction") ------------------------------
+// fetchContextWindow() asks the provider for the model's maximum context window, for the
+// compaction threshold of every chat (combined with the provider's manual setting in ChatPage). Results are cached per alias+model for the
+// app run; an unknown result (0) or a failure is cached for CONTEXT_WINDOW_RETRY_MS only.
+// Parsing lives in Compaction.js (compactParseContextWindow), which LLMApi.js includes into the
+// same scope; without it (standalone use of this file) every window is unknown. Claude Generated
+var CONTEXT_WINDOW_RETRY_MS = 5 * 60 * 1000;   // an unknown/failed result is asked again after this
+var CONTEXT_WINDOW_TIMEOUT_MS = 8000;          // one /api/show or models/{id} request
+var _contextWindowCache = {};                  // "alias\nmodel" -> { tokens, source, at, pending: [cb] }
+var _listedContextWindows = {};                // "alias\nmodel" -> tokens found in the fetched model list
+
+function _contextWindowKey(aliasId, model) {
+    return String(aliasId) + "\n" + String(model);
+}
+
+function _parseContextWindow(providerType, json, localOllama) {
+    if (typeof compactParseContextWindow !== 'function') return 0;
+    try {
+        return compactParseContextWindow(providerType, json, localOllama) || 0;
+    } catch (e) {
+        logError("ApiAbstraction", "Context window: parse failed: " + e);
+        return 0;
+    }
+}
+
+// Model lists already fetched by the app (OpenAI-compatible /models, Gemini models) may carry
+// a window per entry: remember it, so no extra request is needed. Claude Generated
+function _rememberListedContextWindow(provider, modelName, entry) {
+    if (!provider || !provider._aliasId || !entry || typeof entry !== 'object') return;
+    var t = _parseContextWindow(provider.type || provider._type || '', entry, false);
+    if (t > 0) _listedContextWindows[_contextWindowKey(provider._aliasId, modelName)] = t;
+}
+
+// True when an Ollama base URL points at ollama.com (cloud): there the model maximum applies.
+// Any other host is a self-run server with its own num_ctx. Claude Generated
+function _isOllamaCloudUrl(url) {
+    var m = /^\s*https?:\/\/([^\/:?#]+)/i.exec(String(url || ""));
+    if (!m) return false;
+    var host = m[1].toLowerCase();
+    return host === "ollama.com" || host.length > 11 && host.substring(host.length - 11) === ".ollama.com";
+}
+
+/**
+ * The model's maximum context window in tokens; callback(tokens, source) with tokens 0 = unknown.
+ * Cached (see above): a cached answer calls back synchronously; while a request for the same
+ * alias+model is in flight, further callers are queued on it. Never reports an error: any
+ * failure means unknown. Requests: Ollama POST {base}/api/show; Gemini GET {base}/{model};
+ * Anthropic GET {base}/models/{model}; OpenAI-compatible: no request, only the fetched model list.
+ * Gemini and Anthropic are unverified (no such provider configured during development).
+ * @param {object} [options] - { cancelToken, timeout }
+ * Claude Generated
+ */
+ApiAbstraction.prototype.fetchContextWindow = function(aliasId, model, callback, options) {
+    options = options || {};
+    var cb = function(tokens, source) {
+        if (!callback) return;
+        try { callback(tokens, source); } catch (e) { logError("ApiAbstraction", "Context window callback failed: " + e); }
+    };
+    if (!aliasId || !model) { cb(0, "no model"); return; }
+    var key = _contextWindowKey(aliasId, model);
+    var now = Date.now();
+    var entry = _contextWindowCache[key];
+    // A request without any answer for twice its timeout is given up: QML's XMLHttpRequest does
+    // not honour xhr.timeout everywhere (it is ignored under qml6 on the desktop, measured), so
+    // the timeout is enforced here, on the next call, as well. Claude Generated
+    if (entry && entry.pending && entry.settle && now - entry.at > 2 * entry.timeoutMs) {
+        var staleXhr = entry.xhr;
+        entry.settle(0, "no answer within " + (now - entry.at) + " ms");   // first: abort() calls back synchronously
+        try { if (staleXhr) staleXhr.abort(); } catch (e) { /* ignore */ }
+    }
+    if (entry && entry.pending) { entry.pending.push(cb); return; }
+    if (entry && (entry.tokens > 0 || now - entry.at < CONTEXT_WINDOW_RETRY_MS)) {
+        cb(entry.tokens, entry.source + " (cached)");
+        return;
+    }
+
+    var resolved = resolveAlias(aliasId, this.config);
+    if (!resolved) { cb(0, "unknown alias"); return; }
+    var providerType = resolved.type || resolved._type || '';
+    var apiKey = resolved._apiKey || "";
+    var started = now;
+
+    var timeoutMs = options.timeout || CONTEXT_WINDOW_TIMEOUT_MS;
+    var settleEntry = { tokens: 0, source: "", at: now, pending: [cb], timeoutMs: timeoutMs, xhr: null, settle: null };
+    _contextWindowCache[key] = settleEntry;
+    var settled = false;
+    function settle(tokens, source) {
+        if (settled) return;
+        settled = true;
+        var waiting = settleEntry.pending || [];
+        settleEntry.tokens = tokens > 0 ? tokens : 0;
+        settleEntry.source = source;
+        settleEntry.at = Date.now();
+        settleEntry.pending = null;
+        settleEntry.xhr = null;
+        settleEntry.settle = null;
+        logInfo("ApiAbstraction", "Context window " + aliasId + " / " + model + ": "
+                + (settleEntry.tokens > 0 ? settleEntry.tokens + " tokens" : "unknown")
+                + " (" + source + ", " + (Date.now() - started) + " ms)");
+        for (var i = 0; i < waiting.length; i++) waiting[i](settleEntry.tokens, source);
+    }
+    settleEntry.settle = settle;
+
+    var listed = _listedContextWindows[key] || 0;
+    var base = String(resolved.base_url || "").replace(/\/+$/, "");
+    var method = "GET";
+    var url = "";
+    var body = null;
+    var headers = {};
+    var localOllama = false;
+    if (providerType === 'ollama') {
+        localOllama = !_isOllamaCloudUrl(base);
+        method = "POST";
+        url = base + "/api/show";
+        body = JSON.stringify({ model: model });
+        headers["Content-Type"] = "application/json";
+        // Same rule as the vision check (AliasManager.checkOllamaModelVision): Bearer when a key is set
+        if (apiKey) headers["Authorization"] = "Bearer " + apiKey;
+    } else if (listed > 0) {
+        settle(listed, "model list");
+        return;
+    } else if (providerType === 'gemini') {
+        var gm = String(model).indexOf("models/") === 0 ? String(model).substring(7) : String(model);
+        url = base + "/" + gm;
+        headers["x-goog-api-key"] = apiKey;
+    } else if (providerType === 'anthropic') {
+        url = base + "/models/" + encodeURIComponent(model);
+        headers = buildHeaders(resolved, apiKey);
+        delete headers["Content-Type"];
+    } else {
+        settle(0, "not in the model list");
+        return;
+    }
+    if (!base) { settle(0, "no base URL"); return; }
+
+    var cancelTok = options.cancelToken || null;
+    var xhr = new XMLHttpRequest();
+    _cancelTrack(cancelTok, xhr);
+    settleEntry.xhr = xhr;
+    var what = method + " " + url.replace(/([?&]key=)[^&]*/, "$1***");
+    xhr.ontimeout = function() { settle(0, what + ": timeout"); };
+    xhr.onerror = function() { settle(0, what + ": network error"); };
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState !== XMLHttpRequest.DONE || settled) return;
+        if (_isCancelled(cancelTok)) { settle(0, what + ": cancelled"); return; }
+        if (xhr.status !== 200) { settle(0, what + ": HTTP " + xhr.status); return; }
+        var json = null;
+        try {
+            json = JSON.parse(xhr.responseText);
+        } catch (e) {
+            settle(0, what + ": invalid JSON");
+            return;
+        }
+        var t = _parseContextWindow(providerType, json, localOllama);
+        var src = what + (providerType === 'ollama'
+                          ? (localOllama ? " (local server: num_ctx)" : " (ollama.com: context_length)")
+                          : "");
+        settle(t, src + (t > 0 ? "" : ": no window field"));
+    };
+    try {
+        xhr.open(method, url, true);
+        xhr.timeout = timeoutMs;
+        for (var h in headers) {
+            if (headers.hasOwnProperty(h)) xhr.setRequestHeader(h, headers[h]);
+        }
+        logVerbose("ApiAbstraction", "Context window request: " + what);
+        if (body !== null) xhr.send(body); else xhr.send();
+    } catch (e) {
+        settle(0, what + ": send failed: " + e);
+    }
+};
+
+/**
+ * The cached context window without a request: { tokens, known, pending }. Claude Generated
+ */
+ApiAbstraction.prototype.cachedContextWindow = function(aliasId, model) {
+    var key = _contextWindowKey(aliasId, model);
+    var entry = _contextWindowCache[key];
+    if (!entry) {
+        // Not asked yet, but the fetched model list may already carry it (no request). Claude Generated
+        var listed = _listedContextWindows[key] || 0;
+        return listed > 0 ? { tokens: listed, known: true, pending: false }
+                          : { tokens: 0, known: false, pending: false };
+    }
+    return { tokens: entry.tokens || 0, known: !entry.pending, pending: !!entry.pending };
+};
+
+/**
+ * The context window typed by the user for a model (tokens; 0 = Automatic), read through
+ * resolveAlias like every other per-request alias value: the model's own override if > 0, else
+ * the provider default if > 0, else 0. Without a model only the provider default. Claude Generated
+ */
+ApiAbstraction.prototype.manualContextWindow = function(aliasId, model) {
+    if (!aliasId || !getAlias(aliasId)) return 0;
+    var resolved = resolveAlias(aliasId, this.config);
+    if (!resolved) return 0;
+    return _manualContextWindowFor(resolved._contextWindow, resolved._modelContextWindows, model || "");
+};
+
 // --- Alias-based API (primary interface) ---
 
 /**
  * Add a provider alias
  */
-ApiAbstraction.prototype.addAlias = function(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking) {
-    return addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking);
+ApiAbstraction.prototype.addAlias = function(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, contextWindow) {
+    return addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, contextWindow);
 };
 
 /**
@@ -637,8 +838,8 @@ ApiAbstraction.prototype.getAlias = function(aliasId) {
 /**
  * Update alias
  */
-ApiAbstraction.prototype.updateAlias = function(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking) {
-    return updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking);
+ApiAbstraction.prototype.updateAlias = function(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, contextWindow) {
+    return updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, contextWindow);
 };
 
 /**

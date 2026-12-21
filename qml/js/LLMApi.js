@@ -158,8 +158,9 @@ function aliasSupportsStreaming(aliasId) {
 
 // --- Alias CRUD ---
 
-function addProviderAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking) {
-    return _api.addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking);
+// contextWindow (optional, Claude Generated): tokens, 0/absent = Automatic
+function addProviderAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, contextWindow) {
+    return _api.addAlias(aliasId, name, type, url, apiKey, port, description, timeout, favoriteModel, enableThinking, contextWindow);
 }
 
 function removeProviderAlias(aliasId) {
@@ -174,8 +175,9 @@ function getProviderAlias(aliasId) {
     return _api.getAlias(aliasId);
 }
 
-function updateProviderAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking) {
-    return _api.updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking);
+// contextWindow (optional, Claude Generated): tokens, 0 = Automatic, undefined = unchanged
+function updateProviderAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, contextWindow) {
+    return _api.updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteModel, enableThinking, contextWindow);
 }
 
 // --- Availability ---
@@ -347,6 +349,46 @@ function newCancelToken() {
 
 function cancelGeneration(token) {
     return _api.cancel(token);
+}
+
+// Claude Generated: the model's maximum context window for the compaction threshold
+// (docs/ASSISTANT.md "Compaction"). callback(tokens, source), tokens 0 = unknown; cached per
+// alias+model, see ApiAbstraction.fetchContextWindow. cachedContextWindow() never sends a request.
+// This is the "auto" part; ChatPage combines it with aliasContextWindow() (compactEffectiveWindow).
+function fetchContextWindow(aliasId, model, callback) {
+    _api.fetchContextWindow(aliasId, model, callback);
+}
+
+function cachedContextWindow(aliasId, model) {
+    return _api.cachedContextWindow(aliasId, model);
+}
+
+// Claude Generated: the manual context window for a model (tokens; 0 = Automatic), through
+// resolveAlias: the model's own override (model picker), else the provider default (provider
+// settings), else 0. Pass the model; without one only the provider default is returned.
+// (AliasManager's getAliasContextWindow/setAliasContextWindow, getModelContextWindow,
+// getModelContextWindowOverride and setModelContextWindow are reachable as LLMApi.* directly via
+// Qt.include; no same-name wrapper here.)
+function aliasContextWindow(aliasId, model) {
+    return _api.manualContextWindow(aliasId, model);
+}
+
+// Claude Generated: the tool definitions a request would carry (same rule as the tool loop,
+// ApiAbstraction._buildOllamaTools), for the size estimate of the compaction. webSearch: the
+// chat's web toggle (it switches search and fetch together, see withTemporaryWebToolOverride).
+function requestToolDefinitions(assistantCfg, webSearch, webToolOrder) {
+    try {
+        var assistantOn = !!assistantCfg && assistantToolDefinitions(assistantCfg).length > 0;
+        return _api._buildOllamaTools({
+            _enableWebSearch: !!webSearch,
+            _enableWebFetch: !!webSearch,
+            _webToolOrder: webToolOrder || null,
+            _assistant: assistantOn ? assistantCfg : null
+        });
+    } catch (e) {
+        logError("LLMApi", "requestToolDefinitions failed: " + e);
+        return [];
+    }
 }
 
 // Claude Generated: temporarily set the alias web search / fetch flags for the next call.

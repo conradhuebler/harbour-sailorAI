@@ -502,27 +502,51 @@
     </message>
     <message>
         <source>Long conversations</source>
-        <translation>Pitkät keskustelut</translation>
+        <translation type="vanished">Pitkät keskustelut</translation>
+    </message>
+    <message>
+        <source>When a request to the model gets long, older messages are summarised for the model; the chat keeps showing all messages. This starts at 90 % of the model&apos;s context window, but at most at the limit below. If the provider does not report the window, the fixed threshold applies.</source>
+        <translation type="vanished">Kun pyyntö mallille kasvaa pitkäksi, vanhemmat viestit tiivistetään mallia varten; keskustelu näyttää edelleen kaikki viestit. Tiivistys alkaa 90 %:ssa mallin konteksti-ikkunasta, mutta viimeistään alla olevassa rajassa. Jos palveluntarjoaja ei ilmoita ikkunaa, käytetään kiinteää kynnystä.</translation>
+    </message>
+    <message>
+        <source>Fixed threshold</source>
+        <translation type="vanished">Kiinteä kynnys</translation>
+    </message>
+    <message>
+        <source>Used when the model&apos;s context window is unknown (e.g. GWDG): choose a value that suits the model. Off switches compaction off completely.</source>
+        <translation type="vanished">Käytetään, kun mallin konteksti-ikkuna ei ole tiedossa (esim. GWDG): valitse malliin sopiva arvo. Pois kytkee tiivistyksen kokonaan pois.</translation>
     </message>
     <message>
         <source>Compact long conversations at</source>
-        <translation>Tiivistä pitkät keskustelut alkaen</translation>
+        <translation type="vanished">Tiivistä pitkät keskustelut alkaen</translation>
     </message>
     <message>
         <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
-        <translation>Jos malliin lähetettävä teksti olisi pidempi (arvio), vanhemmat viestit tiivistetään mallia varten. Keskustelu näyttää edelleen kaikki viestit.</translation>
+        <translation type="vanished">Jos malliin lähetettävä teksti olisi pidempi (arvio), vanhemmat viestit tiivistetään mallia varten. Keskustelu näyttää edelleen kaikki viestit.</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation>Pois</translation>
+        <translation type="vanished">Pois</translation>
     </message>
     <message>
         <source>%1k tokens</source>
-        <translation>%1k tokenia</translation>
+        <translation type="vanished">%1k tokenia</translation>
+    </message>
+    <message>
+        <source>Limit for known windows</source>
+        <translation type="vanished">Raja tunnetuille ikkunoille</translation>
+    </message>
+    <message>
+        <source>90 % of the model&apos;s context window, but at most this limit.</source>
+        <translation type="vanished">90 % mallin konteksti-ikkunasta, mutta enintään tämä raja.</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation type="vanished">Ei rajaa</translation>
     </message>
     <message>
         <source>Keep recent messages verbatim</source>
-        <translation>Säilytä uusimmat viestit sellaisinaan</translation>
+        <translation type="vanished">Säilytä uusimmat viestit sellaisinaan</translation>
     </message>
 </context>
 <context>
@@ -1050,6 +1074,14 @@ Esikatselu</translation>
         <translation>Ilmoita mallille jokaisen pyynnön nykyinen päivämäärä ja kellonaika.</translation>
     </message>
     <message>
+        <source>Summarise long conversations automatically</source>
+        <translation>Tiivistä pitkät keskustelut automaattisesti</translation>
+    </message>
+    <message>
+        <source>Before a chat gets too long for the model, older messages are summarised for it; the chat still shows every message. The context window is set per provider.</source>
+        <translation>Ennen kuin keskustelu kasvaa mallille liian pitkäksi, vanhemmat viestit tiivistetään mallia varten; keskustelu näyttää silti kaikki viestit. Konteksti-ikkuna asetetaan palveluntarjoajakohtaisesti.</translation>
+    </message>
+    <message>
         <source>Photo &amp; Vision</source>
         <translation>Kuva ja näkö</translation>
     </message>
@@ -1215,6 +1247,88 @@ Esikatselu</translation>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
         <translation type="vanished">Avaa asetukset vetämällä alas tai aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
+    </message>
+</context>
+<context>
+    <name>ContextSizeCombo</name>
+    <message>
+        <source>Automatic</source>
+        <translation>Automaattinen</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Mukautettu</translation>
+    </message>
+</context>
+<context>
+    <name>ContextWindowDialog</name>
+    <message>
+        <source>Context window</source>
+        <translation>Konteksti-ikkuna</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>Context window of this model in tokens</source>
+        <translation type="vanished">Tämän mallin konteksti-ikkuna tokeneina</translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation>Yleiset koot</translation>
+    </message>
+    <message>
+        <source>Provider default</source>
+        <translation>Palveluntarjoajan oletus</translation>
+    </message>
+    <message>
+        <source>Or enter the context window of this model in tokens</source>
+        <translation>Tai syötä tämän mallin kontekstikoko tokeneina</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Oletus</translation>
+    </message>
+    <message>
+        <source>Use the default</source>
+        <translation>Käytä oletusta</translation>
+    </message>
+    <message>
+        <source>Detected: asking the provider…</source>
+        <translation>Tunnistettu: kysytään palveluntarjoajalta…</translation>
+    </message>
+    <message>
+        <source>Detected: %1</source>
+        <translation>Tunnistettu: %1</translation>
+    </message>
+    <message>
+        <source>Detected: unknown</source>
+        <translation>Tunnistettu: tuntematon</translation>
+    </message>
+    <message>
+        <source>Provider default: %1</source>
+        <translation>Palveluntarjoajan oletus: %1</translation>
+    </message>
+    <message>
+        <source>Provider default: Automatic</source>
+        <translation>Palveluntarjoajan oletus: automaattinen</translation>
+    </message>
+    <message>
+        <source>Used: %1 tokens; long chats are summarised from %2 tokens.</source>
+        <translation>Käytössä: %1 tokenia; pitkät keskustelut tiivistetään %2 tokenista alkaen.</translation>
+    </message>
+    <message>
+        <source>Used: unknown; long chats are only summarised when the provider rejects a request as too long.</source>
+        <translation>Käytössä: tuntematon; pitkät keskustelut tiivistetään vain, jos palveluntarjoaja hylkää pyynnön liian pitkänä.</translation>
+    </message>
+    <message>
+        <source>Leave empty to use the provider default. If both this value and the detected one are known, the smaller one is used.</source>
+        <translation>Jätä tyhjäksi käyttääksesi palveluntarjoajan oletusta. Jos sekä tämä arvo että tunnistettu arvo tiedetään, käytetään pienempää.</translation>
     </message>
 </context>
 <context>
@@ -1517,6 +1631,38 @@ Esikatselu</translation>
         <translation>Valinnainen — hae mallit valitaksesi tai aseta myöhemmin</translation>
     </message>
     <message>
+        <source>Context window</source>
+        <translation>Konteksti-ikkuna</translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation>Yleiset koot</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automaattinen</translation>
+    </message>
+    <message>
+        <source>Context window: %1 tokens</source>
+        <translation type="vanished">Konteksti-ikkuna: %1 tokenia</translation>
+    </message>
+    <message>
+        <source>Context window: Automatic</source>
+        <translation type="vanished">Konteksti-ikkuna: automaattinen</translation>
+    </message>
+    <message>
+        <source>Detected for %1: %2</source>
+        <translation>Tunnistettu mallille %1: %2</translation>
+    </message>
+    <message>
+        <source>Not detected yet for this provider&apos;s model.</source>
+        <translation>Ei vielä tunnistettu tämän palveluntarjoajan mallille.</translation>
+    </message>
+    <message>
+        <source>Used to summarise long chats before they get too long. Leave on Automatic if the provider reports it; otherwise enter the model&apos;s window; a smaller number makes chats get summarised earlier.</source>
+        <translation type="vanished">Käytetään pitkien keskustelujen tiivistämiseen ennen kuin ne kasvavat liian pitkiksi. Jätä automaattiseksi, jos palveluntarjoaja ilmoittaa sen; muuten anna mallin konteksti-ikkuna; pienempi luku tiivistää keskustelut aiemmin.</translation>
+    </message>
+    <message>
         <source>Additional settings</source>
         <translation>Muut asetukset</translation>
     </message>
@@ -1543,6 +1689,22 @@ Esikatselu</translation>
     <message>
         <source>Verify account</source>
         <translation>Tarkista tili</translation>
+    </message>
+    <message>
+        <source>Default context window: %1 tokens</source>
+        <translation>Oletuskonteksti-ikkuna: %1 tokenia</translation>
+    </message>
+    <message>
+        <source>Default context window (for models without their own)</source>
+        <translation>Oletuskonteksti-ikkuna (malleille, joilla ei ole omaa)</translation>
+    </message>
+    <message>
+        <source>%1 has its own value: %2 (this default does not apply to it).</source>
+        <translation>Mallilla %1 on oma arvo: %2 (tämä oletus ei koske sitä).</translation>
+    </message>
+    <message>
+        <source>Used to summarise long chats before they get too long. Applies to every model of this provider without its own value; set a model&apos;s own value by long-pressing it in the model picker. Leave on Automatic if the provider reports the window; a smaller number makes chats get summarised earlier.</source>
+        <translation>Käytetään pitkien keskustelujen tiivistämiseen ennen kuin ne kasvavat liian pitkiksi. Koskee jokaista tämän palveluntarjoajan mallia, jolla ei ole omaa arvoa; mallin oman arvon voi asettaa painamalla mallia pitkään mallinvalitsimessa. Jätä automaattiseksi, jos palveluntarjoaja ilmoittaa konteksti-ikkunan; pienempi luku tiivistää keskustelut aiemmin.</translation>
     </message>
     <message>
         <source>Account verified</source>
@@ -1799,6 +1961,10 @@ Esikatselu</translation>
     <message>
         <source>Search models</source>
         <translation>Hae malleja</translation>
+    </message>
+    <message>
+        <source>Context window…</source>
+        <translation>Konteksti-ikkuna…</translation>
     </message>
     <message>
         <source>Unmark as vision-capable</source>

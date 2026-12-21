@@ -165,8 +165,8 @@ Page {
         xhr.send()
     }
 
-    onSelectedModelChanged: updateVisionCapability()
-    onSelectedAliasIdChanged: updateVisionCapability()
+    onSelectedModelChanged: { updateVisionCapability(); contextWindowRefreshTimer.restart() }
+    onSelectedAliasIdChanged: { updateVisionCapability(); contextWindowRefreshTimer.restart() }
     property var availableAliases: []
     property var availableModels: []
     property bool isGenerating: false
@@ -714,7 +714,7 @@ Page {
                             autoGenerateConversationTitle(message);
 
                             // Generate response with multimodal support
-                            // (assistant: previous-day summary and compaction first)
+                            // (compaction first when the history is long; assistant: previous-day summary)
                             generateWithPreparation(message, images);
 
                             // Clear input
@@ -828,12 +828,17 @@ Page {
         })
     }
 
-    // --- Compaction of long assistant conversations and the previous day's summary ---------
-    // Only in assistantMode. Normal chats and task runs send their history unchanged. The UI
-    // always shows all messages; only what is sent to the model is shortened. Pure logic lives
-    // in js/Compaction.js (LLMApi.compact*). See docs/ASSISTANT.md, "Compaction". Claude Generated
-    ConfigurationValue { id: compactTokensConfig; key: "/SailorAI/assistant_compact_tokens"; defaultValue: 16000 }
-    ConfigurationValue { id: compactKeepConfig; key: "/SailorAI/assistant_compact_keep"; defaultValue: 8 }
+    // --- Compaction of long conversations and the previous day's summary -----------------
+    // Every chat (normal chats, task runs, assistant; decision of Dec 21, 2026): when the request
+    // would exceed 90 % of the effective context window (provider report and the provider's
+    // "Context window" setting, the smaller one), older messages are summarised for the model.
+    // The UI always shows all messages; only what is sent is shortened. The previous-day summary
+    // stays assistant-only. Pure logic in js/Compaction.js (LLMApi.compact*); see
+    // docs/ASSISTANT.md, "Compaction". Claude Generated
+    // Switch "Summarise long conversations automatically" (Settings -> Chat); "" = never written
+    ConfigurationValue { id: compactEnabledConfig; key: "/SailorAI/compact_enabled"; defaultValue: "" }
+    // Read only, for the migration (compactEnabledSetting): a stored 0 ("Off") keeps compaction off
+    ConfigurationValue { id: legacyCompactTokensConfig; key: "/SailorAI/assistant_compact_tokens"; defaultValue: "" }
     ConfigurationValue { id: carryOverEnabledConfig; key: "/SailorAI/assistant_carry_over"; defaultValue: true }
 
     property string carryOverText: ""       // summary of the previous assistant day (from the DB)
@@ -844,6 +849,24 @@ Page {
     property var summaryJobs: []            // serial queue: at most one summary request at a time
     property bool summaryJobRunning: false
     property var summarySettle: null        // settles the summary request in flight (used by the timeout)
+    // A context-length error of the provider compacts (forced) and resends once. Claude Generated
+    property var contextWaitSettle: null    // settles the short wait for the window before a send
+    property bool contextRetryUsed: false   // the one resend after a context-length error is used (reset per user send)
+
+    Timer {
+        id: contextWindowRefreshTimer
+        interval: 300
+        repeat: false
+        onTriggered: page.refreshContextWindow()
+    }
+
+    // A send waits at most this long for a window request still in flight (then: what is known)
+    Timer {
+        id: contextWaitTimer
+        interval: 1500
+        repeat: false
+        onTriggered: if (page.contextWaitSettle) page.contextWaitSettle(0, "no answer within " + interval + " ms")
+    }
 
     Timer {
         id: summaryTimeoutTimer
@@ -860,14 +883,68 @@ Page {
         onTriggered: page.runSummaryJob(function(done) { page.ensureCarryOver(done) })
     }
 
-    function compactThresholdTokens() {
-        var v = parseInt(compactTokensConfig.value, 10);
-        return isNaN(v) || v < 0 ? 16000 : v;
+    // The switch, with the migration from the removed assistant threshold. Claude Generated
+    function compactionEnabled() {
+        return LLMApi.compactEnabledSetting(compactEnabledConfig.value, legacyCompactTokensConfig.value);
     }
 
-    function compactKeepMessages() {
-        var v = parseInt(compactKeepConfig.value, 10);
-        return isNaN(v) || v < 2 ? 8 : v;
+    // The threshold from what is known right now (cached report + manual setting of the model), without a
+    // request; 0 = unknown. For the previous-day summary input size. Claude Generated
+    function currentThresholdTokens() {
+        var c = (selectedAliasId && selectedModel) ? LLMApi.cachedContextWindow(selectedAliasId, selectedModel) : null;
+        return LLMApi.compactThresholdForWindow(
+                    LLMApi.compactEffectiveWindow(c ? c.tokens : 0, LLMApi.aliasContextWindow(selectedAliasId, selectedModel)));
+    }
+
+    // Ask the context window of the selected model in the background (cached in ApiAbstraction).
+    // Called when the page opens and when the alias/model changes. Claude Generated
+    function refreshContextWindow() {
+        if (!selectedAliasId || !selectedModel || !compactionEnabled()) return;
+        var aliasId = selectedAliasId;
+        var model = selectedModel;
+        LLMApi.fetchContextWindow(aliasId, model, function(tokens, source) {
+            var manual = LLMApi.aliasContextWindow(aliasId, model);
+            var eff = LLMApi.compactEffectiveWindow(tokens, manual);
+            DebugLogger.logInfo("Compaction", "Context window of " + aliasId + " / " + model + ": reported "
+                                + (tokens > 0 ? tokens : "unknown") + " (" + source + "), manual setting (model or provider default) "
+                                + (manual > 0 ? manual : "automatic") + " -> threshold "
+                                + (eff > 0 ? LLMApi.compactThresholdForWindow(eff) : "none (window unknown)"));
+        });
+    }
+
+    // cb(tokens, how): the window the provider reports for the selected model (0 = unknown).
+    // A settled cache entry answers at once (a stale unknown one is refreshed in the background
+    // without waiting). Otherwise a request in flight is awaited at most contextWaitTimer.interval,
+    // but not at all for a small request (estimateTokens < COMPACT_NO_WAIT_TOKENS): the first
+    // message of a chat or a task run never waits. Claude Generated
+    function awaitContextWindow(estimateTokens, cb) {
+        var aliasId = selectedAliasId;
+        var model = selectedModel;
+        if (!aliasId || !model) { cb(0, "no model selected"); return; }
+        var cached = LLMApi.cachedContextWindow(aliasId, model);
+        if (cached.known || estimateTokens < LLMApi.COMPACT_NO_WAIT_TOKENS) {
+            if (!cached.known || cached.tokens <= 0) LLMApi.fetchContextWindow(aliasId, model, null);
+            cb(cached.known ? cached.tokens : 0, cached.known ? "cached" : "not known yet, small request: not waiting");
+            return;
+        }
+        var settled = false;
+        var settle = function(tokens, how) {
+            if (settled) return;
+            settled = true;
+            contextWaitTimer.stop();
+            if (page.contextWaitSettle === settle) page.contextWaitSettle = null;
+            cb(tokens > 0 ? tokens : 0, how);
+        };
+        contextWaitSettle = settle;
+        contextWaitTimer.restart();
+        LLMApi.fetchContextWindow(aliasId, model, function(tokens, source) { settle(tokens, source); });
+    }
+
+    // Characters of the tool definitions this request will carry (for the estimate): assistant
+    // tools in the assistant, otherwise only the web tools when the chat's web toggle is on.
+    // Claude Generated
+    function requestToolChars() {
+        return LLMApi.compactToolChars(LLMApi.requestToolDefinitions(assistantOptions(), webSearchEnabled, parseWebToolOrder()));
     }
 
     function todayIso() {
@@ -1009,7 +1086,7 @@ Page {
             done();
             return;
         }
-        var input = LLMApi.compactBuildSummaryInput(prev.summary, msgs, Math.max(compactThresholdTokens(), 16000) * 4);
+        var input = LLMApi.compactBuildSummaryInput(prev.summary, msgs, LLMApi.compactSummaryInputChars(currentThresholdTokens()));
         DebugLogger.logInfo("Compaction", "Previous day " + prev.day + ": " + msgs.length + " messages"
                             + (prev.summary ? " plus its stored summary" : ""));
         var convId = currentConversationId;
@@ -1027,18 +1104,31 @@ Page {
 
     // Claude Generated: build the history for the model, compacted when it is too long.
     // cb(prepared) with prepared = { history, summary } (summary "" when none is used).
-    function prepareCompactedHistory(prompt, done, cb) {
+    // autoTokens: the window the provider reports for the model (0 = unknown); combined with the
+    // provider's "Context window" setting into the effective window, threshold 90 % of it.
+    // force: the provider rejected the request as too long, so compact even below (or without)
+    // a threshold and keep only half the recent messages verbatim (one resend).
+    function prepareCompactedHistory(prompt, done, cb, autoTokens, force) {
         var history = buildApiHistory();
-        var threshold = compactThresholdTokens();
+        var manual = LLMApi.aliasContextWindow(selectedAliasId, selectedModel);
+        var windowTokens = LLMApi.compactEffectiveWindow(autoTokens, manual);
+        var threshold = LLMApi.compactThresholdForWindow(windowTokens);
+        var toolChars = requestToolChars();
         var st = currentConversationId > 0 ? app.database.compactionState(currentConversationId) : null;
         var plan = LLMApi.compactPlan(buildSystemPrompt(), history, prompt, {
             thresholdTokens: threshold,
-            keep: compactKeepMessages(),
             summary: st ? st.summary : "",
-            summaryUpto: st ? st.summary_upto : 0
+            summaryUpto: st ? st.summary_upto : 0,
+            toolChars: toolChars,
+            force: !!force
         });
-        DebugLogger.logInfo("Compaction", "Request estimate ~" + plan.tokensRaw + " tokens (threshold "
-                            + (threshold > 0 ? threshold : "off") + ", " + history.length + " messages): mode " + plan.mode
+        DebugLogger.logInfo("Compaction", (assistantMode ? "Assistant" : (taskId > 0 ? "Task run" : "Chat"))
+                            + " request: window reported " + (autoTokens > 0 ? autoTokens : "unknown")
+                            + ", manual setting " + (manual > 0 ? manual : "automatic")
+                            + " -> effective " + (windowTokens > 0 ? windowTokens : "unknown")
+                            + ", threshold " + (threshold > 0 ? threshold : "none")
+                            + ", tool definitions ~" + Math.ceil(toolChars / 4) + " tokens" + (force ? ", FORCED after a context-length error" : ""));
+        DebugLogger.logInfo("Compaction", "Request estimate ~" + plan.tokensRaw + " tokens (" + history.length + " messages): mode " + plan.mode
                             + (plan.mode !== "none" && plan.mode !== "off" ? ", after cheap step ~" + plan.tokensCheap : "")
                             + (plan.mode === "summary" ? ", recent part ~" + plan.tokensRecent + " tokens, " + plan.oldCount
                                + " older messages, stored summary " + (plan.summaryFresh ? "current" : "needs update") : ""));
@@ -1054,7 +1144,9 @@ Page {
             cb({ history: plan.history, summary: st.summary });
             return;
         }
-        var input = LLMApi.compactBuildSummaryInput(plan.oldSummary, plan.newMessages, Math.max(threshold, 8000) * 4);
+        // Summary input: fits the model (80 % of the threshold), at most 128k tokens' worth, 16k
+        // for an unknown window (compactSummaryInputChars). Claude Generated
+        var input = LLMApi.compactBuildSummaryInput(plan.oldSummary, plan.newMessages, LLMApi.compactSummaryInputChars(threshold));
         DebugLogger.logInfo("Compaction", "Summarising " + plan.newMessages.length + " messages"
                             + (plan.oldSummary ? " into the stored summary (" + plan.oldSummary.length + " characters)" : ""));
         var convId = currentConversationId;
@@ -1074,12 +1166,19 @@ Page {
         });
     }
 
-    // Claude Generated: send path of submitInput(). Normal chats and task runs go straight to
-    // generateResponseWithImages() as before. In the assistant the previous-day summary and the
-    // compaction run first (queued, at most one summary request at a time); isGenerating is held
-    // meanwhile so nothing else can be sent, and released just before the real request starts.
-    function generateWithPreparation(prompt, images) {
-        if (!assistantMode) {
+    // Claude Generated: send path of submitInput() for every chat. Compaction switched off in a
+    // normal chat or task run: straight to generateResponseWithImages() as before. Otherwise the
+    // previous-day summary (assistant only) and the compaction run first (queued, at most one
+    // summary request at a time); isGenerating is held meanwhile so nothing else can be sent,
+    // and released just before the real request starts. Fast path: with an empty queue, a known
+    // (or not awaited, see awaitContextWindow) window and a request below the threshold all of
+    // this runs synchronously: no extra request, no delay.
+    // force (internal): the resend after a context-length error (see retryOnContextError below);
+    // a user send (submitInput) never passes it and so resets the one-resend guard.
+    function generateWithPreparation(prompt, images, force) {
+        if (!force) contextRetryUsed = false;
+        var compactOn = compactionEnabled();
+        if (!compactOn && !assistantMode) {
             generateResponseWithImages(prompt, images);
             return;
         }
@@ -1087,10 +1186,12 @@ Page {
         // A stop while the summaries are prepared bumps generationSeq: the queued jobs then end
         // without a request and the message is not sent (stopGeneration). Claude Generated
         var seq = generationSeq;
-        runSummaryJob(function(done) {
-            if (seq !== generationSeq) { done(); return; }
-            ensureCarryOver(done);
-        });
+        if (assistantMode) {
+            runSummaryJob(function(done) {
+                if (seq !== generationSeq) { done(); return; }
+                ensureCarryOver(done);
+            });
+        }
         runSummaryJob(function(done) {
             if (seq !== generationSeq) {
                 DebugLogger.logInfo("ChatPage", "Stopped before the request: compaction skipped, nothing sent");
@@ -1107,17 +1208,68 @@ Page {
                 }
                 preparingRequest = false;
                 isGenerating = false;
+                // A context-length error of this request compacts (forced) and resends once
+                if (prepared) prepared.retryOnContextError = function(error) {
+                    return page.retryOnContextError(error, prompt, images);
+                };
                 generateResponseWithImages(prompt, images, prepared);
             };
-            try {
-                prepareCompactedHistory(prompt, done, send);
-            } catch (e) {
-                // Never lose the message: send it the way a normal chat would
-                DebugLogger.logError("Compaction", "Preparing the history failed, sending uncompacted: " + e);
+            if (!compactOn) {
+                // Assistant with compaction off: only the previous-day summary ran
                 done();
                 send(null);
+                return;
             }
+            // The effective window decides the threshold; a request in flight is awaited briefly
+            // and only for a request that is not small (cached after the first time)
+            var estimate = 0;
+            try {
+                estimate = LLMApi.compactEstimateRequest(buildSystemPrompt(), buildApiHistory(), prompt, requestToolChars());
+            } catch (e0) {
+                DebugLogger.logError("Compaction", "Estimate failed: " + e0);
+            }
+            awaitContextWindow(estimate, function(autoTokens, how) {
+                if (seq !== generationSeq) {
+                    DebugLogger.logInfo("ChatPage", "Stopped before the request: compaction skipped, nothing sent");
+                    done();
+                    return;
+                }
+                try {
+                    prepareCompactedHistory(prompt, done, send, autoTokens, force);
+                } catch (e) {
+                    // Never lose the message: send it uncompacted
+                    DebugLogger.logError("Compaction", "Preparing the history failed, sending uncompacted: " + e);
+                    done();
+                    send(null);
+                }
+            });
         });
+    }
+
+    // Claude Generated: called by the error callbacks of generateResponse/generateResponseWithImages
+    // for a prepared request (any chat). Returns true when it took over: the error is a context-length
+    // error, compaction is on and the one resend of this user send is unused. Then the streamed
+    // placeholder (possibly with tool lines of the failed attempt) is removed without saving, so
+    // no empty bubble remains, and the message is prepared again with force=true and resent.
+    // A second failure returns false and the error is shown as before (no loop). isGenerating
+    // stays true in between, so neither the send button nor the task timer can start another
+    // request; the stop button works (generationSeq) as for any send.
+    function retryOnContextError(error, prompt, images) {
+        if (contextRetryUsed || !compactionEnabled() || !LLMApi.compactIsContextError(error)) {
+            return false;
+        }
+        contextRetryUsed = true;
+        DebugLogger.logNormal("Compaction", "Context-length error from the provider: compacting (forced) and resending once ("
+                              + String(error).substring(0, 160) + ")");
+        activeCancelToken = null;
+        imageRequestTimer.stop();
+        if (streamingMessageIndex >= 0) {
+            chatModel.remove(streamingMessageIndex);
+            streamingMessageIndex = -1;
+            streamingContent = "";
+        }
+        generateWithPreparation(prompt, images, true);
+        return true;
     }
 
     // Claude Generated: instructions for the assistant day conversation
@@ -1332,6 +1484,8 @@ Page {
         // A summary request in flight: settle it now, so the summary queue moves on (the queued
         // request itself is dropped by the generationSeq check in generateWithPreparation)
         if (summarySettle) summarySettle(null, "stopped by the user");
+        // The short wait for the context window ends too (its callback sees the new generationSeq)
+        if (contextWaitSettle) contextWaitSettle(0, "stopped by the user");
         imageRequestTimer.stop();
         nextRequestUnattended = false;
         finalizeStreamingMessage();
@@ -1547,7 +1701,7 @@ Page {
         }
     }
 
-    // prepared (optional, assistant only): { history, summary } from prepareCompactedHistory().
+    // prepared (optional): { history, summary } from prepareCompactedHistory().
     // Without it the history is built from chatModel as before. Claude Generated
     function generateResponse(prompt, prepared) {
         if (!selectedAliasId) {
@@ -1574,7 +1728,7 @@ Page {
         var cancelToken = LLMApi.newCancelToken();
         activeCancelToken = cancelToken;
         
-        // History without the prompt just added; compacted in the assistant (see generateWithPreparation)
+        // History without the prompt just added; compacted when too long (see generateWithPreparation)
         var history = prepared ? prepared.history : buildApiHistory();
         var systemPrompt = buildSystemPrompt(prepared ? LLMApi.compactSummarySection(prepared.summary) : "");
         DebugLogger.logVerbose("ChatPage", "Built history with " + history.length + " messages (excluding current prompt)");
@@ -1637,6 +1791,8 @@ Page {
             },
             function(error) {
                 if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late error ignored (stopped)"); return; }
+                // A context-length error compacts and resends once (any chat). Claude Generated
+                if (prepared && prepared.retryOnContextError && prepared.retryOnContextError(error)) return;
                 activeCancelToken = null;
                 // Finalize streaming message (will remove if empty or save if has content)
                 finalizeStreamingMessage();
@@ -1700,7 +1856,7 @@ Page {
             imageRequestTimer.interval = 60000;
             imageRequestTimer.start();
 
-            // History without the prompt just added; compacted in the assistant (see generateWithPreparation)
+            // History without the prompt just added; compacted when too long (see generateWithPreparation)
             var history = prepared ? prepared.history : buildApiHistory();
             var systemPrompt = buildSystemPrompt(prepared ? LLMApi.compactSummarySection(prepared.summary) : "");
 
@@ -1782,6 +1938,8 @@ Page {
                         },
                         function(error) {
                             if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late error ignored (stopped)"); return; }
+                            // A context-length error compacts and resends once (any chat). Claude Generated
+                            if (prepared && prepared.retryOnContextError && prepared.retryOnContextError(error)) return;
                             activeCancelToken = null;
                             imageRequestTimer.stop();
                             finalizeStreamingMessage();
@@ -2274,7 +2432,7 @@ Page {
         
         // Claude Generated: the last request sent a summary instead of the older messages (not stored)
         Label {
-            visible: assistantMode && compactedForModel
+            visible: compactedForModel
             width: parent.width - 2 * Theme.horizontalPageMargin
             x: Theme.horizontalPageMargin
             text: qsTr("Earlier messages are summarised for the model")
@@ -2473,6 +2631,10 @@ Page {
         if (currentConversationId > 0) {
             loadChat(currentConversationId);
         }
+
+        // Ask the model's context window early (any chat), so a send need not wait for it
+        // (compaction threshold, see refreshContextWindow). Claude Generated
+        contextWindowRefreshTimer.restart();
 
         // Assistant: load the stored previous-day summary; make it in the background if missing
         // (only for today's day conversation, see ensureCarryOver). Claude Generated

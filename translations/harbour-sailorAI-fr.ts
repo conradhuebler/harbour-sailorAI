@@ -502,27 +502,51 @@
     </message>
     <message>
         <source>Long conversations</source>
-        <translation>Longues conversations</translation>
+        <translation type="vanished">Longues conversations</translation>
+    </message>
+    <message>
+        <source>When a request to the model gets long, older messages are summarised for the model; the chat keeps showing all messages. This starts at 90 % of the model&apos;s context window, but at most at the limit below. If the provider does not report the window, the fixed threshold applies.</source>
+        <translation type="vanished">Quand une requête au modèle devient longue, les anciens messages sont résumés pour le modèle ; la discussion continue d&apos;afficher tous les messages. Cela commence à 90 % de la fenêtre de contexte du modèle, mais au plus à la limite ci-dessous. Si le fournisseur n&apos;indique pas la fenêtre, le seuil fixe s&apos;applique.</translation>
+    </message>
+    <message>
+        <source>Fixed threshold</source>
+        <translation type="vanished">Seuil fixe</translation>
+    </message>
+    <message>
+        <source>Used when the model&apos;s context window is unknown (e.g. GWDG): choose a value that suits the model. Off switches compaction off completely.</source>
+        <translation type="vanished">Utilisé quand la fenêtre de contexte du modèle est inconnue (p. ex. GWDG) : choisissez une valeur adaptée au modèle. « Désactivé » arrête complètement le résumé.</translation>
     </message>
     <message>
         <source>Compact long conversations at</source>
-        <translation>Condenser les longues conversations à partir de</translation>
+        <translation type="vanished">Condenser les longues conversations à partir de</translation>
     </message>
     <message>
         <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
-        <translation>Si le texte envoyé au modèle est plus long (estimation), les messages plus anciens sont résumés pour le modèle. Le chat continue d&apos;afficher tous les messages.</translation>
+        <translation type="vanished">Si le texte envoyé au modèle est plus long (estimation), les messages plus anciens sont résumés pour le modèle. Le chat continue d&apos;afficher tous les messages.</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation>Désactivé</translation>
+        <translation type="vanished">Désactivé</translation>
     </message>
     <message>
         <source>%1k tokens</source>
-        <translation>%1k jetons</translation>
+        <translation type="vanished">%1k jetons</translation>
+    </message>
+    <message>
+        <source>Limit for known windows</source>
+        <translation type="vanished">Limite pour les fenêtres connues</translation>
+    </message>
+    <message>
+        <source>90 % of the model&apos;s context window, but at most this limit.</source>
+        <translation type="vanished">90 % de la fenêtre de contexte du modèle, mais au plus cette limite.</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation type="vanished">Aucune limite</translation>
     </message>
     <message>
         <source>Keep recent messages verbatim</source>
-        <translation>Garder les messages récents tels quels</translation>
+        <translation type="vanished">Garder les messages récents tels quels</translation>
     </message>
 </context>
 <context>
@@ -1050,6 +1074,14 @@ Aperçu</translation>
         <translation>Indique au modèle la date et l’heure actuelles pour chaque requête.</translation>
     </message>
     <message>
+        <source>Summarise long conversations automatically</source>
+        <translation>Résumer automatiquement les longues conversations</translation>
+    </message>
+    <message>
+        <source>Before a chat gets too long for the model, older messages are summarised for it; the chat still shows every message. The context window is set per provider.</source>
+        <translation>Avant qu&apos;un chat devienne trop long pour le modèle, les messages plus anciens sont résumés pour lui ; le chat affiche toujours tous les messages. La fenêtre de contexte se règle par fournisseur.</translation>
+    </message>
+    <message>
         <source>Photo &amp; Vision</source>
         <translation>Photo et vision</translation>
     </message>
@@ -1215,6 +1247,88 @@ Aperçu</translation>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
         <translation type="vanished">Tirer vers le bas pour accéder aux paramètres ou appuyer sur &apos;Nouveau chat&apos; pour commencer</translation>
+    </message>
+</context>
+<context>
+    <name>ContextSizeCombo</name>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personnalisé</translation>
+    </message>
+</context>
+<context>
+    <name>ContextWindowDialog</name>
+    <message>
+        <source>Context window</source>
+        <translation>Fenêtre de contexte</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Context window of this model in tokens</source>
+        <translation type="vanished">Fenêtre de contexte de ce modèle en jetons</translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation>Tailles courantes</translation>
+    </message>
+    <message>
+        <source>Provider default</source>
+        <translation>Valeur par défaut du fournisseur</translation>
+    </message>
+    <message>
+        <source>Or enter the context window of this model in tokens</source>
+        <translation>Ou saisir la fenêtre de contexte de ce modèle en jetons</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>Use the default</source>
+        <translation>Utiliser la valeur par défaut</translation>
+    </message>
+    <message>
+        <source>Detected: asking the provider…</source>
+        <translation>Détectée : interrogation du fournisseur…</translation>
+    </message>
+    <message>
+        <source>Detected: %1</source>
+        <translation>Détectée : %1</translation>
+    </message>
+    <message>
+        <source>Detected: unknown</source>
+        <translation>Détectée : inconnue</translation>
+    </message>
+    <message>
+        <source>Provider default: %1</source>
+        <translation>Valeur par défaut du fournisseur : %1</translation>
+    </message>
+    <message>
+        <source>Provider default: Automatic</source>
+        <translation>Valeur par défaut du fournisseur : automatique</translation>
+    </message>
+    <message>
+        <source>Used: %1 tokens; long chats are summarised from %2 tokens.</source>
+        <translation>Utilisée : %1 jetons ; les longs chats sont résumés à partir de %2 jetons.</translation>
+    </message>
+    <message>
+        <source>Used: unknown; long chats are only summarised when the provider rejects a request as too long.</source>
+        <translation>Utilisée : inconnue ; les longs chats ne sont résumés que si le fournisseur refuse une requête trop longue.</translation>
+    </message>
+    <message>
+        <source>Leave empty to use the provider default. If both this value and the detected one are known, the smaller one is used.</source>
+        <translation>Laissez vide pour utiliser la valeur par défaut du fournisseur. Si cette valeur et la valeur détectée sont connues, la plus petite s&apos;applique.</translation>
     </message>
 </context>
 <context>
@@ -1517,6 +1631,38 @@ Aperçu</translation>
         <translation>Facultatif — récupérez les modèles pour choisir, ou définissez-le plus tard</translation>
     </message>
     <message>
+        <source>Context window</source>
+        <translation>Fenêtre de contexte</translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation>Tailles courantes</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
+    </message>
+    <message>
+        <source>Context window: %1 tokens</source>
+        <translation type="vanished">Fenêtre de contexte : %1 jetons</translation>
+    </message>
+    <message>
+        <source>Context window: Automatic</source>
+        <translation type="vanished">Fenêtre de contexte : automatique</translation>
+    </message>
+    <message>
+        <source>Detected for %1: %2</source>
+        <translation>Détectée pour %1 : %2</translation>
+    </message>
+    <message>
+        <source>Not detected yet for this provider&apos;s model.</source>
+        <translation>Pas encore détectée pour le modèle de ce fournisseur.</translation>
+    </message>
+    <message>
+        <source>Used to summarise long chats before they get too long. Leave on Automatic if the provider reports it; otherwise enter the model&apos;s window; a smaller number makes chats get summarised earlier.</source>
+        <translation type="vanished">Sert à résumer les longs chats avant qu&apos;ils ne deviennent trop longs. Laissez sur Automatique si le fournisseur l&apos;indique ; sinon saisissez la fenêtre du modèle ; un nombre plus petit fait résumer les chats plus tôt.</translation>
+    </message>
+    <message>
         <source>Additional settings</source>
         <translation>Paramètres supplémentaires</translation>
     </message>
@@ -1543,6 +1689,22 @@ Aperçu</translation>
     <message>
         <source>Verify account</source>
         <translation>Vérifier le compte</translation>
+    </message>
+    <message>
+        <source>Default context window: %1 tokens</source>
+        <translation>Fenêtre de contexte par défaut : %1 jetons</translation>
+    </message>
+    <message>
+        <source>Default context window (for models without their own)</source>
+        <translation>Fenêtre de contexte par défaut (pour les modèles sans valeur propre)</translation>
+    </message>
+    <message>
+        <source>%1 has its own value: %2 (this default does not apply to it).</source>
+        <translation>%1 a sa propre valeur : %2 (cette valeur par défaut ne s&apos;y applique pas).</translation>
+    </message>
+    <message>
+        <source>Used to summarise long chats before they get too long. Applies to every model of this provider without its own value; set a model&apos;s own value by long-pressing it in the model picker. Leave on Automatic if the provider reports the window; a smaller number makes chats get summarised earlier.</source>
+        <translation>Sert à résumer les longs chats avant qu&apos;ils ne deviennent trop longs. S&apos;applique à chaque modèle de ce fournisseur sans valeur propre ; définissez la valeur propre d&apos;un modèle par un appui long sur celui-ci dans le sélecteur de modèle. Laissez sur Automatique si le fournisseur indique la fenêtre ; un nombre plus petit fait résumer les chats plus tôt.</translation>
     </message>
     <message>
         <source>Account verified</source>
@@ -1799,6 +1961,10 @@ Aperçu</translation>
     <message>
         <source>Search models</source>
         <translation>Rechercher des modèles</translation>
+    </message>
+    <message>
+        <source>Context window…</source>
+        <translation>Fenêtre de contexte…</translation>
     </message>
     <message>
         <source>Unmark as vision-capable</source>

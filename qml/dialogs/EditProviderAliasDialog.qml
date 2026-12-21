@@ -1,10 +1,13 @@
 // Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Edit an existing provider alias. Translated & flow relaxed with assistance from Claude.
+// Context-window setting (compaction of long chats, docs/ASSISTANT.md) added by Claude.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/LLMApi.js" as LLMApi
+import "../components"
 
 Dialog {
     id: dialog
@@ -16,6 +19,9 @@ Dialog {
     property string apiKey: ""
     property string description: ""
     property string favoriteModel: ""
+    // Claude Generated: the provider's default context window in tokens, 0 = Automatic
+    // (alias.contextWindow); a model's own value (model picker) takes precedence.
+    property int contextWindow: 0
     property var availableModels: []
     property bool fetchingModels: false
     property bool checkingOllamaAccount: false
@@ -26,6 +32,23 @@ Dialog {
 
     // Claude Generated: favorite model optional — can be (re)selected later.
     canAccept: aliasName.trim() !== "" && apiUrl.trim() !== "" && !fetchingModels
+
+    // Claude Generated: the model whose reported window is shown: the last used model when it
+    // belongs to this provider, else the favorite model. Only the cache is read (no request).
+    ConfigurationValue { id: lastAliasConfig; key: "/SailorAI/last_selected_alias"; defaultValue: "" }
+    ConfigurationValue { id: lastModelConfig; key: "/SailorAI/last_selected_model"; defaultValue: "" }
+    property string windowModel: (lastAliasConfig.value === aliasId && lastModelConfig.value) ? lastModelConfig.value : favoriteModel
+    property int detectedWindow: {
+        if (!aliasId || !windowModel) return 0
+        var c = LLMApi.cachedContextWindow(aliasId, windowModel)
+        return c && c.known && c.tokens > 0 ? c.tokens : 0
+    }
+    // Claude Generated: the shown model's own window (model picker override; 0 = none)
+    property int windowModelOverride: (aliasId && windowModel) ? LLMApi.getModelContextWindowOverride(aliasId, windowModel) : 0
+
+    function formatTokens(n) {
+        return Number(n).toLocaleString(Qt.locale(), "f", 0)
+    }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -308,6 +331,71 @@ Dialog {
 
             Item { height: Theme.paddingLarge }
 
+            // Claude Generated: context window of this provider (compaction of long chats)
+            SectionHeader {
+                text: qsTr("Context window")
+            }
+
+            ContextSizeCombo {
+                width: parent.width
+                label: qsTr("Common sizes")
+                zeroLabel: qsTr("Automatic")
+                tokens: contextWindow
+                onPresetChosen: contextWindowField.text = tokens > 0 ? String(tokens) : ""
+            }
+
+            TextField {
+                id: contextWindowField
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                x: Theme.horizontalPageMargin
+                // Set once: a binding would fight the typing (onTextChanged writes contextWindow)
+                Component.onCompleted: text = contextWindow > 0 ? String(contextWindow) : ""
+                placeholderText: qsTr("Automatic")
+                label: contextWindow > 0
+                       ? qsTr("Default context window: %1 tokens").arg(formatTokens(contextWindow))
+                       : qsTr("Default context window (for models without their own)")
+                inputMethodHints: Qt.ImhDigitsOnly
+                validator: RegExpValidator { regExp: /^[0-9]{0,9}$/ }
+                onTextChanged: {
+                    var n = parseInt(text, 10)
+                    contextWindow = isNaN(n) || n < 0 ? 0 : n
+                }
+                EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                EnterKey.onClicked: focus = false
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: detectedWindow > 0
+                      ? qsTr("Detected for %1: %2").arg(windowModel).arg(formatTokens(detectedWindow))
+                      : qsTr("Not detected yet for this provider's model.")
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.highlightColor
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                visible: windowModelOverride > 0
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: qsTr("%1 has its own value: %2 (this default does not apply to it).").arg(windowModel).arg(formatTokens(windowModelOverride))
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.highlightColor
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: qsTr("Used to summarise long chats before they get too long. Applies to every model of this provider without its own value; set a model's own value by long-pressing it in the model picker. Leave on Automatic if the provider reports the window; a smaller number makes chats get summarised earlier.")
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                wrapMode: Text.WordWrap
+            }
+
+            Item { height: Theme.paddingLarge }
+
             // Section 4: Additional Settings
             SectionHeader {
                 text: qsTr("Additional settings")
@@ -417,6 +505,7 @@ Dialog {
     }
 
     onAccepted: {
-        DebugLogger.logInfo("EditProviderAliasDialog", "Updating alias: " + aliasId + " (" + aliasName + ") with favorite model: " + favoriteModel);
+        DebugLogger.logInfo("EditProviderAliasDialog", "Updating alias: " + aliasId + " (" + aliasName + ") with favorite model: " + favoriteModel
+                            + ", context window: " + (contextWindow > 0 ? contextWindow : "automatic"));
     }
 }

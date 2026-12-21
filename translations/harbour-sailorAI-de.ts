@@ -502,27 +502,51 @@
     </message>
     <message>
         <source>Long conversations</source>
-        <translation>Lange Gespräche</translation>
+        <translation type="vanished">Lange Gespräche</translation>
+    </message>
+    <message>
+        <source>When a request to the model gets long, older messages are summarised for the model; the chat keeps showing all messages. This starts at 90 % of the model&apos;s context window, but at most at the limit below. If the provider does not report the window, the fixed threshold applies.</source>
+        <translation type="vanished">Wird eine Anfrage an das Modell lang, werden ältere Nachrichten für das Modell zusammengefasst; der Chat zeigt weiterhin alle Nachrichten. Das beginnt bei 90 % des Kontextfensters des Modells, höchstens aber bei der Grenze unten. Meldet der Anbieter das Fenster nicht, gilt die feste Schwelle.</translation>
+    </message>
+    <message>
+        <source>Fixed threshold</source>
+        <translation type="vanished">Feste Schwelle</translation>
+    </message>
+    <message>
+        <source>Used when the model&apos;s context window is unknown (e.g. GWDG): choose a value that suits the model. Off switches compaction off completely.</source>
+        <translation type="vanished">Gilt, wenn das Kontextfenster des Modells unbekannt ist (z. B. GWDG): einen zum Modell passenden Wert wählen. „Aus“ schaltet das Zusammenfassen ganz ab.</translation>
     </message>
     <message>
         <source>Compact long conversations at</source>
-        <translation>Lange Gespräche verdichten ab</translation>
+        <translation type="vanished">Lange Gespräche verdichten ab</translation>
     </message>
     <message>
         <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
-        <translation>Wäre der an das Modell gesendete Text länger (geschätzt), werden ältere Nachrichten für das Modell zusammengefasst. Der Chat zeigt weiter alle Nachrichten.</translation>
+        <translation type="vanished">Wäre der an das Modell gesendete Text länger (geschätzt), werden ältere Nachrichten für das Modell zusammengefasst. Der Chat zeigt weiter alle Nachrichten.</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation>Aus</translation>
+        <translation type="vanished">Aus</translation>
     </message>
     <message>
         <source>%1k tokens</source>
-        <translation>%1k Tokens</translation>
+        <translation type="vanished">%1k Tokens</translation>
+    </message>
+    <message>
+        <source>Limit for known windows</source>
+        <translation type="vanished">Grenze bei bekanntem Fenster</translation>
+    </message>
+    <message>
+        <source>90 % of the model&apos;s context window, but at most this limit.</source>
+        <translation type="vanished">90 % des Kontextfensters des Modells, höchstens aber diese Grenze.</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation type="vanished">Keine Grenze</translation>
     </message>
     <message>
         <source>Keep recent messages verbatim</source>
-        <translation>Neueste Nachrichten wörtlich behalten</translation>
+        <translation type="vanished">Neueste Nachrichten wörtlich behalten</translation>
     </message>
 </context>
 <context>
@@ -1050,6 +1074,14 @@ Vorschau</translation>
         <translation>Teilt dem Modell für jede Anfrage das aktuelle Datum und die aktuelle Uhrzeit mit.</translation>
     </message>
     <message>
+        <source>Summarise long conversations automatically</source>
+        <translation>Lange Chats automatisch zusammenfassen</translation>
+    </message>
+    <message>
+        <source>Before a chat gets too long for the model, older messages are summarised for it; the chat still shows every message. The context window is set per provider.</source>
+        <translation>Bevor ein Chat für das Modell zu lang wird, werden ältere Nachrichten für das Modell zusammengefasst; der Chat zeigt weiterhin alle Nachrichten. Das Kontextfenster wird pro Anbieter eingestellt.</translation>
+    </message>
+    <message>
         <source>Photo &amp; Vision</source>
         <translation>Foto &amp; Vision</translation>
     </message>
@@ -1215,6 +1247,88 @@ Vorschau</translation>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
         <translation type="vanished">Zum Einstellungen aufrufen nach unten ziehen oder auf &apos;Neuer Chat&apos; tippen</translation>
+    </message>
+</context>
+<context>
+    <name>ContextSizeCombo</name>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Eigener Wert</translation>
+    </message>
+</context>
+<context>
+    <name>ContextWindowDialog</name>
+    <message>
+        <source>Context window</source>
+        <translation>Kontextfenster</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Context window of this model in tokens</source>
+        <translation type="vanished">Kontextfenster dieses Modells in Tokens</translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation>Gängige Größen</translation>
+    </message>
+    <message>
+        <source>Provider default</source>
+        <translation>Vorgabe des Anbieters</translation>
+    </message>
+    <message>
+        <source>Or enter the context window of this model in tokens</source>
+        <translation>Oder das Kontextfenster dieses Modells in Token eingeben</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Use the default</source>
+        <translation>Standard verwenden</translation>
+    </message>
+    <message>
+        <source>Detected: asking the provider…</source>
+        <translation>Erkannt: Anbieter wird gefragt …</translation>
+    </message>
+    <message>
+        <source>Detected: %1</source>
+        <translation>Erkannt: %1</translation>
+    </message>
+    <message>
+        <source>Detected: unknown</source>
+        <translation>Erkannt: unbekannt</translation>
+    </message>
+    <message>
+        <source>Provider default: %1</source>
+        <translation>Standard des Anbieters: %1</translation>
+    </message>
+    <message>
+        <source>Provider default: Automatic</source>
+        <translation>Standard des Anbieters: Automatisch</translation>
+    </message>
+    <message>
+        <source>Used: %1 tokens; long chats are summarised from %2 tokens.</source>
+        <translation>Verwendet: %1 Tokens; lange Chats werden ab %2 Tokens zusammengefasst.</translation>
+    </message>
+    <message>
+        <source>Used: unknown; long chats are only summarised when the provider rejects a request as too long.</source>
+        <translation>Verwendet: unbekannt; lange Chats werden nur zusammengefasst, wenn der Anbieter eine Anfrage als zu lang ablehnt.</translation>
+    </message>
+    <message>
+        <source>Leave empty to use the provider default. If both this value and the detected one are known, the smaller one is used.</source>
+        <translation>Leer lassen, um den Standard des Anbieters zu verwenden. Sind dieser Wert und der erkannte bekannt, gilt der kleinere.</translation>
     </message>
 </context>
 <context>
@@ -1517,6 +1631,38 @@ Vorschau</translation>
         <translation>Optional — Modelle abrufen oder später festlegen</translation>
     </message>
     <message>
+        <source>Context window</source>
+        <translation>Kontextfenster</translation>
+    </message>
+    <message>
+        <source>Common sizes</source>
+        <translation>Gängige Größen</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Context window: %1 tokens</source>
+        <translation type="vanished">Kontextfenster: %1 Tokens</translation>
+    </message>
+    <message>
+        <source>Context window: Automatic</source>
+        <translation type="vanished">Kontextfenster: Automatisch</translation>
+    </message>
+    <message>
+        <source>Detected for %1: %2</source>
+        <translation>Erkannt für %1: %2</translation>
+    </message>
+    <message>
+        <source>Not detected yet for this provider&apos;s model.</source>
+        <translation>Für das Modell dieses Anbieters noch nicht erkannt.</translation>
+    </message>
+    <message>
+        <source>Used to summarise long chats before they get too long. Leave on Automatic if the provider reports it; otherwise enter the model&apos;s window; a smaller number makes chats get summarised earlier.</source>
+        <translation type="vanished">Wird genutzt, um lange Chats zusammenzufassen, bevor sie zu lang werden. Auf Automatisch lassen, wenn der Anbieter es meldet; sonst das Kontextfenster des Modells eintragen; eine kleinere Zahl lässt Chats früher zusammenfassen.</translation>
+    </message>
+    <message>
         <source>Additional settings</source>
         <translation>Weitere Einstellungen</translation>
     </message>
@@ -1543,6 +1689,22 @@ Vorschau</translation>
     <message>
         <source>Verify account</source>
         <translation>Konto überprüfen</translation>
+    </message>
+    <message>
+        <source>Default context window: %1 tokens</source>
+        <translation>Standard-Kontextfenster: %1 Tokens</translation>
+    </message>
+    <message>
+        <source>Default context window (for models without their own)</source>
+        <translation>Standard-Kontextfenster (für Modelle ohne eigenes)</translation>
+    </message>
+    <message>
+        <source>%1 has its own value: %2 (this default does not apply to it).</source>
+        <translation>%1 hat einen eigenen Wert: %2 (dieser Standard gilt dafür nicht).</translation>
+    </message>
+    <message>
+        <source>Used to summarise long chats before they get too long. Applies to every model of this provider without its own value; set a model&apos;s own value by long-pressing it in the model picker. Leave on Automatic if the provider reports the window; a smaller number makes chats get summarised earlier.</source>
+        <translation>Wird genutzt, um lange Chats zusammenzufassen, bevor sie zu lang werden. Gilt für jedes Modell dieses Anbieters ohne eigenen Wert; einen eigenen Wert setzt man durch langes Drücken auf das Modell in der Modellauswahl. Auf Automatisch lassen, wenn der Anbieter das Kontextfenster meldet; eine kleinere Zahl lässt Chats früher zusammenfassen.</translation>
     </message>
     <message>
         <source>Account verified</source>
@@ -1799,6 +1961,10 @@ Vorschau</translation>
     <message>
         <source>Search models</source>
         <translation>Modelle suchen</translation>
+    </message>
+    <message>
+        <source>Context window…</source>
+        <translation>Kontextfenster …</translation>
     </message>
     <message>
         <source>Unmark as vision-capable</source>
