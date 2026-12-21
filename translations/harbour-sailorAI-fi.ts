@@ -354,6 +354,111 @@
     </message>
 </context>
 <context>
+    <name>AssistantMemoryPage</name>
+    <message>
+        <source>Add note</source>
+        <translation>Lisää muistiinpano</translation>
+    </message>
+    <message>
+        <source>Assistant memory</source>
+        <translation>Avustajan muisti</translation>
+    </message>
+    <message>
+        <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
+        <translation>Muistiinpanot, jotka avustaja säilyttää jokaista keskustelua varten. Se voi vain ehdottaa muistiinpanoa; mitään ei tallenneta ilman vahvistustasi. %1 / %2 merkkiä käytössä.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>No notes yet</source>
+        <translation>Ei vielä muistiinpanoja</translation>
+    </message>
+    <message>
+        <source>Pull down to add a note</source>
+        <translation>Vedä alas lisätäksesi muistiinpanon</translation>
+    </message>
+</context>
+<context>
+    <name>AssistantTab</name>
+    <message>
+        <source>Assistant</source>
+        <translation>Avustaja</translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Palveluntarjoaja ei käytettävissä</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>Morning briefing</source>
+        <translation>Aamukatsaus</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Asetukset</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Tänään</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n message(s)</source>
+        <translation>
+            <numerusform>%n viesti</numerusform>
+            <numerusform>%n viestiä</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Start today&apos;s conversation</source>
+        <translation>Aloita päivän keskustelu</translation>
+    </message>
+    <message>
+        <source>Set up the morning briefing</source>
+        <translation>Ota aamukatsaus käyttöön</translation>
+    </message>
+    <message>
+        <source>A daily task that summarises your calendar and mail. It starts by itself while the app is running.</source>
+        <translation>Päivittäinen tehtävä, joka tiivistää kalenterisi ja sähköpostisi. Se käynnistyy itsestään, kun sovellus on käynnissä.</translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation>Avustajan tehtävät</translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation>Suorita nyt</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation>päivittäin klo %1</translation>
+    </message>
+    <message>
+        <source>manual</source>
+        <translation>manuaalinen</translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation>%1 ajoa</translation>
+    </message>
+    <message>
+        <source>Earlier days</source>
+        <translation>Aiemmat päivät</translation>
+    </message>
+</context>
+<context>
     <name>CalendarTestPage</name>
     <message>
         <source>Calendar test</source>
@@ -466,8 +571,16 @@
         <translation>Käännä kuva</translation>
     </message>
     <message>
+        <source>edited</source>
+        <translation>muokattu</translation>
+    </message>
+    <message>
         <source>📁 %1</source>
         <translation>📁 %1</translation>
+    </message>
+    <message>
+        <source>Run a task here</source>
+        <translation type="vanished">Suorita tehtävä tässä</translation>
     </message>
     <message>
         <source>Retry</source>
@@ -695,6 +808,10 @@ Esikatselu</translation>
     <message>
         <source>Translate photo</source>
         <translation>Käännä valokuva</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation>Avustaja</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -1079,6 +1196,45 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>MemoryEditDialog</name>
+    <message>
+        <source>Remember this?</source>
+        <translation>Muistetaanko tämä?</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Muistiinpano</translation>
+    </message>
+    <message>
+        <source>Remember</source>
+        <translation>Muista</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Don&apos;t remember</source>
+        <translation>Älä muista</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>The assistant suggests keeping this note for every future conversation. You can change it first.</source>
+        <translation>Avustaja ehdottaa tämän muistiinpanon säilyttämistä kaikkia tulevia keskusteluja varten. Voit muokata sitä ensin.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation>%1 / %2 merkkiä</translation>
+    </message>
+    <message>
+        <source>e.g. Mails from my line manager are always important</source>
+        <translation>esim. Esimieheni sähköpostit ovat aina tärkeitä</translation>
+    </message>
+</context>
+<context>
     <name>ModelPickerPage</name>
     <message>
         <source>Select model</source>
@@ -1445,6 +1601,10 @@ Esikatselu</translation>
         <translation>Avustajan kansiot</translation>
     </message>
     <message>
+        <source>Assistant memory</source>
+        <translation>Avustajan muisti</translation>
+    </message>
+    <message>
         <source>Calendar access</source>
         <translation>Kalenterin käyttö</translation>
     </message>
@@ -1459,6 +1619,14 @@ Esikatselu</translation>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
         <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
+    </message>
+    <message>
+        <source>Chat history access</source>
+        <translation>Keskusteluhistorian käyttö</translation>
+    </message>
+    <message>
+        <source>The assistant may read your earlier conversations (assistant days and normal chats, not task runs). Read only. What it reads is sent to the AI provider.</source>
+        <translation>Avustaja saa lukea aiemmat keskustelusi (avustajan päivät ja tavalliset keskustelut, ei tehtäväajoja). Vain luku. Se, mitä se lukee, lähetetään tekoälypalveluntarjoajalle.</translation>
     </message>
     <message>
         <source>Mail access</source>
@@ -1649,6 +1817,34 @@ Esikatselu</translation>
         <translation>Tämän tehtävän malli</translation>
     </message>
     <message>
+        <source>Run in the assistant</source>
+        <translation>Suorita avustajassa</translation>
+    </message>
+    <message>
+        <source>Uses the assistant&apos;s tools (folders, calendar, mail, chats) and adds the result to today&apos;s assistant conversation.</source>
+        <translation>Käyttää avustajan työkaluja (kansiot, kalenteri, sähköposti, keskustelut) ja lisää tuloksen avustajan päivän keskusteluun.</translation>
+    </message>
+    <message>
+        <source>Run daily at (HH:MM, only while the app is running)</source>
+        <translation>Suorita päivittäin kello (HH:MM, vain kun sovellus on käynnissä)</translation>
+    </message>
+    <message>
+        <source>Use the form HH:MM, e.g. 07:30</source>
+        <translation>Käytä muotoa HH:MM, esim. 07:30</translation>
+    </message>
+    <message>
+        <source>Result goes to</source>
+        <translation>Tulos menee kohteeseen</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant chat</source>
+        <translation>Päivän avustajakeskustelu</translation>
+    </message>
+    <message>
+        <source>Its own conversation</source>
+        <translation>Oma keskustelu</translation>
+    </message>
+    <message>
         <source>Web search</source>
         <translation>Verkkohaku</translation>
     </message>
@@ -1667,6 +1863,56 @@ Esikatselu</translation>
     <message>
         <source>Auto-fetch URLs</source>
         <translation>Nouda URL:t automaattisesti</translation>
+    </message>
+</context>
+<context>
+    <name>TaskPickerPage</name>
+    <message>
+        <source>Run a task here</source>
+        <translation type="vanished">Suorita tehtävä tässä</translation>
+    </message>
+    <message>
+        <source>No tasks yet</source>
+        <translation type="vanished">Ei vielä tehtäviä</translation>
+    </message>
+    <message>
+        <source>Create tasks in the Tasks tab</source>
+        <translation type="vanished">Luo tehtäviä Tehtävät-välilehdellä</translation>
+    </message>
+</context>
+<context>
+    <name>TaskRunDialog</name>
+    <message>
+        <source>Run a task</source>
+        <translation>Suorita tehtävä</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Suorita</translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation>Tehtävä</translation>
+    </message>
+    <message>
+        <source>No tasks yet. Create tasks in the Tasks tab.</source>
+        <translation>Ei vielä tehtäviä. Luo tehtäviä Tehtävät-välilehdellä.</translation>
+    </message>
+    <message>
+        <source>Prompt (changed)</source>
+        <translation>Kehote (muutettu)</translation>
+    </message>
+    <message>
+        <source>Prompt</source>
+        <translation>Kehote</translation>
+    </message>
+    <message>
+        <source>Save the change to the task</source>
+        <translation>Tallenna muutos tehtävään</translation>
+    </message>
+    <message>
+        <source>Off: the change applies to this run only.</source>
+        <translation>Pois: muutos koskee vain tätä ajoa.</translation>
     </message>
 </context>
 <context>

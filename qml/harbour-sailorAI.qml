@@ -8,6 +8,7 @@ import "components"
 import Nemo.Configuration 1.0
 import "js/DebugLogger.js" as DebugLogger
 import "js/LLMApi.js" as LLMApi
+import "js/TaskRunner.js" as TaskRunner
 
 ApplicationWindow
 {
@@ -32,6 +33,40 @@ ApplicationWindow
         }
     }
     Component.onCompleted: applyLogSettings()
+
+    // Claude Generated: scheduler for assistant tasks with a daily time. Works only while the app
+    // process runs (a closed app cannot be woken). A task that was due while the app was closed runs
+    // shortly after start (catch-up). It starts only when no other page is open, so it never
+    // interrupts a chat the user is in; the finished run stays on top for the next look.
+    // Unattended runs get read tools only (see ChatPage.unattended).
+    function runDueAssistantTasks() {
+        if (pageStack.depth !== 1) return
+        var now = new Date()
+        var day = Qt.formatDate(now, "yyyy-MM-dd")
+        var due = simpleDb.dueAssistantTasks(day, Qt.formatTime(now, "hh:mm"))
+        if (due.length === 0) return
+        var task = due[0]
+        simpleDb.markTaskAutoRun(task.id, day)
+        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
+            DebugLogger.logNormal("Scheduler", "Task '" + task.name + "' skipped: its provider is no longer configured")
+            return
+        }
+        DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' (due " + task.schedule + ")")
+        TaskRunner.runTask(pageStack, simpleDb, task, true)
+    }
+
+    Timer {
+        interval: 60000
+        repeat: true
+        running: true
+        onTriggered: app.runDueAssistantTasks()
+    }
+
+    Timer {
+        interval: 6000   // catch-up after start, once the providers are loaded
+        running: true
+        onTriggered: app.runDueAssistantTasks()
+    }
 
     // Global simple database instance
     property alias database: simpleDb

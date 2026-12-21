@@ -15,6 +15,8 @@ Qt.include("ApiAbstraction.js")
 Qt.include("FolderTools.js")
 Qt.include("CalendarTools.js")
 Qt.include("MailTools.js")
+Qt.include("ChatTools.js")
+Qt.include("MemoryTools.js")
 
 // Embedded API configuration (avoids XHR on qrc://)
 var _apiConfig = {

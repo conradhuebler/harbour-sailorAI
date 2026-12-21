@@ -76,6 +76,35 @@ QtObject {
                         DebugLogger.logVerbose("SimpleDatabase", "task_id column already exists or error: " + e.toString());
                     }
 
+                    // Assistant conversations: kind='assistant', one per day, day = 'YYYY-MM-DD'.
+                    // Claude Generated
+                    try {
+                        tx.executeSql('ALTER TABLE conversations ADD COLUMN day TEXT');
+                        DebugLogger.logInfo("SimpleDatabase", "Added conversations.day column");
+                    } catch (e) {
+                        DebugLogger.logVerbose("SimpleDatabase", "day column already exists or error: " + e.toString());
+                    }
+
+                    // messages.display: a short text shown instead of the message (a task start shows
+                    // "▶ <task name>" while the model gets the full prompt). Claude Generated
+                    try {
+                        tx.executeSql('ALTER TABLE messages ADD COLUMN display TEXT');
+                    } catch (e) {
+                        DebugLogger.logVerbose("SimpleDatabase", "messages.display already exists or error: " + e.toString());
+                    }
+
+                    // Assistant tasks: run in the assistant's day conversation, optionally daily at
+                    // `schedule` (HH:MM) while the app runs. last_auto_day = ISO day of the last automatic run.
+                    // Claude Generated
+                    var taskCols = [['assistant', 'INTEGER'], ['schedule', 'TEXT'], ['last_auto_day', 'TEXT'], ['dest', 'TEXT']];
+                    for (var tc = 0; tc < taskCols.length; tc++) {
+                        try {
+                            tx.executeSql('ALTER TABLE tasks ADD COLUMN ' + taskCols[tc][0] + ' ' + taskCols[tc][1]);
+                        } catch (e) {
+                            DebugLogger.logVerbose("SimpleDatabase", "tasks." + taskCols[tc][0] + " already exists or error: " + e.toString());
+                        }
+                    }
+
                     // CREATE INDEX IF NOT EXISTS is idempotent, so no try/catch needed.
                     // The messages index is overdue independently of tasks: loadConversations()
                     // runs two correlated subqueries per conversation against it.
@@ -126,7 +155,9 @@ QtObject {
             var conversations = [];
             // COALESCE, not a bare comparison: kind is NULL for every conversation that
             // existed before this column, and NULL <> 'task' is NULL, not true.
-            var taskFilter = includeTasks ? "" : "WHERE COALESCE(c.kind, 'chat') <> 'task' ";
+            // Assistant days have their own tab and never appear in the chat list
+            var taskFilter = includeTasks ? "WHERE COALESCE(c.kind, 'chat') <> 'assistant' "
+                                          : "WHERE COALESCE(c.kind, 'chat') NOT IN ('task', 'assistant') ";
 
             db.readTransaction(function(tx) {
                 // Enhanced query with message count, first/last activity, and last used provider/model
@@ -173,7 +204,8 @@ QtObject {
         try {
             var db = getDatabase();
             var conversations = [];
-            var taskFilter = includeTasks ? "" : "WHERE COALESCE(kind, 'chat') <> 'task' ";
+            var taskFilter = includeTasks ? "WHERE COALESCE(kind, 'chat') <> 'assistant' "
+                                          : "WHERE COALESCE(kind, 'chat') NOT IN ('task', 'assistant') ";
 
             db.readTransaction(function(tx) {
                 var rs = tx.executeSql('SELECT * FROM conversations ' + taskFilter + 'ORDER BY id DESC');
@@ -262,7 +294,8 @@ QtObject {
                         timestamp: row.timestamp || Date.now(),
                         provider_alias: row.provider_alias,
                         model_name: row.model_name,
-                        images_json: row.image_paths || "[]"
+                        images_json: row.image_paths || "[]",
+                        display: row.display || ""
                     };
                     messages.push(item);
                 }
@@ -276,7 +309,7 @@ QtObject {
         }
     }
     
-    function saveMessage(conversationId, role, message, providerAlias, modelName, imagePaths) {
+    function saveMessage(conversationId, role, message, providerAlias, modelName, imagePaths, display) {
         try {
             var db = getDatabase();
             var timestamp = Date.now();
@@ -288,8 +321,8 @@ QtObject {
             var insertedId = -1;
 
             db.transaction(function(tx) {
-                var rs = tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                            [conversationId, role, message, timestamp, provider, model, pathsJson]);
+                var rs = tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths, display) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                            [conversationId, role, message, timestamp, provider, model, pathsJson, display || null]);
                 insertedId = rs.insertId;
             });
 
@@ -305,22 +338,118 @@ QtObject {
         }
     }
     
+    // --- Assistant days and chat history for the assistant's tools -------------------
+    // Synchronous like the rest of this file. Claude Generated.
+
+    // The conversation of one day (created on first use). Returns its id, 0 on failure.
+    function findOrCreateAssistantDay(day, name) {
+        try {
+            var db = getDatabase();
+            var id = 0;
+            db.transaction(function(tx) {
+                var rs = tx.executeSql("SELECT id FROM conversations WHERE kind = 'assistant' AND day = ? ORDER BY id LIMIT 1", [day]);
+                if (rs.rows.length > 0) {
+                    id = rs.rows.item(0).id;
+                } else {
+                    var ins = tx.executeSql("INSERT INTO conversations (name, kind, day) VALUES (?, 'assistant', ?)", [name, day]);
+                    id = ins.insertId;
+                }
+            });
+            return id;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "Failed to open assistant day: " + e.toString());
+            return 0;
+        }
+    }
+
+    // Assistant days, newest first: [{ id, name, day, message_count, last_activity }]
+    function loadAssistantDays() {
+        var out = [];
+        try {
+            var db = getDatabase();
+            db.readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT c.id, c.name, c.day, COUNT(m.id) AS message_count, MAX(m.timestamp) AS last_activity " +
+                                       "FROM conversations c LEFT JOIN messages m ON m.conversation_id = c.id " +
+                                       "WHERE c.kind = 'assistant' GROUP BY c.id ORDER BY c.day DESC, c.id DESC");
+                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "Failed to load assistant days: " + e.toString());
+        }
+        return out;
+    }
+
+    // For the chat_* tools: conversations newest first, with a kind label
+    // [{ id, name, kind, day, message_count, last_activity }]
+    function chatsForTool(limit, includeTasks) {
+        var out = [];
+        try {
+            var db = getDatabase();
+            db.readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT c.id, c.name, COALESCE(c.kind, 'chat') AS kind, c.day, " +
+                                       "COUNT(m.id) AS message_count, MAX(m.timestamp) AS last_activity " +
+                                       "FROM conversations c LEFT JOIN messages m ON m.conversation_id = c.id " +
+                                       (includeTasks ? "" : "WHERE COALESCE(c.kind, 'chat') <> 'task' ") +
+                                       "GROUP BY c.id HAVING message_count > 0 ORDER BY last_activity DESC LIMIT ?", [limit]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "chatsForTool failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // Messages containing `text` (case-insensitive) with their conversation:
+    // [{ conversation_id, name, kind, role, timestamp, message }]
+    function searchMessagesForTool(text, limit) {
+        var out = [];
+        try {
+            var db = getDatabase();
+            db.readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT m.conversation_id, c.name, COALESCE(c.kind, 'chat') AS kind, m.role, m.timestamp, m.message " +
+                                       "FROM messages m JOIN conversations c ON c.id = m.conversation_id " +
+                                       "WHERE m.message LIKE ? AND m.role IN ('user', 'bot') ORDER BY m.timestamp DESC LIMIT ?",
+                                       ["%" + text.replace(/[%_]/g, "") + "%", limit]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "searchMessagesForTool failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // Messages of one conversation, oldest first, for chat_read. [{ role, timestamp, message }]
+    function messagesForTool(conversationId) {
+        var out = [];
+        try {
+            var db = getDatabase();
+            db.readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT role, timestamp, message FROM messages WHERE conversation_id = ? AND role IN ('user', 'bot') ORDER BY id", [conversationId]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "messagesForTool failed: " + e.toString());
+        }
+        return out;
+    }
+
     // --- Tasks ----------------------------------------------------------------
     // All methods follow the file's contract: synchronous, exceptions swallowed,
     // returning a sentinel (id | 0, bool, []). - Claude Generated
 
-    function createTask(name, prompt, aliasId, model, webSearch, autoWebFetch) {
+    function createTask(name, prompt, aliasId, model, webSearch, autoWebFetch, assistant, schedule, dest) {
         try {
             var db = getDatabase();
             var taskId = 0;
             db.transaction(function(tx) {
                 var rs = tx.executeSql(
-                    'INSERT INTO tasks (name, prompt, provider_alias, model_name, web_search, auto_web_fetch, created_at, last_run_at, run_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    'INSERT INTO tasks (name, prompt, provider_alias, model_name, web_search, auto_web_fetch, created_at, last_run_at, run_count, assistant, schedule, dest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                     [name, prompt, aliasId || null, model || null,
                      (webSearch === undefined ? -1 : webSearch),
                      (autoWebFetch === undefined ? -1 : autoWebFetch),
-                     Date.now(), null, 0]);
+                     Date.now(), null, 0, assistant ? 1 : 0, schedule || null, dest === 'own' ? 'own' : 'day']);
                 taskId = rs.insertId;
+                skipTodayIfPassed(tx, taskId, schedule);
             });
             DebugLogger.logInfo("SimpleDatabase", "Created task with ID: " + taskId);
             return taskId;
@@ -330,15 +459,19 @@ QtObject {
         }
     }
 
-    function updateTask(taskId, name, prompt, aliasId, model, webSearch, autoWebFetch) {
+    function updateTask(taskId, name, prompt, aliasId, model, webSearch, autoWebFetch, assistant, schedule, dest) {
         try {
             var db = getDatabase();
             db.transaction(function(tx) {
+                var before = tx.executeSql('SELECT schedule FROM tasks WHERE id = ?', [taskId]);
+                var oldSchedule = before.rows.length > 0 ? (before.rows.item(0).schedule || "") : "";
                 tx.executeSql(
-                    'UPDATE tasks SET name = ?, prompt = ?, provider_alias = ?, model_name = ?, web_search = ?, auto_web_fetch = ? WHERE id = ?',
+                    'UPDATE tasks SET name = ?, prompt = ?, provider_alias = ?, model_name = ?, web_search = ?, auto_web_fetch = ?, assistant = ?, schedule = ?, dest = ? WHERE id = ?',
                     [name, prompt, aliasId || null, model || null,
                      (webSearch === undefined ? -1 : webSearch),
-                     (autoWebFetch === undefined ? -1 : autoWebFetch), taskId]);
+                     (autoWebFetch === undefined ? -1 : autoWebFetch),
+                     assistant ? 1 : 0, schedule || null, dest === 'own' ? 'own' : 'day', taskId]);
+                if ((schedule || "") !== oldSchedule) skipTodayIfPassed(tx, taskId, schedule);
             });
             DebugLogger.logInfo("SimpleDatabase", "Updated task: " + taskId);
             return true;
@@ -405,6 +538,45 @@ QtObject {
 
     // Sibling of createConversation() rather than an extra parameter on it, so the existing
     // signature and its callers stay untouched. - Claude Generated
+    // A schedule set after its time has passed today starts tomorrow, not at once (the Run
+    // command starts a task immediately). Claude Generated
+    function skipTodayIfPassed(tx, taskId, schedule) {
+        if (!schedule) return;
+        var now = new Date();
+        var hhmm = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+        if (schedule <= hhmm) {
+            var day = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+            tx.executeSql("UPDATE tasks SET last_auto_day = ? WHERE id = ?", [day, taskId]);
+        }
+    }
+
+    // Assistant tasks with a daily time that is due now and did not run automatically today.
+    // hhmm = "HH:MM" of now; the schedule compares as a zero-padded string. Claude Generated
+    function dueAssistantTasks(day, hhmm) {
+        var out = [];
+        try {
+            var db = getDatabase();
+            db.readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT * FROM tasks WHERE assistant = 1 AND schedule IS NOT NULL AND schedule <> '' " +
+                                       "AND schedule <= ? AND COALESCE(last_auto_day, '') <> ?", [hhmm, day]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "dueAssistantTasks failed: " + e.toString());
+        }
+        return out;
+    }
+
+    function markTaskAutoRun(taskId, day) {
+        try {
+            getDatabase().transaction(function(tx) {
+                tx.executeSql("UPDATE tasks SET last_auto_day = ? WHERE id = ?", [day, taskId]);
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "markTaskAutoRun failed: " + e.toString());
+        }
+    }
+
     function createTaskConversation(name, taskId) {
         try {
             var db = getDatabase();

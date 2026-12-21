@@ -346,6 +346,111 @@
     </message>
 </context>
 <context>
+    <name>AssistantMemoryPage</name>
+    <message>
+        <source>Add note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant memory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No notes yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down to add a note</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AssistantTab</name>
+    <message>
+        <source>Assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Morning briefing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished">Settings</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="unfinished">About</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation type="unfinished">Today</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n message(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Start today&apos;s conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up the morning briefing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A daily task that summarises your calendar and mail. It starts by itself while the app is running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished">Edit</translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Earlier days</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CameraCapturePage</name>
     <message>
         <source>Camera not available</source>
@@ -445,6 +550,10 @@
     <message>
         <source>Translate photo</source>
         <translation>Translate photo</translation>
+    </message>
+    <message>
+        <source>edited</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>📁 %1</source>
@@ -676,6 +785,10 @@ Preview</translation>
     <message>
         <source>Translate photo</source>
         <translation>Translate photo</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Chat</source>
@@ -1049,6 +1162,45 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>MemoryEditDialog</name>
+    <message>
+        <source>Remember this?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remember</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Don&apos;t remember</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancel</translation>
+    </message>
+    <message>
+        <source>The assistant suggests keeping this note for every future conversation. You can change it first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Mails from my line manager are always important</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ModelPickerPage</name>
     <message>
         <source>Select model</source>
@@ -1311,6 +1463,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Assistant memory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Calendar access</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1324,6 +1480,14 @@ Preview</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chat history access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant may read your earlier conversations (assistant days and normal chats, not task runs). Read only. What it reads is sent to the AI provider.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1619,6 +1783,34 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Run in the assistant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses the assistant&apos;s tools (folders, calendar, mail, chats) and adds the result to today&apos;s assistant conversation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run daily at (HH:MM, only while the app is running)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the form HH:MM, e.g. 07:30</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Result goes to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Its own conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Web search</source>
         <translation type="unfinished">Web search</translation>
     </message>
@@ -1636,6 +1828,41 @@ Preview</translation>
     </message>
     <message>
         <source>Auto-fetch URLs</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TaskRunDialog</name>
+    <message>
+        <source>Run a task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No tasks yet. Create tasks in the Tasks tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prompt (changed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prompt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the change to the task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: the change applies to this run only.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

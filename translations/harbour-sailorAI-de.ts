@@ -354,6 +354,111 @@
     </message>
 </context>
 <context>
+    <name>AssistantMemoryPage</name>
+    <message>
+        <source>Add note</source>
+        <translation>Notiz hinzufügen</translation>
+    </message>
+    <message>
+        <source>Assistant memory</source>
+        <translation>Gedächtnis des Assistenten</translation>
+    </message>
+    <message>
+        <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
+        <translation>Notizen, die der Assistent für jedes Gespräch behält. Er kann eine Notiz nur vorschlagen; ohne deine Bestätigung wird nichts gespeichert. %1 von %2 Zeichen belegt.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>No notes yet</source>
+        <translation>Noch keine Notizen</translation>
+    </message>
+    <message>
+        <source>Pull down to add a note</source>
+        <translation>Nach unten ziehen, um eine Notiz hinzuzufügen</translation>
+    </message>
+</context>
+<context>
+    <name>AssistantTab</name>
+    <message>
+        <source>Assistant</source>
+        <translation>Assistent</translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Anbieter nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Der Anbieter dieses Tasks ist nicht mehr eingerichtet. Bearbeite den Task und wähle ein Modell.</translation>
+    </message>
+    <message>
+        <source>Morning briefing</source>
+        <translation>Morgenbriefing</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Info</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Heute</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n message(s)</source>
+        <translation>
+            <numerusform>%n Nachricht</numerusform>
+            <numerusform>%n Nachrichten</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Start today&apos;s conversation</source>
+        <translation>Heutiges Gespräch beginnen</translation>
+    </message>
+    <message>
+        <source>Set up the morning briefing</source>
+        <translation>Morgenbriefing einrichten</translation>
+    </message>
+    <message>
+        <source>A daily task that summarises your calendar and mail. It starts by itself while the app is running.</source>
+        <translation>Eine tägliche Aufgabe, die Kalender und Mail zusammenfasst. Sie startet von selbst, solange die App läuft.</translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation>Assistenten-Aufgaben</translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation>Jetzt ausführen</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Bearbeiten</translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation>täglich um %1</translation>
+    </message>
+    <message>
+        <source>manual</source>
+        <translation>manuell</translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation>%1 Läufe</translation>
+    </message>
+    <message>
+        <source>Earlier days</source>
+        <translation>Frühere Tage</translation>
+    </message>
+</context>
+<context>
     <name>CalendarTestPage</name>
     <message>
         <source>Calendar test</source>
@@ -466,8 +571,16 @@
         <translation>Foto übersetzen</translation>
     </message>
     <message>
+        <source>edited</source>
+        <translation>bearbeitet</translation>
+    </message>
+    <message>
         <source>📁 %1</source>
         <translation>📁 %1</translation>
+    </message>
+    <message>
+        <source>Run a task here</source>
+        <translation type="vanished">Aufgabe hier ausführen</translation>
     </message>
     <message>
         <source>Retry</source>
@@ -695,6 +808,10 @@ Vorschau</translation>
     <message>
         <source>Translate photo</source>
         <translation>Foto übersetzen</translation>
+    </message>
+    <message>
+        <source>Assistant</source>
+        <translation>Assistent</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -1079,6 +1196,45 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>MemoryEditDialog</name>
+    <message>
+        <source>Remember this?</source>
+        <translation>Das merken?</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Notiz</translation>
+    </message>
+    <message>
+        <source>Remember</source>
+        <translation>Merken</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Don&apos;t remember</source>
+        <translation>Nicht merken</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>The assistant suggests keeping this note for every future conversation. You can change it first.</source>
+        <translation>Der Assistent schlägt vor, diese Notiz für jedes künftige Gespräch zu behalten. Du kannst sie vorher ändern.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation>%1 von %2 Zeichen</translation>
+    </message>
+    <message>
+        <source>e.g. Mails from my line manager are always important</source>
+        <translation>z. B. Mails meiner Vorgesetzten sind immer wichtig</translation>
+    </message>
+</context>
+<context>
     <name>ModelPickerPage</name>
     <message>
         <source>Select model</source>
@@ -1445,6 +1601,10 @@ Vorschau</translation>
         <translation>Assistenten-Ordner</translation>
     </message>
     <message>
+        <source>Assistant memory</source>
+        <translation>Gedächtnis des Assistenten</translation>
+    </message>
+    <message>
         <source>Calendar access</source>
         <translation>Kalenderzugriff</translation>
     </message>
@@ -1459,6 +1619,14 @@ Vorschau</translation>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
         <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Termine in deinem Standardkalender anlegen.</translation>
+    </message>
+    <message>
+        <source>Chat history access</source>
+        <translation>Zugriff auf Chatverlauf</translation>
+    </message>
+    <message>
+        <source>The assistant may read your earlier conversations (assistant days and normal chats, not task runs). Read only. What it reads is sent to the AI provider.</source>
+        <translation>Der Assistent darf deine früheren Gespräche lesen (Assistenten-Tage und normale Chats, keine Aufgabenläufe). Nur lesend. Was er liest, geht an den KI-Anbieter.</translation>
     </message>
     <message>
         <source>Mail access</source>
@@ -1649,6 +1817,34 @@ Vorschau</translation>
         <translation>Modell für diesen Task</translation>
     </message>
     <message>
+        <source>Run in the assistant</source>
+        <translation>Im Assistenten ausführen</translation>
+    </message>
+    <message>
+        <source>Uses the assistant&apos;s tools (folders, calendar, mail, chats) and adds the result to today&apos;s assistant conversation.</source>
+        <translation>Nutzt die Werkzeuge des Assistenten (Ordner, Kalender, Mail, Chats) und fügt das Ergebnis dem heutigen Assistenten-Gespräch hinzu.</translation>
+    </message>
+    <message>
+        <source>Run daily at (HH:MM, only while the app is running)</source>
+        <translation>Täglich um (HH:MM, nur solange die App läuft)</translation>
+    </message>
+    <message>
+        <source>Use the form HH:MM, e.g. 07:30</source>
+        <translation>Form HH:MM verwenden, z. B. 07:30</translation>
+    </message>
+    <message>
+        <source>Result goes to</source>
+        <translation>Ergebnis geht an</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant chat</source>
+        <translation>Heutiger Assistenten-Chat</translation>
+    </message>
+    <message>
+        <source>Its own conversation</source>
+        <translation>Eigenes Gespräch</translation>
+    </message>
+    <message>
         <source>Web search</source>
         <translation>Websuche</translation>
     </message>
@@ -1667,6 +1863,56 @@ Vorschau</translation>
     <message>
         <source>Auto-fetch URLs</source>
         <translation>URLs automatisch abrufen</translation>
+    </message>
+</context>
+<context>
+    <name>TaskPickerPage</name>
+    <message>
+        <source>Run a task here</source>
+        <translation type="vanished">Aufgabe hier ausführen</translation>
+    </message>
+    <message>
+        <source>No tasks yet</source>
+        <translation type="vanished">Noch keine Aufgaben</translation>
+    </message>
+    <message>
+        <source>Create tasks in the Tasks tab</source>
+        <translation type="vanished">Aufgaben im Reiter „Aufgaben“ anlegen</translation>
+    </message>
+</context>
+<context>
+    <name>TaskRunDialog</name>
+    <message>
+        <source>Run a task</source>
+        <translation>Aufgabe ausführen</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>Ausführen</translation>
+    </message>
+    <message>
+        <source>Task</source>
+        <translation>Aufgabe</translation>
+    </message>
+    <message>
+        <source>No tasks yet. Create tasks in the Tasks tab.</source>
+        <translation>Noch keine Aufgaben. Lege Aufgaben im Reiter „Aufgaben“ an.</translation>
+    </message>
+    <message>
+        <source>Prompt (changed)</source>
+        <translation>Anweisung (geändert)</translation>
+    </message>
+    <message>
+        <source>Prompt</source>
+        <translation>Anweisung</translation>
+    </message>
+    <message>
+        <source>Save the change to the task</source>
+        <translation>Änderung in der Aufgabe speichern</translation>
+    </message>
+    <message>
+        <source>Off: the change applies to this run only.</source>
+        <translation>Aus: Die Änderung gilt nur für diesen Lauf.</translation>
     </message>
 </context>
 <context>

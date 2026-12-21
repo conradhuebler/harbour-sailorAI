@@ -71,11 +71,15 @@ Page {
                         "taskAliasId": task.provider_alias || "",
                         "taskModel": task.model_name || "",
                         "taskWebSearch": task.web_search === undefined ? -1 : task.web_search,
-                        "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch
+                        "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch,
+                        "taskAssistant": task.assistant === 1,
+                        "taskSchedule": task.schedule || "",
+                            "taskDest": task.dest || "day"
                     })
                     dlg.accepted.connect(function() {
                         app.database.updateTask(task.id, dlg.taskName.trim(), dlg.taskPrompt.trim(),
-                                                dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch)
+                                                dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch,
+                                                dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
                         reload()
                     })
                 }

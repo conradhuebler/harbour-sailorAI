@@ -28,7 +28,8 @@ Item {
         var dlg = pageStack.push(Qt.resolvedUrl("TaskEditPage.qml"), {})
         dlg.accepted.connect(function() {
             app.database.createTask(dlg.taskName.trim(), dlg.taskPrompt.trim(),
-                                    dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch)
+                                    dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch,
+                                    dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
             reload()
         })
     }
@@ -154,12 +155,16 @@ Item {
                             "taskAliasId": model.provider_alias || "",
                             "taskModel": model.model_name || "",
                             "taskWebSearch": model.web_search === undefined ? -1 : model.web_search,
-                            "taskAutoWebFetch": model.auto_web_fetch === undefined ? -1 : model.auto_web_fetch
+                            "taskAutoWebFetch": model.auto_web_fetch === undefined ? -1 : model.auto_web_fetch,
+                            "taskAssistant": model.assistant === 1,
+                            "taskSchedule": model.schedule || "",
+                            "taskDest": model.dest || "day"
                         })
                         var rowId = model.id
                         dlg.accepted.connect(function() {
                             app.database.updateTask(rowId, dlg.taskName.trim(), dlg.taskPrompt.trim(),
-                                                    dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch)
+                                                    dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch,
+                                                    dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
                             reload()
                         })
                     }

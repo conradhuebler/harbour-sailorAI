@@ -19,8 +19,15 @@ Dialog {
     // Tri-state: -1 inherit global, 0 off, 1 on. ComboBox index maps 0/1/2 -> -1/1/0.
     property int taskWebSearch: -1
     property int taskAutoWebFetch: -1
+    // Assistant tasks run in the assistant's day conversation (with its tools); a daily time
+    // "HH:MM" starts them automatically while the app is running. Claude Generated
+    property bool taskAssistant: false
+    property alias taskSchedule: scheduleField.text
+    // Where an assistant task writes its result: "day" = today's assistant conversation, "own" = its own conversation
+    property string taskDest: "day"
+    readonly property bool scheduleValid: scheduleField.text.length === 0 || /^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleField.text)
 
-    canAccept: taskName.trim().length > 0 && taskPrompt.trim().length > 0
+    canAccept: taskName.trim().length > 0 && taskPrompt.trim().length > 0 && (!taskAssistant || scheduleValid)
 
     function _triStateToIndex(v) { return v === 1 ? 1 : (v === 0 ? 2 : 0); }
     function _indexToTriState(i) { return i === 1 ? 1 : (i === 2 ? 0 : -1); }
@@ -79,6 +86,39 @@ Dialog {
                         taskModel = model
                     })
                 }
+            }
+
+            TextSwitch {
+                id: assistantSwitch
+                text: qsTr("Run in the assistant")
+                description: qsTr("Uses the assistant's tools (folders, calendar, mail, chats) and adds the result to today's assistant conversation.")
+                checked: taskAssistant
+                onClicked: taskAssistant = checked
+            }
+
+            TextField {
+                id: scheduleField
+                visible: taskAssistant
+                width: parent.width
+                label: scheduleValid ? qsTr("Run daily at (HH:MM, only while the app is running)") : qsTr("Use the form HH:MM, e.g. 07:30")
+                placeholderText: "07:30"
+                inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText
+                color: scheduleValid ? Theme.primaryColor : Theme.errorColor
+                EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                EnterKey.onClicked: focus = false
+            }
+
+            ComboBox {
+                id: destCombo
+                visible: taskAssistant
+                width: parent.width
+                label: qsTr("Result goes to")
+                currentIndex: taskDest === "own" ? 1 : 0
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("Today's assistant chat") }
+                    MenuItem { text: qsTr("Its own conversation") }
+                }
+                onCurrentIndexChanged: taskDest = currentIndex === 1 ? "own" : "day"
             }
 
             ComboBox {

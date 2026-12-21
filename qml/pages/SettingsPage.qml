@@ -85,6 +85,7 @@ Page {
         defaultValue: ""
     }
     ConfigurationValue { id: logToFileConfig; key: "/SailorAI/log_to_file"; defaultValue: false }
+    ConfigurationValue { id: assistantChatsConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
@@ -847,6 +848,19 @@ Page {
                 }
             }
 
+            BackgroundItem {
+                width: parent.width
+                onClicked: pageStack.push(Qt.resolvedUrl("AssistantMemoryPage.qml"))
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    truncationMode: TruncationMode.Fade
+                    text: qsTr("Assistant memory")
+                }
+            }
+
             TextSwitch {
                 id: assistantCalendarSwitch
                 text: qsTr("Calendar access")
@@ -861,6 +875,13 @@ Page {
                 enabled: assistantCalendarSwitch.checked
                 checked: assistantCalendarWriteConfig.value === true || assistantCalendarWriteConfig.value === "true"
                 onClicked: assistantCalendarWriteConfig.value = checked
+            }
+
+            TextSwitch {
+                text: qsTr("Chat history access")
+                description: qsTr("The assistant may read your earlier conversations (assistant days and normal chats, not task runs). Read only. What it reads is sent to the AI provider.")
+                checked: assistantChatsConfig.value === true || assistantChatsConfig.value === "true"
+                onClicked: assistantChatsConfig.value = checked
             }
 
             TextSwitch {

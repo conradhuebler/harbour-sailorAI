@@ -15,6 +15,7 @@ Page {
     // ChatPage's loadConversations() call reach. Claude Generated
     property Item chatsTab: null
     property Item tasksTab: null
+    property Item assistantTab: null
 
     // Debug level configuration
     ConfigurationValue {
@@ -419,8 +420,18 @@ Page {
         id: tabHeader
         anchors { top: parent.top; left: parent.left; right: parent.right }
         listView: swipeView
-        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat"]
-        textArray: [qsTr("Chats"), qsTr("Tasks")]
+        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat", "image://theme/icon-m-person"]
+        textArray: [qsTr("Chats"), qsTr("Tasks"), qsTr("Assistant")]
+    }
+
+    // The tabs share the task list and the day list: refresh when the user switches tab, so a
+    // task created in one tab shows up in the other. Claude Generated
+    Connections {
+        target: swipeView
+        onCurrentIndexChanged: {
+            if (page.tasksTab && page.tasksTab.reload) page.tasksTab.reload()
+            if (page.assistantTab && page.assistantTab.reload) { page.assistantTab.reload(); page.assistantTab.checkBriefing() }
+        }
     }
 
     SlideshowView {
@@ -429,9 +440,9 @@ Page {
         itemWidth: width
         itemHeight: height
         orientation: Qt.Horizontal
-        model: 2
+        model: 3
 
-        property var tabPages: ["ChatsTab.qml", "TasksTab.qml"]
+        property var tabPages: ["ChatsTab.qml", "TasksTab.qml", "AssistantTab.qml"]
 
         delegate: Loader {
             width: swipeView.itemWidth
@@ -444,7 +455,8 @@ Page {
             onLoaded: {
                 item.hostPage = page
                 if (index === 0) page.chatsTab = item
-                else page.tasksTab = item
+                else if (index === 1) page.tasksTab = item
+                else page.assistantTab = item
             }
         }
     }

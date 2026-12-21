@@ -413,19 +413,24 @@ function usableFolders(list) {
 
 // ----- Assistant entry points (used by ApiAbstraction) -----
 // cfg = { folders: [...], localList: fn, calendar: { enabled, writeAllowed, list, create },
-//         mail: { enabled, list, search, read } }
+//         mail: { enabled, list, search, read }, chats: { enabled, list, search, read },
+//         memory: { enabled, items(), propose(text, cb) } }
 
 function assistantToolDefinitions(cfg) {
     if (!cfg) return [];
     var tools = _folderToolDefinitions(cfg);
     if (typeof calendarToolDefinitions === 'function') tools = tools.concat(calendarToolDefinitions(cfg.calendar));
     if (typeof mailToolDefinitions === 'function') tools = tools.concat(mailToolDefinitions(cfg.mail));
+    if (typeof chatToolDefinitions === 'function') tools = tools.concat(chatToolDefinitions(cfg.chats));
+    if (typeof memoryToolDefinitions === 'function') tools = tools.concat(memoryToolDefinitions(cfg.memory));
     return tools;
 }
 
 function isAssistantTool(name) {
     return _isFolderTool(name) || (typeof isCalendarTool === 'function' && isCalendarTool(name))
-           || (typeof isMailTool === 'function' && isMailTool(name));
+           || (typeof isMailTool === 'function' && isMailTool(name))
+           || (typeof isChatTool === 'function' && isChatTool(name))
+           || (typeof isMemoryTool === 'function' && isMemoryTool(name));
 }
 
 // Entry point used by ApiAbstraction.executeToolCall. callback(text, isError)
@@ -434,6 +439,10 @@ function executeAssistantTool(cfg, name, args, callback) {
         executeCalendarTool(cfg.calendar, name, args, callback);
     } else if (typeof isMailTool === 'function' && isMailTool(name)) {
         executeMailTool(cfg.mail, name, args, callback);
+    } else if (typeof isChatTool === 'function' && isChatTool(name)) {
+        executeChatTool(cfg.chats, name, args, callback);
+    } else if (typeof isMemoryTool === 'function' && isMemoryTool(name)) {
+        executeMemoryTool(cfg.memory, name, args, callback);
     } else {
         _executeFolderTool(cfg, name, args, callback);
     }
