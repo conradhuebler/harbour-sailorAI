@@ -3,7 +3,8 @@
 // buttons, which go to the app (harbour-sailorAI.qml acceptProposal / editProposal /
 // dismissProposal), never to the page: the state lives in the database, so a card works the same
 // in a reopened chat and on the "To review" page. Used under bot messages in ChatPage and on
-// ReviewPage. Today only kind 'event' (calendar). Claude Generated.
+// ReviewPage. Kinds: 'event' (new calendar event), 'event_update' (move/change an existing event:
+// payload.before / payload.after), 'event_delete' (payload.snapshot). Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -17,6 +18,17 @@ ProposalCard {
     readonly property var pl: proposal && proposal.payload ? proposal.payload : ({})
     readonly property string status: proposal ? proposal.status : ""
     readonly property bool open: status === "pending" || status === "failed"
+    readonly property string kind: proposal ? proposal.kind : ""
+    readonly property bool isUpdate: kind === "event_update"
+    readonly property bool isDelete: kind === "event_delete"
+    // the event shown: the new values of a new event, the old ones of a change or deletion
+    readonly property var ev: isUpdate ? (pl.before || {}) : isDelete ? (pl.snapshot || {}) : pl
+    readonly property var after: isUpdate ? (pl.after || {}) : ({})
+    readonly property bool timeChanged: isUpdate && (String(ev.start) !== String(after.start)
+                                                     || String(ev.end) !== String(after.end) || ev.allDay !== after.allDay)
+    // accepted result: the calendar name, "unconfirmed:" + name when the phone did not confirm it
+    readonly property bool unconfirmed: String(proposal ? proposal.result : "").indexOf("unconfirmed:") === 0
+    readonly property string resultName: unconfirmed ? String(proposal.result).substring(12) : String(proposal ? proposal.result : "")
 
     function _date(iso) {
         var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(String(iso || ""))
@@ -26,12 +38,14 @@ ProposalCard {
     }
 
     // "Mon 22.12.2026, 09:00–10:00" / "Mon 22.12.2026, all day" / across days with both dates
-    function whenText() {
-        var s = _date(pl.start)
-        var e = _date(pl.end)
-        if (!s) return String(pl.start || "")
+    // x: { start, end, allDay } (default: the payload of a new event)
+    function whenText(x) {
+        x = x || pl
+        var s = _date(x.start)
+        var e = _date(x.end)
+        if (!s) return String(x.start || "")
         var day = Qt.formatDate(s, "ddd dd.MM.yyyy")
-        if (pl.allDay) {
+        if (x.allDay) {
             if (e && Qt.formatDate(e, "yyyyMMdd") !== Qt.formatDate(s, "yyyyMMdd"))
                 return qsTr("%1 – %2, all day").arg(day).arg(Qt.formatDate(e, "ddd dd.MM.yyyy"))
             return qsTr("%1, all day").arg(day)
@@ -41,30 +55,72 @@ ProposalCard {
         return day + ", " + Qt.formatTime(s, "hh:mm") + (e ? "–" + Qt.formatTime(e, "hh:mm") : "")
     }
 
-    heading: qsTr("Event proposal")
-    title: String(pl.title || "")
+    heading: isUpdate ? qsTr("Proposal: change an event") : isDelete ? qsTr("Proposal: delete an event") : qsTr("Event proposal")
+    title: isUpdate ? (timeChanged ? qsTr("Move: %1") : qsTr("Change: %1")).arg(String(ev.title || ""))
+         : isDelete ? qsTr("Delete: %1 (%2)").arg(String(ev.title || "")).arg(whenText(ev))
+         : String(pl.title || "")
     lines: {
-        var out = [whenText()]
-        if (pl.location) out.push(qsTr("Location: %1").arg(pl.location))
+        var out = []
+        if (isUpdate) {
+            // Claude Generated: before → after, only what changes
+            if (timeChanged) {
+                out.push(qsTr("From: %1").arg(whenText(ev)))
+                out.push(qsTr("To: %1").arg(whenText(after)))
+            } else {
+                out.push(whenText(ev))
+            }
+            if (String(after.title || "") !== String(ev.title || "")) out.push(qsTr("New title: %1").arg(after.title))
+            if (String(after.location || "") !== String(ev.location || ""))
+                out.push(qsTr("Location: %1 → %2").arg(ev.location || qsTr("none")).arg(after.location || qsTr("none")))
+            if (pl.notesChanged) out.push(qsTr("The notes are replaced."))
+        } else if (isDelete) {
+            if (ev.location) out.push(qsTr("Location: %1").arg(ev.location))
+            out.push(qsTr("Deleting cannot be undone."))
+        } else {
+            out.push(whenText())
+            if (pl.location) out.push(qsTr("Location: %1").arg(pl.location))
+        }
         if (pl.calendarName) out.push(qsTr("Calendar: %1").arg(pl.calendarName))
-        if (open && LLMApi.proposalEventInPast(pl, new Date())) out.push(qsTr("This event is in the past."))
+        if (!isUpdate && !isDelete && open && LLMApi.proposalEventInPast(pl, new Date())) out.push(qsTr("This event is in the past."))
         return out
     }
     stateIsDone: !open
     stateIsError: status === "failed"
     stateText: {
         if (!proposal) return ""
+        if (isUpdate || isDelete) {
+            // Claude Generated
+            if (status === "pending") return isDelete ? qsTr("Not deleted yet. You decide.") : qsTr("Not changed yet. You decide.")
+            if (status === "failed") return (isDelete ? qsTr("Not deleted: %1") : qsTr("Not changed: %1")).arg(proposal.result || qsTr("unknown reason"))
+            if (status === "dismissed") return qsTr("Dismissed")
+            if (status === "accepted") {
+                if (!proposal.result) return isDelete ? qsTr("Deleting…") : qsTr("Changing…")
+                if (unconfirmed) return qsTr("Sent to “%1”, but the calendar did not confirm it. Check it in the Calendar app.").arg(resultName)
+                return (isDelete ? qsTr("Deleted from “%1”") : qsTr("Changed in “%1”")).arg(resultName)
+            }
+            return status
+        }
         if (status === "pending") return qsTr("Not in the calendar yet. You decide.")
         if (status === "failed") return qsTr("Not added: %1").arg(proposal.result || qsTr("unknown reason"))
         if (status === "dismissed") return qsTr("Dismissed")
         if (status === "accepted") return proposal.result ? qsTr("Added to “%1”").arg(proposal.result) : qsTr("Adding…")
         return status
     }
-    actions: !open ? [] : [
-        { key: "add", text: status === "failed" ? qsTr("Try again") : qsTr("Add to calendar") },
-        { key: "change", text: qsTr("Change") },
-        { key: "dismiss", text: qsTr("Dismiss") }
-    ]
+    actions: !open ? []
+        : isDelete ? [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Delete") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
+        : isUpdate ? [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : timeChanged ? qsTr("Move") : qsTr("Apply") },
+            { key: "change", text: qsTr("Change") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
+        : [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Add") },
+            { key: "change", text: qsTr("Change") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
 
     onActionTriggered: {
         if (!proposal) return

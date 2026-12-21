@@ -414,6 +414,8 @@ var COMPACT_TOOL_LINE_DEFAULTS = {
     calendar_events: "Calendar: events %1",
     calendar_search: "Calendar: search \"%1\"",
     calendar_create: "Calendar: create \"%1\"",
+    calendar_update: "Calendar: change an event",
+    calendar_delete: "Calendar: delete an event",
     mail_accounts: "Mail: accounts",
     mail_list: "Mail: newest messages",
     mail_search: "Mail: search \"%1\"",

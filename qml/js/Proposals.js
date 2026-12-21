@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Proposal cards (docs/ASSISTANT.md "Action levels and proposal cards"): what the assistant
-// proposes instead of doing it (today only calendar events, kind 'event'). The row lives in the
+// proposes instead of doing it (today calendar events: kinds 'event' = a new event,
+// 'event_update' = change an existing event, 'event_delete' = delete one). The row lives in the
 // proposals table of components/SimpleDatabase.qml; the card (components/ProposalView.qml) and the
 // "To review" page call the functions here through LLMApi (Qt.include, after CalendarTools.js,
 // whose calendarWriteTarget / calendarEventFromArgs are reused, so accepting a card goes through
@@ -30,6 +31,11 @@ function proposalReviewRows(list) {
         if (p.kind === "event") {
             out.push({ kind: "proposal-event", id: p.id, title: String(pl.title || ""),
                        detail: String(pl.calendarName || ""), due: String(pl.start || "").replace("T", " "), item: p });
+        } else if (p.kind === "event_update" || p.kind === "event_delete") {
+            // same section and card as new events (ProposalView shows the kind). Claude Generated
+            var ev = (p.kind === "event_update" ? pl.before : pl.snapshot) || {};
+            out.push({ kind: "proposal-event", id: p.id, title: String(ev.title || ""),
+                       detail: String(pl.calendarName || ""), due: String(ev.start || "").replace("T", " "), item: p });
         }
     });
     out.sort(function(a, b) { return (a.item.created_at || 0) - (b.item.created_at || 0) || a.id - b.id; });
@@ -61,7 +67,7 @@ function acceptEventProposal(db, cal, id, callback) {
     if (!proposalIsOpen(p)) { callback(false, "Already decided (" + p.status + ").", p.status); return; }
     var fail = function(reason) {
         // the sentence addressed to the model is not shown on the card
-        reason = String(reason).replace(/\s*Tell the user so; do not create the event anywhere else\./, "");
+        reason = _proposalCardReason(reason);
         db.setProposalStatus(id, "failed", reason, PROPOSAL_OPEN_STATES);
         callback(false, reason, "failed");
     };
@@ -113,5 +119,112 @@ function updateEventProposal(db, id, args) {
     var old = p.payload || {};
     var payload = calendarProposalPayload(ev, { uid: old.calendarUid || "", name: old.calendarName || "" });
     if (!db.updateProposalPayload(id, payload)) return { ok: false, error: "Could not save the change." };
+    return { ok: true, error: "" };
+}
+
+// Claude Generated: a tool reason without the sentences addressed to the model
+function _proposalCardReason(reason) {
+    return String(reason).replace(/\s*Tell the user so; do not create the event anywhere else\./, "")
+                         .replace(/;?\s*the assistant changes and deletes events only in that calendar\. Tell the user so\./, ".")
+                         .replace(/\s*Tell the user so\./, "");
+}
+
+// Claude Generated: every card's main button (app.acceptProposal) by kind
+function acceptProposalAny(db, cal, id, callback) {
+    var p = db.getProposal(id);
+    if (p && (p.kind === "event_update" || p.kind === "event_delete")) acceptEventChangeProposal(db, cal, id, callback);
+    else acceptEventProposal(db, cal, id, callback);
+}
+
+// Claude Generated: the user taps "Move"/"Apply" (event_update) or "Delete" (event_delete).
+// Re-checks now: calendar access and "Allow changing and deleting events" on, the calendar chosen
+// NOW is the one of the proposal, exists and is writable. Claims the row once (as acceptEventProposal),
+// then looks the event up again: gone, moved to another day, read-only, recurring or changed since
+// the proposal (title, time, all day, location differ from the stored snapshot) -> 'failed' with the
+// reason, nothing written. Otherwise one cal.update / cal.remove. proposals.result: the calendar name
+// when accepted ("unconfirmed:" + name when the device did not confirm it), the reason when failed.
+// cal: as CalendarTools.js plus list(), update(), remove(). callback(ok, text, status)
+function acceptEventChangeProposal(db, cal, id, callback) {
+    var p = db.getProposal(id);
+    if (!p) { callback(false, "Proposal not found.", ""); return; }
+    var isDel = p.kind === "event_delete";
+    if (!isDel && p.kind !== "event_update") { callback(false, "Unknown proposal kind: " + p.kind, p.status); return; }
+    if (!proposalIsOpen(p)) { callback(false, "Already decided (" + p.status + ").", p.status); return; }
+    var fail = function(reason, from) {
+        reason = _proposalCardReason(reason);
+        db.setProposalStatus(id, "failed", reason, from || PROPOSAL_OPEN_STATES);
+        callback(false, reason, "failed");
+    };
+    var pl = p.payload || {};
+    var target = calendarModifyTarget(cal);
+    if (!target.ok) { fail(target.reason); return; }
+    var nb = target.notebook;
+    if (String(pl.calendarUid || "") !== String(nb.uid)) {
+        fail("The event is in the calendar \"" + (pl.calendarName || "?") + "\", which is no longer the calendar chosen in Settings → Assistant.");
+        return;
+    }
+    var ref = calendarParseRef(pl.ref);
+    var expected = isDel ? pl.snapshot : pl.before;
+    if (!ref || String(ref.instanceId) !== String(pl.instanceId || "") || !expected) { fail("The proposal is incomplete."); return; }
+    var dc = null;
+    if (!isDel) {
+        dc = calendarDeviceChange(pl.after || {}, pl.notesChanged === true);
+        if (!dc.ok) { fail(dc.error); return; }
+    }
+    if (typeof cal.list !== 'function' || typeof (isDel ? cal.remove : cal.update) !== 'function') { fail("The calendar is not available."); return; }
+    // The claim: only one caller goes on (result "" while it runs: the card shows "Changing…"/"Deleting…")
+    if (!db.setProposalStatus(id, "accepted", "", PROPOSAL_OPEN_STATES)) {
+        callback(false, "Already being handled or decided.", "accepted");
+        return;
+    }
+    var answered = false;
+    var done = function(ok, message, confirmed) {
+        if (answered) return;   // a device call that answers twice changes nothing
+        answered = true;
+        if (ok) {
+            db.setProposalStatus(id, "accepted", (confirmed === false ? "unconfirmed:" : "") + String(nb.name || ""), ["accepted"]);
+            callback(true, (isDel ? "Deleted from \"" : "Changed in \"") + nb.name + "\"" + (confirmed === false ? " (not confirmed)." : "."), "accepted");
+        } else {
+            fail(message || "The calendar did not save the change.", ["accepted"]);
+        }
+    };
+    calendarFindEvent(cal, ref, function(e, err) {
+        if (err) { fail(err, ["accepted"]); return; }
+        if (!e) { fail("The event no longer exists on " + ref.startText.substring(0, 10) + " (deleted or moved since the proposal).", ["accepted"]); return; }
+        var problem = calendarEventEditProblem(e, nb);
+        if (problem) { fail(problem, ["accepted"]); return; }
+        var now = calendarEventSnapshot(e);
+        if (!calendarSnapshotsEqual(now, expected)) {
+            fail("The event was changed since the proposal (now: \"" + now.title + "\", " + calendarWhenText(now)
+                 + "). Dismiss this card and ask the assistant again.", ["accepted"]);
+            return;
+        }
+        var deviceRef = { instanceId: String(e.instanceId), day: ref.day, notebookUid: String(nb.uid) };
+        try {
+            if (isDel) cal.remove(deviceRef, done);
+            else cal.update(deviceRef, dc.change, done);
+        } catch (ex) {
+            done(false, "The calendar call failed: " + ex);
+        }
+    });
+}
+
+// Claude Generated: "Change" on an event_update card: the new values from the dialog (args =
+// calendar_create argument format). The event and the "before" snapshot stay; the change must still
+// change something. Only an open proposal; it becomes 'pending' again. Returns { ok, error }.
+function updateEventChangeProposal(db, id, args) {
+    var p = db.getProposal(id);
+    if (!p || p.kind !== "event_update") return { ok: false, error: "Proposal not found." };
+    if (!proposalIsOpen(p)) return { ok: false, error: "Already decided (" + p.status + ")." };
+    var ev = calendarEventFromArgs(args);
+    if (!ev.ok) return { ok: false, error: ev.error.replace("calendar_create needs", "The change needs") };
+    var pl = JSON.parse(JSON.stringify(p.payload || {}));
+    var notes = pl.after ? pl.after.notes : undefined;
+    pl.after = { title: ev.title, start: calendarIsoText(ev.start, ev.allDay), end: calendarIsoText(ev.end, ev.allDay),
+                 allDay: ev.allDay === true, location: ev.location || "" };
+    if (pl.notesChanged === true) pl.after.notes = notes || "";
+    if (!calendarChangeLines(pl.before || {}, pl.after, pl.notesChanged === true).length)
+        return { ok: false, error: "The event already has these values." };
+    if (!db.updateProposalPayload(id, pl)) return { ok: false, error: "Could not save the change." };
     return { ok: true, error: "" };
 }

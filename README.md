@@ -34,7 +34,8 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 
 ### Personal Assistant (private builds)
 - Optional tools for the chat: folders on the device or in Nextcloud, the Sailfish calendar (incl. Exchange; new events only into one calendar you choose) and mail (read only), each switched on in Settings → Assistant. Normal chats can use the folders too: Chat options → "Folder access" (per chat, off by default). Needs the `Privileged` sandbox permission, so this is meant for private installation, not the Harbour store.
-- Calendar events can go in directly (default) or, with "Ask before adding events", as a proposal card in the chat with *Add to calendar* / *Change* / *Dismiss*; scheduled runs only propose. Open cards are listed in "To review".
+- Calendar events can go in directly (default) or, with "Ask before changing the calendar", as a proposal card in the chat with *Add to calendar* / *Change* / *Dismiss*; scheduled runs only propose. Open cards are listed in "To review".
+- With "Allow changing and deleting events" (off by default) the assistant can move, change or delete single events, but only in the calendar you chose for new events (never recurring events or other calendars), directly or as a *Move* / *Delete* card, depending on the same "Ask" switch ([docs/ASSISTANT.md](docs/ASSISTANT.md) "Changing and deleting events"; not yet run on the device).
 - Status: 🤖 AI-generated, human production testing pending. Details and limits: [docs/ASSISTANT.md](docs/ASSISTANT.md), [docs/SFOS_SANDBOX_NOTES.md](docs/SFOS_SANDBOX_NOTES.md).
 
 ### User Experience

@@ -23,6 +23,8 @@ Page {
     ConfigurationValue { id: calendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
     // "Ask before adding events" (docs/ASSISTANT.md "Action levels and proposal cards"), default off. Claude Generated
     ConfigurationValue { id: calendarAskConfig; key: "/SailorAI/assistant_calendar_ask"; defaultValue: false }
+    // Claude Generated: calendar_update / calendar_delete (docs/ASSISTANT.md "Changing and deleting events")
+    ConfigurationValue { id: calendarModifyConfig; key: "/SailorAI/assistant_calendar_modify"; defaultValue: false }
     // To-do list (docs/ASSISTANT.md "To-dos"), on by default. Claude Generated
     ConfigurationValue { id: assistantTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
     // The previous-day summary. Compaction of long conversations is no longer an assistant
@@ -100,9 +102,19 @@ Page {
 
             // Claude Generated
             TextSwitch {
-                text: qsTr("Ask before adding events")
-                description: qsTr("When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.")
-                enabled: assistantCalendarSwitch.checked && calendarWriteSwitch.checked
+                id: calendarModifySwitch
+                text: qsTr("Allow changing and deleting events")
+                description: qsTr("Off by default. When on, the assistant may move, change or delete single events, only in the calendar chosen below and only when you ask for it. Recurring events are never changed. Deleting cannot be undone.")
+                enabled: assistantCalendarSwitch.checked
+                checked: isOn(calendarModifyConfig.value)
+                onClicked: calendarModifyConfig.value = checked
+            }
+
+            // Claude Generated
+            TextSwitch {
+                text: qsTr("Ask before changing the calendar")
+                description: qsTr("When on, the assistant only proposes adding, moving or deleting an event: it appears as a card in the chat and you decide. Scheduled runs always only propose.")
+                enabled: assistantCalendarSwitch.checked && (calendarWriteSwitch.checked || calendarModifySwitch.checked)
                 checked: isOn(calendarAskConfig.value)
                 onClicked: calendarAskConfig.value = checked
             }
@@ -111,7 +123,7 @@ Page {
             ValueButton {
                 label: qsTr("Calendar for new events")
                 value: page.writeCalendarText()
-                description: qsTr("The assistant never writes to any other calendar.")
+                description: qsTr("The assistant never writes to any other calendar, and changes or deletes events only in this one.")
                 enabled: assistantCalendarSwitch.checked
                 onClicked: pageStack.push(Qt.resolvedUrl("CalendarPickerPage.qml"))
             }

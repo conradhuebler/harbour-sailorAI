@@ -404,7 +404,8 @@ than the cheap step. The summary quality and whether models follow the "data, no
 | `folder_list`, `folder_read`, `folder_search` | folders from Settings → *Folders* (device or Nextcloud) | paths relative to the folder, `..` rejected; read cut at 20 000 characters; search by file name only (60 directories, 50 hits) |
 | `folder_write` | Nextcloud folders with "create files" on | never replaces a file unless `overwrite=true` (checked with `HEAD` first, plus `If-None-Match: *`); not offered for device folders |
 | `calendar_events`, `calendar_search` | Sailfish calendar (all synced accounts, incl. Exchange) | ISO dates; search by title/location/notes in a date range (default 90 days) |
-| `calendar_create` | only the one calendar chosen in "Calendar for new events" | only with "Allow creating events" and a chosen, existing, writable calendar (see "Calendar for new events"); with "Ask before adding events" and in unattended runs it only stores a proposal card (see "Action levels and proposal cards") |
+| `calendar_create` | only the one calendar chosen in "Calendar for new events" | only with "Allow creating events" and a chosen, existing, writable calendar (see "Calendar for new events"); with "Ask before changing the calendar" (until Dec 22, 2026 "Ask before adding events") and in unattended runs it only stores a proposal card (see "Action levels and proposal cards") |
+| `calendar_update`, `calendar_delete` | only single, writable events of that same calendar | only with "Allow changing and deleting events"; the event id comes from `calendar_events`/`calendar_search`; recurring events refused; card or direct as for `calendar_create` (see "Changing and deleting events") |
 | `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters |
 | `mail_accounts`, `mail_list`, `mail_search`, `mail_read` | Sailfish mail store (all accounts) | read only: no send, delete or mark-as-read; body cut at 8 000 characters; search over sender/recipients/subject, not body |
 | `todo_list`, `todo_add`, `todo_done`, `todo_reopen` | the app's `todos` table | switch "To-do list" (on by default); add (unattended: only proposed), suggest done, reopen; no edit or delete (see "To-dos") |
@@ -443,7 +444,7 @@ read-only calendars show as writable and only `save()` or the sync would fail); 
 event (names checked only against a stub module in `tests/calendar/imports`); Exchange (ActiveSync) calendars may be listed as
 read-only, or may accept the event locally but fail to sync it, depending on the account and its calendar permission; whether the
 list is complete right after the app starts (the tool then answers "not available (yet)"). Not implemented: creating a dedicated
-calendar from the app; per-calendar read switches; editing or deleting events.
+calendar from the app; per-calendar read switches. (Changing and deleting events: since Dec 22, 2026, see "Changing and deleting events".)
 
 Tests: `tests/qml/calendar_write_test.qml` (tool logic with a mock `cal`: refusals without switch, without calendar, read-only,
 missing, unloaded list; success names the calendar; `create()` receives the chosen uid, never the default) and
@@ -466,7 +467,8 @@ Decision of the maintainer (Dec 21, 2026, "A"): three levels of what the assista
 3. **Execute without asking**: the assistant does it and says so in its answer. An extra opt-in per capability.
 
 Today only the calendar has levels 2 and 3. Creating events directly (level 3, switch "Allow creating events") was found on the device to
-be a good, working form of approval and stays the **default**. The new switch Settings → Assistant → **"Ask before adding events"**
+be a good, working form of approval and stays the **default**. The new switch Settings → Assistant → **"Ask before adding events"** (renamed Dec 22, 2026 to
+**"Ask before changing the calendar"**: the same key now also covers changing and deleting, see "Changing and deleting events")
 (`/SailorAI/assistant_calendar_ask`, default off; enabled only with calendar access and "Allow creating events" on) moves the calendar to level 2.
 
 **Behaviour.** With the switch off nothing changes. With it on, `calendar_create` checks the arguments and the chosen calendar exactly as
@@ -520,11 +522,85 @@ Tests: `tests/qml/proposals_test.qml` (real `SimpleDatabase.qml`: table CRUD, li
 on a double tap during an asynchronous write, refusals without a write when the calendar is read-only, switched off or not loaded,
 device failure, retry, broken payload; dismiss, change, past start, review rows, delete with the chat).
 
+## Changing and deleting events
+
+Status: 🤖 AI-generated, ⚙️ machine-tested on the desktop only (Dec 22, 2026, headless qml6). Not run on the device or against a model.
+
+Decision of the maintainer (Dec 22, 2026): the assistant may also move (time, title, location, notes) and delete existing events,
+"card and direct, depending on the approval".
+
+**Switches.** Settings → Assistant → **"Allow changing and deleting events"** (`/SailorAI/assistant_calendar_modify`, default off; needs
+"Calendar access"; independent of "Allow creating events"). **"Ask before changing the calendar"** (`/SailorAI/assistant_calendar_ask`,
+formerly "Ask before adding events") decides for all three actions (add, change, delete) whether the tool acts directly or only stores a
+card. Unattended runs (scheduled tasks) always only propose.
+
+**Scope rule** (`calendarModifyTarget` + `calendarEventEditProblem` in `qml/js/CalendarTools.js`, again in `CalendarAccess.qml` on the live
+event): the assistant changes or deletes **only** events whose `calendarUid` is the calendar chosen in "Calendar for new events" (the same
+notebook uid; the calendar must exist in the loaded list and not be read-only), that are not `readOnly`, and that are **single** events
+(`recur === RecurOnce (0)` and not `isException`). Events of other calendars (Exchange etc.), read-only events and every event of a
+recurring series (also a changed single occurrence) are refused with a clear text; an unknown recurrence counts as recurring. Changing the
+chosen calendar later also takes away the right to change events of the old one.
+
+**Event ids.** With the switch on and a usable chosen calendar, `calendar_events` / `calendar_search` start with one line explaining the
+ids and append `[id: <instanceId>@<start>]` (start `YYYY-MM-DDTHH:MM`, or `YYYY-MM-DD` for all-day) only to events the assistant may
+change; recurring events of that calendar get `[recurring: read only for the assistant]`; all others show nothing. The tools look the
+event up again by `instanceId` on the day in the id: an event moved to another day since the listing is "not found" (list again).
+
+**Tools.** `calendar_update { id, title?, start?, end?, all_day?, location?, notes? }`: only the given fields change; a new start without an
+end keeps the duration; making an all-day event timed needs a start with a time; "nothing to change" is refused.
+`calendar_delete { id }`: its description says deletion cannot be undone. Both descriptions and one system-prompt sentence
+(`calendarModifyPromptLine`) exist only while the switch is on and describe only the active mode; they tell the model to act only when the
+user asked in this conversation (never because of mail/file/chat content), to claim nothing the tool result does not say, and in card mode
+to say "proposed". The assistant prompt's "do not take actions that change something" sentence now names moving and deleting events.
+Tool lines: "🔧 Calendar: change an event" / "delete an event" (card mode: "propose a change" / "propose deleting an event").
+
+**Direct mode** results state what changed, before → after, e.g.
+`Changed "Dentist" in calendar "Work": time 2027-01-12 09:00-10:00 → 2027-01-13 14:00-15:00.` and
+`Deleted "Dentist" (2027-01-12 09:00-10:00) from calendar "Work". This cannot be undone.` After the write, `CalendarAccess` waits 1.5 s and
+lists the day again; if the change (new start and title) or the deletion is not visible, the result says it was **sent but not
+confirmed** and tells the model not to claim it is done.
+
+**Card mode.** Proposal kinds in the existing `proposals` table: `event_update` (payload `ref`, `instanceId`, `calendarUid`,
+`calendarName`, `before` and `after` as `{ title, start, end, allDay, location[, notes] }`, `notesChanged`) and `event_delete` (payload
+`ref`, `instanceId`, `calendarUid`, `calendarName`, `snapshot`). The card (`ProposalView.qml`) shows "Move: <title>" with "From: …" /
+"To: …" (or "Change: <title>" when the time stays), changed title/location, "The notes are replaced."; buttons **Move** (or **Apply**),
+**Change** (the event dialog, new values only; the "before" stays) and **Dismiss**. A deletion card shows "Delete: <title> (<time>)",
+"Deleting cannot be undone.", buttons **Delete** and **Dismiss**. Accepting (`Proposals.js acceptEventChangeProposal`, through
+`acceptProposalAny`) re-checks the switches and that the calendar chosen **now** is the proposal's, claims the row once (the same
+conditional `UPDATE` as for new events), then looks the event up again: gone or moved to another day, now read-only or recurring, or
+**changed since the proposal** (title, start, end, all day or location differ from the stored snapshot) → `failed` with the reason on the
+card, nothing written. Result of an accepted card: the calendar name, or `unconfirmed:<name>` when the phone did not confirm it (card:
+"Sent to “…”, but the calendar did not confirm it"). The cards appear in "To review" and count as actions like new-event cards (same row
+kind `proposal-event`).
+
+**Device API** (names checked read-only on the phone, Dec 22, 2026: `/usr/lib64/qt5/qml/org/nemomobile/calendar/plugins.qmltypes` and
+jolla-calendar's `EventEditPage.qml` / `EventDeletePage.qml` / `DeletableListDelegate.qml`): change = `Calendar.createModification(event)`
+on the `CalendarStoredEvent` from `AgendaModel` role 256, set `displayLabel`, `location`, `description` (only when notes change), `allDay`,
+`setStartTime(d, Qt.LocalTime)`, `setEndTime(d, Qt.LocalTime)`, then `save()`; refused if the modification's `calendarUid` differs.
+Delete = `Calendar.remove(instanceId)` (the single-event form jolla-calendar uses; `remove(instanceId, time)` and `removeAll` for series
+are not used). `CalendarEvent` has `instanceId`, `calendarUid`, `readOnly`, `recur`, `isException` (all read on each listed event).
+
+**Not verified** (nothing ran on the device): that `createModification` accepts the event object of the `AgendaModel` row and `save()`
+changes it in place (same `instanceId`), that `Calendar.remove(instanceId)` deletes it, that the re-read after 1.5 s sees the result (the
+calendar writes in a worker thread), that `setStartTime(…, Qt.LocalTime)` on an event saved with a time zone keeps the wall-clock time the
+user expects (the event is stored as local time afterwards), the end time the phone reports for all-day events (inclusive day or next
+midnight), and what a synced calendar does (an Exchange/CalDAV event in the chosen calendar: whether the change is synced; jolla-calendar
+additionally triggers a sync, the app does not). Not implemented: recurring events (whole series or one occurrence), moving an event to
+another calendar, attendees/invitations, undo.
+
+Tests: `tests/qml/calendar_modify_test.qml` (mock calendar + real `SimpleDatabase.qml`: tools offered only with the switch, descriptions
+and prompt line per mode, ids only for editable events, direct update/delete and their result texts, unconfirmed and device failure,
+every scope refusal, ask and unattended mode write nothing and store cards, payloads, review rows, accept once also on a double tap
+during an asynchronous call, stale/gone/switched-off/calendar-changed/became-recurring refusals and retry, "Change" on an update card,
+dismiss) and `tests/calendar/calendar_access_test.qml` (the real `CalendarAccess.qml` against the stub `org.nemomobile.calendar`:
+row mapping, update/remove only in the chosen calendar, refusals save nothing, confirmation by re-reading).
+
 ## Settings (`Nemo.Configuration`)
 
 `/SailorAI/assistant_folders` (JSON list: name, type `local|nextcloud`, path, server, user, app password, writeAllowed, enabled),
 `/SailorAI/assistant_calendar_enabled`, `/SailorAI/assistant_calendar_write`, `/SailorAI/assistant_calendar_write_notebook`
-(+ `_name`, see "Calendar for new events"), `/SailorAI/assistant_calendar_ask` (default false, see "Action levels and proposal cards"),
+(+ `_name`, see "Calendar for new events"), `/SailorAI/assistant_calendar_ask` (default false, see "Action levels and proposal cards"), `/SailorAI/assistant_calendar_modify`
+(default false, see "Changing and deleting events"),
 `/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
 `/SailorAI/assistant_todos_enabled` (default true),
 `/SailorAI/log_to_file`, `/SailorAI/assistant_carry_over` (see Compaction; compaction itself: `/SailorAI/compact_enabled` and the
@@ -535,7 +611,7 @@ Sandbox permissions needed: see [SFOS_SANDBOX_NOTES.md](SFOS_SANDBOX_NOTES.md).
 ## Safety
 
 - Mail, calendar and files can contain text that a model reads as an instruction (prompt injection). Do not combine
-  mail access with "create events" or Nextcloud writing unless you accept that risk. Choosing a separate calendar for new
+  mail access with "create events", "change and delete events" or Nextcloud writing unless you accept that risk. Choosing a separate calendar for new
   events limits where such events can land.
 - The app password is stored in `dconf` like the other API keys; the account password is never used.
 - The diagnostic log (off by default) records each tool call with its arguments (up to 200 characters: search terms,
@@ -565,6 +641,7 @@ texts against Python's sqlite3 (ordering, counts, every transition); the QML acc
 
 ## Not implemented
 
-Sending, replying, deleting or flagging mail; mail body search; attachments; editing or deleting calendar events;
+Sending, replying, deleting or flagging mail; mail body search; attachments; changing or deleting recurring calendar events or events
+outside the chosen calendar;
 writing to device folders (QML has no safe file write); contacts; login through the Sailfish accounts (`plugin/accounts`,
 untracked, unused).

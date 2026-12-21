@@ -459,12 +459,32 @@
         <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia vain alla valittuun kalenteriin.</translation>
     </message>
     <message>
+        <source>Allow changing and deleting events</source>
+        <translation>Salli tapahtumien muuttaminen ja poistaminen</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may move, change or delete single events, only in the calendar chosen below and only when you ask for it. Recurring events are never changed. Deleting cannot be undone.</source>
+        <translation>Oletuksena pois. Kun päällä, avustaja voi siirtää, muuttaa tai poistaa yksittäisiä tapahtumia vain alla valitussa kalenterissa ja vain pyynnöstäsi. Toistuvia tapahtumia ei koskaan muuteta. Poistoa ei voi perua.</translation>
+    </message>
+    <message>
+        <source>Ask before changing the calendar</source>
+        <translation>Kysy ennen kalenterin muuttamista</translation>
+    </message>
+    <message>
+        <source>When on, the assistant only proposes adding, moving or deleting an event: it appears as a card in the chat and you decide. Scheduled runs always only propose.</source>
+        <translation>Kun päällä, avustaja vain ehdottaa tapahtuman lisäämistä, siirtämistä tai poistamista: ehdotus näkyy korttina keskustelussa ja sinä päätät. Ajastetut ajot vain ehdottavat aina.</translation>
+    </message>
+    <message>
+        <source>The assistant never writes to any other calendar, and changes or deletes events only in this one.</source>
+        <translation>Avustaja ei koskaan kirjoita muihin kalentereihin ja muuttaa tai poistaa tapahtumia vain tässä.</translation>
+    </message>
+    <message>
         <source>Ask before adding events</source>
-        <translation>Kysy ennen tapahtumien lisäämistä</translation>
+        <translation type="vanished">Kysy ennen tapahtumien lisäämistä</translation>
     </message>
     <message>
         <source>When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.</source>
-        <translation>Kun päällä, avustaja vain ehdottaa tapahtumaa: se näkyy keskustelussa korttina, ja sinä päätät, lisätäänkö se. Ajastetut ajot vain ehdottavat aina.</translation>
+        <translation type="vanished">Kun päällä, avustaja vain ehdottaa tapahtumaa: se näkyy keskustelussa korttina, ja sinä päätät, lisätäänkö se. Ajastetut ajot vain ehdottavat aina.</translation>
     </message>
     <message>
         <source>Calendar for new events</source>
@@ -472,7 +492,7 @@
     </message>
     <message>
         <source>The assistant never writes to any other calendar.</source>
-        <translation>Avustaja ei koskaan kirjoita muihin kalentereihin.</translation>
+        <translation type="vanished">Avustaja ei koskaan kirjoita muihin kalentereihin.</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
@@ -659,6 +679,10 @@
     <message>
         <source>off: %1</source>
         <translation>pois: %1</translation>
+    </message>
+    <message>
+        <source>may change or delete events</source>
+        <translation>saa muuttaa tai poistaa tapahtumia</translation>
     </message>
     <message>
         <source>may write files</source>
@@ -1189,6 +1213,22 @@ Esikatselu</translation>
     <message>
         <source>Calendar: propose “%1”</source>
         <translation>Kalenteri: ehdota ”%1”</translation>
+    </message>
+    <message>
+        <source>Calendar: propose a change</source>
+        <translation>Kalenteri: ehdota muutosta</translation>
+    </message>
+    <message>
+        <source>Calendar: change an event</source>
+        <translation>Kalenteri: muuta tapahtumaa</translation>
+    </message>
+    <message>
+        <source>Calendar: propose deleting an event</source>
+        <translation>Kalenteri: ehdota poistoa</translation>
+    </message>
+    <message>
+        <source>Calendar: delete an event</source>
+        <translation>Kalenteri: poista tapahtuma</translation>
     </message>
     <message>
         <source>Mail: accounts</source>
@@ -2767,8 +2807,56 @@ Esikatselu</translation>
         <translation>Tapahtumaehdotus</translation>
     </message>
     <message>
+        <source>Proposal: change an event</source>
+        <translation>Ehdotus: muuta tapahtumaa</translation>
+    </message>
+    <message>
+        <source>Proposal: delete an event</source>
+        <translation>Ehdotus: poista tapahtuma</translation>
+    </message>
+    <message>
+        <source>Move: %1</source>
+        <translation>Siirrä: %1</translation>
+    </message>
+    <message>
+        <source>Change: %1</source>
+        <translation>Muuta: %1</translation>
+    </message>
+    <message>
+        <source>Delete: %1 (%2)</source>
+        <translation>Poista: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation>Mistä: %1</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>Mihin: %1</translation>
+    </message>
+    <message>
+        <source>New title: %1</source>
+        <translation>Uusi otsikko: %1</translation>
+    </message>
+    <message>
+        <source>Location: %1 → %2</source>
+        <translation>Paikka: %1 → %2</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>ei mitään</translation>
+    </message>
+    <message>
+        <source>The notes are replaced.</source>
+        <translation>Muistiinpanot korvataan.</translation>
+    </message>
+    <message>
         <source>Location: %1</source>
         <translation>Paikka: %1</translation>
+    </message>
+    <message>
+        <source>Deleting cannot be undone.</source>
+        <translation>Poistoa ei voi perua.</translation>
     </message>
     <message>
         <source>Calendar: %1</source>
@@ -2779,12 +2867,52 @@ Esikatselu</translation>
         <translation>Tämä tapahtuma on menneisyydessä.</translation>
     </message>
     <message>
+        <source>Not deleted yet. You decide.</source>
+        <translation>Ei vielä poistettu. Sinä päätät.</translation>
+    </message>
+    <message>
+        <source>Not changed yet. You decide.</source>
+        <translation>Ei vielä muutettu. Sinä päätät.</translation>
+    </message>
+    <message>
+        <source>Not deleted: %1</source>
+        <translation>Ei poistettu: %1</translation>
+    </message>
+    <message>
+        <source>Not changed: %1</source>
+        <translation>Ei muutettu: %1</translation>
+    </message>
+    <message>
+        <source>Deleting…</source>
+        <translation>Poistetaan…</translation>
+    </message>
+    <message>
+        <source>Changing…</source>
+        <translation>Muutetaan…</translation>
+    </message>
+    <message>
+        <source>Sent to “%1”, but the calendar did not confirm it. Check it in the Calendar app.</source>
+        <translation>Lähetetty kalenteriin ”%1”, mutta kalenteri ei vahvistanut sitä. Tarkista Kalenteri-sovelluksesta.</translation>
+    </message>
+    <message>
+        <source>Deleted from “%1”</source>
+        <translation>Poistettu kalenterista ”%1”</translation>
+    </message>
+    <message>
+        <source>Changed in “%1”</source>
+        <translation>Muutettu kalenterissa ”%1”</translation>
+    </message>
+    <message>
         <source>Not in the calendar yet. You decide.</source>
         <translation>Ei vielä kalenterissa. Sinä päätät.</translation>
     </message>
     <message>
         <source>Not added: %1</source>
         <translation>Ei lisätty: %1</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Lisää</translation>
     </message>
     <message>
         <source>unknown reason</source>
@@ -2804,11 +2932,27 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Try again</source>
+        <translation type="vanished">Yritä uudelleen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Retry</source>
         <translation>Yritä uudelleen</translation>
     </message>
     <message>
+        <source>Move</source>
+        <translation>Siirrä</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Käytä</translation>
+    </message>
+    <message>
         <source>Add to calendar</source>
-        <translation>Lisää kalenteriin</translation>
+        <translation type="vanished">Lisää kalenteriin</translation>
     </message>
     <message>
         <source>Change</source>
@@ -4315,6 +4459,10 @@ Esikatselu</translation>
             <numerusform>%n muu tehtävä erääntyy nyt.</numerusform>
             <numerusform>%n muuta tehtävää erääntyy nyt.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Changes the existing event in “%1”.</source>
+        <translation>Muuttaa olemassa olevaa tapahtumaa kalenterissa ”%1”.</translation>
     </message>
     <message>
         <source>Translate photo</source>

@@ -439,19 +439,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ask before adding events</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Calendar for new events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The assistant never writes to any other calendar.</source>
+        <source>Allow changing and deleting events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may move, change or delete single events, only in the calendar chosen below and only when you ask for it. Recurring events are never changed. Deleting cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ask before changing the calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When on, the assistant only proposes adding, moving or deleting an event: it appears as a card in the chat and you decide. Scheduled runs always only propose.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant never writes to any other calendar, and changes or deletes events only in this one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -571,6 +579,10 @@
     </message>
     <message>
         <source>off: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>may change or delete events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1038,6 +1050,22 @@ Preview</translation>
     </message>
     <message>
         <source>Calendar: propose “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: propose a change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: change an event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: propose deleting an event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: delete an event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2543,7 +2571,55 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Proposal: change an event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proposal: delete an event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete: %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New title: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location: %1 → %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The notes are replaced.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Location: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleting cannot be undone.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2555,11 +2631,51 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not deleted yet. You decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not changed yet. You decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not deleted: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not changed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sent to “%1”, but the calendar did not confirm it. Check it in the Calendar app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleted from “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changed in “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not in the calendar yet. You decide.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Not added: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2579,11 +2695,19 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Try again</source>
+        <source>Delete</source>
+        <translation type="unfinished">Delete</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation type="unfinished">Retry</translation>
+    </message>
+    <message>
+        <source>Move</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add to calendar</source>
+        <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3891,6 +4015,10 @@ Preview</translation>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Changes the existing event in “%1”.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Translate photo</source>

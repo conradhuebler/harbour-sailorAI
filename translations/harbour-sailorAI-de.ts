@@ -459,12 +459,32 @@
         <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Termine anlegen, nur in dem unten gewählten Kalender.</translation>
     </message>
     <message>
+        <source>Allow changing and deleting events</source>
+        <translation>Termine ändern und löschen erlauben</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may move, change or delete single events, only in the calendar chosen below and only when you ask for it. Recurring events are never changed. Deleting cannot be undone.</source>
+        <translation>Standardmäßig aus. Wenn an, darf der Assistent einzelne Termine verschieben, ändern oder löschen, nur im unten gewählten Kalender und nur, wenn du ihn darum bittest. Serientermine werden nie geändert. Löschen lässt sich nicht rückgängig machen.</translation>
+    </message>
+    <message>
+        <source>Ask before changing the calendar</source>
+        <translation>Vor Kalenderänderungen fragen</translation>
+    </message>
+    <message>
+        <source>When on, the assistant only proposes adding, moving or deleting an event: it appears as a card in the chat and you decide. Scheduled runs always only propose.</source>
+        <translation>Wenn an, schlägt der Assistent das Eintragen, Verschieben oder Löschen eines Termins nur vor: Er erscheint als Karte im Chat, und du entscheidest. Geplante Läufe schlagen immer nur vor.</translation>
+    </message>
+    <message>
+        <source>The assistant never writes to any other calendar, and changes or deletes events only in this one.</source>
+        <translation>Der Assistent schreibt nie in einen anderen Kalender und ändert oder löscht Termine nur in diesem.</translation>
+    </message>
+    <message>
         <source>Ask before adding events</source>
-        <translation>Vor dem Eintragen fragen</translation>
+        <translation type="vanished">Vor dem Eintragen fragen</translation>
     </message>
     <message>
         <source>When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.</source>
-        <translation>Wenn an, schlägt der Assistent einen Termin nur vor: Er erscheint als Karte im Chat, und du entscheidest, ob er eingetragen wird. Geplante Läufe schlagen immer nur vor.</translation>
+        <translation type="vanished">Wenn an, schlägt der Assistent einen Termin nur vor: Er erscheint als Karte im Chat, und du entscheidest, ob er eingetragen wird. Geplante Läufe schlagen immer nur vor.</translation>
     </message>
     <message>
         <source>Calendar for new events</source>
@@ -472,7 +492,7 @@
     </message>
     <message>
         <source>The assistant never writes to any other calendar.</source>
-        <translation>In andere Kalender schreibt der Assistent nie.</translation>
+        <translation type="vanished">In andere Kalender schreibt der Assistent nie.</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
@@ -659,6 +679,10 @@
     <message>
         <source>off: %1</source>
         <translation>aus: %1</translation>
+    </message>
+    <message>
+        <source>may change or delete events</source>
+        <translation>darf Termine ändern oder löschen</translation>
     </message>
     <message>
         <source>may write files</source>
@@ -1189,6 +1213,22 @@ Vorschau</translation>
     <message>
         <source>Calendar: propose “%1”</source>
         <translation>Kalender: vorschlagen „%1“</translation>
+    </message>
+    <message>
+        <source>Calendar: propose a change</source>
+        <translation>Kalender: Änderung vorschlagen</translation>
+    </message>
+    <message>
+        <source>Calendar: change an event</source>
+        <translation>Kalender: Termin ändern</translation>
+    </message>
+    <message>
+        <source>Calendar: propose deleting an event</source>
+        <translation>Kalender: Löschen vorschlagen</translation>
+    </message>
+    <message>
+        <source>Calendar: delete an event</source>
+        <translation>Kalender: Termin löschen</translation>
     </message>
     <message>
         <source>Mail: accounts</source>
@@ -2767,8 +2807,56 @@ Vorschau</translation>
         <translation>Terminvorschlag</translation>
     </message>
     <message>
+        <source>Proposal: change an event</source>
+        <translation>Vorschlag: Termin ändern</translation>
+    </message>
+    <message>
+        <source>Proposal: delete an event</source>
+        <translation>Vorschlag: Termin löschen</translation>
+    </message>
+    <message>
+        <source>Move: %1</source>
+        <translation>Verschieben: %1</translation>
+    </message>
+    <message>
+        <source>Change: %1</source>
+        <translation>Ändern: %1</translation>
+    </message>
+    <message>
+        <source>Delete: %1 (%2)</source>
+        <translation>Löschen: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation>Von: %1</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>Nach: %1</translation>
+    </message>
+    <message>
+        <source>New title: %1</source>
+        <translation>Neuer Titel: %1</translation>
+    </message>
+    <message>
+        <source>Location: %1 → %2</source>
+        <translation>Ort: %1 → %2</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>keiner</translation>
+    </message>
+    <message>
+        <source>The notes are replaced.</source>
+        <translation>Die Notizen werden ersetzt.</translation>
+    </message>
+    <message>
         <source>Location: %1</source>
         <translation>Ort: %1</translation>
+    </message>
+    <message>
+        <source>Deleting cannot be undone.</source>
+        <translation>Löschen lässt sich nicht rückgängig machen.</translation>
     </message>
     <message>
         <source>Calendar: %1</source>
@@ -2779,12 +2867,52 @@ Vorschau</translation>
         <translation>Dieser Termin liegt in der Vergangenheit.</translation>
     </message>
     <message>
+        <source>Not deleted yet. You decide.</source>
+        <translation>Noch nicht gelöscht. Du entscheidest.</translation>
+    </message>
+    <message>
+        <source>Not changed yet. You decide.</source>
+        <translation>Noch nicht geändert. Du entscheidest.</translation>
+    </message>
+    <message>
+        <source>Not deleted: %1</source>
+        <translation>Nicht gelöscht: %1</translation>
+    </message>
+    <message>
+        <source>Not changed: %1</source>
+        <translation>Nicht geändert: %1</translation>
+    </message>
+    <message>
+        <source>Deleting…</source>
+        <translation>Wird gelöscht…</translation>
+    </message>
+    <message>
+        <source>Changing…</source>
+        <translation>Wird geändert…</translation>
+    </message>
+    <message>
+        <source>Sent to “%1”, but the calendar did not confirm it. Check it in the Calendar app.</source>
+        <translation>An „%1“ gesendet, aber der Kalender hat es nicht bestätigt. Bitte in der Kalender-App prüfen.</translation>
+    </message>
+    <message>
+        <source>Deleted from “%1”</source>
+        <translation>Aus „%1“ gelöscht</translation>
+    </message>
+    <message>
+        <source>Changed in “%1”</source>
+        <translation>In „%1“ geändert</translation>
+    </message>
+    <message>
         <source>Not in the calendar yet. You decide.</source>
         <translation>Noch nicht im Kalender. Du entscheidest.</translation>
     </message>
     <message>
         <source>Not added: %1</source>
         <translation>Nicht eingetragen: %1</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Eintragen</translation>
     </message>
     <message>
         <source>unknown reason</source>
@@ -2804,11 +2932,27 @@ Vorschau</translation>
     </message>
     <message>
         <source>Try again</source>
-        <translation>Erneut versuchen</translation>
+        <translation type="vanished">Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Wiederholen</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Verschieben</translation>
+    </message>
+    <message>
+        <source>Apply</source>
+        <translation>Übernehmen</translation>
     </message>
     <message>
         <source>Add to calendar</source>
-        <translation>In Kalender eintragen</translation>
+        <translation type="vanished">In Kalender eintragen</translation>
     </message>
     <message>
         <source>Change</source>
@@ -4315,6 +4459,10 @@ Vorschau</translation>
             <numerusform>%n weiteres To-do ist jetzt fällig.</numerusform>
             <numerusform>%n weitere To-dos sind jetzt fällig.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Changes the existing event in “%1”.</source>
+        <translation>Ändert den bestehenden Termin in „%1“.</translation>
     </message>
     <message>
         <source>Translate photo</source>

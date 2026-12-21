@@ -443,7 +443,8 @@ ApplicationWindow
     //   "task-due"          assistant task due but no chat could open   (Run now / Later)
     // To-dos count only with the to-do switch on; they use the same lists as the To-dos tab's
     // "Suggested" section (loadTodos "proposed" / "suggestedDone").
-    //   "proposal-event"    event proposal card, pending or failed       (Add / Change / Dismiss)
+    //   "proposal-event"    calendar proposal card, pending or failed: new event (Add / Change /
+    //                       Dismiss), change of an event (Move / Change / Dismiss), deletion (Delete / Dismiss)
     // Proposals (LLMApi.proposalReviewRows) count whatever the switches say: they exist only
     // because the assistant proposed them and wait until the user decides. A later kind (mail
     // reply drafts) is appended here and gets its row actions in ReviewPage.
@@ -491,12 +492,15 @@ ApplicationWindow
     ConfigurationValue { id: propCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
     ConfigurationValue { id: propCalendarNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
     ConfigurationValue { id: propCalendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
+    // Changing/deleting events (cards 'event_update' / 'event_delete'). Claude Generated
+    ConfigurationValue { id: propCalendarModifyConfig; key: "/SailorAI/assistant_calendar_modify"; defaultValue: false }
     function _propOn(v) { return v === true || v === "true" }
     // The calendar for accepting cards: loaded only while writing events is allowed (the list of
     // calendars loads asynchronously; a tap before it is there fails with "try again")
     Loader {
         id: proposalCalendarLoader
-        active: app._propOn(propCalendarEnabledConfig.value) && app._propOn(propCalendarWriteConfig.value)
+        active: app._propOn(propCalendarEnabledConfig.value)
+                && (app._propOn(propCalendarWriteConfig.value) || app._propOn(propCalendarModifyConfig.value))
         // by URL, as the cover does: a missing calendar module must not stop the app
         source: "components/CalendarAccess.qml"
         onLoaded: item.notebooksActive = true
@@ -511,7 +515,12 @@ ApplicationWindow
             writeAllowed: _propOn(propCalendarWriteConfig.value),
             writeNotebook: String(propCalendarNotebookConfig.value || ""),
             notebooks: ca ? ca.notebooks : function() { return [] },
-            create: ca ? ca.create : null
+            create: ca ? ca.create : null,
+            // Claude Generated: for 'event_update' / 'event_delete' cards
+            modifyAllowed: _propOn(propCalendarModifyConfig.value),
+            list: ca ? ca.list : null,
+            update: ca ? ca.update : null,
+            remove: ca ? ca.remove : null
         }
     }
 
@@ -519,8 +528,9 @@ ApplicationWindow
         if (_acceptingProposals[id]) { DebugLogger.logInfo("Proposals", "Proposal " + id + ": tap ignored, already handling it"); return }
         _acceptingProposals[id] = true
         try {
-            LLMApi.acceptEventProposal(simpleDb, _proposalCalendar(), id, function(ok, text, status) {
-                DebugLogger.logInfo("Proposals", "Proposal " + id + ": " + (ok ? "added" : "not added") + " (" + status + "): " + text)
+            // by kind: new event, change or deletion (Proposals.js). Claude Generated
+            LLMApi.acceptProposalAny(simpleDb, _proposalCalendar(), id, function(ok, text, status) {
+                DebugLogger.logInfo("Proposals", "Proposal " + id + ": " + (ok ? "done" : "not done") + " (" + status + "): " + text)
             })
         } catch (e) {
             DebugLogger.logError("Proposals", "Proposal " + id + ": accept failed: " + e)
@@ -535,6 +545,8 @@ ApplicationWindow
     function editProposal(id) {
         var p = simpleDb.getProposal(id)
         if (!p || !LLMApi.proposalIsOpen(p)) return
+        if (p.kind === "event_update") { _editChangeProposal(p); return }
+        if (p.kind !== "event") return
         var dlg = pageStack.push(Qt.resolvedUrl("dialogs/ProposalEventDialog.qml"))
         dlg.setFromPayload(p.payload)
         dlg.calendarName = String(propCalendarNotebookNameConfig.value || "")
@@ -543,6 +555,20 @@ ApplicationWindow
             args.notes = p.payload.notes || ""
             var r = LLMApi.updateEventProposal(simpleDb, id, args)
             DebugLogger.logInfo("Proposals", "Proposal " + id + ": change " + (r.ok ? "saved" : "refused: " + r.error))
+        })
+    }
+
+    // Claude Generated: "Change" on a card that moves an existing event: the dialog shows the new
+    // values; the event and its calendar stay.
+    function _editChangeProposal(p) {
+        var dlg = pageStack.push(Qt.resolvedUrl("dialogs/ProposalEventDialog.qml"))
+        var after = p.payload.after || {}
+        dlg.setFromPayload({ title: after.title, start: after.start, end: after.end, allDay: after.allDay,
+                             location: after.location, calendarName: p.payload.calendarName })
+        dlg.note = qsTr("Changes the existing event in “%1”.").arg(String(p.payload.calendarName || ""))
+        dlg.accepted.connect(function() {
+            var r = LLMApi.updateEventChangeProposal(simpleDb, p.id, dlg.eventArgs())
+            DebugLogger.logInfo("Proposals", "Proposal " + p.id + ": change " + (r.ok ? "saved" : "refused: " + r.error))
         })
     }
 

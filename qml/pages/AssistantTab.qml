@@ -64,6 +64,7 @@ Item {
     ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
     ConfigurationValue { id: calendarNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
     ConfigurationValue { id: calendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
+    ConfigurationValue { id: calendarModifyConfig; key: "/SailorAI/assistant_calendar_modify"; defaultValue: false }
     ConfigurationValue { id: mailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: chatsConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
     ConfigurationValue { id: foldersConfig; key: "/SailorAI/assistant_folders"; defaultValue: "" }
@@ -112,6 +113,7 @@ Item {
         if (notes > 0) parts.push(qsTr("%n note(s)", "", notes))
         if (off.length > 0) parts.push(qsTr("off: %1").arg(off.join(", ")))
         if (calWrite) parts.push(calWrite)
+        if (calendar && isOn(calendarModifyConfig.value)) parts.push(qsTr("may change or delete events"))   // Claude Generated
         if (writes) parts.push(qsTr("may write files"))
         return parts.join(" · ")
     }

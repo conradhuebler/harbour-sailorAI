@@ -78,6 +78,7 @@ Rectangle {
                     // one row for up to three buttons (as the Accept/Dismiss row on ReviewPage)
                     width: (cardColumn.width - (Math.min(card.actions.length, 3) - 1) * Theme.paddingSmall)
                            / Math.min(card.actions.length, 3)
+                    height: Theme.itemSizeExtraSmall   // compact: the card is not a dialog
                     enabled: !card.busy
                     text: modelData.text
                     onClicked: card.actionTriggered(modelData.key)

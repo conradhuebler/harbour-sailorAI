@@ -19,6 +19,8 @@ Dialog {
     property string endTime: "10:00"
     property bool allDay: false
     property string calendarName: ""
+    // the line under the fields; "" = the text for a new event. Claude Generated
+    property string note: ""
 
     function _pad2(n) { return (n < 10 ? "0" : "") + n }
     function _date(day, time) {
@@ -169,8 +171,9 @@ Dialog {
                 wrapMode: Text.WordWrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
-                text: qsTr("The event goes into the calendar chosen in Settings → Assistant (now: %1).")
-                      .arg(dialog.calendarName || qsTr("none"))
+                text: dialog.note !== "" ? dialog.note
+                      : qsTr("The event goes into the calendar chosen in Settings → Assistant (now: %1).")
+                        .arg(dialog.calendarName || qsTr("none"))
             }
         }
 

@@ -182,8 +182,10 @@ check_logic_tests() {
   run_qml_test "calendar_create: chosen calendar only" tests/qml/calendar_write_test.qml
   # proposal cards: real SimpleDatabase.qml (own data dir), ask mode, accept/dismiss/change (mock calendar)
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "proposal cards (ask mode, accept once)" tests/qml/proposals_test.qml
+  # changing/deleting events: tools with a mock calendar, proposal kinds on the real database
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "calendar_update + calendar_delete (scope, ask, accept once)" tests/qml/calendar_modify_test.qml
   # real CalendarNotebooks/CalendarAccess against a stub org.nemomobile.calendar module
-  QML_IMPORT_PATH="$ROOT/tests/calendar/imports" run_qml_test "calendar list + create (stub Nemo calendar)" tests/calendar/calendar_access_test.qml
+  QML_IMPORT_PATH="$ROOT/tests/calendar/imports" run_qml_test "calendar list, create, update, remove (stub Nemo calendar)" tests/calendar/calendar_access_test.qml
   # notifications + mail watch: the real components with stub Nemo modules and mocks in a temp tree
   local nt="$TMP/notif/qml"
   mkdir -p "$nt/components" "$nt/js"

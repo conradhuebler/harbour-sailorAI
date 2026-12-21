@@ -27,6 +27,52 @@ QtObject {
         return out
     }
 
+    // Events of the stub AgendaModel: { instanceId, calendarUid, readOnly, recur (0 = once),
+    // isException, displayLabel, description, location, allDay, startTime, endTime (Date) }.
+    // Claude Generated
+    property var mockEvents: []
+    property var removedIds: []
+    property int modificationCount: 0
+    // false: remove() / save() of a modification do nothing (the device ignores the call)
+    property bool writesTakeEffect: true
+
+    function _replaceEvent(id, fn) {
+        var out = []
+        for (var i = 0; i < mockEvents.length; i++) {
+            var e = mockEvents[i]
+            if (e.instanceId === id) { e = fn(e); if (e) out.push(e) } else out.push(e)
+        }
+        mockEvents = out
+    }
+
+    // Calendar.createModification(event): prefilled like the real one; save() writes back
+    function createModification(ev) {
+        var src = "import QtQuick; QtObject { property string instanceId; property string calendarUid; "
+                + "property string displayLabel; property bool allDay; property string location; property string description; "
+                + "property var startTime; property var endTime; property int saveCount: 0; signal saved(); "
+                + "function setStartTime(t, spec) { startTime = t } function setEndTime(t, spec) { endTime = t } "
+                + "function save() { saveCount++; saved() } }"
+        var mod = Qt.createQmlObject(src, root, "MockModification")
+        mod.instanceId = ev.instanceId; mod.calendarUid = ev.calendarUid; mod.displayLabel = ev.displayLabel
+        mod.allDay = ev.allDay; mod.location = ev.location || ""; mod.description = ev.description || ""
+        mod.startTime = ev.startTime; mod.endTime = ev.endTime
+        mod.saved.connect(function() {
+            modificationCount++
+            if (!writesTakeEffect) return
+            _replaceEvent(mod.instanceId, function(e) {
+                return { instanceId: e.instanceId, calendarUid: mod.calendarUid, readOnly: e.readOnly, recur: e.recur,
+                         isException: e.isException, displayLabel: mod.displayLabel, description: mod.description,
+                         location: mod.location, allDay: mod.allDay, startTime: mod.startTime, endTime: mod.endTime }
+            })
+        })
+        return mod
+    }
+
+    function remove(instanceId, time) {
+        removedIds = removedIds.concat([instanceId])
+        if (writesTakeEffect) _replaceEvent(instanceId, function(e) { return null })
+    }
+
     function createNewEvent() {
         var src = "import QtQuick; QtObject { "
                 + (hasCalendarUid ? "property string calendarUid: \"\"; " : "")
