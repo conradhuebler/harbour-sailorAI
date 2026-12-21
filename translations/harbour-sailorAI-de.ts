@@ -640,6 +640,13 @@
         <source>New assistant task</source>
         <translation>Neue Assistenten-Aufgabe</translation>
     </message>
+    <message numerus="yes">
+        <source>%n to review</source>
+        <translation>
+            <numerusform>%n zu prüfen</numerusform>
+            <numerusform>%n zu prüfen</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Start today&apos;s chat</source>
         <translation>Heutigen Chat beginnen</translation>
@@ -1501,6 +1508,38 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>CoverPage</name>
+    <message>
+        <source>Answer running</source>
+        <translation>Antwort läuft</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n action(s) required</source>
+        <translation>
+            <numerusform>%n Aktion erforderlich</numerusform>
+            <numerusform>%n Aktionen erforderlich</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No provider set up</source>
+        <translation>Kein Anbieter eingerichtet</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n open to-do(s)</source>
+        <translation>
+            <numerusform>%n offenes To-do</numerusform>
+            <numerusform>%n offene To-dos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chat(s)</source>
+        <translation>
+            <numerusform>%n Chat</numerusform>
+            <numerusform>%n Chats</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>DiagnosticsSettingsPage</name>
     <message>
         <source>Diagnostics</source>
@@ -2121,6 +2160,77 @@ Vorschau</translation>
     <message>
         <source>Enter new name</source>
         <translation>Neuen Namen eingeben</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPage</name>
+    <message>
+        <source>Suggested to-dos</source>
+        <translation>Vorgeschlagene To-dos</translation>
+    </message>
+    <message>
+        <source>Suggested as done</source>
+        <translation>Als erledigt vorgeschlagen</translation>
+    </message>
+    <message>
+        <source>Due assistant tasks</source>
+        <translation>Fällige Assistent-Aufgaben</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Quelle: %1</translation>
+    </message>
+    <message>
+        <source>Due %1</source>
+        <translation>Fällig %1</translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation>täglich um %1</translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Anbieter nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+    </message>
+    <message>
+        <source>To review</source>
+        <translation>Zu prüfen</translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation>Jetzt ausführen</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Annehmen</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Verwerfen</translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation>Ablehnen</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Später</translation>
+    </message>
+    <message>
+        <source>Deleting to-do</source>
+        <translation>To-do wird gelöscht</translation>
+    </message>
+    <message>
+        <source>Nothing to review</source>
+        <translation>Nichts zu prüfen</translation>
+    </message>
+    <message>
+        <source>Suggestions of the assistant and due tasks appear here.</source>
+        <translation>Vorschläge des Assistenten und fällige Aufgaben erscheinen hier.</translation>
     </message>
 </context>
 <context>
@@ -3249,15 +3359,15 @@ Vorschau</translation>
     <name>harbour-sailorAI</name>
     <message>
         <source>Please describe this photo in %1.</source>
-        <translation>Bitte beschreibe dieses Foto auf %1.</translation>
+        <translation type="vanished">Bitte beschreibe dieses Foto auf %1.</translation>
     </message>
     <message>
         <source>Please translate all text visible in this photo to %1.</source>
-        <translation>Bitte übersetze den gesamten sichtbaren Text in diesem Foto ins %1.</translation>
+        <translation type="vanished">Bitte übersetze den gesamten sichtbaren Text in diesem Foto ins %1.</translation>
     </message>
     <message>
         <source>Describe photo</source>
-        <translation>Foto beschreiben</translation>
+        <translation type="vanished">Foto beschreiben</translation>
     </message>
     <message>
         <source>Task “%1” is due. Open the Assistant tab to run it.</source>
@@ -3273,7 +3383,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>Translate photo</source>
-        <translation>Foto übersetzen</translation>
+        <translation type="vanished">Foto übersetzen</translation>
     </message>
 </context>
 </TS>

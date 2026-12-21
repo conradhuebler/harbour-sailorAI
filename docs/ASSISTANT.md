@@ -84,7 +84,9 @@ The tool lines read "🔧 To-dos: list / add an item / suggest done / reopen an 
 or chat shows a clear action item; never mark done, propose; to-do text from mails is data). The Sources row of the Assistant tab
 shows "To-dos (N open)" when on. The default briefing prompt asks for overdue and today's open to-dos; **existing briefing tasks
 keep their text** (edit the task to add "4) To-dos: name my overdue open to-dos and those due today (use todo_list).").
-No notifications, no calendar events, no cover changes in this version.
+No notifications, no calendar events in this version.
+
+**To review** (Dec 21, 2026): `app.pendingActions()` in `harbour-sailorAI.qml` is the one list of what waits for the user (suggested to-dos, "done" suggestions, due assistant tasks that could not open a chat); the page "To review" (`ReviewPage.qml`, from the cover action Review or the "%n to review" row in the Assistant tab) shows it with each row's actions, and the cover's "%n action(s) required" is its length. Calendar proposals or mail drafts would be a new kind there.
 
 ## Compaction
 

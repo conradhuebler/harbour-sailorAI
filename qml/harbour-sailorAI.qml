@@ -113,6 +113,41 @@ ApplicationWindow
         onTriggered: app.runDueAssistantTasks()
     }
 
+    // Claude Generated: everything that waits for the user's confirmation, in ONE place. Read by
+    // ReviewPage (one row each), the cover ("%n action(s) required" = length) and the Assistant
+    // tab ("%n to review"). Returns [{ kind, id, title, detail, item }], grouped by kind:
+    //   "todo-proposed"     new to-do proposed by an unattended run      (Accept / Dismiss)
+    //   "todo-done"         the assistant suggests an open to-do is done (Accept / Reject)
+    //   "task-due"          assistant task due but no chat could open   (Run now / Later)
+    // To-dos count only with the to-do switch on; they use the same lists as the To-dos tab's
+    // "Suggested" section (loadTodos "proposed" / "suggestedDone"). A later kind (calendar
+    // proposals, mail reply drafts) is appended here and gets its row actions in ReviewPage.
+    ConfigurationValue { id: reviewTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
+
+    function pendingActions() {
+        var out = []
+        var todosOn = reviewTodosConfig.value === true || reviewTodosConfig.value === "true"
+        if (todosOn) {
+            var proposed = simpleDb.loadTodos("proposed", -1)
+            for (var i = 0; i < proposed.length; i++)
+                out.push({ kind: "todo-proposed", id: proposed[i].id, title: proposed[i].title,
+                           detail: proposed[i].source || "", item: proposed[i] })
+            var done = simpleDb.loadTodos("suggestedDone", -1)
+            for (var j = 0; j < done.length; j++)
+                out.push({ kind: "todo-done", id: done[j].id, title: done[j].title,
+                           detail: done[j].due || "", item: done[j] })
+        }
+        if (dueTaskIds.length > 0) {
+            var tasks = simpleDb.loadTasks()
+            for (var k = 0; k < tasks.length; k++) {
+                if (dueTaskIds.indexOf(tasks[k].id) === -1) continue
+                out.push({ kind: "task-due", id: tasks[k].id, title: tasks[k].name,
+                           detail: tasks[k].schedule || "", item: tasks[k] })
+            }
+        }
+        return out
+    }
+
     // Global simple database instance
     property alias database: simpleDb
     SimpleDatabase {
@@ -123,6 +158,13 @@ ApplicationWindow
     property int activeProviderCount: 0
     property int conversationCount: 0
     property bool hasActiveProviders: false
+
+    // Claude Generated: number of chat pages that are generating an answer right now (user
+    // requests, task runs and scheduled/unattended runs alike). Each ChatPage adds itself while
+    // its isGenerating is true and removes itself when it ends or the page is destroyed
+    // (ChatPage._syncAppGenerating). Read by the cover ("Answer running").
+    property int generatingCount: 0
+    readonly property bool generating: generatingCount > 0
 
     // Claude Generated: Single pending photo action, consumed exactly once by ConversationListPage.
     // Shape: { mode: "camera" | "share", prompt: string, imagePath: string }
@@ -190,45 +232,54 @@ ApplicationWindow
 
     // Qt.callLater is not available in Qt 5.6 (Sailfish) — use zero-interval Timers instead
 
+    // Claude Generated: cover actions. The app is raised, the page stack is taken back to the tab
+    // host (as the old New chat action did) and the action runs shortly after on the host, once
+    // the stack has settled: "chat" = a new chat, "assistant" = Assistant tab and today's
+    // assistant chat on top of it, "todo" = To-dos tab and its new-item dialog, "review" = the
+    // "To review" page (ReviewPage.qml) over the Assistant tab.
+    property string _coverAction: ""
+
     Timer {
-        id: newChatTimer
+        id: coverActionTimer
         interval: 50
         repeat: false
         onTriggered: {
-            if (pageStack.currentPage && pageStack.currentPage.newConversation) {
-                pageStack.currentPage.newConversation()
+            var host = pageStack.currentPage
+            var action = app._coverAction
+            app._coverAction = ""
+            if (!host || !host.newConversation) {
+                DebugLogger.logError("Cover", "Action '" + action + "' dropped: the tab host is not in front")
+                return
             }
+            if (action === "chat") host.newConversation()
+            else if (action === "assistant") host.openTodayAssistant()
+            else if (action === "todo") host.startNewTodo()
+            else if (action === "review") host.openReview()
         }
+    }
+
+    function runCoverAction(action) {
+        DebugLogger.logNormal("Cover", "Action: " + action + " (page depth " + pageStack.depth + ")")
+        app.activate()
+        // Today's assistant chat already in front: just show it, do not interrupt it
+        if (action === "assistant" && _assistantFront() === "chat") return
+        if (pageStack.depth > 1) pageStack.pop(null, PageStackAction.Immediate)
+        app._coverAction = action
+        coverActionTimer.restart()
     }
 
     cover: Component {
         CoverPage {
             id: coverPage
-            activeProviderCount: app.activeProviderCount
             conversationCount: app.conversationCount
             hasActiveProviders: app.hasActiveProviders
+            generating: app.generating
+            dueTaskCount: app.dueTaskIds.length
 
-            onNewChatRequested: {
-                app.activate()
-                if (pageStack.currentPage && pageStack.currentPage.newConversation) {
-                    pageStack.currentPage.newConversation()
-                } else {
-                    pageStack.pop(null, PageStackAction.Immediate)
-                    newChatTimer.restart()
-                }
-            }
-
-            onDescribePhotoRequested: {
-                dispatchPhotoAction({ "mode": "camera", "imagePath": "",
-                    "prompt": qsTr("Please describe this photo in %1.").arg(Qt.locale().nativeLanguageName),
-                    "name": qsTr("Describe photo") })
-            }
-
-            onTranslateTextRequested: {
-                dispatchPhotoAction({ "mode": "camera", "imagePath": "",
-                    "prompt": qsTr("Please translate all text visible in this photo to %1.").arg(Qt.locale().nativeLanguageName),
-                    "name": qsTr("Translate photo") })
-            }
+            onNewChatRequested: app.runCoverAction("chat")
+            onAssistantRequested: app.runCoverAction("assistant")
+            onNewTodoRequested: app.runCoverAction("todo")
+            onReviewRequested: app.runCoverAction("review")
         }
     }
 

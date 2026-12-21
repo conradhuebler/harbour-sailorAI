@@ -173,6 +173,21 @@ Page {
     property string streamingContent: ""
     property int streamingMessageIndex: -1
 
+    // Claude Generated: tells the app window (and so the cover) that this page is generating.
+    // A counter instead of a Binding on one bool: two chat pages can be on the stack, and a
+    // Binding is not undone when its page is destroyed mid-answer. Every end of an answer
+    // (done, error, Stop, cancel, timeout) sets isGenerating to false; destruction counts as end.
+    property bool _countedGenerating: false
+    property bool _destroying: false
+    function _syncAppGenerating() {
+        var want = isGenerating && !_destroying
+        if (want === _countedGenerating) return
+        _countedGenerating = want
+        app.generatingCount = Math.max(0, app.generatingCount + (want ? 1 : -1))
+    }
+    onIsGeneratingChanged: _syncAppGenerating()
+    Component.onDestruction: { _destroying = true; _syncAppGenerating() }
+
     // Stop button (docs/UX_REVIEW.md F4). generationSeq is bumped by every new request and by a
     // stop; a callback whose captured number differs belongs to an earlier or stopped generation
     // and is ignored. activeCancelToken / summaryCancelToken abort the HTTP requests of the

@@ -265,6 +265,29 @@ Page {
         });
     }
 
+    // Claude Generated: cover actions (harbour-sailorAI.qml, runCoverAction). Index = position
+    // in swipeView.tabPages. The tab is switched first, so Back from the opened page lands on it.
+    function showTab(index) {
+        swipeView.currentIndex = index
+    }
+
+    function openTodayAssistant() {
+        showTab(2)
+        if (assistantTab) assistantTab.openDay(assistantTab.isoDay(new Date()), assistantTab.dayTitle(new Date()))
+    }
+
+    function startNewTodo() {
+        showTab(3)
+        if (todoTab) todoTab.createTodo()
+    }
+
+    // The "To review" page (cover action Review, row in the Assistant tab). Shown over the
+    // Assistant tab, so Back lands there. Claude Generated
+    function openReview() {
+        showTab(2)
+        pageStack.push(Qt.resolvedUrl("ReviewPage.qml"))
+    }
+
     function newConversationWithProvider(aliasId, model) {
         // Conversation is created lazily in ChatPage.saveMessage() on first send
         var chatPage = pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {

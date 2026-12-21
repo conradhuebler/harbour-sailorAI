@@ -640,6 +640,13 @@
         <source>New assistant task</source>
         <translation>Uusi avustajan tehtävä</translation>
     </message>
+    <message numerus="yes">
+        <source>%n to review</source>
+        <translation>
+            <numerusform>%n tarkistettava</numerusform>
+            <numerusform>%n tarkistettavaa</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Start today&apos;s chat</source>
         <translation>Aloita päivän keskustelu</translation>
@@ -1501,6 +1508,38 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>CoverPage</name>
+    <message>
+        <source>Answer running</source>
+        <translation>Vastaus käynnissä</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n action(s) required</source>
+        <translation>
+            <numerusform>%n toiminto vaaditaan</numerusform>
+            <numerusform>%n toimintoa vaaditaan</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No provider set up</source>
+        <translation>Ei määritettyjä palveluntarjoajia</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n open to-do(s)</source>
+        <translation>
+            <numerusform>%n avoin to-do</numerusform>
+            <numerusform>%n avointa to-doa</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n chat(s)</source>
+        <translation>
+            <numerusform>%n keskustelu</numerusform>
+            <numerusform>%n keskustelua</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>DiagnosticsSettingsPage</name>
     <message>
         <source>Diagnostics</source>
@@ -2121,6 +2160,77 @@ Esikatselu</translation>
     <message>
         <source>Enter new name</source>
         <translation>Anna uusi nimi</translation>
+    </message>
+</context>
+<context>
+    <name>ReviewPage</name>
+    <message>
+        <source>Suggested to-dos</source>
+        <translation>Ehdotetut to-dot</translation>
+    </message>
+    <message>
+        <source>Suggested as done</source>
+        <translation>Ehdotettu tehdyksi</translation>
+    </message>
+    <message>
+        <source>Due assistant tasks</source>
+        <translation>Erääntyneet avustajan tehtävät</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>Lähde: %1</translation>
+    </message>
+    <message>
+        <source>Due %1</source>
+        <translation>Määräpäivä %1</translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation>päivittäin klo %1</translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Palveluntarjoaja ei käytettävissä</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>To review</source>
+        <translation>Tarkistettavaa</translation>
+    </message>
+    <message>
+        <source>Run now</source>
+        <translation>Suorita nyt</translation>
+    </message>
+    <message>
+        <source>Accept</source>
+        <translation>Hyväksy</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Ohita</translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation>Hylkää</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Myöhemmin</translation>
+    </message>
+    <message>
+        <source>Deleting to-do</source>
+        <translation>Poistetaan to-do</translation>
+    </message>
+    <message>
+        <source>Nothing to review</source>
+        <translation>Ei tarkistettavaa</translation>
+    </message>
+    <message>
+        <source>Suggestions of the assistant and due tasks appear here.</source>
+        <translation>Avustajan ehdotukset ja erääntyneet tehtävät näkyvät tässä.</translation>
     </message>
 </context>
 <context>
@@ -3249,15 +3359,15 @@ Esikatselu</translation>
     <name>harbour-sailorAI</name>
     <message>
         <source>Please describe this photo in %1.</source>
-        <translation>Kuvaile tämä valokuva kielellä %1.</translation>
+        <translation type="vanished">Kuvaile tämä valokuva kielellä %1.</translation>
     </message>
     <message>
         <source>Please translate all text visible in this photo to %1.</source>
-        <translation>Käännä kaikki tässä valokuvassa näkyvä teksti kielelle %1.</translation>
+        <translation type="vanished">Käännä kaikki tässä valokuvassa näkyvä teksti kielelle %1.</translation>
     </message>
     <message>
         <source>Describe photo</source>
-        <translation>Kuvaile valokuva</translation>
+        <translation type="vanished">Kuvaile valokuva</translation>
     </message>
     <message>
         <source>Task “%1” is due. Open the Assistant tab to run it.</source>
@@ -3273,7 +3383,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Translate photo</source>
-        <translation>Käännä valokuva</translation>
+        <translation type="vanished">Käännä valokuva</translation>
     </message>
 </context>
 </TS>

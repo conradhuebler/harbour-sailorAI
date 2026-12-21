@@ -41,11 +41,14 @@ Item {
         }
         // Open to-dos for the Sources row. Claude Generated
         openTodoCount = app.database.todoCounts(today).open
+        reviewCount = app.pendingActions().length
         DebugLogger.logInfo("AssistantTab", "Loaded " + daysModel.count + " earlier days, today " + todayCount + " messages")
     }
 
     property int todayCount: 0
     property int openTodoCount: 0
+    // Rows of the "To review" page (app.pendingActions()), for the row on top. Claude Generated
+    property int reviewCount: 0
     property bool hasBriefing: false
 
     ConfigurationValue { id: lastAliasConfig; key: "/SailorAI/last_selected_alias"; defaultValue: "" }
@@ -235,6 +238,12 @@ Item {
         onStatusChanged: if (assistantTab.hostPage && assistantTab.hostPage.status === PageStatus.Active) { assistantTab.reload(); assistantTab.checkBriefing() }
     }
 
+    // The scheduler changes the due tasks while the tab is shown. Claude Generated
+    Connections {
+        target: app
+        onDueTaskIdsChanged: assistantTab.reviewCount = app.pendingActions().length
+    }
+
     ListModel { id: daysModel }
     ListModel { id: tasksModel }
 
@@ -267,6 +276,33 @@ Item {
 
             // Room for the host's tab strip, which replaces the PageHeader (UX_REVIEW F1). Claude Generated
             Item { width: 1; height: assistantTab.hostPage ? assistantTab.hostPage.tabBarHeight : Theme.itemSizeLarge }
+
+            // Everything that waits for the user's confirmation (ReviewPage). Claude Generated
+            BackgroundItem {
+                id: reviewRow
+                visible: assistantTab.reviewCount > 0
+                width: parent.width
+                height: visible ? Theme.itemSizeSmall : 0
+                onClicked: if (assistantTab.hostPage) assistantTab.hostPage.openReview()
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.horizontalPageMargin
+                    anchors.right: reviewArrow.left
+                    anchors.rightMargin: Theme.paddingMedium
+                    truncationMode: TruncationMode.Fade
+                    color: Theme.highlightColor
+                    text: qsTr("%n to review", "", assistantTab.reviewCount)
+                }
+                Image {
+                    id: reviewArrow
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-right?" + Theme.highlightColor
+                }
+            }
 
             BackgroundItem {
                 width: parent.width
