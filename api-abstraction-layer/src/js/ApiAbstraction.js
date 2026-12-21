@@ -987,10 +987,13 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
 
     if (history && Array.isArray(history)) {
         for (var h = 0; h < history.length; h++) {
-            messages.push({
+            var hm = {
                 role: history[h].role,
                 content: history[h].message || history[h].content
-            });
+            };
+            // A re-sent photo of an earlier user message (ChatPage.attachHistoryImages). Claude Generated
+            if (history[h].images && history[h].images.length > 0) hm.images = history[h].images;
+            messages.push(hm);
         }
     }
 
@@ -1033,6 +1036,17 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
         maxTokens: 2048,
         systemPrompt: callerOptions.systemPrompt
     };
+
+    // A history entry with a re-sent photo: build the provider-native messages here and hand
+    // them over like the multimodal path does (customContents for Gemini, else customMessages).
+    // Claude Generated
+    if (_messagesHaveImages(messages)) {
+        var nativeDialect = this._toolDialect(resolved);
+        var nativeMsgs = _nativeHistoryMessages(nativeDialect, messages);
+        if (nativeDialect === 'gemini') options.customContents = nativeMsgs;
+        else options.customMessages = nativeMsgs;
+        logInfo("ApiAbstraction", "History carries an image: sending native " + nativeDialect + " messages");
+    }
 
     // Build request
     var endpointType = options.streaming ? 'streaming' : 'chat';
@@ -1178,14 +1192,8 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
 
         // Add history as additional contents
         if (history && Array.isArray(history)) {
-            var historyContents = [];
-            for (var h = 0; h < history.length; h++) {
-                var geminiRole = history[h].role === 'user' ? 'user' : 'model';
-                historyContents.push({
-                    role: geminiRole,
-                    parts: [{text: history[h].message || history[h].content}]
-                });
-            }
+            // _nativeHistoryMessages keeps a re-sent history photo on its entry. Claude Generated
+            var historyContents = _nativeHistoryMessages('gemini', history);
             customContents = historyContents.concat(customContents);
         }
     } else if (providerType === 'anthropic') {
@@ -1208,16 +1216,8 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
 
         // Add history
         if (history && Array.isArray(history)) {
-            var historyMessages = [];
-            for (var h = 0; h < history.length; h++) {
-                var anthropicRole = history[h].role === 'bot' ? 'assistant' : history[h].role;
-                if (anthropicRole !== 'system') {
-                    historyMessages.push({
-                        role: anthropicRole,
-                        content: history[h].message || history[h].content
-                    });
-                }
-            }
+            // _nativeHistoryMessages keeps a re-sent history photo on its entry. Claude Generated
+            var historyMessages = _nativeHistoryMessages('anthropic', history);
             customMessages = historyMessages.concat(customMessages);
         }
         customMessages = filterRoleAlternation(customMessages);
@@ -1226,13 +1226,8 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
         var ollamaMessages = [];
 
         if (history && Array.isArray(history)) {
-            for (var h = 0; h < history.length; h++) {
-                var histRole = history[h].role === 'bot' ? 'assistant' : history[h].role;
-                ollamaMessages.push({
-                    role: histRole,
-                    content: history[h].message || history[h].content
-                });
-            }
+            // _nativeHistoryMessages keeps a re-sent history photo on its entry. Claude Generated
+            ollamaMessages = _nativeHistoryMessages('ollama', history);
         }
 
         if (prompt) {
@@ -1267,14 +1262,8 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
 
         // Add history
         if (history && Array.isArray(history)) {
-            var historyMessages = [];
-            for (var h = 0; h < history.length; h++) {
-                var openaiRole = history[h].role === 'bot' ? 'assistant' : history[h].role;
-                historyMessages.push({
-                    role: openaiRole,
-                    content: history[h].message || history[h].content
-                });
-            }
+            // _nativeHistoryMessages keeps a re-sent history photo on its entry. Claude Generated
+            var historyMessages = _nativeHistoryMessages('openai', history);
             customMessages = historyMessages.concat(customMessages);
         }
         customMessages = filterRoleAlternation(customMessages);
@@ -1862,6 +1851,86 @@ ApiAbstraction.prototype._toolDialect = function(resolved) {
     return 'openai';
 };
 
+// --- Images in history entries (ChatPage re-sends the photo of a recent user message) --------
+// A history entry or neutral message may carry `images: [{data: base64, mimeType}]` (already
+// encoded and downscaled by the caller). These helpers turn such a user entry into the
+// provider-native message; entries without images stay plain text. Claude Generated
+
+// True when any entry carries at least one image. Claude Generated
+function _messagesHaveImages(msgs) {
+    if (!msgs || !Array.isArray(msgs)) return false;
+    for (var i = 0; i < msgs.length; i++) {
+        if (msgs[i] && msgs[i].images && msgs[i].images.length > 0) return true;
+    }
+    return false;
+}
+
+// Provider-native user message with text and images. dialect: 'openai' | 'anthropic' |
+// 'gemini' | 'ollama' (same layout as generateWithImages uses for the current prompt).
+// Claude Generated
+function _nativeImageUserMessage(dialect, text, images) {
+    var i, mime;
+    text = text || "";
+    images = images || [];
+    if (dialect === 'gemini') {
+        var parts = [];
+        for (i = 0; i < images.length; i++) {
+            parts.push({ inline_data: { mime_type: images[i].mimeType || "image/jpeg", data: images[i].data } });
+        }
+        if (text) parts.push({ text: text });
+        return { role: 'user', parts: parts };
+    }
+    if (dialect === 'anthropic') {
+        var blocks = [];
+        for (i = 0; i < images.length; i++) {
+            blocks.push({ type: "image", source: { type: "base64", media_type: images[i].mimeType || "image/jpeg", data: images[i].data } });
+        }
+        if (text) blocks.push({ type: "text", text: text });
+        return { role: 'user', content: blocks };
+    }
+    if (dialect === 'ollama') {
+        var strs = [];
+        for (i = 0; i < images.length; i++) strs.push(images[i].data);
+        return { role: 'user', content: text, images: strs };
+    }
+    var arr = [];
+    if (text) arr.push({ type: "text", text: text });
+    for (i = 0; i < images.length; i++) {
+        mime = images[i].mimeType || "image/jpeg";
+        arr.push({ type: "image_url", image_url: { url: "data:" + mime + ";base64," + images[i].data } });
+    }
+    return { role: 'user', content: arr };
+}
+
+// One history entry ({role: 'user'|'bot'|'assistant', message|content, images?}) as a
+// provider-native message for the non-tool request paths (generate, generateWithImages).
+// Returns null for a system entry under anthropic/gemini (they take the system prompt apart).
+// Claude Generated
+function _nativeHistoryMessage(dialect, entry) {
+    var text = entry.message || entry.content || "";
+    var role = (entry.role === 'bot') ? 'assistant' : entry.role;
+    if (role === 'user' && entry.images && entry.images.length > 0) {
+        return _nativeImageUserMessage(dialect, text, entry.images);
+    }
+    if (dialect === 'gemini') {
+        if (role === 'system') return null;
+        return { role: role === 'user' ? 'user' : 'model', parts: [{ text: text }] };
+    }
+    if (dialect === 'anthropic' && role === 'system') return null;
+    return { role: role, content: text };
+}
+
+// A list of history entries as provider-native messages. Claude Generated
+function _nativeHistoryMessages(dialect, entries) {
+    var out = [];
+    if (!entries || !Array.isArray(entries)) return out;
+    for (var i = 0; i < entries.length; i++) {
+        var nm = _nativeHistoryMessage(dialect, entries[i]);
+        if (nm) out.push(nm);
+    }
+    return out;
+}
+
 // Recursively strip JSON-schema keys Gemini rejects (e.g. `default`) and upper-case `type`
 // values to match Gemini's Schema.Type enum. Claude Generated
 function _sanitizeGeminiSchema(schema) {
@@ -1881,7 +1950,8 @@ function _sanitizeGeminiSchema(schema) {
  * Build a native, non-streaming chat request for one tool-loop iteration.
  * @param {string} dialect - 'openai' | 'ollama' | 'anthropic' | 'gemini'
  * @param {string} model
- * @param {array} msgs - neutral messages: {role:'user'|'assistant'|'tool', content, toolCalls?, toolCallId?, name?}
+ * @param {array} msgs - neutral messages: {role:'user'|'assistant'|'tool', content, toolCalls?, toolCallId?, name?,
+ *                      images? (user only: [{data, mimeType}], a re-sent history photo)}
  * @param {array} tools - OpenAI-format tool specs ({type:'function', function:{...}})
  * @param {object} opts - { systemPrompt, temperature, maxTokens }
  * @returns {object} provider-native request body
@@ -1915,6 +1985,8 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
                 if (m.toolCalls) for (t = 0; t < m.toolCalls.length; t++) gparts.push({ functionCall: { name: m.toolCalls[t].name, args: m.toolCalls[t].args || {} } });
                 if (!gparts.length) gparts.push({ text: "" });
                 contents.push({ role: 'model', parts: gparts });
+            } else if (m.images && m.images.length > 0) {
+                contents.push(_nativeImageUserMessage('gemini', m.content, m.images));   // history photo, Claude Generated
             } else {
                 contents.push({ role: 'user', parts: [{ text: m.content || "" }] });
             }
@@ -1950,6 +2022,8 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
                 if (m.toolCalls) for (t = 0; t < m.toolCalls.length; t++) { tc = m.toolCalls[t]; ablocks.push({ type: 'tool_use', id: tc.id || ('call_' + t), name: tc.name, input: tc.args || {} }); }
                 if (!ablocks.length) ablocks.push({ type: 'text', text: "" });
                 amsgs.push({ role: 'assistant', content: ablocks });
+            } else if (m.images && m.images.length > 0) {
+                amsgs.push(_nativeImageUserMessage('anthropic', m.content, m.images));   // history photo, Claude Generated
             } else {
                 amsgs.push({ role: 'user', content: m.content || "" });
             }
@@ -1977,6 +2051,8 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
                 omsgs.push(oam);
             } else if (m.role === 'tool') {
                 omsgs.push({ role: 'tool', content: m.content || "", tool_name: m.name || "" });
+            } else if (m.role === 'user' && m.images && m.images.length > 0) {
+                omsgs.push(_nativeImageUserMessage('ollama', m.content, m.images));   // history photo, Claude Generated
             } else {
                 omsgs.push({ role: m.role, content: m.content || "" });
             }
@@ -2001,6 +2077,8 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
             msgsOut.push(oaam);
         } else if (m.role === 'tool') {
             msgsOut.push({ role: 'tool', tool_call_id: m.toolCallId || "", content: m.content || "" });
+        } else if (m.role === 'user' && m.images && m.images.length > 0) {
+            msgsOut.push(_nativeImageUserMessage('openai', m.content, m.images));   // history photo, Claude Generated
         } else {
             msgsOut.push({ role: m.role, content: m.content || "" });
         }
@@ -2147,7 +2225,10 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
     var workingMessages = [];
     for (var m = 0; m < messages.length; m++) {
         var src = messages[m];
-        workingMessages.push({ role: src.role, content: src.message || src.content });
+        var wm = { role: src.role, content: src.message || src.content };
+        // A re-sent history photo stays on its user message (_buildToolLoopRequest). Claude Generated
+        if (src.images && src.images.length > 0) wm.images = src.images;
+        workingMessages.push(wm);
     }
 
     function finish(finalContent) {

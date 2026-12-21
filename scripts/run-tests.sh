@@ -28,6 +28,7 @@ done
 export QT_LOGGING_RULES="js.debug=true;qml.debug=true"
 export QT_FORCE_STDERR_LOGGING=1
 export QT_QPA_PLATFORM=offscreen
+export QML_XHR_ALLOW_FILE_READ=1   # tests read local files (images) through XMLHttpRequest
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/sailorai-tests.XXXXXX")"
 SERVER_PIDS=()
 cleanup() {
@@ -173,6 +174,7 @@ check_logic_tests() {
   run_qml_test "mail watch rules" tests/qml/mailwatch_test.qml
   run_qml_test "chat folder access" tests/qml/chatfolders_test.qml
   run_qml_test "chat page registry" tests/qml/chat_registry_test.qml
+  run_qml_test "photos in follow-ups (history)" tests/qml/history_images_test.qml
   # notifications + mail watch: the real components with stub Nemo modules and mocks in a temp tree
   local nt="$TMP/notif/qml"
   mkdir -p "$nt/components" "$nt/js"

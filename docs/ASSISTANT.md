@@ -72,6 +72,31 @@ device or against a model.
   like the web-tool log. Messages stored before keep their "📁 events ..." lines (shown as they are).
 - "Set up the morning briefing" in the Assistant tab creates such a task with a default instruction.
 
+## Photos in follow-up messages; honesty and time rules
+
+Status: 🤖 implemented Dec 21, 2026; ⚙️ only headless checks of the selection and the request shapes (45 checks, qml6); not run on the
+device or against a model.
+
+- **Photos stay in the next requests (every chat, not only the assistant).** Observed: a photo with a question, then "make the schedule
+  and a reminder for that": the follow-up had no image, so the model only had its own earlier description. Now each request re-sends
+  **one** image: the first image of the most recent user message that carried images, and only while that message is among the last
+  **6** entries of the history actually sent (after compaction). It is read from the saved original path (`messages.image_paths`) and
+  downscaled like a new photo (Settings → Chat → image size); the result goes into that history entry in the provider's format
+  (OpenAI `image_url`, Anthropic `image` block, Gemini `inline_data`, Ollama `images`). A missing file, or a failed read or resize, sends
+  the text only (log line "History image ... not sent"); a successful one logs "History image: re-sending 1 image of message N".
+  Rule in `Compaction.js` (`historyImagePick`, constants `HISTORY_IMAGE_WINDOW` = 6, `HISTORY_IMAGE_CAP` = 1); encoding in
+  `ChatPage.attachHistoryImages`; message building in `ApiAbstraction.js` (`_nativeHistoryMessages`, `_buildToolLoopRequest`).
+  A follow-up without a new photo goes through the tool loop, so it has the photo **and** the tools (to-dos, calendar).
+  Cost: the downscaled photo (longest side 1280 px by default, a few hundred kB as base64; estimated, not measured) is sent again with up to three follow-ups (6 entries =
+  3 question/answer pairs), each time costing the model's image tokens again; the compaction estimate does not count it.
+- **Saving and reminders:** the assistant prompt says to claim "saved / noted / remembered / reminder set" only when a tool call in that
+  turn did it (`todo_add` with the due date for tasks and reminders, `memory_propose` for lasting notes), to say so when no such tool is
+  available, and that a to-do has a date but no clock time and no alarm: for "remind me at 18:00" it offers a to-do for that day.
+- **Time:** before planning or listing today's schedule the assistant compares the current time (already in the prompt) with every
+  event, calls ended events past, and plans only from now on.
+- Not verified: whether Gemma 4 (GWDG, OpenAI-compatible) accepts an image inside an earlier message and together with tools; whether
+  the rules change the model's behaviour; the photo turn itself still has no tools (`generateWithImages` has no tool loop, pre-existing).
+
 ## Memory ("learning")
 
 The fixed system prompt stays in the app; the assistant may add short notes to a variable part, **but only the user's confirmation saves them**

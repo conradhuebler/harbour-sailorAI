@@ -38,6 +38,7 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 ### Frontend (QML)
 - **harbour-sailorAI.qml**: Main application window
 - **pages/ChatPage.qml**: Core chat interface with real-time streaming, conversation management, SQLite persistence, provider/model selection. Also the task-run target (see Tasks below): `taskId`/`autoSendText`/`taskWebSearch`/`taskAutoWebFetch` properties. Input row: attach, task (assistant only), send/stop; `stopGeneration()` aborts the running answer via a per-generation cancel token (`LLMApi.newCancelToken`/`cancelGeneration`, `options.cancelToken` in `ApiAbstraction`) and keeps the text received so far. **Never pushed by URL**: always `app.openChat(props[, {replaceAbove}])` (see "Keep generating" below); a page left during an answer keeps generating off the stack
+  - History sent to the model: `buildApiHistory()` (text) + `attachHistoryImages()`: the first image of the latest user message with images, if within the last 6 history entries (`LLMApi.historyImagePick` in Compaction.js), is re-encoded/downscaled and set as `history[i].images`; `ApiAbstraction` (`_nativeHistoryMessages`, `_buildToolLoopRequest`) turns it into the provider's image block. Details: docs/ASSISTANT.md "Photos in follow-up messages"
 - **pages/ChatOptionsPage.qml**: Chat options from the chat's pulley — web search, auto-fetch, Markdown, date/time as labelled switches, and in normal chats **Folder access** (per chat, default off, all or selected assistant folders, stored in `conversations.folder_access`; indicator line above the input); state and setters stay in ChatPage (`setWebSearch`, `setFolderAccess` etc.). See docs/ASSISTANT.md "Folders in normal chats"
 - **pages/ConversationListPage.qml**: The tab **host** (initialPage). Holds the shared plumbing — cover stats, photo/share actions, timers, `newConversation()`, `displayConversationName()`/`sectionLabel()`/`formatConversationTimespan()` — and hosts a `TabHeader` + `SlideshowView` with three tabs (Chats, Assistant, To-dos). `showTab(tab)` takes an index or `"chats"|"assistant"|"todos"`; `openTasks()` pushes `TasksPage` (also D-Bus `openPage("tasks")`). Keeps a `loadConversations()` shim forwarding to `chatsTab` (ChatPage's duck-typed `pageStack.previousPage.loadConversations` check never fires, because Silica's `previousPage` is a function; the list reloads when the host becomes active). `chatsTab`/`assistantTab`/`todoTab` are set by the Loaders' `onLoaded`
 - **pages/ChatsTab.qml**: Chats tab content (root `Item`, not a Page). The conversation list + New Chat/Describe/Translate actions + its own pulley (Settings / Tasks / Show only task runs ↔ Show all chats / New chat with model…; About lives in Settings). Runs of normal tasks are ordinary rows with a small "Task: <name>" label; the "only task runs" filter is a non-persisted view filter applied client-side. Reaches host helpers via `hostPage`; exposes `count` (shown rows) and `totalCount` (all rows, read by the cover)
@@ -86,11 +87,11 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 
 `scripts/build-rpm.sh` builds the noarch RPM with plain `rpmbuild` + `lrelease6` (output `rpm-out/noarch/`; Qt Creator/SDK builds also work). Install with `devel-su rpm -U --replacepkgs --force <rpm>` and close the app completely before testing. Details: [docs/SFOS_SANDBOX_NOTES.md](docs/SFOS_SANDBOX_NOTES.md).
 
-## Dependencies
 ## Tests
 
 Run `scripts/run-tests.sh` before every RPM build (or `RUN_TESTS=1 scripts/build-rpm.sh`) and report its summary lines; a new feature's headless tests go into `tests/` and the runner, not the scratchpad. It checks duplicate QML members (`tests/dupscan.py`), syntax, translations, the shared JS copies, known regressions, and runs the JS/logic tests and the photo-resize test headless in `qml6`. Pages and dialogs (Silica) are not covered: they still need the device. Details and the not-covered list: [tests/README.md](tests/README.md).
 
+## Dependencies
 
 ### Runtime Requirements
 - sailfishsilica-qt5 >= 0.10.9

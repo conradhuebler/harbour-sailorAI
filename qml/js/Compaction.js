@@ -466,3 +466,31 @@ function compactToolLine(templates, name, args) {
     var text = String(template).replace(/%([12])/g, function(m, d) { return d === "1" ? a1 : a2; });
     return COMPACT_TOOL_LINE_MARKER + " " + text.replace(/[\r\n]+/g, " ").replace(/\s+$/, "");
 }
+
+// --- Photo of an earlier user message in the next requests ----------------------------------
+// A follow-up ("make the schedule for that") must still see the photo, not only the model's own
+// description of it. The rule (decision of Dec 21, 2026, kept small for cost): the most recent
+// user entry that carried images, only while it is among the last HISTORY_IMAGE_WINDOW entries of
+// the history actually sent (after compaction), and at most HISTORY_IMAGE_CAP images of it (the
+// first ones). Claude Generated
+var HISTORY_IMAGE_WINDOW = 6;
+var HISTORY_IMAGE_CAP = 1;
+
+// history: entries { role, message, id }; pathsById: { <messages.id>: [path, ...] } of the user
+// messages with images. Returns { index, id, paths } (index into history) or null. Claude Generated
+function historyImagePick(history, pathsById, window, cap) {
+    if (!history || !history.length || !pathsById) return null;
+    window = (typeof window === "number" && window > 0) ? window : HISTORY_IMAGE_WINDOW;
+    cap = (typeof cap === "number" && cap >= 0) ? cap : HISTORY_IMAGE_CAP;
+    if (cap === 0) return null;
+    var first = Math.max(0, history.length - window);
+    for (var i = history.length - 1; i >= first; i--) {
+        var h = history[i];
+        if (!h || h.role !== "user" || !(h.id > 0)) continue;
+        var paths = pathsById[h.id];
+        if (paths && paths.length > 0) {
+            return { index: i, id: h.id, paths: paths.slice(0, cap) };
+        }
+    }
+    return null;
+}
