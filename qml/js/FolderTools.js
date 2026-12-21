@@ -412,23 +412,28 @@ function usableFolders(list) {
 
 
 // ----- Assistant entry points (used by ApiAbstraction) -----
-// cfg = { folders: [...], localList: fn, calendar: { enabled, writeAllowed, list, create } }
+// cfg = { folders: [...], localList: fn, calendar: { enabled, writeAllowed, list, create },
+//         mail: { enabled, list, search, read } }
 
 function assistantToolDefinitions(cfg) {
     if (!cfg) return [];
     var tools = _folderToolDefinitions(cfg);
     if (typeof calendarToolDefinitions === 'function') tools = tools.concat(calendarToolDefinitions(cfg.calendar));
+    if (typeof mailToolDefinitions === 'function') tools = tools.concat(mailToolDefinitions(cfg.mail));
     return tools;
 }
 
 function isAssistantTool(name) {
-    return _isFolderTool(name) || (typeof isCalendarTool === 'function' && isCalendarTool(name));
+    return _isFolderTool(name) || (typeof isCalendarTool === 'function' && isCalendarTool(name))
+           || (typeof isMailTool === 'function' && isMailTool(name));
 }
 
 // Entry point used by ApiAbstraction.executeToolCall. callback(text, isError)
 function executeAssistantTool(cfg, name, args, callback) {
     if (typeof isCalendarTool === 'function' && isCalendarTool(name)) {
         executeCalendarTool(cfg.calendar, name, args, callback);
+    } else if (typeof isMailTool === 'function' && isMailTool(name)) {
+        executeMailTool(cfg.mail, name, args, callback);
     } else {
         _executeFolderTool(cfg, name, args, callback);
     }

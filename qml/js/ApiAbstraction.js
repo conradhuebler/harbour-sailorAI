@@ -1155,9 +1155,15 @@ ApiAbstraction.prototype.executeToolCall = function(aliasId, resolved, name, arg
             return;
         }
         logInfo("ApiAbstraction", "executeToolCall " + name + " (assistant)");
-        executeAssistantTool(resolved._assistant, name, args, function(text, isError) {
-            callback(text, isError, []);
-        });
+        try {
+            executeAssistantTool(resolved._assistant, name, args, function(text, isError) {
+                callback(text, isError, []);
+            });
+        } catch (e) {
+            // an exception must not leave the agent loop waiting for a result
+            logError("ApiAbstraction", "Assistant tool " + name + " threw: " + e);
+            callback("The tool failed: " + e, true, []);
+        }
         return;
     }
     var backends = this._resolveWebToolBackends(resolved, name);
@@ -2016,7 +2022,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             // Assistant access, e.g. "📁 read Wissen: Notes/idea.md" or "📁 events 2026-12-21" (label from the caller)
             var target = (args && args.folder ? String(args.folder) + ": " : "")
                          + ((args && (args.path || args.query || args.from || args.title)) ? String(args.path || args.query || args.from || args.title) : "/");
-            line = fmt(labelFolder, name.substring(6) + " " + target);
+            line = fmt(labelFolder, name.substring(name.indexOf("_") + 1) + " " + target);
         } else {
             return;
         }
@@ -2039,6 +2045,9 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         logToolStart(name, args);
 
         self.executeToolCall(aliasId, resolved, name, args, function(result, isError, resultSources) {
+            // Diagnostic trace: outcome and size only; error texts are short and carry no secrets
+            logInfo("ApiAbstraction", "Tool result " + name + ": " + (isError ? "ERROR " + String(result).substring(0, 160)
+                    : "ok, " + String(result || "").length + " chars"));
             // Append the tool result as a neutral tool message; _buildToolLoopRequest converts it
             // to each provider's native form (tool_name / tool_call_id / functionResponse). Claude Generated
             var toolMsg = {

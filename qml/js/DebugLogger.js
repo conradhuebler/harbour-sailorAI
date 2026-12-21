@@ -9,8 +9,25 @@
 
 var currentDebugLevel = 1; // Default to normal logging
 
+// Optional second destination: a function(level, component, message) that stores the line
+// (components/LogFile.qml, "Write log file" in Settings). Each scope that holds a copy of this
+// file - the QML import and the one Qt.include'd into LLMApi.js - needs its own setSink() call.
+// Claude Generated.
+var logSink = null;
+
+function setSink(fn) {
+    logSink = (typeof fn === 'function') ? fn : null;
+}
+
+function _sink(level, component, message) {
+    if (logSink) {
+        try { logSink(level, component, message); } catch (e) { /* logging must never break the app */ }
+    }
+}
+
 function setDebugLevel(level) {
-    currentDebugLevel = Math.max(0, Math.min(3, level));
+    // While the diagnostic log file is on, keep at least "Informative"
+    currentDebugLevel = Math.max(logSink ? 2 : 0, Math.min(3, level));
 }
 
 function getDebugLevel() {
@@ -20,24 +37,28 @@ function getDebugLevel() {
 function logError(component, message) {
     if (currentDebugLevel >= 1) {
         console.log("[ERROR] " + component + ": " + message);
+        _sink("ERROR", component, message);
     }
 }
 
 function logNormal(component, message) {
     if (currentDebugLevel >= 1) {
         console.log("[INFO] " + component + ": " + message);
+        _sink("INFO", component, message);
     }
 }
 
 function logInfo(component, message) {
     if (currentDebugLevel >= 2) {
         console.log("[DEBUG] " + component + ": " + message);
+        _sink("DEBUG", component, message);
     }
 }
 
 function logVerbose(component, message) {
     if (currentDebugLevel >= 3) {
         console.log("[VERBOSE] " + component + ": " + message);
+        _sink("VERBOSE", component, message);
     }
 }
 

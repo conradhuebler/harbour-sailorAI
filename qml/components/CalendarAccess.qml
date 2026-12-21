@@ -5,6 +5,7 @@
 
 import QtQuick 2.0
 import org.nemomobile.calendar 1.0
+import "../js/DebugLogger.js" as DebugLogger
 
 Item {
     id: root
@@ -16,6 +17,7 @@ Item {
     // Events whose start lies in [fromDate, toDate] (days). callback(events, error) with
     // events = [{ title, start (ms), end (ms), allDay, location, notes }]
     function list(fromDate, toDate, callback) {
+        DebugLogger.logInfo("CalendarAccess", "list " + fromDate + " .. " + toDate)
         _queue.push({ from: fromDate, to: toDate, callback: callback })
         _next()
     }
@@ -51,6 +53,7 @@ Item {
         var request = _current
         _current = null
         _busy = false
+        DebugLogger.logInfo("CalendarAccess", "list answered with " + events.length + " events")
         request.callback(events, null)
         _next()
     }

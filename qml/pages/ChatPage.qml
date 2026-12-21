@@ -500,6 +500,13 @@ Page {
 
     LocalDirLister { id: localDirLister }
     CalendarAccess { id: calendarAccess }
+    ConfigurationValue { id: mailEnabledConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
+    // The mail models only exist while mail access is switched on: they load the mailboxes
+    Loader {
+        id: mailLoader
+        active: mailEnabledConfig.value === true || mailEnabledConfig.value === "true"
+        source: "../components/MailAccess.qml"
+    }
     ConfigurationValue { id: calendarEnabledConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
 
@@ -521,7 +528,14 @@ Page {
                 writeAllowed: calendarWriteConfig.value === true || calendarWriteConfig.value === "true",
                 list: calendarAccess.list,
                 create: calendarAccess.create
-            }
+            },
+            mail: mailLoader.item ? {
+                enabled: true,
+                accounts: mailLoader.item.accountList,
+                list: mailLoader.item.list,
+                search: mailLoader.item.search,
+                read: mailLoader.item.read
+            } : { enabled: false }
         };
     }
 

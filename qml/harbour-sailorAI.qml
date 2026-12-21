@@ -5,11 +5,33 @@ import Sailfish.Share 1.0
 import "pages"
 import "cover"
 import "components"
+import Nemo.Configuration 1.0
 import "js/DebugLogger.js" as DebugLogger
+import "js/LLMApi.js" as LLMApi
 
 ApplicationWindow
 {
     id: app
+
+    // Claude Generated: optional diagnostic log (Settings → Write log file). While on, the debug
+    // level is at least "Informative" and every line is also stored by LogFile.
+    LogFile { id: logFile }
+    ConfigurationValue {
+        id: logToFileConfig
+        key: "/SailorAI/log_to_file"
+        defaultValue: false
+        onValueChanged: app.applyLogSettings()
+    }
+    function applyLogSettings() {
+        var on = logToFileConfig.value === true || logToFileConfig.value === "true"
+        DebugLogger.setSink(on ? logFile.write : null)
+        LLMApi.setSink(on ? logFile.write : null)   // the copy of DebugLogger.js inside LLMApi.js
+        if (on) {
+            DebugLogger.setDebugLevel(Math.max(2, DebugLogger.getDebugLevel()))
+            LLMApi.setDebugLevel(2)
+        }
+    }
+    Component.onCompleted: applyLogSettings()
 
     // Global simple database instance
     property alias database: simpleDb

@@ -84,6 +84,8 @@ Page {
         key: "/SailorAI/jina_api_key"
         defaultValue: ""
     }
+    ConfigurationValue { id: logToFileConfig; key: "/SailorAI/log_to_file"; defaultValue: false }
+    ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
     // Claude Generated: ordered web-tool backend priority/fallback list as JSON, e.g.
@@ -682,6 +684,14 @@ Page {
                 }
             }
 
+            // Claude Generated: diagnostic log readable from outside (see LogFile.qml)
+            TextSwitch {
+                text: qsTr("Write log file")
+                description: qsTr("For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app's data folder. Off by default; it may contain search terms and folder names.")
+                checked: logToFileConfig.value === true || logToFileConfig.value === "true"
+                onClicked: logToFileConfig.value = checked
+            }
+
             // --- Web tools ---
             SectionHeader {
                 text: qsTr("Web tools")
@@ -851,6 +861,13 @@ Page {
                 enabled: assistantCalendarSwitch.checked
                 checked: assistantCalendarWriteConfig.value === true || assistantCalendarWriteConfig.value === "true"
                 onClicked: assistantCalendarWriteConfig.value = checked
+            }
+
+            TextSwitch {
+                text: qsTr("Mail access")
+                description: qsTr("The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.")
+                checked: assistantMailConfig.value === true || assistantMailConfig.value === "true"
+                onClicked: assistantMailConfig.value = checked
             }
 
             Item {

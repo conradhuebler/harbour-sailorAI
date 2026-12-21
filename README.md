@@ -31,6 +31,10 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 - **Role alternation** ensuring proper conversation flow
 - **Retry functionality** for failed messages
 
+### Personal Assistant (private builds)
+- Optional tools for the chat: folders on the device or in Nextcloud, the Sailfish calendar (incl. Exchange) and mail (read only), each switched on in Settings → Assistant. Needs the `Privileged` sandbox permission, so this is meant for private installation, not the Harbour store.
+- Status: 🤖 AI-generated, human production testing pending. Details and limits: [docs/ASSISTANT.md](docs/ASSISTANT.md), [docs/SFOS_SANDBOX_NOTES.md](docs/SFOS_SANDBOX_NOTES.md).
+
 ### User Experience
 - **Native Sailfish UI** with Silica components
 - **Dark/Light theme** support

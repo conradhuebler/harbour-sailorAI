@@ -313,6 +313,10 @@
         <translation type="vanished">Kalenteritesti</translation>
     </message>
     <message>
+        <source>Mail test</source>
+        <translation type="vanished">Sähköpostitesti</translation>
+    </message>
+    <message>
         <source>Add folder</source>
         <translation>Lisää kansio</translation>
     </message>
@@ -1064,6 +1068,17 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>MailTestPage</name>
+    <message>
+        <source>Mail test</source>
+        <translation type="vanished">Sähköpostitesti</translation>
+    </message>
+    <message>
+        <source>Mail accounts: %1, messages in the combined inbox: %2</source>
+        <translation type="vanished">Sähköpostitilejä: %1, viestejä yhteisessä saapuneet-kansiossa: %2</translation>
+    </message>
+</context>
+<context>
     <name>ModelPickerPage</name>
     <message>
         <source>Select model</source>
@@ -1378,6 +1393,14 @@ Esikatselu</translation>
         <translation>Uudet keskustelut alkavat tällä mallilla riippumatta palveluntarjoajasta.</translation>
     </message>
     <message>
+        <source>Write log file</source>
+        <translation>Kirjoita lokitiedosto</translation>
+    </message>
+    <message>
+        <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
+        <translation>Vianetsintään: tallentaa viimeisimmät lokirivit (työkalukutsut, virheet) tiedostoon sovelluksen datakansiossa. Oletuksena pois; voi sisältää hakusanoja ja kansioiden nimiä.</translation>
+    </message>
+    <message>
         <source>Max web tool iterations</source>
         <translation>Verkkotyökalujen enimmäiskierrokset</translation>
     </message>
@@ -1436,6 +1459,14 @@ Esikatselu</translation>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
         <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
+    </message>
+    <message>
+        <source>Mail access</source>
+        <translation>Sähköpostin käyttö</translation>
+    </message>
+    <message>
+        <source>The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.</source>
+        <translation>Avustaja saa lukea sähköpostisi (kaikki Sailfishin Sähköposti-sovelluksen tilit). Vain luku. Se, mitä se lukee, lähetetään keskustelun tekoälypalveluntarjoajalle.</translation>
     </message>
     <message>
         <source>Web tools</source>

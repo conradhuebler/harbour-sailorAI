@@ -1295,6 +1295,14 @@ Preview</translation>
         <translation>Favorites: ★ %1</translation>
     </message>
     <message>
+        <source>Write log file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Assistant</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1316,6 +1324,14 @@ Preview</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

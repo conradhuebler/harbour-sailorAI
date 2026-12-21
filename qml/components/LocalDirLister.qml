@@ -6,6 +6,7 @@
 
 import QtQuick 2.0
 import Qt.labs.folderlistmodel 2.1
+import "../js/DebugLogger.js" as DebugLogger
 
 Item {
     id: root
@@ -15,6 +16,7 @@ Item {
     property bool _busy: false
 
     function list(absPath, callback) {
+        DebugLogger.logInfo("LocalDirLister", "list " + absPath)
         _queue.push({ path: absPath, callback: callback })
         _next()
     }
@@ -42,6 +44,7 @@ Item {
         var request = _current
         _current = null
         _busy = false
+        DebugLogger.logInfo("LocalDirLister", "answered with " + entries.length + " entries")
         if (request) request.callback(entries, error)
         _next()
     }

@@ -313,6 +313,10 @@
         <translation type="vanished">Test du calendrier</translation>
     </message>
     <message>
+        <source>Mail test</source>
+        <translation type="vanished">Test du courrier</translation>
+    </message>
+    <message>
         <source>Add folder</source>
         <translation>Ajouter un dossier</translation>
     </message>
@@ -1064,6 +1068,17 @@ Aperçu</translation>
     </message>
 </context>
 <context>
+    <name>MailTestPage</name>
+    <message>
+        <source>Mail test</source>
+        <translation type="vanished">Test du courrier</translation>
+    </message>
+    <message>
+        <source>Mail accounts: %1, messages in the combined inbox: %2</source>
+        <translation type="vanished">Comptes de messagerie : %1, messages dans la boîte de réception commune : %2</translation>
+    </message>
+</context>
+<context>
     <name>ModelPickerPage</name>
     <message>
         <source>Select model</source>
@@ -1378,6 +1393,14 @@ Aperçu</translation>
         <translation>Les nouveaux chats démarrent avec ce modèle, quel que soit le fournisseur.</translation>
     </message>
     <message>
+        <source>Write log file</source>
+        <translation>Écrire un fichier journal</translation>
+    </message>
+    <message>
+        <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
+        <translation>Pour le dépannage : conserve les dernières lignes du journal (appels d&apos;outils, erreurs) dans un fichier du dossier de données de l&apos;application. Désactivé par défaut ; il peut contenir des termes de recherche et des noms de dossiers.</translation>
+    </message>
+    <message>
         <source>Max web tool iterations</source>
         <translation>Itérations max. des outils web</translation>
     </message>
@@ -1427,15 +1450,23 @@ Aperçu</translation>
     </message>
     <message>
         <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
-        <translation>L'assistant peut consulter les événements de votre calendrier Sailfish, y compris les comptes synchronisés.</translation>
+        <translation>L&apos;assistant peut consulter les événements de votre calendrier Sailfish, y compris les comptes synchronisés.</translation>
     </message>
     <message>
         <source>Allow creating events</source>
-        <translation>Autoriser la création d'événements</translation>
+        <translation>Autoriser la création d&apos;événements</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
-        <translation>Désactivé par défaut. Si activé, l'assistant peut ajouter de nouveaux événements à votre calendrier par défaut.</translation>
+        <translation>Désactivé par défaut. Si activé, l&apos;assistant peut ajouter de nouveaux événements à votre calendrier par défaut.</translation>
+    </message>
+    <message>
+        <source>Mail access</source>
+        <translation>Accès au courrier</translation>
+    </message>
+    <message>
+        <source>The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.</source>
+        <translation>L&apos;assistant peut lire vos e-mails (tous les comptes de l&apos;application Courrier de Sailfish). Lecture seule. Ce qu&apos;il lit est envoyé au fournisseur d&apos;IA du chat.</translation>
     </message>
     <message>
         <source>Web tools</source>

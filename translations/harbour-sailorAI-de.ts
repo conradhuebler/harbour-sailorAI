@@ -313,6 +313,10 @@
         <translation type="vanished">Kalendertest</translation>
     </message>
     <message>
+        <source>Mail test</source>
+        <translation type="vanished">Mailtest</translation>
+    </message>
+    <message>
         <source>Add folder</source>
         <translation>Ordner hinzufügen</translation>
     </message>
@@ -1064,6 +1068,17 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>MailTestPage</name>
+    <message>
+        <source>Mail test</source>
+        <translation type="vanished">Mailtest</translation>
+    </message>
+    <message>
+        <source>Mail accounts: %1, messages in the combined inbox: %2</source>
+        <translation type="vanished">Mail-Konten: %1, Nachrichten im gemeinsamen Posteingang: %2</translation>
+    </message>
+</context>
+<context>
     <name>ModelPickerPage</name>
     <message>
         <source>Select model</source>
@@ -1378,6 +1393,14 @@ Vorschau</translation>
         <translation>Neue Chats starten mit diesem Modell – unabhängig vom Anbieter.</translation>
     </message>
     <message>
+        <source>Write log file</source>
+        <translation>Protokolldatei schreiben</translation>
+    </message>
+    <message>
+        <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
+        <translation>Zur Fehlersuche: Speichert die neuesten Protokollzeilen (Werkzeugaufrufe, Fehler) in einer Datei im Datenordner der App. Standardmäßig aus; sie kann Suchbegriffe und Ordnernamen enthalten.</translation>
+    </message>
+    <message>
         <source>Max web tool iterations</source>
         <translation>Max. Web-Tool-Durchläufe</translation>
     </message>
@@ -1436,6 +1459,14 @@ Vorschau</translation>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
         <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Termine in deinem Standardkalender anlegen.</translation>
+    </message>
+    <message>
+        <source>Mail access</source>
+        <translation>Mail-Zugriff</translation>
+    </message>
+    <message>
+        <source>The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.</source>
+        <translation>Der Assistent darf deine Mails lesen (alle Konten der Sailfish-Mail-App). Nur lesend. Was er liest, geht an den KI-Anbieter des Chats.</translation>
     </message>
     <message>
         <source>Web tools</source>
