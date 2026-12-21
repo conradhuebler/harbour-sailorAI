@@ -3668,7 +3668,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>Set a date first</source>
-        <translation>Erst ein Datum wählen</translation>
+        <translation type="vanished">Erst ein Datum wählen</translation>
     </message>
     <message>
         <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
@@ -3676,11 +3676,11 @@ Vorschau</translation>
     </message>
     <message>
         <source>Clear time</source>
-        <translation>Uhrzeit entfernen</translation>
+        <translation type="vanished">Uhrzeit entfernen</translation>
     </message>
     <message>
         <source>Clear due date</source>
-        <translation>Fälligkeit entfernen</translation>
+        <translation type="vanished">Fälligkeit entfernen</translation>
     </message>
     <message>
         <source>Notes: %1 of %2 characters</source>

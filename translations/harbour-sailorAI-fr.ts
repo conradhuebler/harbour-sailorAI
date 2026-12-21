@@ -2496,7 +2496,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.</source>
-        <translation>Un rappel à l'heure d'échéance d'un to-do qui en a une (à la minute près tant que l'application tourne, sinon lors de la prochaine vérification en arrière-plan), et une fois par jour pour chaque to-do ouvert dont la date d'échéance est passée.</translation>
+        <translation>Un rappel à l&apos;heure d&apos;échéance d&apos;un to-do qui en a une (à la minute près tant que l&apos;application tourne, sinon lors de la prochaine vérification en arrière-plan), et une fois par jour pour chaque to-do ouvert dont la date d&apos;échéance est passée.</translation>
     </message>
     <message>
         <source>Answer finished</source>
@@ -3668,7 +3668,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Set a date first</source>
-        <translation>Choisissez d'abord une date</translation>
+        <translation type="vanished">Choisissez d&apos;abord une date</translation>
     </message>
     <message>
         <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
@@ -3676,11 +3676,11 @@ Aperçu</translation>
     </message>
     <message>
         <source>Clear time</source>
-        <translation>Effacer l'heure</translation>
+        <translation type="vanished">Effacer l&apos;heure</translation>
     </message>
     <message>
         <source>Clear due date</source>
-        <translation>Supprimer l&apos;échéance</translation>
+        <translation type="vanished">Supprimer l&apos;échéance</translation>
     </message>
     <message>
         <source>Notes: %1 of %2 characters</source>

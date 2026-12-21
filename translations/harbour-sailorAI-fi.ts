@@ -3668,7 +3668,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Set a date first</source>
-        <translation>Valitse ensin päivä</translation>
+        <translation type="vanished">Valitse ensin päivä</translation>
     </message>
     <message>
         <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
@@ -3676,11 +3676,11 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Clear time</source>
-        <translation>Poista kellonaika</translation>
+        <translation type="vanished">Poista kellonaika</translation>
     </message>
     <message>
         <source>Clear due date</source>
-        <translation>Poista määräpäivä</translation>
+        <translation type="vanished">Poista määräpäivä</translation>
     </message>
     <message>
         <source>Notes: %1 of %2 characters</source>

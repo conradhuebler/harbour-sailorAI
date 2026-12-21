@@ -3267,19 +3267,7 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Set a date first</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear time</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear due date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -103,35 +103,49 @@ Dialog {
                 EnterKey.onClicked: focus = false
             }
 
-            ValueButton {
-                label: qsTr("Due date")
-                value: dialog.todoDue ? Qt.formatDate(dialog._dueDate(), "ddd dd.MM.yyyy") : qsTr("None")
-                onClicked: dialog.chooseDueDate()
+            // Claude Generated: date and time side by side with one clear button, instead of two
+            // stacked full-width buttons and two "Clear" buttons.
+            Row {
+                id: dueRow
+                width: parent.width
+
+                ValueButton {
+                    width: dialog.todoDue !== "" ? (dueRow.width - clearDue.width) * 0.58 : dueRow.width * 0.58
+                    label: qsTr("Due date")
+                    value: dialog.todoDue ? Qt.formatDate(dialog._dueDate(), "dd.MM.yyyy") : qsTr("None")
+                    onClicked: dialog.chooseDueDate()
+                }
+
+                ValueButton {
+                    width: dialog.todoDue !== "" ? (dueRow.width - clearDue.width) * 0.42 : dueRow.width * 0.42
+                    label: qsTr("Time")
+                    enabled: dialog.todoDue !== ""
+                    value: dialog.todoDue === "" ? "–" : dialog.todoDueTime !== "" ? dialog.todoDueTime : qsTr("None")
+                    onClicked: dialog.chooseDueTime()
+                }
+
+                IconButton {
+                    id: clearDue
+                    visible: dialog.todoDue !== ""
+                    width: visible ? Theme.itemSizeSmall : 0
+                    height: Theme.itemSizeSmall
+                    icon.source: "image://theme/icon-m-clear"
+                    // clears the time first, then the date (clearing the date clears both)
+                    onClicked: {
+                        if (dialog.todoDueTime !== "") dialog.todoDueTime = ""
+                        else dialog.todoDue = ""
+                    }
+                }
             }
 
-            ValueButton {
-                label: qsTr("Time")
-                enabled: dialog.todoDue !== ""
-                value: dialog.todoDue === "" ? qsTr("Set a date first")
-                       : dialog.todoDueTime !== "" ? dialog.todoDueTime : qsTr("None")
-                description: dialog.todoDue !== "" && dialog.todoDueTime !== ""
-                             ? qsTr("You get a notification at this time if to-do notifications are on (Settings → Notifications).")
-                             : ""
-                onClicked: dialog.chooseDueTime()
-            }
-
-            Button {
-                visible: dialog.todoDueTime !== "" && dialog.todoDue !== ""
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Clear time")
-                onClicked: dialog.todoDueTime = ""
-            }
-
-            Button {
-                visible: dialog.todoDue !== ""
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Clear due date")
-                onClicked: { dialog.todoDue = ""; dialog.todoDueTime = "" }
+            Label {
+                visible: dialog.todoDue !== "" && dialog.todoDueTime !== ""
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.WordWrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                text: qsTr("You get a notification at this time if to-do notifications are on (Settings → Notifications).")
             }
 
             TextArea {
