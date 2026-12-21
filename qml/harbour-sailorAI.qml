@@ -442,8 +442,11 @@ ApplicationWindow
     //   "todo-done"         the assistant suggests an open to-do is done (Accept / Reject)
     //   "task-due"          assistant task due but no chat could open   (Run now / Later)
     // To-dos count only with the to-do switch on; they use the same lists as the To-dos tab's
-    // "Suggested" section (loadTodos "proposed" / "suggestedDone"). A later kind (calendar
-    // proposals, mail reply drafts) is appended here and gets its row actions in ReviewPage.
+    // "Suggested" section (loadTodos "proposed" / "suggestedDone").
+    //   "proposal-event"    event proposal card, pending or failed       (Add / Change / Dismiss)
+    // Proposals (LLMApi.proposalReviewRows) count whatever the switches say: they exist only
+    // because the assistant proposed them and wait until the user decides. A later kind (mail
+    // reply drafts) is appended here and gets its row actions in ReviewPage.
     ConfigurationValue { id: reviewTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
 
     // 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM' or "" of a to-do row. Claude Generated
@@ -465,6 +468,8 @@ ApplicationWindow
                 out.push({ kind: "todo-done", id: done[j].id, title: done[j].title,
                            detail: _todoDueText(done[j]), due: _todoDueText(done[j]), item: done[j] })
         }
+        // Event proposals waiting for the user (docs/ASSISTANT.md "Action levels"). Claude Generated
+        out = out.concat(LLMApi.proposalReviewRows(simpleDb.loadProposals("open")))
         if (dueTaskIds.length > 0) {
             var tasks = simpleDb.loadTasks()
             for (var k = 0; k < tasks.length; k++) {
@@ -474,6 +479,71 @@ ApplicationWindow
             }
         }
         return out
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Claude Generated: proposal cards (docs/ASSISTANT.md "Action levels and proposal cards").
+    // The buttons of every card (chat and "To review") end here, so a card works the same in any
+    // page; js/Proposals.js has the rules, the database the state. Accepting builds the calendar
+    // config from the settings at the moment of the tap (switches, chosen calendar) and writes
+    // through the same checks as calendar_create.
+    ConfigurationValue { id: propCalendarEnabledConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
+    ConfigurationValue { id: propCalendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    ConfigurationValue { id: propCalendarNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
+    ConfigurationValue { id: propCalendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
+    function _propOn(v) { return v === true || v === "true" }
+    // The calendar for accepting cards: loaded only while writing events is allowed (the list of
+    // calendars loads asynchronously; a tap before it is there fails with "try again")
+    Loader {
+        id: proposalCalendarLoader
+        active: app._propOn(propCalendarEnabledConfig.value) && app._propOn(propCalendarWriteConfig.value)
+        // by URL, as the cover does: a missing calendar module must not stop the app
+        source: "components/CalendarAccess.qml"
+        onLoaded: item.notebooksActive = true
+        onStatusChanged: if (status === Loader.Error) DebugLogger.logError("Proposals", "CalendarAccess could not be loaded")
+    }
+    property var _acceptingProposals: ({})   // id -> true while a tap is handled (second guard after the DB claim)
+
+    function _proposalCalendar() {
+        var ca = proposalCalendarLoader.item
+        return {
+            enabled: _propOn(propCalendarEnabledConfig.value),
+            writeAllowed: _propOn(propCalendarWriteConfig.value),
+            writeNotebook: String(propCalendarNotebookConfig.value || ""),
+            notebooks: ca ? ca.notebooks : function() { return [] },
+            create: ca ? ca.create : null
+        }
+    }
+
+    function acceptProposal(id) {
+        if (_acceptingProposals[id]) { DebugLogger.logInfo("Proposals", "Proposal " + id + ": tap ignored, already handling it"); return }
+        _acceptingProposals[id] = true
+        try {
+            LLMApi.acceptEventProposal(simpleDb, _proposalCalendar(), id, function(ok, text, status) {
+                DebugLogger.logInfo("Proposals", "Proposal " + id + ": " + (ok ? "added" : "not added") + " (" + status + "): " + text)
+            })
+        } catch (e) {
+            DebugLogger.logError("Proposals", "Proposal " + id + ": accept failed: " + e)
+        }
+        delete _acceptingProposals[id]
+    }
+
+    function dismissProposal(id) {
+        DebugLogger.logInfo("Proposals", "Proposal " + id + ": dismiss " + (LLMApi.dismissProposal(simpleDb, id) ? "done" : "had no effect"))
+    }
+
+    function editProposal(id) {
+        var p = simpleDb.getProposal(id)
+        if (!p || !LLMApi.proposalIsOpen(p)) return
+        var dlg = pageStack.push(Qt.resolvedUrl("dialogs/ProposalEventDialog.qml"))
+        dlg.setFromPayload(p.payload)
+        dlg.calendarName = String(propCalendarNotebookNameConfig.value || "")
+        dlg.accepted.connect(function() {
+            var args = dlg.eventArgs()
+            args.notes = p.payload.notes || ""
+            var r = LLMApi.updateEventProposal(simpleDb, id, args)
+            DebugLogger.logInfo("Proposals", "Proposal " + id + ": change " + (r.ok ? "saved" : "refused: " + r.error))
+        })
     }
 
     // Global simple database instance

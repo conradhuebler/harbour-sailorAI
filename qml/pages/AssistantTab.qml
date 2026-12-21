@@ -215,6 +215,11 @@ Item {
         target: app
         onDueTaskIdsChanged: assistantTab.reviewCount = app.pendingActions().length
     }
+    // A proposal card was added or decided. Claude Generated
+    Connections {
+        target: app.database
+        onProposalDataChanged: assistantTab.reviewCount = app.pendingActions().length
+    }
 
     ListModel { id: daysModel }
 

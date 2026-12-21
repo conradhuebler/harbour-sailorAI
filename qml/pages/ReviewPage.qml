@@ -10,6 +10,7 @@ import Sailfish.Silica 1.0
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/LLMApi.js" as LLMApi
 import "../js/TaskRunner.js" as TaskRunner
+import "../components"
 
 Page {
     id: page
@@ -28,6 +29,7 @@ Page {
         if (kind === "todo-proposed") return qsTr("Suggested to-dos")
         if (kind === "todo-done") return qsTr("Suggested as done")
         if (kind === "task-due") return qsTr("Due assistant tasks")
+        if (kind === "proposal-event") return qsTr("Event proposals")
         return kind
     }
 
@@ -89,6 +91,12 @@ Page {
         onDueTaskIdsChanged: if (page.status === PageStatus.Active) reloadTimer.restart()
     }
 
+    // A proposal card was decided (here or in a chat) or a new one arrived. Claude Generated
+    Connections {
+        target: app.database
+        onProposalDataChanged: if (page.status === PageStatus.Active) reloadTimer.restart()
+    }
+
     ListModel { id: reviewModel }
 
     SilicaListView {
@@ -104,12 +112,24 @@ Page {
         delegate: ListItem {
             id: row
             width: listView.width
-            contentHeight: content.height + 2 * Theme.paddingMedium
+            contentHeight: (isProposal ? proposalView.height : content.height) + 2 * Theme.paddingMedium
 
             readonly property bool isTask: model.kind === "task-due"
+            // Event proposals use the chat's card with its own buttons. Claude Generated
+            readonly property bool isProposal: model.kind === "proposal-event"
+
+            ProposalView {
+                id: proposalView
+                visible: row.isProposal
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                proposal: row.isProposal ? app.database.getProposal(model.rowId) : null
+            }
 
             Column {
                 id: content
+                visible: !row.isProposal
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
@@ -168,7 +188,7 @@ Page {
         ViewPlaceholder {
             enabled: reviewModel.count === 0
             text: qsTr("Nothing to review")
-            hintText: qsTr("Suggestions of the assistant and due tasks appear here.")
+            hintText: qsTr("Suggestions and proposals of the assistant and due tasks appear here.")
         }
 
         VerticalScrollDecorator {}

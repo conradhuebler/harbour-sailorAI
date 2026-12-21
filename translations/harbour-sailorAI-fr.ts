@@ -456,7 +456,15 @@
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events, only to the calendar chosen below.</source>
-        <translation>Désactivé par défaut. Activé, l'assistant peut ajouter des événements, uniquement dans l'agenda choisi ci-dessous.</translation>
+        <translation>Désactivé par défaut. Activé, l&apos;assistant peut ajouter des événements, uniquement dans l&apos;agenda choisi ci-dessous.</translation>
+    </message>
+    <message>
+        <source>Ask before adding events</source>
+        <translation>Demander avant d’ajouter</translation>
+    </message>
+    <message>
+        <source>When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.</source>
+        <translation>Si activé, l’assistant ne fait que proposer un événement : il apparaît comme une carte dans la discussion et vous décidez de l’ajouter ou non. Les exécutions planifiées ne font toujours que proposer.</translation>
     </message>
     <message>
         <source>Calendar for new events</source>
@@ -464,7 +472,7 @@
     </message>
     <message>
         <source>The assistant never writes to any other calendar.</source>
-        <translation>L'assistant n'écrit jamais dans un autre agenda.</translation>
+        <translation>L&apos;assistant n&apos;écrit jamais dans un autre agenda.</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
@@ -802,7 +810,7 @@
     </message>
     <message>
         <source>The assistant adds events only to this calendar. It still reads all calendars.</source>
-        <translation>L'assistant ajoute des événements uniquement dans cet agenda. Il lit toujours tous les agendas.</translation>
+        <translation>L&apos;assistant ajoute des événements uniquement dans cet agenda. Il lit toujours tous les agendas.</translation>
     </message>
     <message>
         <source>None</source>
@@ -814,11 +822,11 @@
     </message>
     <message>
         <source>The assistant does not create events</source>
-        <translation>L'assistant ne crée pas d'événements</translation>
+        <translation>L&apos;assistant ne crée pas d&apos;événements</translation>
     </message>
     <message>
         <source>Read only: the app cannot add events here</source>
-        <translation>Lecture seule : l'application ne peut pas ajouter d'événements ici</translation>
+        <translation>Lecture seule : l&apos;application ne peut pas ajouter d&apos;événements ici</translation>
     </message>
     <message>
         <source>Default calendar</source>
@@ -830,11 +838,11 @@
     </message>
     <message>
         <source>The calendar list is not available</source>
-        <translation>La liste des agendas n'est pas disponible</translation>
+        <translation>La liste des agendas n&apos;est pas disponible</translation>
     </message>
     <message>
         <source>The app needs the Calendar permission. Without a calendar, the assistant cannot create events.</source>
-        <translation>L'application a besoin de l'autorisation Agenda. Sans agenda, l'assistant ne peut pas créer d'événements.</translation>
+        <translation>L&apos;application a besoin de l&apos;autorisation Agenda. Sans agenda, l&apos;assistant ne peut pas créer d&apos;événements.</translation>
     </message>
 </context>
 <context>
@@ -1177,6 +1185,10 @@ Aperçu</translation>
     <message>
         <source>Calendar: create “%1”</source>
         <translation>Calendrier : créer « %1 »</translation>
+    </message>
+    <message>
+        <source>Calendar: propose “%1”</source>
+        <translation>Agenda : proposer « %1 »</translation>
     </message>
     <message>
         <source>Mail: accounts</source>
@@ -2686,6 +2698,128 @@ Aperçu</translation>
     </message>
 </context>
 <context>
+    <name>ProposalEventDialog</name>
+    <message>
+        <source>Change event</source>
+        <translation>Modifier l’événement</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titre</translation>
+    </message>
+    <message>
+        <source>All day</source>
+        <translation>Toute la journée</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Début</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Fin</translation>
+    </message>
+    <message>
+        <source>The end is before the start.</source>
+        <translation>La fin est avant le début.</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Lieu</translation>
+    </message>
+    <message>
+        <source>Location (optional)</source>
+        <translation>Lieu (facultatif)</translation>
+    </message>
+    <message>
+        <source>The event goes into the calendar chosen in Settings → Assistant (now: %1).</source>
+        <translation>L’événement va dans l’agenda choisi dans Paramètres → Assistant (actuellement : %1).</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>aucun</translation>
+    </message>
+</context>
+<context>
+    <name>ProposalView</name>
+    <message>
+        <source>%1 – %2, all day</source>
+        <translation>%1 – %2, toute la journée</translation>
+    </message>
+    <message>
+        <source>%1, all day</source>
+        <translation>%1, toute la journée</translation>
+    </message>
+    <message>
+        <source>Event proposal</source>
+        <translation>Proposition d’événement</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Lieu : %1</translation>
+    </message>
+    <message>
+        <source>Calendar: %1</source>
+        <translation>Agenda : %1</translation>
+    </message>
+    <message>
+        <source>This event is in the past.</source>
+        <translation>Cet événement est dans le passé.</translation>
+    </message>
+    <message>
+        <source>Not in the calendar yet. You decide.</source>
+        <translation>Pas encore dans l’agenda. À vous de décider.</translation>
+    </message>
+    <message>
+        <source>Not added: %1</source>
+        <translation>Non ajouté : %1</translation>
+    </message>
+    <message>
+        <source>unknown reason</source>
+        <translation>raison inconnue</translation>
+    </message>
+    <message>
+        <source>Dismissed</source>
+        <translation>Rejeté</translation>
+    </message>
+    <message>
+        <source>Added to “%1”</source>
+        <translation>Ajouté à « %1 »</translation>
+    </message>
+    <message>
+        <source>Adding…</source>
+        <translation>Ajout…</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <source>Add to calendar</source>
+        <translation>Ajouter à l’agenda</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Modifier</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Rejeter</translation>
+    </message>
+</context>
+<context>
     <name>RenameDialog</name>
     <message>
         <source>Rename Conversation</source>
@@ -2721,6 +2855,10 @@ Aperçu</translation>
     <message>
         <source>Due %1</source>
         <translation>Échéance %1</translation>
+    </message>
+    <message>
+        <source>Event proposals</source>
+        <translation>Propositions d’événements</translation>
     </message>
     <message>
         <source>daily at %1</source>
@@ -2767,8 +2905,12 @@ Aperçu</translation>
         <translation>Rien à vérifier</translation>
     </message>
     <message>
+        <source>Suggestions and proposals of the assistant and due tasks appear here.</source>
+        <translation>Les suggestions et propositions de l’assistant et les tâches dues apparaissent ici.</translation>
+    </message>
+    <message>
         <source>Suggestions of the assistant and due tasks appear here.</source>
-        <translation>Les suggestions de l&apos;assistant et les tâches dues apparaissent ici.</translation>
+        <translation type="vanished">Les suggestions de l&apos;assistant et les tâches dues apparaissent ici.</translation>
     </message>
 </context>
 <context>

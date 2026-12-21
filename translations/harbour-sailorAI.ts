@@ -439,6 +439,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Ask before adding events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Calendar for new events</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1026,6 +1034,10 @@ Preview</translation>
     </message>
     <message>
         <source>Calendar: create “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: propose “%1”</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2462,6 +2474,128 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>ProposalEventDialog</name>
+    <message>
+        <source>Change event</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The end is before the start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The event goes into the calendar chosen in Settings → Assistant (now: %1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProposalView</name>
+    <message>
+        <source>%1 – %2, all day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, all day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Event proposal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This event is in the past.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not in the calendar yet. You decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not added: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unknown reason</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismissed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added to “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adding…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>RenameDialog</name>
     <message>
         <source>Rename Conversation</source>
@@ -2496,6 +2630,10 @@ Preview</translation>
     </message>
     <message>
         <source>Due %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Event proposals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2543,7 +2681,7 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Suggestions of the assistant and due tasks appear here.</source>
+        <source>Suggestions and proposals of the assistant and due tasks appear here.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

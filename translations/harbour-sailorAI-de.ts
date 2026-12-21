@@ -459,6 +459,14 @@
         <translation>Standardmäßig aus. Wenn an, darf der Assistent neue Termine anlegen, nur in dem unten gewählten Kalender.</translation>
     </message>
     <message>
+        <source>Ask before adding events</source>
+        <translation>Vor dem Eintragen fragen</translation>
+    </message>
+    <message>
+        <source>When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.</source>
+        <translation>Wenn an, schlägt der Assistent einen Termin nur vor: Er erscheint als Karte im Chat, und du entscheidest, ob er eingetragen wird. Geplante Läufe schlagen immer nur vor.</translation>
+    </message>
+    <message>
         <source>Calendar for new events</source>
         <translation>Kalender für neue Termine</translation>
     </message>
@@ -1177,6 +1185,10 @@ Vorschau</translation>
     <message>
         <source>Calendar: create “%1”</source>
         <translation>Kalender: lege „%1“ an</translation>
+    </message>
+    <message>
+        <source>Calendar: propose “%1”</source>
+        <translation>Kalender: vorschlagen „%1“</translation>
     </message>
     <message>
         <source>Mail: accounts</source>
@@ -2686,6 +2698,128 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>ProposalEventDialog</name>
+    <message>
+        <source>Change event</source>
+        <translation>Termin ändern</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>All day</source>
+        <translation>Ganztägig</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Beginn</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keins</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Ende</translation>
+    </message>
+    <message>
+        <source>The end is before the start.</source>
+        <translation>Das Ende liegt vor dem Beginn.</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Ort</translation>
+    </message>
+    <message>
+        <source>Location (optional)</source>
+        <translation>Ort (optional)</translation>
+    </message>
+    <message>
+        <source>The event goes into the calendar chosen in Settings → Assistant (now: %1).</source>
+        <translation>Der Termin kommt in den Kalender, der unter Einstellungen → Assistent gewählt ist (jetzt: %1).</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>keiner</translation>
+    </message>
+</context>
+<context>
+    <name>ProposalView</name>
+    <message>
+        <source>%1 – %2, all day</source>
+        <translation>%1 – %2, ganztägig</translation>
+    </message>
+    <message>
+        <source>%1, all day</source>
+        <translation>%1, ganztägig</translation>
+    </message>
+    <message>
+        <source>Event proposal</source>
+        <translation>Terminvorschlag</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Ort: %1</translation>
+    </message>
+    <message>
+        <source>Calendar: %1</source>
+        <translation>Kalender: %1</translation>
+    </message>
+    <message>
+        <source>This event is in the past.</source>
+        <translation>Dieser Termin liegt in der Vergangenheit.</translation>
+    </message>
+    <message>
+        <source>Not in the calendar yet. You decide.</source>
+        <translation>Noch nicht im Kalender. Du entscheidest.</translation>
+    </message>
+    <message>
+        <source>Not added: %1</source>
+        <translation>Nicht eingetragen: %1</translation>
+    </message>
+    <message>
+        <source>unknown reason</source>
+        <translation>unbekannter Grund</translation>
+    </message>
+    <message>
+        <source>Dismissed</source>
+        <translation>Verworfen</translation>
+    </message>
+    <message>
+        <source>Added to “%1”</source>
+        <translation>Eingetragen in „%1“</translation>
+    </message>
+    <message>
+        <source>Adding…</source>
+        <translation>Wird eingetragen…</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>Add to calendar</source>
+        <translation>In Kalender eintragen</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ändern</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Verwerfen</translation>
+    </message>
+</context>
+<context>
     <name>RenameDialog</name>
     <message>
         <source>Rename Conversation</source>
@@ -2721,6 +2855,10 @@ Vorschau</translation>
     <message>
         <source>Due %1</source>
         <translation>Fällig %1</translation>
+    </message>
+    <message>
+        <source>Event proposals</source>
+        <translation>Terminvorschläge</translation>
     </message>
     <message>
         <source>daily at %1</source>
@@ -2767,8 +2905,12 @@ Vorschau</translation>
         <translation>Nichts zu prüfen</translation>
     </message>
     <message>
-        <source>Suggestions of the assistant and due tasks appear here.</source>
+        <source>Suggestions and proposals of the assistant and due tasks appear here.</source>
         <translation>Vorschläge des Assistenten und fällige Aufgaben erscheinen hier.</translation>
+    </message>
+    <message>
+        <source>Suggestions of the assistant and due tasks appear here.</source>
+        <translation type="vanished">Vorschläge des Assistenten und fällige Aufgaben erscheinen hier.</translation>
     </message>
 </context>
 <context>

@@ -12,6 +12,9 @@ QtObject {
     // Emitted after every successful write to the todos table (create, edit, status change,
     // reminder sent), so harbour-sailorAI.qml can re-arm its reminder timer. Claude Generated
     signal todoDataChanged()
+    // Emitted after every successful write to the proposals table (new, linked to its message,
+    // changed, decided), so chat cards, the "To review" page and the counters refresh. Claude Generated
+    signal proposalDataChanged()
     
     function getDatabase() {
         DebugLogger.logVerbose("SimpleDatabase", "getDatabase() called");
@@ -148,6 +151,18 @@ QtObject {
                             DebugLogger.logVerbose("SimpleDatabase", "todos." + todoCols[tdc][0] + " already exists or error: " + e.toString());
                         }
                     }
+
+                    // Proposals (docs/ASSISTANT.md "Action levels and proposal cards"): what the
+                    // assistant proposes instead of doing it; the user decides on a card in the chat.
+                    // kind: 'event'; payload: JSON (the event + the calendar at proposal time);
+                    // status: 'pending' | 'accepted' | 'dismissed' | 'failed'; conversation_id /
+                    // message_id: the chat and the bot message the card belongs under (message_id
+                    // 0 until that message is saved); result: the card's last line (e.g. "Added
+                    // to …" or the failure reason). Times in ms. Claude Generated
+                    tx.executeSql('CREATE TABLE IF NOT EXISTS proposals (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, payload TEXT, '
+                                  + 'status TEXT, conversation_id INTEGER, message_id INTEGER, created_at INTEGER, decided_at INTEGER, result TEXT)');
+                    tx.executeSql('CREATE INDEX IF NOT EXISTS idx_proposals_conversation ON proposals(conversation_id)');
+                    tx.executeSql('CREATE INDEX IF NOT EXISTS idx_proposals_status ON proposals(status)');
 
                     // CREATE INDEX IF NOT EXISTS is idempotent, so no try/catch needed.
                     // The messages index is overdue independently of tasks: loadConversations()
@@ -292,7 +307,10 @@ QtObject {
             db.transaction(function(tx) {
                 tx.executeSql('DELETE FROM messages WHERE conversation_id = ?', [conversationId]);
                 tx.executeSql('DELETE FROM conversations WHERE id = ?', [conversationId]);
+                // Its proposal cards go with it (also open ones: they leave "To review"). Claude Generated
+                tx.executeSql('DELETE FROM proposals WHERE conversation_id = ?', [conversationId]);
             });
+            proposalDataChanged();
 
             DebugLogger.logInfo("SimpleDatabase", "Deleted conversation: " + conversationId);
             return true;
@@ -1031,6 +1049,143 @@ QtObject {
             DebugLogger.logError("SimpleDatabase", "todoCounts failed: " + e.toString());
         }
         return out;
+    }
+
+    // --- Proposals (cards in the chat; js/Proposals.js has the rules) ----------------------
+    // Claude Generated
+
+    // A row as a plain object; payload parsed ({} when broken)
+    function _proposalRow(r) {
+        var pl = {};
+        try { pl = JSON.parse(r.payload || "{}") || {}; } catch (e) { pl = {}; }
+        return { id: r.id, kind: r.kind || "", payload: pl, status: r.status || "pending",
+                 conversation_id: r.conversation_id || 0, message_id: r.message_id || 0,
+                 created_at: r.created_at || 0, decided_at: r.decided_at || 0, result: r.result || "" };
+    }
+
+    // New pending proposal; returns its id, 0 on failure
+    function createProposal(kind, payload, conversationId, messageId) {
+        conversationId = parseInt(conversationId, 10) || 0;
+        messageId = parseInt(messageId, 10) || 0;
+        try {
+            var id = 0;
+            getDatabase().transaction(function(tx) {
+                var rs = tx.executeSql("INSERT INTO proposals (kind, payload, status, conversation_id, message_id, created_at) VALUES (?, ?, 'pending', ?, ?, ?)",
+                                       [String(kind || ""), JSON.stringify(payload || {}), conversationId > 0 ? conversationId : 0,
+                                        messageId > 0 ? messageId : 0, Date.now()]);
+                id = parseInt(rs.insertId, 10) || 0;
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Created proposal " + id + " (" + kind + ", conversation " + conversationId + ")");
+            if (id > 0) proposalDataChanged();
+            return id;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "createProposal failed: " + e.toString());
+            return 0;
+        }
+    }
+
+    function getProposal(id) {
+        var out = null;
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT * FROM proposals WHERE id = ?", [id]);
+                if (rs.rows.length > 0) out = _proposalRow(rs.rows.item(0));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "getProposal failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // which: 'open' (pending + failed, oldest first) | 'all' (newest first)
+    function loadProposals(which) {
+        var out = [];
+        var sql = which === "open"
+                ? "SELECT * FROM proposals WHERE status IN ('pending', 'failed') ORDER BY created_at, id"
+                : "SELECT * FROM proposals ORDER BY created_at DESC, id DESC";
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql(sql);
+                for (var i = 0; i < rs.rows.length; i++) out.push(_proposalRow(rs.rows.item(i)));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "loadProposals failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // All proposals of one chat (any status), oldest first: the cards under its messages
+    function loadConversationProposals(conversationId) {
+        var out = [];
+        if (!(conversationId > 0)) return out;
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT * FROM proposals WHERE conversation_id = ? ORDER BY created_at, id", [conversationId]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(_proposalRow(rs.rows.item(i)));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "loadConversationProposals failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // The bot message is saved: its proposals (made while it was written) get its id and the chat
+    // id (a chat created lazily with that message). Only rows not linked yet. Returns rows changed.
+    function linkProposals(ids, conversationId, messageId) {
+        // insertId arrives as a string in LocalStorage
+        messageId = parseInt(messageId, 10) || 0;
+        conversationId = parseInt(conversationId, 10) || 0;
+        if (!ids || !ids.length || !(messageId > 0)) return 0;
+        var changed = 0;
+        try {
+            getDatabase().transaction(function(tx) {
+                for (var i = 0; i < ids.length; i++)
+                    changed += tx.executeSql("UPDATE proposals SET message_id = ?, conversation_id = ? WHERE id = ? AND COALESCE(message_id, 0) = 0",
+                                             [messageId, conversationId, ids[i]]).rowsAffected;
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Linked " + changed + " proposal(s) to message " + messageId);
+            if (changed > 0) proposalDataChanged();
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "linkProposals failed: " + e.toString());
+        }
+        return changed;
+    }
+
+    // Conditional status change: only while the row's status is one of fromStatuses (the atomic
+    // claim of js/Proposals.js). true when the row changed.
+    function setProposalStatus(id, status, result, fromStatuses) {
+        var from = (fromStatuses && fromStatuses.length) ? fromStatuses : ["pending"];
+        var marks = from.map(function() { return "?"; }).join(", ");
+        try {
+            var changed = 0;
+            getDatabase().transaction(function(tx) {
+                changed = tx.executeSql("UPDATE proposals SET status = ?, result = ?, decided_at = ? WHERE id = ? AND status IN (" + marks + ")",
+                                        [status, String(result || ""), Date.now(), id].concat(from)).rowsAffected;
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Proposal " + id + " -> " + status + (changed > 0 ? "" : " (no change)"));
+            if (changed > 0) proposalDataChanged();
+            return changed > 0;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "setProposalStatus failed: " + e.toString());
+            return false;
+        }
+    }
+
+    // The user changed an open proposal: new payload, pending again, result cleared
+    function updateProposalPayload(id, payload) {
+        try {
+            var changed = 0;
+            getDatabase().transaction(function(tx) {
+                changed = tx.executeSql("UPDATE proposals SET payload = ?, status = 'pending', result = '', decided_at = NULL WHERE id = ? AND status IN ('pending', 'failed')",
+                                        [JSON.stringify(payload || {}), id]).rowsAffected;
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Proposal " + id + " changed" + (changed > 0 ? "" : " (no change)"));
+            if (changed > 0) proposalDataChanged();
+            return changed > 0;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "updateProposalPayload failed: " + e.toString());
+            return false;
+        }
     }
 
     Component.onCompleted: {

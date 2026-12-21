@@ -638,6 +638,13 @@ Page {
     ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
     // The one calendar (notebook uid) new events may go into; "" = none chosen. Claude Generated
     ConfigurationValue { id: calendarWriteNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
+    // "Ask before adding events": calendar_create only proposes (a card in the chat). Default off =
+    // the event is created directly as before. Unattended runs always propose. Claude Generated
+    ConfigurationValue { id: calendarAskConfig; key: "/SailorAI/assistant_calendar_ask"; defaultValue: false }
+    function calendarAskOn() {
+        return page.unattended || page.nextRequestUnattended
+               || calendarAskConfig.value === true || calendarAskConfig.value === "true"
+    }
     // To-do list for the assistant (docs/ASSISTANT.md "To-dos"), on by default. Claude Generated
     ConfigurationValue { id: todosEnabledConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
 
@@ -721,11 +728,14 @@ Page {
             localList: localDirLister.list,
             calendar: {
                 enabled: calendarEnabledConfig.value === true || calendarEnabledConfig.value === "true",
-                writeAllowed: !unattended && (calendarWriteConfig.value === true || calendarWriteConfig.value === "true"),
+                // Unattended: offered only as a proposal (ask), never a direct write. Claude Generated
+                writeAllowed: calendarWriteConfig.value === true || calendarWriteConfig.value === "true",
+                ask: unattended || calendarAskOn(),
                 writeNotebook: String(calendarWriteNotebookConfig.value || ""),
                 notebooks: calendarAccess.notebooks,
                 list: calendarAccess.list,
-                create: calendarAccess.create
+                create: calendarAccess.create,
+                propose: function(payload, cb) { page.storeProposal("event", payload, cb) }
             },
             mail: mailLoader.item ? {
                 enabled: true,
@@ -1618,7 +1628,8 @@ Page {
                 folder_write_overwrite: qsTr("Folder %1: replace %2"),
                 calendar_events: qsTr("Calendar: events %1"),
                 calendar_search: qsTr("Calendar: search “%1”"),
-                calendar_create: qsTr("Calendar: create “%1”"),
+                // In "ask" mode the tool only proposes; the line says so. Claude Generated
+                calendar_create: calendarAskOn() ? qsTr("Calendar: propose “%1”") : qsTr("Calendar: create “%1”"),
                 mail_accounts: qsTr("Mail: accounts"),
                 mail_list: qsTr("Mail: newest messages"),
                 mail_search: qsTr("Mail: search “%1”"),
@@ -1738,12 +1749,68 @@ Page {
         updateVisionCapability();
     }
     
+    // --- Proposal cards under bot messages (docs/ASSISTANT.md "Action levels and proposal
+    // cards"). A proposal is stored while the answer is written (calendar_create in ask mode); its
+    // id waits in liveProposalIds and is shown under the streaming bubble, and when the bot message
+    // is saved the rows get its message id (linkProposals). The cards resolve by message id from
+    // the database (proposalsByMessage), so they survive reopening the chat and a restart; the
+    // buttons go to app.*Proposal, not to this page. Claude Generated
+    property var liveProposalIds: []
+    property var proposalsByMessage: ({})   // message id (string) -> [rows]; "live" -> unlinked rows of this answer
+    property int proposalRevision: 0
+
+    function storeProposal(kind, payload, cb) {
+        var id = app.database.createProposal(kind, payload, currentConversationId, 0);
+        if (id > 0) {
+            // A tool that ends after Stop: the answer is already saved, the card stays in To review
+            if (isGenerating) liveProposalIds = liveProposalIds.concat([id]);
+            reloadProposals();
+            cb(id, "");
+        } else {
+            cb(0, "the database refused it");
+        }
+    }
+
+    function linkLiveProposals(botMsgId) {
+        if (!liveProposalIds.length) return;
+        if (botMsgId > 0) app.database.linkProposals(liveProposalIds, currentConversationId, botMsgId);
+        else DebugLogger.logNormal("ChatPage", "Bot message not saved: " + liveProposalIds.length + " proposal(s) stay unlinked (shown in To review)");
+        liveProposalIds = [];
+        reloadProposals();
+    }
+
+    function reloadProposals() {
+        var map = {};
+        var rows = currentConversationId > 0 ? app.database.loadConversationProposals(currentConversationId) : [];
+        for (var i = 0; i < rows.length; i++) {
+            var key = rows[i].message_id > 0 ? String(rows[i].message_id)
+                    : (liveProposalIds.indexOf(rows[i].id) >= 0 ? "live" : "");
+            if (!key) continue;
+            if (!map[key]) map[key] = [];
+            map[key].push(rows[i]);
+        }
+        proposalsByMessage = map;
+        proposalRevision++;
+    }
+
+    // Cards of one chat row: by its message id, or the live ones under the streaming bubble
+    function proposalsFor(messageId, rowIndex, revision) {
+        var key = messageId > 0 ? String(messageId) : (rowIndex === streamingMessageIndex ? "live" : "");
+        return key && proposalsByMessage[key] ? proposalsByMessage[key] : [];
+    }
+
+    Connections {
+        target: app.database
+        onProposalDataChanged: page.reloadProposals()
+    }
+
     // Finalize streaming message - save to DB and clean up
     function finalizeStreamingMessage() {
         if (streamingMessageIndex >= 0) {
+            var botMsgId = -1;
             if (streamingContent.length > 0) {
                 // Save the complete streamed content to database with provider/model info
-                var botMsgId = saveMessage("bot", streamingContent, selectedAliasId, selectedModel);
+                botMsgId = saveMessage("bot", streamingContent, selectedAliasId, selectedModel);
                 if (botMsgId > 0) {
                     chatModel.setProperty(streamingMessageIndex, "id", botMsgId);
                 }
@@ -1756,6 +1823,8 @@ Page {
             // Clean up streaming state
             streamingMessageIndex = -1;
             streamingContent = "";
+            // Cards of this answer move under the saved message (or stay in To review). Claude Generated
+            linkLiveProposals(botMsgId);
         }
     }
 
@@ -1931,6 +2000,7 @@ Page {
         for (var i = 0; i < messages.length; i++) {
             chatModel.append(messages[i]);
         }
+        reloadProposals();
         
         DebugLogger.logInfo("ChatPage", "Loaded " + messages.length + " messages");
     }
@@ -2079,6 +2149,7 @@ Page {
                     if (botMsgId > 0) {
                         chatModel.setProperty(botIndex, "id", botMsgId);
                     }
+                    linkLiveProposals(botMsgId);
                 } else {
                     // Streaming completed - finalize the message
                     finalizeStreamingMessage();
@@ -2092,6 +2163,7 @@ Page {
                 activeCancelToken = null;
                 // Finalize streaming message (will remove if empty or save if has content)
                 finalizeStreamingMessage();
+                linkLiveProposals(-1);   // non-streaming: no bot message to put cards under. Claude Generated
                 
                 chatModel.append({role: "error", message: error, timestamp: Date.now()});
                 isGenerating = false;
@@ -2406,10 +2478,15 @@ Page {
                         try { return JSON.parse(model.images_json) } catch(e) { return [] }
                     }
                     
+                    // Proposal cards of this bot message (ProposalView; see proposalsFor). Claude Generated
+                    property var itemProposals: (model && model.role === "bot")
+                                                ? page.proposalsFor(model.id || 0, index, page.proposalRevision) : []
+
                     Item {
                         id: messageContent
                         width: parent.width
                         height: messageBubble.height
+                                + (proposalColumn.visible ? proposalColumn.height + Theme.paddingSmall : 0)
                         
                         Rectangle {
                             id: messageBubble
@@ -2598,6 +2675,23 @@ Page {
                                         color: messageItem.isOwnMessage ? Theme.secondaryHighlightColor : Theme.secondaryColor
                                         anchors.bottom: parent.bottom
                                     }
+                                }
+                            }
+                        }
+
+                        Column {
+                            id: proposalColumn
+                            visible: messageItem.itemProposals.length > 0
+                            anchors.top: messageBubble.bottom
+                            anchors.topMargin: Theme.paddingSmall
+                            x: Theme.horizontalPageMargin
+                            width: parent.width * (page.landscapeMode ? 0.95 : 0.85)
+                            spacing: Theme.paddingSmall
+                            Repeater {
+                                model: messageItem.itemProposals
+                                ProposalView {
+                                    width: proposalColumn.width
+                                    proposal: modelData
                                 }
                             }
                         }

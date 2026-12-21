@@ -180,6 +180,8 @@ check_logic_tests() {
   run_qml_test "chat page registry" tests/qml/chat_registry_test.qml
   run_qml_test "photos in follow-ups (history)" tests/qml/history_images_test.qml
   run_qml_test "calendar_create: chosen calendar only" tests/qml/calendar_write_test.qml
+  # proposal cards: real SimpleDatabase.qml (own data dir), ask mode, accept/dismiss/change (mock calendar)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "proposal cards (ask mode, accept once)" tests/qml/proposals_test.qml
   # real CalendarNotebooks/CalendarAccess against a stub org.nemomobile.calendar module
   QML_IMPORT_PATH="$ROOT/tests/calendar/imports" run_qml_test "calendar list + create (stub Nemo calendar)" tests/calendar/calendar_access_test.qml
   # notifications + mail watch: the real components with stub Nemo modules and mocks in a temp tree

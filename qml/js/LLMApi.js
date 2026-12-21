@@ -14,6 +14,7 @@ Qt.include("AliasManager.js")
 Qt.include("ApiAbstraction.js")
 Qt.include("FolderTools.js")
 Qt.include("CalendarTools.js")
+Qt.include("Proposals.js")     // proposal cards (calendar events), after CalendarTools.js; Claude Generated
 Qt.include("MailTools.js")
 Qt.include("ChatTools.js")
 Qt.include("MemoryTools.js")

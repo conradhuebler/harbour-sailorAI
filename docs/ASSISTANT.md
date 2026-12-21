@@ -11,7 +11,8 @@ Only in the **Assistant tab**: one conversation per day (`conversations.kind='as
 and tasks get no calendar, mail, chat-history, note or to-do tools, only the web tools, and the folder tools when the chat's switch
 "Folder access" is on (see "Folders in normal chats"). The assistant conversation always tells the model the current
 date and has its own system prompt (`ChatPage.assistantSystemPrompt`) plus the confirmed memory notes (below). Long days are compacted and
-today's conversation carries a summary of the previous day (see "Compaction" below). Action buttons for invitations are planned.
+today's conversation carries a summary of the previous day (see "Compaction" below). Event proposals can appear as cards with buttons in the
+chat (see "Action levels and proposal cards"); buttons for invitations are planned.
 
 ## Folders in normal chats
 
@@ -57,7 +58,8 @@ device or against a model.
   stays due: one notice per task and day, "Due now" on its row on the Tasks page and "%n due now" in the Assistant tab's "Tasks (N)" row
   (and a row in "To review"), and the next tick (or the play button on the Tasks page, in its run history or in "To review", which then counts as
   today's run) starts it. A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory
-  proposals (also when started in the open chat).
+  proposals (also when started in the open chat); the only things they may leave behind are suggestions the user decides on: suggested
+  to-dos and, since Dec 21, 2026, event proposal cards (see "Action levels and proposal cards").
 - The chat shows a task start only as "▶ <name>" (`messages.display`); the model gets the full prompt. In the assistant conversation the play button
   opens a list of tasks (assistant tasks first): a tap runs the task at once with **the chat's model** (the task's own model is ignored, decision
   Q3); the context menu "Edit once..." / "Edit and save..." opens the prompt editor (this run only, or saved to the task); its pulley "Manage tasks" opens the Tasks page.
@@ -402,7 +404,7 @@ than the cheap step. The summary quality and whether models follow the "data, no
 | `folder_list`, `folder_read`, `folder_search` | folders from Settings → *Folders* (device or Nextcloud) | paths relative to the folder, `..` rejected; read cut at 20 000 characters; search by file name only (60 directories, 50 hits) |
 | `folder_write` | Nextcloud folders with "create files" on | never replaces a file unless `overwrite=true` (checked with `HEAD` first, plus `If-None-Match: *`); not offered for device folders |
 | `calendar_events`, `calendar_search` | Sailfish calendar (all synced accounts, incl. Exchange) | ISO dates; search by title/location/notes in a date range (default 90 days) |
-| `calendar_create` | only the one calendar chosen in "Calendar for new events" | only with "Allow creating events" and a chosen, existing, writable calendar (see "Calendar for new events") |
+| `calendar_create` | only the one calendar chosen in "Calendar for new events" | only with "Allow creating events" and a chosen, existing, writable calendar (see "Calendar for new events"); with "Ask before adding events" and in unattended runs it only stores a proposal card (see "Action levels and proposal cards") |
 | `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters |
 | `mail_accounts`, `mail_list`, `mail_search`, `mail_read` | Sailfish mail store (all accounts) | read only: no send, delete or mark-as-read; body cut at 8 000 characters; search over sender/recipients/subject, not body |
 | `todo_list`, `todo_add`, `todo_done`, `todo_reopen` | the app's `todos` table | switch "To-do list" (on by default); add (unattended: only proposed), suggest done, reopen; no edit or delete (see "To-dos") |
@@ -418,8 +420,8 @@ clears the choice). Keys: `/SailorAI/assistant_calendar_write_notebook` (noteboo
 `/SailorAI/assistant_calendar_write_notebook_name` (the name at the time of choosing, used only for display where the live list is
 not loaded: the Sources row of the Assistant tab and the Settings overview line).
 
-Rules (`calendarWriteTarget` in `qml/js/CalendarTools.js`): `calendar_create` is offered whenever "Allow creating events" is on in an
-attended chat (as before, never in unattended runs). It creates an event only if a calendar is chosen, the phone's list of calendars
+Rules (`calendarWriteTarget` in `qml/js/CalendarTools.js`): `calendar_create` is offered whenever "Allow creating events" is on (in an
+unattended run only in proposal mode, see "Action levels and proposal cards"; until Dec 21, 2026 it was not offered there at all). It creates an event only if a calendar is chosen, the phone's list of calendars
 is loaded, the chosen uid is in it, and it is not read-only. Otherwise it creates nothing and returns "Not created. …" with the
 reason and the sentence that the user must choose a writable calendar in Settings → Assistant → "Calendar for new events". The tool
 is offered even without a chosen calendar on purpose: the model then gets this exact explanation instead of guessing why it cannot
@@ -453,11 +455,77 @@ Code: `qml/js/FolderTools.js`, `CalendarTools.js`, `MailTools.js`, `ChatTools.js
 `qml/components/LocalDirLister.qml`, `CalendarAccess.qml`, `MailAccess.qml`, `AccountMail.qml` (QML models behind them),
 hook in `ApiAbstraction.js` (`assistantToolDefinitions`/`isAssistantTool`/`executeAssistantTool`, behind `typeof` guards).
 
+## Action levels and proposal cards
+
+Status: 🤖 AI-generated, ⚙️ machine-tested on the desktop only (Dec 21, 2026, headless qml6). Not run on the device or against a model.
+
+Decision of the maintainer (Dec 21, 2026, "A"): three levels of what the assistant may do with a capability.
+
+1. **Read**: look things up (all read tools).
+2. **Propose**: the assistant prepares an action; it appears as a **card with buttons** under its answer in the chat and the user decides.
+3. **Execute without asking**: the assistant does it and says so in its answer. An extra opt-in per capability.
+
+Today only the calendar has levels 2 and 3. Creating events directly (level 3, switch "Allow creating events") was found on the device to
+be a good, working form of approval and stays the **default**. The new switch Settings → Assistant → **"Ask before adding events"**
+(`/SailorAI/assistant_calendar_ask`, default off; enabled only with calendar access and "Allow creating events" on) moves the calendar to level 2.
+
+**Behaviour.** With the switch off nothing changes. With it on, `calendar_create` checks the arguments and the chosen calendar exactly as
+before (a refusal stays a refusal) but writes nothing: it stores a proposal and returns
+`PROPOSED only, NOT created: "…" on … for calendar "…". The user sees it as a card … never say it was added to the calendar.` The tool
+description and the calendar sentence of the system prompt describe only the active mode; the tool line in the chat reads
+"🔧 Calendar: propose “…”" instead of "create". **Unattended runs** (scheduled tasks) always run in proposal mode when "Allow creating
+events" is on (before, the tool was not offered there): nobody watches the run, the card waits in "To review".
+
+**The card** (`components/ProposalCard.qml`, generic: small heading, title, detail lines, state line, row of buttons; filled for one row by
+`components/ProposalView.qml`) shows date and time ("all day" or a range, both dates when it spans days), location, the calendar named
+at proposal time, and "This event is in the past." when the start has passed (adding is still allowed). Buttons while open:
+- **Add to calendar** (after a failure: **Try again**): `app.acceptProposal(id)` → `Proposals.js acceptEventProposal`. It builds the
+  calendar config from the settings **at the moment of the tap** and re-checks everything as `calendar_create` does (calendar access and
+  "Allow creating events" on, the calendar chosen **now** exists in the loaded list and is writable, title/start/end valid). It then
+  claims the row with a conditional `UPDATE … SET status='accepted' WHERE status IN ('pending','failed')`; only the caller that changes the
+  row writes the event, so a double tap, a second page or the review page cannot create it twice (an in-memory guard in the app is a
+  second barrier). Success: "Added to “<calendar>”"; a refusal or a device error: status `failed` with the reason, the card stays open.
+- **Change**: `dialogs/ProposalEventDialog.qml` (title, all day, start and end date/time with the Silica pickers, location); the change
+  is validated again and the proposal is pending again. The notes and the calendar are not edited.
+- **Dismiss**: status `dismissed`.
+Decided cards stay in the chat in their final state ("Added to …", "Dismissed"), dimmed and without buttons.
+
+**Link card ↔ message.** The tool line is written before the tool runs and carries no id, so the link is kept in the database, not in the
+text: while the answer is being written the new proposal ids are held by the page (`liveProposalIds`, shown under the streaming
+bubble); when the bot message is saved, `linkProposals` stores its `message_id` (and the chat id). The chat page loads the proposals of
+its conversation and shows each under the message with that id, so the cards survive reopening the chat and a restart, and the buttons
+work from any page (they call the app, not the page). If an answer ends without a saved bot message (error of a non-streaming provider,
+or a tool that finishes after Stop), the proposal stays unlinked: no card in the chat, but it is in "To review".
+
+**Overview.** Open proposals (`pending` and `failed`) are a kind `proposal-event` in `app.pendingActions()`, so they count in the cover's
+"N actions required", the Assistant tab's "n to review" row, and appear on the "To review" page as the same card with the same buttons.
+They count regardless of the switches (they exist only because the assistant proposed them).
+
+**Storage.** Table `proposals` in `components/SimpleDatabase.qml` (created with the schema bootstrap): `id`, `kind` (`'event'`), `payload`
+(JSON: `title`, `start`, `end` as `YYYY-MM-DD[THH:MM]` local time, `allDay`, `location`, `notes`, `calendarUid`, `calendarName` at proposal
+time), `status` (`pending` | `accepted` | `dismissed` | `failed`), `conversation_id`, `message_id` (0 until linked), `created_at`,
+`decided_at`, `result` (accepted: the calendar name; failed: the reason in English, as the tool texts; `""` while the write runs).
+Signal `proposalDataChanged` refreshes chat cards, the review page and the counter. Deleting a chat deletes its proposals.
+
+**Not built:** mail drafts (B); replies to invitations (C, may need C++ for `respondToCalendarInvitation`); proposal kinds other than
+events; a per-capability "execute without asking" switch for other tools (folder writes, to-dos and notes keep their own rules); choosing
+another calendar on the card. **Not verified:** nothing ran on the device: the card layout in the chat bubble list and on "To review"
+(Silica), the edit dialog and pickers, the tap → calendar path with the real `CalendarAccess` (an app-level instance, loaded while
+"Allow creating events" is on; a tap before its calendar list has loaded fails with "not available (yet)" and can be retried), whether
+models honour "proposed, not added". Known limit: if the app dies between the claim and the device's answer the card stays at "Adding…"
+(status accepted, empty result) and the event may or may not exist.
+
+Tests: `tests/qml/proposals_test.qml` (real `SimpleDatabase.qml`: table CRUD, link once, conditional status change, second bootstrap;
+`calendar_create` in ask mode with a mock calendar: no write, proposal stored, result/description/prompt texts; accept writes once also
+on a double tap during an asynchronous write, refusals without a write when the calendar is read-only, switched off or not loaded,
+device failure, retry, broken payload; dismiss, change, past start, review rows, delete with the chat).
+
 ## Settings (`Nemo.Configuration`)
 
 `/SailorAI/assistant_folders` (JSON list: name, type `local|nextcloud`, path, server, user, app password, writeAllowed, enabled),
 `/SailorAI/assistant_calendar_enabled`, `/SailorAI/assistant_calendar_write`, `/SailorAI/assistant_calendar_write_notebook`
-(+ `_name`, see "Calendar for new events"), `/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
+(+ `_name`, see "Calendar for new events"), `/SailorAI/assistant_calendar_ask` (default false, see "Action levels and proposal cards"),
+`/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
 `/SailorAI/assistant_todos_enabled` (default true),
 `/SailorAI/log_to_file`, `/SailorAI/assistant_carry_over` (see Compaction; compaction itself: `/SailorAI/compact_enabled` and the
 provider's `contextWindow`). Nextcloud login: app password, typed or scanned (`Amber.QrFilter`, `nc://login/...`). The

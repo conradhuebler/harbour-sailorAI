@@ -21,6 +21,8 @@ Page {
     // The one calendar new events go into (uid, "" = none) and its name as a display cache. Claude Generated
     ConfigurationValue { id: calendarNotebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
     ConfigurationValue { id: calendarNotebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
+    // "Ask before adding events" (docs/ASSISTANT.md "Action levels and proposal cards"), default off. Claude Generated
+    ConfigurationValue { id: calendarAskConfig; key: "/SailorAI/assistant_calendar_ask"; defaultValue: false }
     // To-do list (docs/ASSISTANT.md "To-dos"), on by default. Claude Generated
     ConfigurationValue { id: assistantTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
     // The previous-day summary. Compaction of long conversations is no longer an assistant
@@ -88,11 +90,21 @@ Page {
             }
 
             TextSwitch {
+                id: calendarWriteSwitch
                 text: qsTr("Allow creating events")
                 description: qsTr("Off by default. When on, the assistant may add new events, only to the calendar chosen below.")
                 enabled: assistantCalendarSwitch.checked
                 checked: isOn(assistantCalendarWriteConfig.value)
                 onClicked: assistantCalendarWriteConfig.value = checked
+            }
+
+            // Claude Generated
+            TextSwitch {
+                text: qsTr("Ask before adding events")
+                description: qsTr("When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.")
+                enabled: assistantCalendarSwitch.checked && calendarWriteSwitch.checked
+                checked: isOn(calendarAskConfig.value)
+                onClicked: calendarAskConfig.value = checked
             }
 
             // Claude Generated

@@ -459,6 +459,14 @@
         <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia vain alla valittuun kalenteriin.</translation>
     </message>
     <message>
+        <source>Ask before adding events</source>
+        <translation>Kysy ennen tapahtumien lisäämistä</translation>
+    </message>
+    <message>
+        <source>When on, the assistant only proposes an event: it appears as a card in the chat and you decide whether to add it. Scheduled runs always only propose.</source>
+        <translation>Kun päällä, avustaja vain ehdottaa tapahtumaa: se näkyy keskustelussa korttina, ja sinä päätät, lisätäänkö se. Ajastetut ajot vain ehdottavat aina.</translation>
+    </message>
+    <message>
         <source>Calendar for new events</source>
         <translation>Kalenteri uusille tapahtumille</translation>
     </message>
@@ -1177,6 +1185,10 @@ Esikatselu</translation>
     <message>
         <source>Calendar: create “%1”</source>
         <translation>Kalenteri: luo ”%1”</translation>
+    </message>
+    <message>
+        <source>Calendar: propose “%1”</source>
+        <translation>Kalenteri: ehdota ”%1”</translation>
     </message>
     <message>
         <source>Mail: accounts</source>
@@ -2686,6 +2698,128 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>ProposalEventDialog</name>
+    <message>
+        <source>Change event</source>
+        <translation>Muokkaa tapahtumaa</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Otsikko</translation>
+    </message>
+    <message>
+        <source>All day</source>
+        <translation>Koko päivän</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Alkaa</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Aika</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Päättyy</translation>
+    </message>
+    <message>
+        <source>The end is before the start.</source>
+        <translation>Loppu on ennen alkua.</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Paikka</translation>
+    </message>
+    <message>
+        <source>Location (optional)</source>
+        <translation>Paikka (valinnainen)</translation>
+    </message>
+    <message>
+        <source>The event goes into the calendar chosen in Settings → Assistant (now: %1).</source>
+        <translation>Tapahtuma menee kalenteriin, joka on valittu kohdassa Asetukset → Avustaja (nyt: %1).</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>ei mikään</translation>
+    </message>
+</context>
+<context>
+    <name>ProposalView</name>
+    <message>
+        <source>%1 – %2, all day</source>
+        <translation>%1 – %2, koko päivän</translation>
+    </message>
+    <message>
+        <source>%1, all day</source>
+        <translation>%1, koko päivän</translation>
+    </message>
+    <message>
+        <source>Event proposal</source>
+        <translation>Tapahtumaehdotus</translation>
+    </message>
+    <message>
+        <source>Location: %1</source>
+        <translation>Paikka: %1</translation>
+    </message>
+    <message>
+        <source>Calendar: %1</source>
+        <translation>Kalenteri: %1</translation>
+    </message>
+    <message>
+        <source>This event is in the past.</source>
+        <translation>Tämä tapahtuma on menneisyydessä.</translation>
+    </message>
+    <message>
+        <source>Not in the calendar yet. You decide.</source>
+        <translation>Ei vielä kalenterissa. Sinä päätät.</translation>
+    </message>
+    <message>
+        <source>Not added: %1</source>
+        <translation>Ei lisätty: %1</translation>
+    </message>
+    <message>
+        <source>unknown reason</source>
+        <translation>tuntematon syy</translation>
+    </message>
+    <message>
+        <source>Dismissed</source>
+        <translation>Hylätty</translation>
+    </message>
+    <message>
+        <source>Added to “%1”</source>
+        <translation>Lisätty kalenteriin ”%1”</translation>
+    </message>
+    <message>
+        <source>Adding…</source>
+        <translation>Lisätään…</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Yritä uudelleen</translation>
+    </message>
+    <message>
+        <source>Add to calendar</source>
+        <translation>Lisää kalenteriin</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Muokkaa</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>Hylkää</translation>
+    </message>
+</context>
+<context>
     <name>RenameDialog</name>
     <message>
         <source>Rename Conversation</source>
@@ -2721,6 +2855,10 @@ Esikatselu</translation>
     <message>
         <source>Due %1</source>
         <translation>Määräpäivä %1</translation>
+    </message>
+    <message>
+        <source>Event proposals</source>
+        <translation>Tapahtumaehdotukset</translation>
     </message>
     <message>
         <source>daily at %1</source>
@@ -2767,8 +2905,12 @@ Esikatselu</translation>
         <translation>Ei tarkistettavaa</translation>
     </message>
     <message>
-        <source>Suggestions of the assistant and due tasks appear here.</source>
+        <source>Suggestions and proposals of the assistant and due tasks appear here.</source>
         <translation>Avustajan ehdotukset ja erääntyneet tehtävät näkyvät tässä.</translation>
+    </message>
+    <message>
+        <source>Suggestions of the assistant and due tasks appear here.</source>
+        <translation type="vanished">Avustajan ehdotukset ja erääntyneet tehtävät näkyvät tässä.</translation>
     </message>
 </context>
 <context>

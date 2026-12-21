@@ -8,6 +8,10 @@
 // in Settings -> Assistant (writeNotebook = its uid; notebooks() = [{ uid, name, readOnly }] as the
 // phone lists them now). calendar_create is offered while writeAllowed is true; it refuses with a
 // clear text when no usable calendar is chosen, and never falls back to the default calendar.
+// Action levels (docs/ASSISTANT.md "Action levels and proposal cards"): with cal.ask = true
+// (setting "Ask before adding events", always in unattended runs) calendar_create does NOT write;
+// it stores a proposal through cal.propose(payload, cb(id, error)) and the user decides on a card
+// in the chat (js/Proposals.js accepts it later through the same checks).
 // Claude Generated.
 
 var CALENDAR_MAX_EVENTS = 60;
@@ -34,10 +38,14 @@ function calendarToolDefinitions(cal) {
     ];
     if (cal.writeAllowed === true) {
         var target = calendarWriteTarget(cal);
-        var what = target.ok
-                ? "Create a new event in the user's calendar \"" + target.notebook.name
-                  + "\" (the only calendar you may write to; tell the user this name). "
-                : "Creating events is not possible right now: " + target.reason + " Calling this tool only returns that explanation. ";
+        var what = !target.ok
+                ? "Creating events is not possible right now: " + target.reason + " Calling this tool only returns that explanation. "
+                : cal.ask === true
+                ? "Propose a new event for the user's calendar \"" + target.notebook.name
+                  + "\". The event is NOT created: it is shown to the user as a card with buttons in the chat, and the user decides "
+                  + "whether to add it. Tell the user it is a proposal waiting for their decision; never say it was added. "
+                : "Create a new event in the user's calendar \"" + target.notebook.name
+                  + "\" (the only calendar you may write to; tell the user this name). ";
         tools.push({ type: "function", function: {
             name: "calendar_create",
             description: what + dates,
@@ -83,6 +91,9 @@ function calendarWriteTarget(cal) {
 function calendarWritePromptLine(cal) {
     if (!cal || cal.enabled !== true || cal.writeAllowed !== true) return "";
     var t = calendarWriteTarget(cal);
+    if (t.ok && cal.ask === true)
+        return "calendar_create only PROPOSES an event for the user's calendar \"" + t.notebook.name
+               + "\": the user sees a card in the chat and decides. Until then nothing is in the calendar; say \"proposed\", never \"added\". All calendars can be read.";
     if (t.ok) return "New calendar events (calendar_create) go only into the user's calendar \"" + t.notebook.name
                      + "\"; name that calendar when you create an event. All calendars can be read.";
     return "Creating calendar events is switched on but not possible now: " + t.reason;
@@ -170,24 +181,70 @@ function executeCalendarTool(cal, name, args, callback) {
     } else if (name === "calendar_create") {
         var target = calendarWriteTarget(cal);
         if (!target.ok) { callback("Not created. " + target.reason, true); return; }
-        var title = String(args.title || "").trim();
-        var start = _calParse(args.start);
-        if (!title || !start) { callback("calendar_create needs a title and a valid start (YYYY-MM-DD or YYYY-MM-DDTHH:MM).", true); return; }
-        var allDay = args.all_day === true || !start.hasTime;
-        var end = args.end ? _calParse(args.end) : null;
-        if (args.end && !end) { callback("Invalid end \"" + args.end + "\".", true); return; }
-        var endDate = end ? end.date : (allDay ? start.date : new Date(start.date.getTime() + 3600000));
-        if (endDate < start.date) { callback("The end is before the start.", true); return; }
+        var ev = calendarEventFromArgs(args);
+        if (!ev.ok) { callback(ev.error, true); return; }
         var nb = target.notebook;
-        cal.create({ title: title, start: start.date, end: endDate, allDay: allDay,
-                     location: String(args.location || ""), notes: String(args.notes || ""),
+        var when = _calDay(ev.start) + (ev.allDay ? "" : " " + _calTime(ev.start));
+        if (cal.ask === true) {
+            // Proposal level: nothing is written; the user decides on the card. Claude Generated
+            if (typeof cal.propose !== 'function') {
+                callback("Not created and not proposed: proposals are not available in this chat.", true);
+                return;
+            }
+            cal.propose(calendarProposalPayload(ev, nb), function(id, err) {
+                if (!id) { callback("Not created and not proposed: " + (err || "the proposal could not be stored."), true); return; }
+                callback("PROPOSED only, NOT created: \"" + ev.title + "\" on " + when + " for calendar \"" + nb.name
+                         + "\". The user sees it as a card with buttons in this chat and decides whether to add it. "
+                         + "Tell the user it is a proposal waiting for their decision; never say it was added to the calendar.", false);
+            });
+            return;
+        }
+        cal.create({ title: ev.title, start: ev.start, end: ev.end, allDay: ev.allDay,
+                     location: ev.location, notes: ev.notes,
                      notebookUid: String(nb.uid), notebookName: String(nb.name || "") },
                    function(ok, message) {
-                       callback(ok ? "Created \"" + title + "\" on " + _calDay(start.date) + (allDay ? "" : " " + _calTime(start.date))
+                       callback(ok ? "Created \"" + ev.title + "\" on " + when
                                      + " in calendar \"" + nb.name + "\"."
                                    : "Not created. " + message, !ok);
                    });
     } else {
         callback("Unknown calendar tool: " + name, true);
     }
+}
+
+// Claude Generated: the event of calendar_create arguments (also the stored payload of a proposal,
+// see calendarProposalArgs). Returns { ok: true, title, start (Date), end (Date), allDay, location,
+// notes } or { ok: false, error } with the same texts the tool always returned.
+function calendarEventFromArgs(args) {
+    args = args || {};
+    var title = String(args.title || "").trim();
+    var start = _calParse(args.start);
+    if (!title || !start) return { ok: false, error: "calendar_create needs a title and a valid start (YYYY-MM-DD or YYYY-MM-DDTHH:MM)." };
+    var allDay = args.all_day === true || !start.hasTime;
+    var end = args.end ? _calParse(args.end) : null;
+    if (args.end && !end) return { ok: false, error: "Invalid end \"" + args.end + "\"." };
+    var endDate = end ? end.date : (allDay ? start.date : new Date(start.date.getTime() + 3600000));
+    if (endDate < start.date) return { ok: false, error: "The end is before the start." };
+    return { ok: true, title: title, start: start.date, end: endDate, allDay: allDay,
+             location: String(args.location || ""), notes: String(args.notes || "") };
+}
+
+// Claude Generated: "YYYY-MM-DD" (all day) or "YYYY-MM-DDTHH:MM" of a Date, local time
+function calendarIsoText(d, allDay) {
+    return _calDay(d) + (allDay ? "" : "T" + _calTime(d));
+}
+
+// Claude Generated: the stored payload of an event proposal (proposals.payload, JSON): the event in
+// the tool's own argument format plus the calendar it was proposed for (for display only: accepting
+// re-checks the calendar chosen at that time).
+function calendarProposalPayload(ev, nb) {
+    return { title: ev.title, start: calendarIsoText(ev.start, ev.allDay), end: calendarIsoText(ev.end, ev.allDay),
+             allDay: ev.allDay === true, location: ev.location || "", notes: ev.notes || "",
+             calendarUid: nb ? String(nb.uid || "") : "", calendarName: nb ? String(nb.name || "") : "" };
+}
+
+// Claude Generated: a stored payload back as calendar_create arguments
+function calendarProposalArgs(p) {
+    p = p || {};
+    return { title: p.title, start: p.start, end: p.end, all_day: p.allDay === true, location: p.location, notes: p.notes };
 }
