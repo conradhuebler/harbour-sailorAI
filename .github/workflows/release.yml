@@ -1,0 +1,55 @@
+name: Build and release
+
+# A tag such as 0.4.0 builds the RPM and publishes it as a GitHub release, which
+# is what Harpoon (https://github.com/JuhaniLehtimaeki/Harpoon) reads. Pull
+# requests only build and keep the RPM as a workflow artifact.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  pull_request:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install rpmbuild
+      run: sudo apt-get update && sudo apt-get install -y rpm qttools5-dev-tools
+
+    - name: Tag must match the package version
+      if: startsWith(github.ref, 'refs/tags/')
+      run: |
+        version=$(awk '/^Version:/{print $2}' rpm/harbour-sailorAI.spec)
+        yamlversion=$(awk '/^Version:/{print $2}' rpm/harbour-sailorAI.yaml)
+        test "${GITHUB_REF_NAME}" = "$version" || { echo "tag ${GITHUB_REF_NAME} != spec version $version"; exit 1; }
+        test "$version" = "$yamlversion" || { echo "spec version $version != yaml version $yamlversion"; exit 1; }
+
+    - name: Build the noarch RPM
+      run: scripts/build-rpm.sh rpm-out
+
+    - name: Keep the RPM of a pull request
+      if: github.event_name == 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: rpm-packages
+        path: rpm-out/noarch/*.rpm
+        retention-days: 30
+
+    - name: Publish the release
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v2
+      with:
+        name: ${{ github.ref_name }}
+        draft: false
+        prerelease: false
+        generate_release_notes: true
+        files: rpm-out/noarch/*.rpm

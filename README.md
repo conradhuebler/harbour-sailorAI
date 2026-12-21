@@ -45,6 +45,24 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 - **Comprehensive debug logging** (4 levels: None, Normal, Info, Verbose)
 - **Multi-language support** (German, French, Finnish)
 
+## 📦 Installation
+
+### Harpoon (recommended)
+Add `https://github.com/conradhuebler/harbour-sailorAI` in
+[Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon). It installs and updates the RPM of the latest
+[release](../../releases).
+
+### Releases
+Every tag such as `0.2.0` builds the package in GitHub Actions and publishes
+`harbour-sailorAI-<version>-1.noarch.rpm` as a [release](../../releases) (the tag must equal the version in
+`rpm/harbour-sailorAI.spec` and `.yaml`). The package is `noarch`: nothing is compiled, one file runs on every
+device architecture. The app needs the `Privileged` permission (calendar, accounts and mail of the system), so it is
+not meant for the Jolla Harbour store.
+
+### Building it yourself
+`scripts/build-rpm.sh` (needs `rpmbuild` and `lrelease`); run `scripts/run-tests.sh` first. Install with
+`devel-su rpm -U --replacepkgs --force <rpm>`.
+
 ## ⚙️ Setup
 
 ### 1. Configure Providers
