@@ -174,6 +174,7 @@ check_logic_tests() {
   run_qml_test "todo due time + reminders" tests/qml/todo_reminders_test.qml
   # real SimpleDatabase.qml on LocalStorage: needs its own data dir
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "todo database (due time)" tests/qml/todo_db_test.qml
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "todo tool over real database" tests/qml/todo_tool_db_test.qml
   run_qml_test "mail watch rules" tests/qml/mailwatch_test.qml
   run_qml_test "chat folder access" tests/qml/chatfolders_test.qml
   run_qml_test "chat page registry" tests/qml/chat_registry_test.qml
