@@ -51,11 +51,13 @@ Item {
 
     ListModel { id: conversationList }
 
+    // Read by the host to move its tab strip with this list (UX_REVIEW F1). Claude Generated
+    property alias flickable: listView
+
     SilicaListView {
         id: listView
         anchors.fill: parent
         model: conversationList
-        clip: true
 
         PullDownMenu {
             MenuItem {
@@ -75,12 +77,45 @@ Item {
         header: Column {
             width: listView.width
 
-            PageHeader {
-                title: "SailorAI"
-                description: qsTr("Conversations")
+            // Room for the host's tab strip, which floats above the list and replaces the
+            // PageHeader (UX_REVIEW F1). Claude Generated
+            Item { width: 1; height: hostPage ? hostPage.tabBarHeight : Theme.itemSizeLarge }
+
+            // First start without a usable provider (UX_REVIEW F2): say why nothing works
+            // and lead to Settings, instead of three disabled buttons. Claude Generated
+            Column {
+                visible: !app.hasActiveProviders
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                spacing: Theme.paddingLarge
+
+                Item { width: 1; height: Theme.paddingLarge }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: Theme.fontSizeLarge
+                    color: Theme.highlightColor
+                    text: qsTr("No AI provider set up yet")
+                }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("To chat, add a provider with its API key (or a local Ollama server) in Settings.")
+                }
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Open Settings")
+                    onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+                }
+                Item { width: 1; height: Theme.paddingSmall }
             }
 
             Row {
+                visible: app.hasActiveProviders
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.itemSizeMedium
 
@@ -180,9 +215,11 @@ Item {
                 }
 
                 Row {
+                    width: parent.width
                     spacing: Theme.paddingMedium
 
                     Label {
+                        id: timespanLabel
                         text: hostPage ? hostPage.formatConversationTimespan(model.first_activity, model.last_activity) : ""
                         font.pixelSize: Theme.fontSizeExtraSmall
                         color: Theme.secondaryColor
@@ -198,9 +235,11 @@ Item {
                             }
                             return "";
                         }
+                        // A width, so a long model name fades instead of running off (F15)
+                        width: parent.width - timespanLabel.width - parent.spacing
                         font.pixelSize: Theme.fontSizeExtraSmall
                         color: Theme.highlightColor
-                        elide: Text.ElideRight
+                        truncationMode: TruncationMode.Fade
                     }
                 }
             }
@@ -264,7 +303,7 @@ Item {
         }
 
         ViewPlaceholder {
-            enabled: conversationList.count === 0
+            enabled: conversationList.count === 0 && app.hasActiveProviders
             text: qsTr("No conversations yet")
             hintText: qsTr("Pull down to access settings or tap 'New Chat' to start")
         }

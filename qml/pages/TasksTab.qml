@@ -50,11 +50,13 @@ Item {
 
     ListModel { id: tasksModel }
 
+    // Read by the host to move its tab strip with this list (UX_REVIEW F1). Claude Generated
+    property alias flickable: listView
+
     SilicaListView {
         id: listView
         anchors.fill: parent
         model: tasksModel
-        clip: true
 
         PullDownMenu {
             MenuItem {
@@ -71,8 +73,10 @@ Item {
             }
         }
 
-        header: PageHeader {
-            title: qsTr("Tasks")
+        // Room for the host's tab strip, which replaces the PageHeader (UX_REVIEW F1). Claude Generated
+        header: Item {
+            width: listView.width
+            height: hostPage ? hostPage.tabBarHeight : Theme.itemSizeLarge
         }
 
         delegate: ListItem {
@@ -83,7 +87,8 @@ Item {
             property bool providerAvailable: LLMApi.getProviderAliases().indexOf(model.provider_alias) !== -1
 
             onClicked: pageStack.push(Qt.resolvedUrl("TaskRunsPage.qml"), {
-                "taskId": model.id
+                "taskId": model.id,
+                "labelHost": hostPage
             })
 
             Column {
@@ -109,8 +114,13 @@ Item {
                     truncationMode: TruncationMode.Fade
                 }
                 Row {
+                    width: parent.width
                     spacing: Theme.paddingMedium
                     Label {
+                        // A width, so a long model name fades instead of running under the
+                        // run count or off the row (UX_REVIEW F15). Claude Generated
+                        width: parent.width - (runCountLabel.visible ? runCountLabel.width + parent.spacing : 0)
+                        truncationMode: TruncationMode.Fade
                         text: {
                             var alias = LLMApi.getProviderAlias(model.provider_alias);
                             var providerName = alias ? alias.name : (model.provider_alias || qsTr("No model"));
@@ -120,6 +130,7 @@ Item {
                         color: taskRow.providerAvailable ? Theme.highlightColor : Theme.errorColor
                     }
                     Label {
+                        id: runCountLabel
                         visible: (model.run_count || 0) > 0
                         text: qsTr("%1 runs").arg(model.run_count)
                         font.pixelSize: Theme.fontSizeExtraSmall

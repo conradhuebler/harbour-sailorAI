@@ -11,6 +11,9 @@ Dialog {
     property string title: qsTr("Sources")
 
     canAccept: false
+    // Keep the chat's orientation: opened from a landscape chat, stay landscape
+    // (UX_REVIEW F16). Claude Generated
+    allowedOrientations: Orientation.All
 
     SilicaFlickable {
         anchors.fill: parent

@@ -30,14 +30,15 @@ Item {
         daysModel.clear()
         var today = isoDay(new Date())
         var days = app.database.loadAssistantDays()
+        todayCount = 0
         for (var i = 0; i < days.length; i++) {
-            if (days[i].day === today) continue // shown as "Today" on top
+            if (days[i].day === today) { // shown as "Today" on top
+                todayCount = days[i].message_count
+                continue
+            }
             daysModel.append({ id: days[i].id, name: days[i].name, day: days[i].day,
                                count: days[i].message_count })
         }
-        var all = app.database.loadAssistantDays()
-        todayCount = 0
-        for (var j = 0; j < all.length; j++) if (all[j].day === today) todayCount = all[j].message_count
         DebugLogger.logInfo("AssistantTab", "Loaded " + daysModel.count + " earlier days, today " + todayCount + " messages")
     }
 
@@ -69,6 +70,32 @@ Item {
         TaskRunner.runTask(pageStack, app.database, task, false)
     }
 
+    // Same tap behaviour as the Tasks tab (UX_REVIEW F11): a tap opens the task's page, the
+    // play button runs it. Claude Generated
+    function openTask(task) {
+        pageStack.push(Qt.resolvedUrl("TaskRunsPage.qml"), {
+            "taskId": task.id,
+            "labelHost": hostPage
+        })
+    }
+
+    // Earlier days and assistant tasks can be deleted like chats and tasks elsewhere
+    // (UX_REVIEW F11). Uses the existing database functions. Claude Generated
+    function deleteDay(conversationId) {
+        if (app.database.deleteConversation(conversationId)) {
+            DebugLogger.logInfo("AssistantTab", "Deleted assistant day: " + conversationId)
+        } else {
+            DebugLogger.logError("AssistantTab", "Failed to delete assistant day: " + conversationId)
+        }
+        reload()
+    }
+
+    function deleteTask(taskId) {
+        app.database.deleteTask(taskId)
+        DebugLogger.logInfo("AssistantTab", "Deleted assistant task: " + taskId)
+        checkBriefing()
+    }
+
     function editTask(task) {
         var dlg = pageStack.push(Qt.resolvedUrl("TaskEditPage.qml"), {
             "taskId": task.id,
@@ -80,7 +107,7 @@ Item {
             "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch,
             "taskAssistant": task.assistant === 1,
             "taskSchedule": task.schedule || "",
-                            "taskDest": task.dest || "day"
+            "taskDest": task.dest || "day"
         })
         var rowId = task.id
         dlg.accepted.connect(function() {
@@ -134,11 +161,13 @@ Item {
     ListModel { id: daysModel }
     ListModel { id: tasksModel }
 
+    // Read by the host to move its tab strip with this list (UX_REVIEW F1). Claude Generated
+    property alias flickable: listView
+
     SilicaListView {
         id: listView
         anchors.fill: parent
         model: daysModel
-        clip: true
 
         PullDownMenu {
             MenuItem {
@@ -154,7 +183,8 @@ Item {
         header: Column {
             width: listView.width
 
-            PageHeader { title: qsTr("Assistant") }
+            // Room for the host's tab strip, which replaces the PageHeader (UX_REVIEW F1). Claude Generated
+            Item { width: 1; height: assistantTab.hostPage ? assistantTab.hostPage.tabBarHeight : Theme.itemSizeLarge }
 
             BackgroundItem {
                 width: parent.width
@@ -219,7 +249,9 @@ Item {
                     id: taskItem
                     width: listView.width
                     contentHeight: Theme.itemSizeMedium
-                    onClicked: assistantTab.runTask(model)
+                    onClicked: assistantTab.openTask(model)
+
+                    property bool providerAvailable: LLMApi.getProviderAliases().indexOf(model.provider_alias) !== -1
 
                     menu: ContextMenu {
                         MenuItem {
@@ -230,12 +262,23 @@ Item {
                             text: qsTr("Edit")
                             onClicked: assistantTab.editTask(model)
                         }
+                        MenuItem {
+                            text: qsTr("Delete")
+                            onClicked: {
+                                var rowId = model.id
+                                taskItem.remorseAction(qsTr("Deleting task"), function() {
+                                    assistantTab.deleteTask(rowId)
+                                })
+                            }
+                        }
                     }
 
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        x: Theme.horizontalPageMargin
-                        width: parent.width - 2 * Theme.horizontalPageMargin
+                        anchors.left: parent.left
+                        anchors.leftMargin: Theme.horizontalPageMargin
+                        anchors.right: taskRunButton.left
+                        anchors.rightMargin: Theme.paddingMedium
 
                         Label {
                             width: parent.width
@@ -251,6 +294,18 @@ Item {
                                   + " · " + qsTr("%1 runs").arg(model.run_count)
                         }
                     }
+
+                    // Run is the one-tap primary action, as in the Tasks tab. Claude Generated
+                    IconButton {
+                        id: taskRunButton
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.horizontalPageMargin
+                        anchors.verticalCenter: parent.verticalCenter
+                        icon.source: "image://theme/icon-m-play"
+                        enabled: taskItem.providerAvailable
+                        opacity: enabled ? 1.0 : 0.4
+                        onClicked: assistantTab.runTask(model)
+                    }
                 }
             }
 
@@ -260,10 +315,31 @@ Item {
             }
         }
 
-        delegate: BackgroundItem {
+        delegate: ListItem {
+            id: dayItem
             width: listView.width
-            height: Theme.itemSizeMedium
+            contentHeight: Theme.itemSizeMedium
             onClicked: assistantTab.openDay(model.day, model.name)
+
+            // Earlier days: export and delete like a chat (UX_REVIEW F11). Claude Generated
+            menu: ContextMenu {
+                MenuItem {
+                    text: qsTr("Export")
+                    onClicked: pageStack.push(Qt.resolvedUrl("../dialogs/ExportDialog.qml"), {
+                        "conversationId": model.id,
+                        "conversationName": model.name
+                    })
+                }
+                MenuItem {
+                    text: qsTr("Delete")
+                    onClicked: {
+                        var rowId = model.id
+                        dayItem.remorseAction(qsTr("Deleting day"), function() {
+                            assistantTab.deleteDay(rowId)
+                        })
+                    }
+                }
+            }
 
             Column {
                 anchors.verticalCenter: parent.verticalCenter

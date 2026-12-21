@@ -412,17 +412,19 @@ Page {
         loadConversations();
     }
 
-    // Tab host: TabHeader at the top, SlideshowView filling the rest. No PageHeader here -
-    // each tab carries its own. No outer PullDownMenu either: each tab owns its pulley, so
-    // pull-down works anywhere on a tab's list (an outer menu would only be reachable over
-    // the inert TabHeader). Claude Generated
-    TabHeader {
-        id: tabHeader
-        anchors { top: parent.top; left: parent.left; right: parent.right }
-        listView: swipeView
-        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat", "image://theme/icon-m-person"]
-        textArray: [qsTr("Chats"), qsTr("Tasks"), qsTr("Assistant")]
-    }
+    // Tab host (UX_REVIEW F1, sketch B): the SlideshowView fills the whole page and every tab's
+    // list covers the page too, also under the strip, so each tab's own PullDownMenu comes
+    // from the top edge of the screen. The list starts with a spacer as high as the strip
+    // (tabBarHeight); the strip follows the current list's scroll offset: down with a pulled
+    // pulley, up and away when the list is scrolled (the mechanism of Silica's private
+    // TabItem/TabView, rebuilt with public API only). No PageHeader in the tabs: the strip is
+    // the header. Claude Generated
+    readonly property Item currentTab: swipeView.currentIndex === 0 ? chatsTab
+                                     : swipeView.currentIndex === 1 ? tasksTab : assistantTab
+    // < 0 while a pulley is pulled, > 0 when the list is scrolled down. Claude Generated
+    readonly property real tabYOffset: currentTab && currentTab.flickable
+                                       ? currentTab.flickable.contentY - currentTab.flickable.originY : 0
+    readonly property real tabBarHeight: tabHeader.height
 
     // The tabs share the task list and the day list: refresh when the user switches tab, so a
     // task created in one tab shows up in the other. Claude Generated
@@ -436,7 +438,7 @@ Page {
 
     SlideshowView {
         id: swipeView
-        anchors { top: tabHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors.fill: parent
         itemWidth: width
         itemHeight: height
         orientation: Qt.Horizontal
@@ -459,5 +461,18 @@ Page {
                 else page.assistantTab = item
             }
         }
+    }
+
+    // Declared after swipeView, so it is drawn above the lists. Not anchored to the top: its
+    // y follows the current list (see tabYOffset). A drag that starts on the strip does not
+    // open a pulley, because the strip's buttons take the press. Claude Generated
+    TabHeader {
+        id: tabHeader
+        width: parent.width
+        y: -page.tabYOffset
+        visible: y > -height
+        listView: swipeView
+        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat", "image://theme/icon-m-person"]
+        textArray: [qsTr("Chats"), qsTr("Tasks"), qsTr("Assistant")]
     }
 }

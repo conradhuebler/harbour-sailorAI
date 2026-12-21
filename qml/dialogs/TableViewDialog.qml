@@ -15,6 +15,9 @@ Dialog {
     property int tableIndex: 0
 
     canAccept: false
+    // Keep the chat's orientation: opened from a landscape chat, stay landscape
+    // (UX_REVIEW F16). Claude Generated
+    allowedOrientations: Orientation.All
 
     // Claude Generated: column-count hint used to compute a sensible default
     // table width (roughly one readable column width per cell).

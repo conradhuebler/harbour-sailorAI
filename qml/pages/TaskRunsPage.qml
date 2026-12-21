@@ -15,6 +15,10 @@ Page {
 
     property int taskId: 0
     property var task: null   // full row, so we can run and edit from here
+    // The tab host (ConversationListPage), passed in by the tab that pushes this page; only
+    // its sectionLabel() is used, so the date headers read like the chat list's (UX_REVIEW
+    // F14) without copying the strings into this file's translation context. Claude Generated
+    property var labelHost: null
 
     function reload() {
         // Re-read the task so an edit made from this page is reflected. Claude Generated
@@ -114,9 +118,9 @@ Page {
 
         section.property: "section_key"
         section.delegate: SectionHeader {
-            // getDateSectionKey returns a stable key; reuse the host's label mapping is
-            // overkill here, so show the key's own date. Claude Generated
-            text: section
+            // getDateSectionKey returns a stable key ("today", "month:2026-11"); the host maps
+            // it to a translated header. Claude Generated
+            text: labelHost && labelHost.sectionLabel ? labelHost.sectionLabel(section) : section
         }
 
         delegate: ListItem {
@@ -181,8 +185,11 @@ Page {
                     text: qsTr("Delete")
                     onClicked: {
                         var listItem = parent.parent.parent;
+                        // Capture the id now: the delegate's model may be gone when the
+                        // remorse timer fires. Claude Generated
+                        var rowId = model.id;
                         listItem.remorseAction(qsTr("Deleting run"), function() {
-                            app.database.deleteConversation(model.id);
+                            app.database.deleteConversation(rowId);
                             reload();
                         });
                     }
