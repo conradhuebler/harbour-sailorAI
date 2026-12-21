@@ -58,14 +58,11 @@ Item {
         anchors.fill: parent
         model: tasksModel
 
+        // Only this tab's entries; About moved into Settings (UX_REVIEW F7). Claude Generated
         PullDownMenu {
             MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
-            }
-            MenuItem {
-                text: qsTr("About")
-                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
             }
             MenuItem {
                 text: qsTr("New task")

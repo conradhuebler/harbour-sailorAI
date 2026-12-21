@@ -391,6 +391,15 @@ Steps 1, 2, 5 and 7 are independent of the running work and can start now.
 implemented but not yet checked on the device. Opal (repository `opal-tabs`, there is no `opal-tabbar`) was not used:
 its files carry an additional "NO-AI" licence condition and the project forbids AI-generated contributions. Every step with strings ends with the
 `lupdate-qt5 -recursive` run and the `type="unfinished"` gate from `CLAUDE.md`.
+**Status (Dec 21, 2026, 🤖), second block:** steps 3, 4, 12 and 13 are implemented but not yet checked on the device.
+Pulleys per tab (Chats: Settings · Show/Hide task runs · New chat with model…; Tasks: Settings · New task; Assistant:
+Settings · Assistant settings · New assistant task); About is the last row of Settings. Settings keeps Providers (plus an
+"Add provider" button) and "Model for new chats"; the rest moved to sub-pages with one line of state each: Chat, Web tools,
+Assistant (`AssistantSettingsPage`), Diagnostics, About. The Assistant tab has a Sources row under Today. Folders: two
+pulley entries, the device folder opens the system picker at once (name pre-filled), the Nextcloud dialog asks login →
+folder → name, and the access test runs after a folder is chosen; `FolderTypePage` is gone. Task editor: "Run every
+day" switch plus Silica `TimePickerDialog`, still stored as `HH:MM`; F9 wording in the touched files. All
+`ConfigurationValue` keys and defaults are unchanged.
 
 ## 6. Open questions
 

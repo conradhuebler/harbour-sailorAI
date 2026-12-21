@@ -1,6 +1,6 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Add or edit one assistant folder (local or Nextcloud). The caller reads result() on accepted.
-// Claude Generated.
+// Order: Nextcloud login (QR first), folder, name, switches (UX_REVIEW F12). Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -41,6 +41,23 @@ Dialog {
 
     LocalDirLister { id: lister }
 
+    // Check that the folder can be read; also run by itself after a folder was chosen, so a
+    // wrong app password shows up here and not only in the chat (UX_REVIEW F12). Claude Generated
+    function testAccess() {
+        if (busy || pathField.text.trim().length === 0) return
+        busy = true
+        statusText = ""
+        LLMApi.folderTestConnection(result(), lister.list, function(ok, message, count) {
+            dialog.busy = false
+            dialog.statusText = ok
+                ? qsTr("Access works: %n item(s) in the folder.", "", count)
+                : qsTr("Access failed: %1").arg(message)
+        })
+    }
+
+    // A device folder added from the folder list arrives with its path already chosen
+    Component.onCompleted: if (isNew && !isCloud && pathField.text.trim().length > 0) testAccess()
+
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
@@ -56,22 +73,6 @@ Dialog {
                 acceptText: qsTr("Save")
             }
 
-            TextField {
-                id: nameField
-                width: parent.width
-                label: qsTr("Name (the assistant uses it)")
-                placeholderText: qsTr("e.g. Notes")
-                text: entry.name || ""
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: dialog.isCloud ? serverField.focus = true : focus = false
-            }
-
-            TextSwitch {
-                id: enabledSwitch
-                text: qsTr("Available to the assistant")
-                checked: entry.enabled !== false
-            }
-
             // --- Nextcloud login ---
             Button {
                 visible: dialog.isCloud
@@ -83,7 +84,7 @@ Dialog {
                         serverField.text = server
                         userField.text = user
                         passwordField.text = password
-                        dialog.statusText = qsTr("Login data received. Choose the folder and test the connection.")
+                        dialog.statusText = qsTr("Login data received. Now choose the folder.")
                     })
                 }
             }
@@ -147,6 +148,7 @@ Dialog {
                             pathField.text = path
                             if (nameField.text.trim().length === 0 && path.length > 0)
                                 nameField.text = path.substring(path.lastIndexOf("/") + 1)
+                            dialog.testAccess()
                         })
                     } else {
                         pageStack.push(localPicker)
@@ -154,20 +156,28 @@ Dialog {
                 }
             }
 
+            // Name after the folder: it is filled from the chosen folder (UX_REVIEW F12)
+            TextField {
+                id: nameField
+                width: parent.width
+                label: qsTr("Name (the assistant uses it)")
+                placeholderText: qsTr("e.g. Notes")
+                text: entry.name || ""
+                EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                EnterKey.onClicked: focus = false
+            }
+
+            TextSwitch {
+                id: enabledSwitch
+                text: qsTr("Available to the assistant")
+                checked: entry.enabled !== false
+            }
+
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 enabled: !dialog.busy && pathField.text.trim().length > 0
                 text: qsTr("Test access")
-                onClicked: {
-                    dialog.busy = true
-                    dialog.statusText = ""
-                    LLMApi.folderTestConnection(dialog.result(), lister.list, function(ok, message, count) {
-                        dialog.busy = false
-                        dialog.statusText = ok
-                            ? qsTr("Access works: %n item(s) in the folder.", "", count)
-                            : qsTr("Access failed: %1").arg(message)
-                    })
-                }
+                onClicked: dialog.testAccess()
             }
 
             BusyIndicator {
@@ -204,6 +214,7 @@ Dialog {
                 pathField.text = selectedPath
                 if (nameField.text.trim().length === 0 && selectedPath.length > 0)
                     nameField.text = selectedPath.substring(selectedPath.lastIndexOf("/") + 1)
+                dialog.testAccess()
             }
         }
     }

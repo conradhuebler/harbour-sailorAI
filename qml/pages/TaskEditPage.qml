@@ -22,10 +22,34 @@ Dialog {
     // Assistant tasks run in the assistant's day conversation (with its tools); a daily time
     // "HH:MM" starts them automatically while the app is running. Claude Generated
     property bool taskAssistant: false
-    property alias taskSchedule: scheduleField.text
+    // Stored as "HH:MM" (24 h, zero-padded) or "" for no schedule; chosen with the Silica
+    // TimePickerDialog instead of typed (UX_REVIEW F13). Claude Generated
+    property string taskSchedule: ""
     // Where an assistant task writes its result: "day" = today's assistant conversation, "own" = its own conversation
     property string taskDest: "day"
-    readonly property bool scheduleValid: scheduleField.text.length === 0 || /^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleField.text)
+    readonly property bool scheduleValid: taskSchedule.length === 0 || /^([01]\d|2[0-3]):[0-5]\d$/.test(taskSchedule)
+    // The time offered when the daily run is switched on and none is set yet
+    readonly property string defaultSchedule: "07:30"
+
+    // Same pattern as Sailfish.Calendar's TimeRangeSelector (Component + push)
+    Component {
+        id: timePickerComponent
+        TimePickerDialog {}
+    }
+
+    function _pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+    // Open the system time picker on the current (or default) time and store "HH:MM". Claude Generated
+    function chooseScheduleTime() {
+        var t = scheduleValid && taskSchedule.length ? taskSchedule : defaultSchedule;
+        var picker = pageStack.push(timePickerComponent, {
+            hour: parseInt(t.substring(0, 2), 10),
+            minute: parseInt(t.substring(3, 5), 10)
+        });
+        picker.accepted.connect(function() {
+            taskSchedule = _pad2(picker.hour) + ":" + _pad2(picker.minute);
+        });
+    }
 
     canAccept: taskName.trim().length > 0 && taskPrompt.trim().length > 0 && (!taskAssistant || scheduleValid)
 
@@ -90,33 +114,40 @@ Dialog {
 
             TextSwitch {
                 id: assistantSwitch
-                text: qsTr("Run in the assistant")
-                description: qsTr("Uses the assistant's tools (folders, calendar, mail, chats) and adds the result to today's assistant conversation.")
+                text: qsTr("Assistant task")
+                description: qsTr("Uses the assistant's tools (folders, calendar, mail, chats) and shows the result in the assistant chat chosen below.")
                 checked: taskAssistant
                 onClicked: taskAssistant = checked
             }
 
-            TextField {
-                id: scheduleField
+            TextSwitch {
+                id: dailySwitch
                 visible: taskAssistant
+                text: qsTr("Run every day")
+                description: qsTr("Only while the app is running.")
+                checked: taskSchedule.length > 0
+                automaticCheck: false
+                onClicked: taskSchedule = checked ? "" : defaultSchedule
+            }
+
+            ValueButton {
+                visible: taskAssistant && taskSchedule.length > 0
                 width: parent.width
-                label: scheduleValid ? qsTr("Run daily at (HH:MM, only while the app is running)") : qsTr("Use the form HH:MM, e.g. 07:30")
-                placeholderText: "07:30"
-                inputMethodHints: Qt.ImhDigitsOnly | Qt.ImhNoPredictiveText
-                color: scheduleValid ? Theme.primaryColor : Theme.errorColor
-                EnterKey.iconSource: "image://theme/icon-m-enter-close"
-                EnterKey.onClicked: focus = false
+                label: qsTr("Time")
+                value: taskSchedule
+                valueColor: scheduleValid ? Theme.highlightColor : Theme.errorColor
+                onClicked: chooseScheduleTime()
             }
 
             ComboBox {
                 id: destCombo
                 visible: taskAssistant
                 width: parent.width
-                label: qsTr("Result goes to")
+                label: qsTr("Show result in")
                 currentIndex: taskDest === "own" ? 1 : 0
                 menu: ContextMenu {
                     MenuItem { text: qsTr("Today's assistant chat") }
-                    MenuItem { text: qsTr("Its own conversation") }
+                    MenuItem { text: qsTr("A separate chat") }
                 }
                 onCurrentIndexChanged: taskDest = currentIndex === 1 ? "own" : "day"
             }
@@ -127,7 +158,7 @@ Dialog {
                 label: qsTr("Web search")
                 currentIndex: _triStateToIndex(taskWebSearch)
                 menu: ContextMenu {
-                    MenuItem { text: qsTr("Inherit global") }
+                    MenuItem { text: qsTr("As in Settings") }
                     MenuItem { text: qsTr("On") }
                     MenuItem { text: qsTr("Off") }
                 }
@@ -140,7 +171,7 @@ Dialog {
                 label: qsTr("Auto-fetch URLs")
                 currentIndex: _triStateToIndex(taskAutoWebFetch)
                 menu: ContextMenu {
-                    MenuItem { text: qsTr("Inherit global") }
+                    MenuItem { text: qsTr("As in Settings") }
                     MenuItem { text: qsTr("On") }
                     MenuItem { text: qsTr("Off") }
                 }

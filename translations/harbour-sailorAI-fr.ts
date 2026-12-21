@@ -318,11 +318,27 @@
     </message>
     <message>
         <source>Add folder</source>
-        <translation>Ajouter un dossier</translation>
+        <translation type="vanished">Ajouter un dossier</translation>
     </message>
     <message>
         <source>Assistant folders</source>
-        <translation>Dossiers de l&apos;assistant</translation>
+        <translation type="vanished">Dossiers de l&apos;assistant</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Choisir un dossier</translation>
+    </message>
+    <message>
+        <source>Add Nextcloud folder</source>
+        <translation>Ajouter un dossier Nextcloud</translation>
+    </message>
+    <message>
+        <source>Add device folder</source>
+        <translation>Ajouter un dossier de l&apos;appareil</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Dossiers</translation>
     </message>
     <message>
         <source>Folders the assistant may read, on this device or in Nextcloud. It sees nothing outside them.</source>
@@ -381,10 +397,165 @@
     </message>
 </context>
 <context>
+    <name>AssistantSettingsPage</name>
+    <message>
+        <source>Assistant</source>
+        <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>Everything the assistant reads is sent to the AI provider of the chat. It is used only in the Assistant tab.</source>
+        <translation>Tout ce que l&apos;assistant lit est envoyé au fournisseur d&apos;IA du chat. Utilisé uniquement dans l&apos;onglet Assistant.</translation>
+    </message>
+    <message>
+        <source>What the assistant may read</source>
+        <translation>Ce que l&apos;assistant peut lire</translation>
+    </message>
+    <message>
+        <source>Calendar access</source>
+        <translation>Accès au calendrier</translation>
+    </message>
+    <message>
+        <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
+        <translation>L&apos;assistant peut consulter les événements de votre calendrier Sailfish, y compris les comptes synchronisés.</translation>
+    </message>
+    <message>
+        <source>Allow creating events</source>
+        <translation>Autoriser la création d&apos;événements</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <translation>Désactivé par défaut. Si activé, l&apos;assistant peut ajouter de nouveaux événements à votre calendrier par défaut.</translation>
+    </message>
+    <message>
+        <source>Mail access</source>
+        <translation>Accès au courrier</translation>
+    </message>
+    <message>
+        <source>All accounts in the Sailfish mail app. Read only.</source>
+        <translation>Tous les comptes de l&apos;application de courrier Sailfish. Lecture seule.</translation>
+    </message>
+    <message>
+        <source>Chat history access</source>
+        <translation>Accès à l&apos;historique des chats</translation>
+    </message>
+    <message>
+        <source>Earlier chats in this app (assistant days and normal chats, not task runs). Read only.</source>
+        <translation>Chats précédents dans cette application (journées de l&apos;assistant et chats normaux, pas les exécutions de tâches). Lecture seule.</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Dossiers</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s) available</source>
+        <translation>
+            <numerusform>%n dossier disponible</numerusform>
+            <numerusform>%n dossiers disponibles</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>None yet. Device or Nextcloud folders.</source>
+        <translation>Aucun pour l&apos;instant. Dossiers de l&apos;appareil ou de Nextcloud.</translation>
+    </message>
+    <message>
+        <source>What it remembers</source>
+        <translation>Ce dont il se souvient</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notes</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n note</numerusform>
+            <numerusform>%n notes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation>%1 sur %2 caractères</translation>
+    </message>
+    <message>
+        <source>Summary of the previous day</source>
+        <translation>Résumé de la veille</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant chat starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
+        <translation>Le chat du jour avec l&apos;assistant commence par un court résumé du dernier jour précédent, créé une fois par le modèle du chat.</translation>
+    </message>
+    <message>
+        <source>Long conversations</source>
+        <translation>Longues conversations</translation>
+    </message>
+    <message>
+        <source>Compact long conversations at</source>
+        <translation>Condenser les longues conversations à partir de</translation>
+    </message>
+    <message>
+        <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
+        <translation>Si le texte envoyé au modèle est plus long (estimation), les messages plus anciens sont résumés pour le modèle. Le chat continue d&apos;afficher tous les messages.</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>%1k tokens</source>
+        <translation>%1k jetons</translation>
+    </message>
+    <message>
+        <source>Keep recent messages verbatim</source>
+        <translation>Garder les messages récents tels quels</translation>
+    </message>
+</context>
+<context>
     <name>AssistantTab</name>
     <message>
         <source>Assistant</source>
         <translation>Assistant</translation>
+    </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Calendrier</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Courrier</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s)</source>
+        <translation>
+            <numerusform>%n dossier</numerusform>
+            <numerusform>%n dossiers</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Dossiers</translation>
+    </message>
+    <message>
+        <source>Chat history</source>
+        <translation>Historique des chats</translation>
+    </message>
+    <message>
+        <source>Nothing switched on yet. Tap to choose what the assistant may read.</source>
+        <translation>Rien n&apos;est encore activé. Touchez pour choisir ce que l&apos;assistant peut lire.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n note</numerusform>
+            <numerusform>%n notes</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>off: %1</source>
+        <translation>désactivé : %1</translation>
+    </message>
+    <message>
+        <source>may write</source>
+        <translation>peut écrire</translation>
     </message>
     <message>
         <source>Provider unavailable</source>
@@ -403,8 +574,24 @@
         <translation>Paramètres</translation>
     </message>
     <message>
+        <source>Assistant settings</source>
+        <translation>Paramètres de l&apos;assistant</translation>
+    </message>
+    <message>
+        <source>New assistant task</source>
+        <translation>Nouvelle tâche de l&apos;assistant</translation>
+    </message>
+    <message>
+        <source>Start today&apos;s chat</source>
+        <translation>Commencer le chat du jour</translation>
+    </message>
+    <message>
+        <source>Sources</source>
+        <translation>Sources</translation>
+    </message>
+    <message>
         <source>About</source>
-        <translation>À propos</translation>
+        <translation type="vanished">À propos</translation>
     </message>
     <message>
         <source>Today</source>
@@ -419,7 +606,7 @@
     </message>
     <message>
         <source>Start today&apos;s conversation</source>
-        <translation>Commencer la conversation du jour</translation>
+        <translation type="vanished">Commencer la conversation du jour</translation>
     </message>
     <message>
         <source>Set up the morning briefing</source>
@@ -658,6 +845,101 @@ Aperçu</translation>
     </message>
 </context>
 <context>
+    <name>ChatSettingsPage</name>
+    <message>
+        <source>Chat</source>
+        <translation>Discussion</translation>
+    </message>
+    <message>
+        <source>Answers</source>
+        <translation>Réponses</translation>
+    </message>
+    <message>
+        <source>Answer in system language</source>
+        <translation>Répondre dans la langue du système</translation>
+    </message>
+    <message>
+        <source>Tell the model to always reply in the device language (%1).</source>
+        <translation>Demande au modèle de toujours répondre dans la langue de l&apos;appareil (%1).</translation>
+    </message>
+    <message>
+        <source>Include current date and time</source>
+        <translation>Inclure la date et l’heure actuelles</translation>
+    </message>
+    <message>
+        <source>Tell the model the current date and time for each request.</source>
+        <translation>Indique au modèle la date et l’heure actuelles pour chaque requête.</translation>
+    </message>
+    <message>
+        <source>Photo &amp; Vision</source>
+        <translation>Photo et vision</translation>
+    </message>
+    <message>
+        <source>Send photo actions immediately</source>
+        <translation>Envoyer les actions photo immédiatement</translation>
+    </message>
+    <message>
+        <source>When off, the chat opens with the photo and prompt ready for you to send.</source>
+        <translation>Si désactivé, le chat s’ouvre avec la photo et l’invite prêtes à envoyer.</translation>
+    </message>
+    <message>
+        <source>Default model for photo actions</source>
+        <translation>Modèle par défaut pour les actions photo</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Non défini</translation>
+    </message>
+    <message>
+        <source>Model for photo actions</source>
+        <translation>Modèle pour les actions photo</translation>
+    </message>
+    <message>
+        <source>Ollama models may need the vision tag — long-press a model.</source>
+        <translation>Les modèles Ollama peuvent nécessiter la marque vision — appui long sur un modèle.</translation>
+    </message>
+    <message>
+        <source>Used for cover, share and photo actions. Pick a vision-capable model.</source>
+        <translation>Utilisé pour la couverture, le partage et les actions photo. Choisissez un modèle compatible vision.</translation>
+    </message>
+    <message>
+        <source>Not set — photo actions use the last chat model. Pick a vision-capable model.</source>
+        <translation>Non défini — les actions photo utilisent le dernier modèle. Choisissez un modèle compatible vision.</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Images</translation>
+    </message>
+    <message>
+        <source>Max image size</source>
+        <translation>Taille maximale d&apos;image</translation>
+    </message>
+    <message>
+        <source>512 px — compact</source>
+        <translation>512 px — compact</translation>
+    </message>
+    <message>
+        <source>768 px — medium</source>
+        <translation>768 px — moyen</translation>
+    </message>
+    <message>
+        <source>1024 px — good quality</source>
+        <translation>1024 px — bonne qualité</translation>
+    </message>
+    <message>
+        <source>1280 px — default</source>
+        <translation>1280 px — par défaut</translation>
+    </message>
+    <message>
+        <source>1920 px — high quality</source>
+        <translation>1920 px — haute qualité</translation>
+    </message>
+    <message>
+        <source>Original — no resize</source>
+        <translation>Original — sans redimensionnement</translation>
+    </message>
+</context>
+<context>
     <name>ChatsTab</name>
     <message>
         <source>Settings</source>
@@ -665,7 +947,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>About</source>
-        <translation>À propos</translation>
+        <translation type="vanished">À propos</translation>
     </message>
     <message>
         <source>Hide task runs</source>
@@ -678,6 +960,10 @@ Aperçu</translation>
     <message>
         <source>Conversations</source>
         <translation type="vanished">Conversations</translation>
+    </message>
+    <message>
+        <source>New chat with model…</source>
+        <translation>Nouveau chat avec le modèle…</translation>
     </message>
     <message>
         <source>No AI provider set up yet</source>
@@ -724,8 +1010,20 @@ Aperçu</translation>
         <translation>Supprimer</translation>
     </message>
     <message>
+        <source>Deleting chat</source>
+        <translation>Suppression du chat</translation>
+    </message>
+    <message>
+        <source>No chats yet</source>
+        <translation>Aucun chat pour l&apos;instant</translation>
+    </message>
+    <message>
+        <source>Tap &apos;New Chat&apos; to start</source>
+        <translation>Appuyez sur &apos;Nouveau chat&apos; pour commencer</translation>
+    </message>
+    <message>
         <source>Deleting conversation</source>
-        <translation>Suppression de la conversation</translation>
+        <translation type="vanished">Suppression de la conversation</translation>
     </message>
     <message>
         <source>Export</source>
@@ -733,11 +1031,11 @@ Aperçu</translation>
     </message>
     <message>
         <source>No conversations yet</source>
-        <translation>Aucune conversation pour l&apos;instant</translation>
+        <translation type="vanished">Aucune conversation pour l&apos;instant</translation>
     </message>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
-        <translation>Tirer vers le bas pour accéder aux paramètres ou appuyer sur &apos;Nouveau chat&apos; pour commencer</translation>
+        <translation type="vanished">Tirer vers le bas pour accéder aux paramètres ou appuyer sur &apos;Nouveau chat&apos; pour commencer</translation>
     </message>
 </context>
 <context>
@@ -868,6 +1166,41 @@ Aperçu</translation>
     <message>
         <source>Tasks</source>
         <translation>Tâches</translation>
+    </message>
+</context>
+<context>
+    <name>DiagnosticsSettingsPage</name>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Diagnostic</translation>
+    </message>
+    <message>
+        <source>Debug level</source>
+        <translation>Niveau de débogage</translation>
+    </message>
+    <message>
+        <source>0 — None (Production)</source>
+        <translation>0 — Aucun (Production)</translation>
+    </message>
+    <message>
+        <source>1 — Normal (Errors &amp; Important)</source>
+        <translation>1 — Normal (Erreurs &amp; Important)</translation>
+    </message>
+    <message>
+        <source>2 — Informative (API Calls)</source>
+        <translation>2 — Informatif (Appels API)</translation>
+    </message>
+    <message>
+        <source>3 — Verbose (All Operations)</source>
+        <translation>3 — Verbeux (Toutes opérations)</translation>
+    </message>
+    <message>
+        <source>Write log file</source>
+        <translation>Écrire un fichier journal</translation>
+    </message>
+    <message>
+        <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
+        <translation>Pour le dépannage : conserve les dernières lignes du journal (appels d&apos;outils, erreurs) dans un fichier du dossier de données de l&apos;application. Désactivé par défaut ; il peut contenir des termes de recherche et des noms de dossiers.</translation>
     </message>
 </context>
 <context>
@@ -1119,6 +1452,10 @@ Aperçu</translation>
         <translation>Enregistrer</translation>
     </message>
     <message>
+        <source>Login data received. Now choose the folder.</source>
+        <translation>Identifiants reçus. Choisissez maintenant le dossier.</translation>
+    </message>
+    <message>
         <source>Name (the assistant uses it)</source>
         <translation>Nom (utilisé par l&apos;assistant)</translation>
     </message>
@@ -1136,7 +1473,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Login data received. Choose the folder and test the connection.</source>
-        <translation>Identifiants reçus. Choisissez le dossier et testez la connexion.</translation>
+        <translation type="vanished">Identifiants reçus. Choisissez le dossier et testez la connexion.</translation>
     </message>
     <message>
         <source>Server address</source>
@@ -1190,23 +1527,23 @@ Aperçu</translation>
     <name>FolderTypePage</name>
     <message>
         <source>Add folder</source>
-        <translation>Ajouter un dossier</translation>
+        <translation type="vanished">Ajouter un dossier</translation>
     </message>
     <message>
         <source>This device</source>
-        <translation>Cet appareil</translation>
+        <translation type="vanished">Cet appareil</translation>
     </message>
     <message>
         <source>A folder in Documents, Downloads or on the memory card. Read only.</source>
-        <translation>Un dossier dans Documents, Téléchargements ou sur la carte mémoire. Lecture seule.</translation>
+        <translation type="vanished">Un dossier dans Documents, Téléchargements ou sur la carte mémoire. Lecture seule.</translation>
     </message>
     <message>
         <source>Nextcloud</source>
-        <translation>Nextcloud</translation>
+        <translation type="vanished">Nextcloud</translation>
     </message>
     <message>
         <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
-        <translation>Un dossier dans votre Nextcloud. Connexion avec un mot de passe d&apos;application ou un code QR.</translation>
+        <translation type="vanished">Un dossier dans votre Nextcloud. Connexion avec un mot de passe d&apos;application ou un code QR.</translation>
     </message>
 </context>
 <context>
@@ -1406,23 +1743,23 @@ Aperçu</translation>
     <name>SettingsPage</name>
     <message>
         <source>Include current date and time</source>
-        <translation>Inclure la date et l’heure actuelles</translation>
+        <translation type="vanished">Inclure la date et l’heure actuelles</translation>
     </message>
     <message>
         <source>Tell the model the current date and time for each request.</source>
-        <translation>Indique au modèle la date et l’heure actuelles pour chaque requête.</translation>
+        <translation type="vanished">Indique au modèle la date et l’heure actuelles pour chaque requête.</translation>
     </message>
     <message>
         <source>Send photo actions immediately</source>
-        <translation>Envoyer les actions photo immédiatement</translation>
+        <translation type="vanished">Envoyer les actions photo immédiatement</translation>
     </message>
     <message>
         <source>When off, the chat opens with the photo and prompt ready for you to send.</source>
-        <translation>Si désactivé, le chat s’ouvre avec la photo et l’invite prêtes à envoyer.</translation>
+        <translation type="vanished">Si désactivé, le chat s’ouvre avec la photo et l’invite prêtes à envoyer.</translation>
     </message>
     <message>
         <source>Not set — photo actions use the last chat model. Pick a vision-capable model.</source>
-        <translation>Non défini — les actions photo utilisent le dernier modèle. Choisissez un modèle compatible vision.</translation>
+        <translation type="vanished">Non défini — les actions photo utilisent le dernier modèle. Choisissez un modèle compatible vision.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -1430,43 +1767,79 @@ Aperçu</translation>
     </message>
     <message>
         <source>0 — None (Production)</source>
-        <translation>0 — Aucun (Production)</translation>
+        <translation type="vanished">0 — Aucun (Production)</translation>
     </message>
     <message>
         <source>1 — Normal (Errors &amp; Important)</source>
-        <translation>1 — Normal (Erreurs &amp; Important)</translation>
+        <translation type="vanished">1 — Normal (Erreurs &amp; Important)</translation>
     </message>
     <message>
         <source>2 — Informative (API Calls)</source>
-        <translation>2 — Informatif (Appels API)</translation>
+        <translation type="vanished">2 — Informatif (Appels API)</translation>
     </message>
     <message>
         <source>3 — Verbose (All Operations)</source>
-        <translation>3 — Verbeux (Toutes opérations)</translation>
+        <translation type="vanished">3 — Verbeux (Toutes opérations)</translation>
     </message>
     <message>
         <source>512 px — compact</source>
-        <translation>512 px — compact</translation>
+        <translation type="vanished">512 px — compact</translation>
     </message>
     <message>
         <source>768 px — medium</source>
-        <translation>768 px — moyen</translation>
+        <translation type="vanished">768 px — moyen</translation>
     </message>
     <message>
         <source>1024 px — good quality</source>
-        <translation>1024 px — bonne qualité</translation>
+        <translation type="vanished">1024 px — bonne qualité</translation>
     </message>
     <message>
         <source>1280 px — default</source>
-        <translation>1280 px — par défaut</translation>
+        <translation type="vanished">1280 px — par défaut</translation>
     </message>
     <message>
         <source>1920 px — high quality</source>
-        <translation>1920 px — haute qualité</translation>
+        <translation type="vanished">1920 px — haute qualité</translation>
     </message>
     <message>
         <source>Original — no resize</source>
-        <translation>Original — sans redimensionnement</translation>
+        <translation type="vanished">Original — sans redimensionnement</translation>
+    </message>
+    <message>
+        <source>No backend switched on</source>
+        <translation>Aucun service activé</translation>
+    </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Calendrier</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Courrier</translation>
+    </message>
+    <message>
+        <source>Chat history</source>
+        <translation>Historique des chats</translation>
+    </message>
+    <message>
+        <source>folders, notes</source>
+        <translation>dossiers, notes</translation>
+    </message>
+    <message>
+        <source>Folders, notes, calendar, mail, chat history</source>
+        <translation>Dossiers, notes, calendrier, courrier, historique des chats</translation>
+    </message>
+    <message>
+        <source>Debug level %1</source>
+        <translation>Niveau de débogage %1</translation>
+    </message>
+    <message>
+        <source>log file on</source>
+        <translation>fichier journal activé</translation>
+    </message>
+    <message>
+        <source>Supported providers, contact, acknowledgements</source>
+        <translation>Fournisseurs pris en charge, contact, remerciements</translation>
     </message>
     <message>
         <source>Provider: %1</source>
@@ -1501,8 +1874,28 @@ Aperçu</translation>
         <translation>Fournisseurs</translation>
     </message>
     <message>
+        <source>No providers yet. Add one and choose its type.</source>
+        <translation>Aucun fournisseur. Ajoutez-en un et choisissez son type.</translation>
+    </message>
+    <message>
+        <source>More settings</source>
+        <translation>Autres paramètres</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Discussion</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Diagnostic</translation>
+    </message>
+    <message>
+        <source>About SailorAI</source>
+        <translation>À propos de SailorAI</translation>
+    </message>
+    <message>
         <source>No providers yet. Pull down to add one and choose its type.</source>
-        <translation>Aucun fournisseur. Tirez vers le bas pour en ajouter un et choisir son type.</translation>
+        <translation type="vanished">Aucun fournisseur. Tirez vers le bas pour en ajouter un et choisir son type.</translation>
     </message>
     <message>
         <source>Type: %1</source>
@@ -1538,11 +1931,11 @@ Aperçu</translation>
     </message>
     <message>
         <source>Photo &amp; Vision</source>
-        <translation>Photo et vision</translation>
+        <translation type="vanished">Photo et vision</translation>
     </message>
     <message>
         <source>Default model for photo actions</source>
-        <translation>Modèle par défaut pour les actions photo</translation>
+        <translation type="vanished">Modèle par défaut pour les actions photo</translation>
     </message>
     <message>
         <source>Not set</source>
@@ -1550,23 +1943,23 @@ Aperçu</translation>
     </message>
     <message>
         <source>Used for cover, share and photo actions. Pick a vision-capable model.</source>
-        <translation>Utilisé pour la couverture, le partage et les actions photo. Choisissez un modèle compatible vision.</translation>
+        <translation type="vanished">Utilisé pour la couverture, le partage et les actions photo. Choisissez un modèle compatible vision.</translation>
     </message>
     <message>
         <source>Images</source>
-        <translation>Images</translation>
+        <translation type="vanished">Images</translation>
     </message>
     <message>
         <source>Max image size</source>
-        <translation>Taille maximale d&apos;image</translation>
+        <translation type="vanished">Taille maximale d&apos;image</translation>
     </message>
     <message>
         <source>Advanced</source>
-        <translation>Avancé</translation>
+        <translation type="vanished">Avancé</translation>
     </message>
     <message>
         <source>Debug level</source>
-        <translation>Niveau de débogage</translation>
+        <translation type="vanished">Niveau de débogage</translation>
     </message>
     <message>
         <source>Deleting %1</source>
@@ -1586,47 +1979,47 @@ Aperçu</translation>
     </message>
     <message>
         <source>Write log file</source>
-        <translation>Écrire un fichier journal</translation>
+        <translation type="vanished">Écrire un fichier journal</translation>
     </message>
     <message>
         <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
-        <translation>Pour le dépannage : conserve les dernières lignes du journal (appels d&apos;outils, erreurs) dans un fichier du dossier de données de l&apos;application. Désactivé par défaut ; il peut contenir des termes de recherche et des noms de dossiers.</translation>
+        <translation type="vanished">Pour le dépannage : conserve les dernières lignes du journal (appels d&apos;outils, erreurs) dans un fichier du dossier de données de l&apos;application. Désactivé par défaut ; il peut contenir des termes de recherche et des noms de dossiers.</translation>
     </message>
     <message>
         <source>Max web tool iterations</source>
-        <translation>Itérations max. des outils web</translation>
+        <translation type="vanished">Itérations max. des outils web</translation>
     </message>
     <message>
         <source>How many web_search / web_fetch rounds a model may run before a final answer is forced.</source>
-        <translation>Combien de tours web_search / web_fetch un modèle Ollama peut effectuer avant qu&apos;une réponse finale soit forcée.</translation>
+        <translation type="vanished">Combien de tours web_search / web_fetch un modèle Ollama peut effectuer avant qu&apos;une réponse finale soit forcée.</translation>
     </message>
     <message>
         <source>3 — minimal</source>
-        <translation>3 — minimal</translation>
+        <translation type="vanished">3 — minimal</translation>
     </message>
     <message>
         <source>5 — low</source>
-        <translation>5 — faible</translation>
+        <translation type="vanished">5 — faible</translation>
     </message>
     <message>
         <source>8 — default</source>
-        <translation>8 — par défaut</translation>
+        <translation type="vanished">8 — par défaut</translation>
     </message>
     <message>
         <source>10 — high</source>
-        <translation>10 — élevé</translation>
+        <translation type="vanished">10 — élevé</translation>
     </message>
     <message>
         <source>15 — maximum</source>
-        <translation>15 — maximum</translation>
+        <translation type="vanished">15 — maximum</translation>
     </message>
     <message>
         <source>Answer in system language</source>
-        <translation>Répondre dans la langue du système</translation>
+        <translation type="vanished">Répondre dans la langue du système</translation>
     </message>
     <message>
         <source>Tell the model to always reply in the device language (%1).</source>
-        <translation>Demande au modèle de toujours répondre dans la langue de l&apos;appareil (%1).</translation>
+        <translation type="vanished">Demande au modèle de toujours répondre dans la langue de l&apos;appareil (%1).</translation>
     </message>
     <message>
         <source>Assistant</source>
@@ -1634,71 +2027,71 @@ Aperçu</translation>
     </message>
     <message>
         <source>Assistant folders</source>
-        <translation>Dossiers de l&apos;assistant</translation>
+        <translation type="vanished">Dossiers de l&apos;assistant</translation>
     </message>
     <message>
         <source>Assistant memory</source>
-        <translation>Mémoire de l&apos;assistant</translation>
+        <translation type="vanished">Mémoire de l&apos;assistant</translation>
     </message>
     <message>
         <source>Calendar access</source>
-        <translation>Accès au calendrier</translation>
+        <translation type="vanished">Accès au calendrier</translation>
     </message>
     <message>
         <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
-        <translation>L&apos;assistant peut consulter les événements de votre calendrier Sailfish, y compris les comptes synchronisés.</translation>
+        <translation type="vanished">L&apos;assistant peut consulter les événements de votre calendrier Sailfish, y compris les comptes synchronisés.</translation>
     </message>
     <message>
         <source>Allow creating events</source>
-        <translation>Autoriser la création d&apos;événements</translation>
+        <translation type="vanished">Autoriser la création d&apos;événements</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
-        <translation>Désactivé par défaut. Si activé, l&apos;assistant peut ajouter de nouveaux événements à votre calendrier par défaut.</translation>
+        <translation type="vanished">Désactivé par défaut. Si activé, l&apos;assistant peut ajouter de nouveaux événements à votre calendrier par défaut.</translation>
     </message>
     <message>
         <source>Chat history access</source>
-        <translation>Accès à l&apos;historique des chats</translation>
+        <translation type="vanished">Accès à l&apos;historique des chats</translation>
     </message>
     <message>
         <source>The assistant may read your earlier conversations (assistant days and normal chats, not task runs). Read only. What it reads is sent to the AI provider.</source>
-        <translation>L&apos;assistant peut lire vos conversations précédentes (jours de l&apos;assistant et chats normaux, pas les exécutions de tâches). Lecture seule. Ce qu&apos;il lit est envoyé au fournisseur d&apos;IA.</translation>
+        <translation type="vanished">L&apos;assistant peut lire vos conversations précédentes (jours de l&apos;assistant et chats normaux, pas les exécutions de tâches). Lecture seule. Ce qu&apos;il lit est envoyé au fournisseur d&apos;IA.</translation>
     </message>
     <message>
         <source>Mail access</source>
-        <translation>Accès au courrier</translation>
+        <translation type="vanished">Accès au courrier</translation>
     </message>
     <message>
         <source>The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.</source>
-        <translation>L&apos;assistant peut lire vos e-mails (tous les comptes de l&apos;application Courrier de Sailfish). Lecture seule. Ce qu&apos;il lit est envoyé au fournisseur d&apos;IA du chat.</translation>
+        <translation type="vanished">L&apos;assistant peut lire vos e-mails (tous les comptes de l&apos;application Courrier de Sailfish). Lecture seule. Ce qu&apos;il lit est envoyé au fournisseur d&apos;IA du chat.</translation>
     </message>
     <message>
         <source>Compact long conversations at</source>
-        <translation>Condenser les longues conversations à partir de</translation>
+        <translation type="vanished">Condenser les longues conversations à partir de</translation>
     </message>
     <message>
         <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
-        <translation>Si le texte envoyé au modèle est plus long (estimation), les messages plus anciens sont résumés pour le modèle. Le chat continue d&apos;afficher tous les messages.</translation>
+        <translation type="vanished">Si le texte envoyé au modèle est plus long (estimation), les messages plus anciens sont résumés pour le modèle. Le chat continue d&apos;afficher tous les messages.</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation>Désactivé</translation>
+        <translation type="vanished">Désactivé</translation>
     </message>
     <message>
         <source>%1k tokens</source>
-        <translation>%1k jetons</translation>
+        <translation type="vanished">%1k jetons</translation>
     </message>
     <message>
         <source>Keep recent messages verbatim</source>
-        <translation>Garder les messages récents tels quels</translation>
+        <translation type="vanished">Garder les messages récents tels quels</translation>
     </message>
     <message>
         <source>Summary of the previous day</source>
-        <translation>Résumé de la veille</translation>
+        <translation type="vanished">Résumé de la veille</translation>
     </message>
     <message>
         <source>Today&apos;s assistant conversation starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
-        <translation>La conversation du jour avec l&apos;assistant commence par un court résumé du dernier jour précédent, créé une fois par le modèle du chat.</translation>
+        <translation type="vanished">La conversation du jour avec l&apos;assistant commence par un court résumé du dernier jour précédent, créé une fois par le modèle du chat.</translation>
     </message>
     <message>
         <source>Web tools</source>
@@ -1709,60 +2102,76 @@ Aperçu</translation>
         <translation>Ollama Cloud</translation>
     </message>
     <message>
+        <source>Answers in %1</source>
+        <translation>Répond en %1</translation>
+    </message>
+    <message>
+        <source>with date and time</source>
+        <translation>avec date et heure</translation>
+    </message>
+    <message>
+        <source>images unchanged</source>
+        <translation>images inchangées</translation>
+    </message>
+    <message>
+        <source>images up to %1 px</source>
+        <translation>images jusqu&apos;à %1 px</translation>
+    </message>
+    <message>
         <source>Jina AI</source>
         <translation>Jina AI</translation>
     </message>
     <message>
         <source>Used for web_search / web_fetch via Ollama Cloud</source>
-        <translation>Utilisé pour web_search / web_fetch via Ollama Cloud</translation>
+        <translation type="vanished">Utilisé pour web_search / web_fetch via Ollama Cloud</translation>
     </message>
     <message>
         <source>Jina API key (optional)</source>
-        <translation>Clé API Jina (facultatif)</translation>
+        <translation type="vanished">Clé API Jina (facultatif)</translation>
     </message>
     <message>
         <source>Needed for Jina Search; Jina Reader works without a key</source>
-        <translation>Nécessaire pour Jina Search ; Jina Reader fonctionne sans clé</translation>
+        <translation type="vanished">Nécessaire pour Jina Search ; Jina Reader fonctionne sans clé</translation>
     </message>
     <message>
         <source>Ollama web tools API key (optional)</source>
-        <translation>Clé API des outils web Ollama (facultatif)</translation>
+        <translation type="vanished">Clé API des outils web Ollama (facultatif)</translation>
     </message>
     <message>
         <source>Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.</source>
-        <translation>Glissez pour définir la priorité. Le premier backend activé est utilisé ; en cas d’échec, le suivant est essayé.</translation>
+        <translation type="vanished">Glissez pour définir la priorité. Le premier backend activé est utilisé ; en cas d’échec, le suivant est essayé.</translation>
     </message>
     <message>
         <source>Search + Fetch</source>
-        <translation>Recherche + Lecture</translation>
+        <translation type="vanished">Recherche + Lecture</translation>
     </message>
     <message>
         <source>Search only</source>
-        <translation>Recherche seule</translation>
+        <translation type="vanished">Recherche seule</translation>
     </message>
     <message>
         <source>Fetch only</source>
-        <translation>Lecture seule</translation>
+        <translation type="vanished">Lecture seule</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Désactivé</translation>
+        <translation type="vanished">Désactivé</translation>
     </message>
     <message>
         <source>no API key</source>
-        <translation>aucune clé API</translation>
+        <translation type="vanished">aucune clé API</translation>
     </message>
     <message>
         <source>Required for web_search and web_fetch via Ollama Cloud.</source>
-        <translation>Requis pour web_search et web_fetch via Ollama Cloud.</translation>
+        <translation type="vanished">Requis pour web_search et web_fetch via Ollama Cloud.</translation>
     </message>
     <message>
         <source>Jina Reader (web_fetch) works without a key; a key enables Jina Search.</source>
-        <translation>Jina Reader (web_fetch) fonctionne sans clé ; une clé active la recherche Jina.</translation>
+        <translation type="vanished">Jina Reader (web_fetch) fonctionne sans clé ; une clé active la recherche Jina.</translation>
     </message>
     <message>
         <source>Import key from %1</source>
-        <translation>Importer la clé depuis %1</translation>
+        <translation type="vanished">Importer la clé depuis %1</translation>
     </message>
     <message>
         <source>Favorite models</source>
@@ -1770,11 +2179,11 @@ Aperçu</translation>
     </message>
     <message>
         <source>Model for photo actions</source>
-        <translation>Modèle pour les actions photo</translation>
+        <translation type="vanished">Modèle pour les actions photo</translation>
     </message>
     <message>
         <source>Ollama models may need the vision tag — long-press a model.</source>
-        <translation>Les modèles Ollama peuvent nécessiter la marque vision — appui long sur un modèle.</translation>
+        <translation type="vanished">Les modèles Ollama peuvent nécessiter la marque vision — appui long sur un modèle.</translation>
     </message>
 </context>
 <context>
@@ -1881,24 +2290,56 @@ Aperçu</translation>
         <translation>Modèle pour cette tâche</translation>
     </message>
     <message>
+        <source>Assistant task</source>
+        <translation>Tâche de l&apos;assistant</translation>
+    </message>
+    <message>
+        <source>Uses the assistant&apos;s tools (folders, calendar, mail, chats) and shows the result in the assistant chat chosen below.</source>
+        <translation>Utilise les outils de l&apos;assistant (dossiers, calendrier, courrier, chats) et affiche le résultat dans le chat de l&apos;assistant choisi ci-dessous.</translation>
+    </message>
+    <message>
+        <source>Run every day</source>
+        <translation>Exécuter chaque jour</translation>
+    </message>
+    <message>
+        <source>Only while the app is running.</source>
+        <translation>Seulement tant que l&apos;application fonctionne.</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <source>Show result in</source>
+        <translation>Afficher le résultat dans</translation>
+    </message>
+    <message>
+        <source>A separate chat</source>
+        <translation>Un chat séparé</translation>
+    </message>
+    <message>
+        <source>As in Settings</source>
+        <translation>Comme dans les paramètres</translation>
+    </message>
+    <message>
         <source>Run in the assistant</source>
-        <translation>Exécuter dans l&apos;assistant</translation>
+        <translation type="vanished">Exécuter dans l&apos;assistant</translation>
     </message>
     <message>
         <source>Uses the assistant&apos;s tools (folders, calendar, mail, chats) and adds the result to today&apos;s assistant conversation.</source>
-        <translation>Utilise les outils de l&apos;assistant (dossiers, calendrier, courrier, chats) et ajoute le résultat à la conversation du jour de l&apos;assistant.</translation>
+        <translation type="vanished">Utilise les outils de l&apos;assistant (dossiers, calendrier, courrier, chats) et ajoute le résultat à la conversation du jour de l&apos;assistant.</translation>
     </message>
     <message>
         <source>Run daily at (HH:MM, only while the app is running)</source>
-        <translation>Exécuter chaque jour à (HH:MM, seulement tant que l&apos;application fonctionne)</translation>
+        <translation type="vanished">Exécuter chaque jour à (HH:MM, seulement tant que l&apos;application fonctionne)</translation>
     </message>
     <message>
         <source>Use the form HH:MM, e.g. 07:30</source>
-        <translation>Utilisez la forme HH:MM, p. ex. 07:30</translation>
+        <translation type="vanished">Utilisez la forme HH:MM, p. ex. 07:30</translation>
     </message>
     <message>
         <source>Result goes to</source>
-        <translation>Le résultat va dans</translation>
+        <translation type="vanished">Le résultat va dans</translation>
     </message>
     <message>
         <source>Today&apos;s assistant chat</source>
@@ -1906,7 +2347,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Its own conversation</source>
-        <translation>Sa propre conversation</translation>
+        <translation type="vanished">Sa propre conversation</translation>
     </message>
     <message>
         <source>Web search</source>
@@ -1914,7 +2355,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Inherit global</source>
-        <translation>Hériter du global</translation>
+        <translation type="vanished">Hériter du global</translation>
     </message>
     <message>
         <source>On</source>
@@ -2034,7 +2475,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>About</source>
-        <translation>À propos</translation>
+        <translation type="vanished">À propos</translation>
     </message>
     <message>
         <source>New task</source>
@@ -2117,6 +2558,105 @@ Aperçu</translation>
     <message>
         <source>Use this backend for web_fetch (reading a page).</source>
         <translation>Utiliser ce backend pour web_fetch (lire une page).</translation>
+    </message>
+</context>
+<context>
+    <name>WebToolsSettingsPage</name>
+    <message>
+        <source>Ollama Cloud</source>
+        <translation>Ollama Cloud</translation>
+    </message>
+    <message>
+        <source>Jina AI</source>
+        <translation>Jina AI</translation>
+    </message>
+    <message>
+        <source>Search + Fetch</source>
+        <translation>Recherche + Lecture</translation>
+    </message>
+    <message>
+        <source>Search only</source>
+        <translation>Recherche seule</translation>
+    </message>
+    <message>
+        <source>Fetch only</source>
+        <translation>Lecture seule</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>API key set</source>
+        <translation>Clé d&apos;API définie</translation>
+    </message>
+    <message>
+        <source>no API key</source>
+        <translation>aucune clé API</translation>
+    </message>
+    <message>
+        <source>Ollama web tools API key (optional)</source>
+        <translation>Clé API des outils web Ollama (facultatif)</translation>
+    </message>
+    <message>
+        <source>Jina API key (optional)</source>
+        <translation>Clé API Jina (facultatif)</translation>
+    </message>
+    <message>
+        <source>Used for web_search / web_fetch via Ollama Cloud</source>
+        <translation>Utilisé pour web_search / web_fetch via Ollama Cloud</translation>
+    </message>
+    <message>
+        <source>Needed for Jina Search; Jina Reader works without a key</source>
+        <translation>Nécessaire pour Jina Search ; Jina Reader fonctionne sans clé</translation>
+    </message>
+    <message>
+        <source>Required for web_search and web_fetch via Ollama Cloud.</source>
+        <translation>Requis pour web_search et web_fetch via Ollama Cloud.</translation>
+    </message>
+    <message>
+        <source>Jina Reader (web_fetch) works without a key; a key enables Jina Search.</source>
+        <translation>Jina Reader (web_fetch) fonctionne sans clé ; une clé active la recherche Jina.</translation>
+    </message>
+    <message>
+        <source>Import key from %1</source>
+        <translation>Importer la clé depuis %1</translation>
+    </message>
+    <message>
+        <source>Web tools</source>
+        <translation>Outils web</translation>
+    </message>
+    <message>
+        <source>Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.</source>
+        <translation>Glissez pour définir la priorité. Le premier backend activé est utilisé ; en cas d’échec, le suivant est essayé.</translation>
+    </message>
+    <message>
+        <source>Max web tool iterations</source>
+        <translation>Itérations max. des outils web</translation>
+    </message>
+    <message>
+        <source>How many web_search / web_fetch rounds a model may run before a final answer is forced.</source>
+        <translation>Combien de tours web_search / web_fetch un modèle Ollama peut effectuer avant qu&apos;une réponse finale soit forcée.</translation>
+    </message>
+    <message>
+        <source>3 — minimal</source>
+        <translation>3 — minimal</translation>
+    </message>
+    <message>
+        <source>5 — low</source>
+        <translation>5 — faible</translation>
+    </message>
+    <message>
+        <source>8 — default</source>
+        <translation>8 — par défaut</translation>
+    </message>
+    <message>
+        <source>10 — high</source>
+        <translation>10 — élevé</translation>
+    </message>
+    <message>
+        <source>15 — maximum</source>
+        <translation>15 — maximum</translation>
     </message>
 </context>
 <context>

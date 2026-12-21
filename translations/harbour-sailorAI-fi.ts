@@ -318,11 +318,27 @@
     </message>
     <message>
         <source>Add folder</source>
-        <translation>Lisää kansio</translation>
+        <translation type="vanished">Lisää kansio</translation>
     </message>
     <message>
         <source>Assistant folders</source>
-        <translation>Avustajan kansiot</translation>
+        <translation type="vanished">Avustajan kansiot</translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation>Valitse kansio</translation>
+    </message>
+    <message>
+        <source>Add Nextcloud folder</source>
+        <translation>Lisää Nextcloud-kansio</translation>
+    </message>
+    <message>
+        <source>Add device folder</source>
+        <translation>Lisää laitteen kansio</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Kansiot</translation>
     </message>
     <message>
         <source>Folders the assistant may read, on this device or in Nextcloud. It sees nothing outside them.</source>
@@ -381,10 +397,165 @@
     </message>
 </context>
 <context>
+    <name>AssistantSettingsPage</name>
+    <message>
+        <source>Assistant</source>
+        <translation>Avustaja</translation>
+    </message>
+    <message>
+        <source>Everything the assistant reads is sent to the AI provider of the chat. It is used only in the Assistant tab.</source>
+        <translation>Kaikki, mitä avustaja lukee, lähetetään keskustelun tekoälypalveluntarjoajalle. Käytössä vain Avustaja-välilehdellä.</translation>
+    </message>
+    <message>
+        <source>What the assistant may read</source>
+        <translation>Mitä avustaja saa lukea</translation>
+    </message>
+    <message>
+        <source>Calendar access</source>
+        <translation>Kalenterin käyttö</translation>
+    </message>
+    <message>
+        <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
+        <translation>Avustaja saa hakea tapahtumia Sailfish-kalenteristasi, myös synkronoiduilta tileiltä.</translation>
+    </message>
+    <message>
+        <source>Allow creating events</source>
+        <translation>Salli tapahtumien luominen</translation>
+    </message>
+    <message>
+        <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
+        <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
+    </message>
+    <message>
+        <source>Mail access</source>
+        <translation>Sähköpostin käyttö</translation>
+    </message>
+    <message>
+        <source>All accounts in the Sailfish mail app. Read only.</source>
+        <translation>Kaikki Sailfishin sähköpostisovelluksen tilit. Vain luku.</translation>
+    </message>
+    <message>
+        <source>Chat history access</source>
+        <translation>Keskusteluhistorian käyttö</translation>
+    </message>
+    <message>
+        <source>Earlier chats in this app (assistant days and normal chats, not task runs). Read only.</source>
+        <translation>Aiemmat keskustelut tässä sovelluksessa (avustajan päivät ja tavalliset keskustelut, ei tehtäväajoja). Vain luku.</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Kansiot</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s) available</source>
+        <translation>
+            <numerusform>%n kansio käytettävissä</numerusform>
+            <numerusform>%n kansiota käytettävissä</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>None yet. Device or Nextcloud folders.</source>
+        <translation>Ei vielä yhtään. Laitteen tai Nextcloudin kansiot.</translation>
+    </message>
+    <message>
+        <source>What it remembers</source>
+        <translation>Mitä se muistaa</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Muistiinpanot</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n muistiinpano</numerusform>
+            <numerusform>%n muistiinpanoa</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation>%1 / %2 merkkiä</translation>
+    </message>
+    <message>
+        <source>Summary of the previous day</source>
+        <translation>Edellisen päivän yhteenveto</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant chat starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
+        <translation>Tämän päivän avustajakeskustelu alkaa lyhyellä yhteenvedolla viimeisimmästä aiemmasta päivästä; keskustelun malli tekee sen kerran.</translation>
+    </message>
+    <message>
+        <source>Long conversations</source>
+        <translation>Pitkät keskustelut</translation>
+    </message>
+    <message>
+        <source>Compact long conversations at</source>
+        <translation>Tiivistä pitkät keskustelut alkaen</translation>
+    </message>
+    <message>
+        <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
+        <translation>Jos malliin lähetettävä teksti olisi pidempi (arvio), vanhemmat viestit tiivistetään mallia varten. Keskustelu näyttää edelleen kaikki viestit.</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>%1k tokens</source>
+        <translation>%1k tokenia</translation>
+    </message>
+    <message>
+        <source>Keep recent messages verbatim</source>
+        <translation>Säilytä uusimmat viestit sellaisinaan</translation>
+    </message>
+</context>
+<context>
     <name>AssistantTab</name>
     <message>
         <source>Assistant</source>
         <translation>Avustaja</translation>
+    </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Kalenteri</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Sähköposti</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n folder(s)</source>
+        <translation>
+            <numerusform>%n kansio</numerusform>
+            <numerusform>%n kansiota</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Kansiot</translation>
+    </message>
+    <message>
+        <source>Chat history</source>
+        <translation>Keskusteluhistoria</translation>
+    </message>
+    <message>
+        <source>Nothing switched on yet. Tap to choose what the assistant may read.</source>
+        <translation>Mitään ei ole vielä otettu käyttöön. Napauta valitaksesi, mitä avustaja saa lukea.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s)</source>
+        <translation>
+            <numerusform>%n muistiinpano</numerusform>
+            <numerusform>%n muistiinpanoa</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>off: %1</source>
+        <translation>pois: %1</translation>
+    </message>
+    <message>
+        <source>may write</source>
+        <translation>saa kirjoittaa</translation>
     </message>
     <message>
         <source>Provider unavailable</source>
@@ -403,8 +574,24 @@
         <translation>Asetukset</translation>
     </message>
     <message>
+        <source>Assistant settings</source>
+        <translation>Avustajan asetukset</translation>
+    </message>
+    <message>
+        <source>New assistant task</source>
+        <translation>Uusi avustajan tehtävä</translation>
+    </message>
+    <message>
+        <source>Start today&apos;s chat</source>
+        <translation>Aloita päivän keskustelu</translation>
+    </message>
+    <message>
+        <source>Sources</source>
+        <translation>Lähteet</translation>
+    </message>
+    <message>
         <source>About</source>
-        <translation>Tietoja</translation>
+        <translation type="vanished">Tietoja</translation>
     </message>
     <message>
         <source>Today</source>
@@ -419,7 +606,7 @@
     </message>
     <message>
         <source>Start today&apos;s conversation</source>
-        <translation>Aloita päivän keskustelu</translation>
+        <translation type="vanished">Aloita päivän keskustelu</translation>
     </message>
     <message>
         <source>Set up the morning briefing</source>
@@ -658,6 +845,101 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>ChatSettingsPage</name>
+    <message>
+        <source>Chat</source>
+        <translation>Keskustelu</translation>
+    </message>
+    <message>
+        <source>Answers</source>
+        <translation>Vastaukset</translation>
+    </message>
+    <message>
+        <source>Answer in system language</source>
+        <translation>Vastaa järjestelmän kielellä</translation>
+    </message>
+    <message>
+        <source>Tell the model to always reply in the device language (%1).</source>
+        <translation>Käske mallia vastaamaan aina laitteen kielellä (%1).</translation>
+    </message>
+    <message>
+        <source>Include current date and time</source>
+        <translation>Sisällytä nykyinen päivämäärä ja kellonaika</translation>
+    </message>
+    <message>
+        <source>Tell the model the current date and time for each request.</source>
+        <translation>Ilmoita mallille jokaisen pyynnön nykyinen päivämäärä ja kellonaika.</translation>
+    </message>
+    <message>
+        <source>Photo &amp; Vision</source>
+        <translation>Kuva ja näkö</translation>
+    </message>
+    <message>
+        <source>Send photo actions immediately</source>
+        <translation>Lähetä kuvatoiminnot heti</translation>
+    </message>
+    <message>
+        <source>When off, the chat opens with the photo and prompt ready for you to send.</source>
+        <translation>Pois päältä: keskustelu avautuu kuvan ja kehotteen kanssa valmiina lähetettäväksi.</translation>
+    </message>
+    <message>
+        <source>Default model for photo actions</source>
+        <translation>Oletusmalli kuvatoiminnoille</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Ei asetettu</translation>
+    </message>
+    <message>
+        <source>Model for photo actions</source>
+        <translation>Kuvatoimintojen malli</translation>
+    </message>
+    <message>
+        <source>Ollama models may need the vision tag — long-press a model.</source>
+        <translation>Ollama-mallit voivat tarvita näkökyky-merkinnän — paina mallia pitkään.</translation>
+    </message>
+    <message>
+        <source>Used for cover, share and photo actions. Pick a vision-capable model.</source>
+        <translation>Käytetään kannelle, jakamiseen ja kuvatoimintoihin. Valitse näkökykyinen malli.</translation>
+    </message>
+    <message>
+        <source>Not set — photo actions use the last chat model. Pick a vision-capable model.</source>
+        <translation>Ei asetettu – kuvatoiminnot käyttävät viimeisintä mallia. Valitse näkökykyinen malli.</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Kuvat</translation>
+    </message>
+    <message>
+        <source>Max image size</source>
+        <translation>Kuvan enimmäiskoko</translation>
+    </message>
+    <message>
+        <source>512 px — compact</source>
+        <translation>512 px — kompakti</translation>
+    </message>
+    <message>
+        <source>768 px — medium</source>
+        <translation>768 px — keskikokoinen</translation>
+    </message>
+    <message>
+        <source>1024 px — good quality</source>
+        <translation>1024 px — hyvä laatu</translation>
+    </message>
+    <message>
+        <source>1280 px — default</source>
+        <translation>1280 px — oletus</translation>
+    </message>
+    <message>
+        <source>1920 px — high quality</source>
+        <translation>1920 px — korkea laatu</translation>
+    </message>
+    <message>
+        <source>Original — no resize</source>
+        <translation>Alkuperäinen — ei suurennosta</translation>
+    </message>
+</context>
+<context>
     <name>ChatsTab</name>
     <message>
         <source>Settings</source>
@@ -665,7 +947,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>About</source>
-        <translation>Tietoja</translation>
+        <translation type="vanished">Tietoja</translation>
     </message>
     <message>
         <source>Hide task runs</source>
@@ -678,6 +960,10 @@ Esikatselu</translation>
     <message>
         <source>Conversations</source>
         <translation type="vanished">Keskustelut</translation>
+    </message>
+    <message>
+        <source>New chat with model…</source>
+        <translation>Uusi keskustelu mallilla…</translation>
     </message>
     <message>
         <source>No AI provider set up yet</source>
@@ -724,8 +1010,20 @@ Esikatselu</translation>
         <translation>Poista</translation>
     </message>
     <message>
-        <source>Deleting conversation</source>
+        <source>Deleting chat</source>
         <translation>Poistetaan keskustelua</translation>
+    </message>
+    <message>
+        <source>No chats yet</source>
+        <translation>Ei keskusteluja vielä</translation>
+    </message>
+    <message>
+        <source>Tap &apos;New Chat&apos; to start</source>
+        <translation>Aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
+    </message>
+    <message>
+        <source>Deleting conversation</source>
+        <translation type="vanished">Poistetaan keskustelua</translation>
     </message>
     <message>
         <source>Export</source>
@@ -733,11 +1031,11 @@ Esikatselu</translation>
     </message>
     <message>
         <source>No conversations yet</source>
-        <translation>Ei keskusteluja vielä</translation>
+        <translation type="vanished">Ei keskusteluja vielä</translation>
     </message>
     <message>
         <source>Pull down to access settings or tap &apos;New Chat&apos; to start</source>
-        <translation>Avaa asetukset vetämällä alas tai aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
+        <translation type="vanished">Avaa asetukset vetämällä alas tai aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
     </message>
 </context>
 <context>
@@ -868,6 +1166,41 @@ Esikatselu</translation>
     <message>
         <source>Tasks</source>
         <translation>Tehtävät</translation>
+    </message>
+</context>
+<context>
+    <name>DiagnosticsSettingsPage</name>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Vianmääritys</translation>
+    </message>
+    <message>
+        <source>Debug level</source>
+        <translation>Virheenkorjaustaso</translation>
+    </message>
+    <message>
+        <source>0 — None (Production)</source>
+        <translation>0 — Ei mitään (Tuotanto)</translation>
+    </message>
+    <message>
+        <source>1 — Normal (Errors &amp; Important)</source>
+        <translation>1 — Normaali (Virheet &amp; Tärkeät)</translation>
+    </message>
+    <message>
+        <source>2 — Informative (API Calls)</source>
+        <translation>2 — Informatiivinen (API-kutsut)</translation>
+    </message>
+    <message>
+        <source>3 — Verbose (All Operations)</source>
+        <translation>3 — Yksityiskohtainen (Kaikki toiminnot)</translation>
+    </message>
+    <message>
+        <source>Write log file</source>
+        <translation>Kirjoita lokitiedosto</translation>
+    </message>
+    <message>
+        <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
+        <translation>Vianetsintään: tallentaa viimeisimmät lokirivit (työkalukutsut, virheet) tiedostoon sovelluksen datakansiossa. Oletuksena pois; voi sisältää hakusanoja ja kansioiden nimiä.</translation>
     </message>
 </context>
 <context>
@@ -1119,6 +1452,10 @@ Esikatselu</translation>
         <translation>Tallenna</translation>
     </message>
     <message>
+        <source>Login data received. Now choose the folder.</source>
+        <translation>Kirjautumistiedot vastaanotettu. Valitse nyt kansio.</translation>
+    </message>
+    <message>
         <source>Name (the assistant uses it)</source>
         <translation>Nimi (avustaja käyttää sitä)</translation>
     </message>
@@ -1136,7 +1473,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Login data received. Choose the folder and test the connection.</source>
-        <translation>Kirjautumistiedot vastaanotettu. Valitse kansio ja testaa yhteys.</translation>
+        <translation type="vanished">Kirjautumistiedot vastaanotettu. Valitse kansio ja testaa yhteys.</translation>
     </message>
     <message>
         <source>Server address</source>
@@ -1190,23 +1527,23 @@ Esikatselu</translation>
     <name>FolderTypePage</name>
     <message>
         <source>Add folder</source>
-        <translation>Lisää kansio</translation>
+        <translation type="vanished">Lisää kansio</translation>
     </message>
     <message>
         <source>This device</source>
-        <translation>Tämä laite</translation>
+        <translation type="vanished">Tämä laite</translation>
     </message>
     <message>
         <source>A folder in Documents, Downloads or on the memory card. Read only.</source>
-        <translation>Kansio Asiakirjoissa, Latauksissa tai muistikortilla. Vain luku.</translation>
+        <translation type="vanished">Kansio Asiakirjoissa, Latauksissa tai muistikortilla. Vain luku.</translation>
     </message>
     <message>
         <source>Nextcloud</source>
-        <translation>Nextcloud</translation>
+        <translation type="vanished">Nextcloud</translation>
     </message>
     <message>
         <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
-        <translation>Kansio Nextcloudissasi. Kirjautuminen sovellussalasanalla tai QR-koodilla.</translation>
+        <translation type="vanished">Kansio Nextcloudissasi. Kirjautuminen sovellussalasanalla tai QR-koodilla.</translation>
     </message>
 </context>
 <context>
@@ -1406,23 +1743,23 @@ Esikatselu</translation>
     <name>SettingsPage</name>
     <message>
         <source>Include current date and time</source>
-        <translation>Sisällytä nykyinen päivämäärä ja kellonaika</translation>
+        <translation type="vanished">Sisällytä nykyinen päivämäärä ja kellonaika</translation>
     </message>
     <message>
         <source>Tell the model the current date and time for each request.</source>
-        <translation>Ilmoita mallille jokaisen pyynnön nykyinen päivämäärä ja kellonaika.</translation>
+        <translation type="vanished">Ilmoita mallille jokaisen pyynnön nykyinen päivämäärä ja kellonaika.</translation>
     </message>
     <message>
         <source>Send photo actions immediately</source>
-        <translation>Lähetä kuvatoiminnot heti</translation>
+        <translation type="vanished">Lähetä kuvatoiminnot heti</translation>
     </message>
     <message>
         <source>When off, the chat opens with the photo and prompt ready for you to send.</source>
-        <translation>Pois päältä: keskustelu avautuu kuvan ja kehotteen kanssa valmiina lähetettäväksi.</translation>
+        <translation type="vanished">Pois päältä: keskustelu avautuu kuvan ja kehotteen kanssa valmiina lähetettäväksi.</translation>
     </message>
     <message>
         <source>Not set — photo actions use the last chat model. Pick a vision-capable model.</source>
-        <translation>Ei asetettu – kuvatoiminnot käyttävät viimeisintä mallia. Valitse näkökykyinen malli.</translation>
+        <translation type="vanished">Ei asetettu – kuvatoiminnot käyttävät viimeisintä mallia. Valitse näkökykyinen malli.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -1430,43 +1767,79 @@ Esikatselu</translation>
     </message>
     <message>
         <source>0 — None (Production)</source>
-        <translation>0 — Ei mitään (Tuotanto)</translation>
+        <translation type="vanished">0 — Ei mitään (Tuotanto)</translation>
     </message>
     <message>
         <source>1 — Normal (Errors &amp; Important)</source>
-        <translation>1 — Normaali (Virheet &amp; Tärkeät)</translation>
+        <translation type="vanished">1 — Normaali (Virheet &amp; Tärkeät)</translation>
     </message>
     <message>
         <source>2 — Informative (API Calls)</source>
-        <translation>2 — Informatiivinen (API-kutsut)</translation>
+        <translation type="vanished">2 — Informatiivinen (API-kutsut)</translation>
     </message>
     <message>
         <source>3 — Verbose (All Operations)</source>
-        <translation>3 — Yksityiskohtainen (Kaikki toiminnot)</translation>
+        <translation type="vanished">3 — Yksityiskohtainen (Kaikki toiminnot)</translation>
     </message>
     <message>
         <source>512 px — compact</source>
-        <translation>512 px — kompakti</translation>
+        <translation type="vanished">512 px — kompakti</translation>
     </message>
     <message>
         <source>768 px — medium</source>
-        <translation>768 px — keskikokoinen</translation>
+        <translation type="vanished">768 px — keskikokoinen</translation>
     </message>
     <message>
         <source>1024 px — good quality</source>
-        <translation>1024 px — hyvä laatu</translation>
+        <translation type="vanished">1024 px — hyvä laatu</translation>
     </message>
     <message>
         <source>1280 px — default</source>
-        <translation>1280 px — oletus</translation>
+        <translation type="vanished">1280 px — oletus</translation>
     </message>
     <message>
         <source>1920 px — high quality</source>
-        <translation>1920 px — korkea laatu</translation>
+        <translation type="vanished">1920 px — korkea laatu</translation>
     </message>
     <message>
         <source>Original — no resize</source>
-        <translation>Alkuperäinen — ei suurennosta</translation>
+        <translation type="vanished">Alkuperäinen — ei suurennosta</translation>
+    </message>
+    <message>
+        <source>No backend switched on</source>
+        <translation>Yhtään palvelua ei ole käytössä</translation>
+    </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Kalenteri</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Sähköposti</translation>
+    </message>
+    <message>
+        <source>Chat history</source>
+        <translation>Keskusteluhistoria</translation>
+    </message>
+    <message>
+        <source>folders, notes</source>
+        <translation>kansiot, muistiinpanot</translation>
+    </message>
+    <message>
+        <source>Folders, notes, calendar, mail, chat history</source>
+        <translation>Kansiot, muistiinpanot, kalenteri, sähköposti, keskusteluhistoria</translation>
+    </message>
+    <message>
+        <source>Debug level %1</source>
+        <translation>Virheenkorjaustaso %1</translation>
+    </message>
+    <message>
+        <source>log file on</source>
+        <translation>lokitiedosto käytössä</translation>
+    </message>
+    <message>
+        <source>Supported providers, contact, acknowledgements</source>
+        <translation>Tuetut palveluntarjoajat, yhteystiedot, kiitokset</translation>
     </message>
     <message>
         <source>Provider: %1</source>
@@ -1501,8 +1874,28 @@ Esikatselu</translation>
         <translation>Palveluntarjoajat</translation>
     </message>
     <message>
+        <source>No providers yet. Add one and choose its type.</source>
+        <translation>Ei vielä palveluntarjoajia. Lisää yksi ja valitse sen tyyppi.</translation>
+    </message>
+    <message>
+        <source>More settings</source>
+        <translation>Lisää asetuksia</translation>
+    </message>
+    <message>
+        <source>Chat</source>
+        <translation>Keskustelu</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Vianmääritys</translation>
+    </message>
+    <message>
+        <source>About SailorAI</source>
+        <translation>Tietoa SailorAI:sta</translation>
+    </message>
+    <message>
         <source>No providers yet. Pull down to add one and choose its type.</source>
-        <translation>Ei vielä palveluntarjoajia. Vedä alas lisätäksesi yhden ja valitse sen tyyppi.</translation>
+        <translation type="vanished">Ei vielä palveluntarjoajia. Vedä alas lisätäksesi yhden ja valitse sen tyyppi.</translation>
     </message>
     <message>
         <source>Type: %1</source>
@@ -1538,11 +1931,11 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Photo &amp; Vision</source>
-        <translation>Kuva ja näkö</translation>
+        <translation type="vanished">Kuva ja näkö</translation>
     </message>
     <message>
         <source>Default model for photo actions</source>
-        <translation>Oletusmalli kuvatoiminnoille</translation>
+        <translation type="vanished">Oletusmalli kuvatoiminnoille</translation>
     </message>
     <message>
         <source>Not set</source>
@@ -1550,23 +1943,23 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Used for cover, share and photo actions. Pick a vision-capable model.</source>
-        <translation>Käytetään kannelle, jakamiseen ja kuvatoimintoihin. Valitse näkökykyinen malli.</translation>
+        <translation type="vanished">Käytetään kannelle, jakamiseen ja kuvatoimintoihin. Valitse näkökykyinen malli.</translation>
     </message>
     <message>
         <source>Images</source>
-        <translation>Kuvat</translation>
+        <translation type="vanished">Kuvat</translation>
     </message>
     <message>
         <source>Max image size</source>
-        <translation>Kuvan enimmäiskoko</translation>
+        <translation type="vanished">Kuvan enimmäiskoko</translation>
     </message>
     <message>
         <source>Advanced</source>
-        <translation>Lisäasetukset</translation>
+        <translation type="vanished">Lisäasetukset</translation>
     </message>
     <message>
         <source>Debug level</source>
-        <translation>Virheenkorjaustaso</translation>
+        <translation type="vanished">Virheenkorjaustaso</translation>
     </message>
     <message>
         <source>Deleting %1</source>
@@ -1586,47 +1979,47 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Write log file</source>
-        <translation>Kirjoita lokitiedosto</translation>
+        <translation type="vanished">Kirjoita lokitiedosto</translation>
     </message>
     <message>
         <source>For troubleshooting: keeps the latest log lines (tool calls, errors) in a file in the app&apos;s data folder. Off by default; it may contain search terms and folder names.</source>
-        <translation>Vianetsintään: tallentaa viimeisimmät lokirivit (työkalukutsut, virheet) tiedostoon sovelluksen datakansiossa. Oletuksena pois; voi sisältää hakusanoja ja kansioiden nimiä.</translation>
+        <translation type="vanished">Vianetsintään: tallentaa viimeisimmät lokirivit (työkalukutsut, virheet) tiedostoon sovelluksen datakansiossa. Oletuksena pois; voi sisältää hakusanoja ja kansioiden nimiä.</translation>
     </message>
     <message>
         <source>Max web tool iterations</source>
-        <translation>Verkkotyökalujen enimmäiskierrokset</translation>
+        <translation type="vanished">Verkkotyökalujen enimmäiskierrokset</translation>
     </message>
     <message>
         <source>How many web_search / web_fetch rounds a model may run before a final answer is forced.</source>
-        <translation>Kuinka monta web_search-/web_fetch-kierrosta Ollama-malli voi suorittaa ennen kuin lopullinen vastaus pakotetaan.</translation>
+        <translation type="vanished">Kuinka monta web_search-/web_fetch-kierrosta Ollama-malli voi suorittaa ennen kuin lopullinen vastaus pakotetaan.</translation>
     </message>
     <message>
         <source>3 — minimal</source>
-        <translation>3 — minimaalinen</translation>
+        <translation type="vanished">3 — minimaalinen</translation>
     </message>
     <message>
         <source>5 — low</source>
-        <translation>5 — matala</translation>
+        <translation type="vanished">5 — matala</translation>
     </message>
     <message>
         <source>8 — default</source>
-        <translation>8 — oletus</translation>
+        <translation type="vanished">8 — oletus</translation>
     </message>
     <message>
         <source>10 — high</source>
-        <translation>10 — korkea</translation>
+        <translation type="vanished">10 — korkea</translation>
     </message>
     <message>
         <source>15 — maximum</source>
-        <translation>15 — enimmäismäärä</translation>
+        <translation type="vanished">15 — enimmäismäärä</translation>
     </message>
     <message>
         <source>Answer in system language</source>
-        <translation>Vastaa järjestelmän kielellä</translation>
+        <translation type="vanished">Vastaa järjestelmän kielellä</translation>
     </message>
     <message>
         <source>Tell the model to always reply in the device language (%1).</source>
-        <translation>Käske mallia vastaamaan aina laitteen kielellä (%1).</translation>
+        <translation type="vanished">Käske mallia vastaamaan aina laitteen kielellä (%1).</translation>
     </message>
     <message>
         <source>Assistant</source>
@@ -1634,71 +2027,71 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Assistant folders</source>
-        <translation>Avustajan kansiot</translation>
+        <translation type="vanished">Avustajan kansiot</translation>
     </message>
     <message>
         <source>Assistant memory</source>
-        <translation>Avustajan muisti</translation>
+        <translation type="vanished">Avustajan muisti</translation>
     </message>
     <message>
         <source>Calendar access</source>
-        <translation>Kalenterin käyttö</translation>
+        <translation type="vanished">Kalenterin käyttö</translation>
     </message>
     <message>
         <source>The assistant may look up events in your Sailfish calendar, including synced accounts.</source>
-        <translation>Avustaja saa hakea tapahtumia Sailfish-kalenteristasi, myös synkronoiduilta tileiltä.</translation>
+        <translation type="vanished">Avustaja saa hakea tapahtumia Sailfish-kalenteristasi, myös synkronoiduilta tileiltä.</translation>
     </message>
     <message>
         <source>Allow creating events</source>
-        <translation>Salli tapahtumien luominen</translation>
+        <translation type="vanished">Salli tapahtumien luominen</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may add new events to your default calendar.</source>
-        <translation>Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
+        <translation type="vanished">Oletuksena pois. Kun päällä, avustaja voi lisätä uusia tapahtumia oletuskalenteriisi.</translation>
     </message>
     <message>
         <source>Chat history access</source>
-        <translation>Keskusteluhistorian käyttö</translation>
+        <translation type="vanished">Keskusteluhistorian käyttö</translation>
     </message>
     <message>
         <source>The assistant may read your earlier conversations (assistant days and normal chats, not task runs). Read only. What it reads is sent to the AI provider.</source>
-        <translation>Avustaja saa lukea aiemmat keskustelusi (avustajan päivät ja tavalliset keskustelut, ei tehtäväajoja). Vain luku. Se, mitä se lukee, lähetetään tekoälypalveluntarjoajalle.</translation>
+        <translation type="vanished">Avustaja saa lukea aiemmat keskustelusi (avustajan päivät ja tavalliset keskustelut, ei tehtäväajoja). Vain luku. Se, mitä se lukee, lähetetään tekoälypalveluntarjoajalle.</translation>
     </message>
     <message>
         <source>Mail access</source>
-        <translation>Sähköpostin käyttö</translation>
+        <translation type="vanished">Sähköpostin käyttö</translation>
     </message>
     <message>
         <source>The assistant may read your mails (all accounts in the Sailfish mail app). Read only. What it reads is sent to the AI provider of the chat.</source>
-        <translation>Avustaja saa lukea sähköpostisi (kaikki Sailfishin Sähköposti-sovelluksen tilit). Vain luku. Se, mitä se lukee, lähetetään keskustelun tekoälypalveluntarjoajalle.</translation>
+        <translation type="vanished">Avustaja saa lukea sähköpostisi (kaikki Sailfishin Sähköposti-sovelluksen tilit). Vain luku. Se, mitä se lukee, lähetetään keskustelun tekoälypalveluntarjoajalle.</translation>
     </message>
     <message>
         <source>Compact long conversations at</source>
-        <translation>Tiivistä pitkät keskustelut alkaen</translation>
+        <translation type="vanished">Tiivistä pitkät keskustelut alkaen</translation>
     </message>
     <message>
         <source>When the text sent to the model would be longer (estimated), older messages are summarised for the model. The chat keeps showing all messages.</source>
-        <translation>Jos malliin lähetettävä teksti olisi pidempi (arvio), vanhemmat viestit tiivistetään mallia varten. Keskustelu näyttää edelleen kaikki viestit.</translation>
+        <translation type="vanished">Jos malliin lähetettävä teksti olisi pidempi (arvio), vanhemmat viestit tiivistetään mallia varten. Keskustelu näyttää edelleen kaikki viestit.</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation>Pois</translation>
+        <translation type="vanished">Pois</translation>
     </message>
     <message>
         <source>%1k tokens</source>
-        <translation>%1k tokenia</translation>
+        <translation type="vanished">%1k tokenia</translation>
     </message>
     <message>
         <source>Keep recent messages verbatim</source>
-        <translation>Säilytä uusimmat viestit sellaisinaan</translation>
+        <translation type="vanished">Säilytä uusimmat viestit sellaisinaan</translation>
     </message>
     <message>
         <source>Summary of the previous day</source>
-        <translation>Edellisen päivän yhteenveto</translation>
+        <translation type="vanished">Edellisen päivän yhteenveto</translation>
     </message>
     <message>
         <source>Today&apos;s assistant conversation starts with a short summary of the last earlier day, made once by the chat&apos;s model.</source>
-        <translation>Tämän päivän avustajakeskustelu alkaa lyhyellä yhteenvedolla viimeisimmästä aiemmasta päivästä; chatin malli tekee sen kerran.</translation>
+        <translation type="vanished">Tämän päivän avustajakeskustelu alkaa lyhyellä yhteenvedolla viimeisimmästä aiemmasta päivästä; chatin malli tekee sen kerran.</translation>
     </message>
     <message>
         <source>Web tools</source>
@@ -1709,60 +2102,76 @@ Esikatselu</translation>
         <translation>Ollama Cloud</translation>
     </message>
     <message>
+        <source>Answers in %1</source>
+        <translation>Vastaa kielellä %1</translation>
+    </message>
+    <message>
+        <source>with date and time</source>
+        <translation>päivämäärän ja ajan kanssa</translation>
+    </message>
+    <message>
+        <source>images unchanged</source>
+        <translation>kuvat muuttamattomina</translation>
+    </message>
+    <message>
+        <source>images up to %1 px</source>
+        <translation>kuvat enintään %1 px</translation>
+    </message>
+    <message>
         <source>Jina AI</source>
         <translation>Jina AI</translation>
     </message>
     <message>
         <source>Used for web_search / web_fetch via Ollama Cloud</source>
-        <translation>Käytetään web_search / web_fetch -toimintoihin Ollama Cloudin kautta</translation>
+        <translation type="vanished">Käytetään web_search / web_fetch -toimintoihin Ollama Cloudin kautta</translation>
     </message>
     <message>
         <source>Jina API key (optional)</source>
-        <translation>Jina-API-avain (valinnainen)</translation>
+        <translation type="vanished">Jina-API-avain (valinnainen)</translation>
     </message>
     <message>
         <source>Needed for Jina Search; Jina Reader works without a key</source>
-        <translation>Tarvitaan Jina-hakuun; Jina Reader toimii ilman avainta</translation>
+        <translation type="vanished">Tarvitaan Jina-hakuun; Jina Reader toimii ilman avainta</translation>
     </message>
     <message>
         <source>Ollama web tools API key (optional)</source>
-        <translation>Ollama-verkkotyökalujen API-avain (valinnainen)</translation>
+        <translation type="vanished">Ollama-verkkotyökalujen API-avain (valinnainen)</translation>
     </message>
     <message>
         <source>Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.</source>
-        <translation>Aseta prioriteetti vetämällä. Ylintä käytössä olevaa taustajärjestelmää käytetään ensin; jos se epäonnistuu, kokeillaan seuraavaa.</translation>
+        <translation type="vanished">Aseta prioriteetti vetämällä. Ylintä käytössä olevaa taustajärjestelmää käytetään ensin; jos se epäonnistuu, kokeillaan seuraavaa.</translation>
     </message>
     <message>
         <source>Search + Fetch</source>
-        <translation>Haku + Nouto</translation>
+        <translation type="vanished">Haku + Nouto</translation>
     </message>
     <message>
         <source>Search only</source>
-        <translation>Vain haku</translation>
+        <translation type="vanished">Vain haku</translation>
     </message>
     <message>
         <source>Fetch only</source>
-        <translation>Vain nouto</translation>
+        <translation type="vanished">Vain nouto</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation>Poistettu käytöstä</translation>
+        <translation type="vanished">Poistettu käytöstä</translation>
     </message>
     <message>
         <source>no API key</source>
-        <translation>ei API-avainta</translation>
+        <translation type="vanished">ei API-avainta</translation>
     </message>
     <message>
         <source>Required for web_search and web_fetch via Ollama Cloud.</source>
-        <translation>Vaaditaan web_search- ja web_fetch-toimintoihin Ollama Cloudin kautta.</translation>
+        <translation type="vanished">Vaaditaan web_search- ja web_fetch-toimintoihin Ollama Cloudin kautta.</translation>
     </message>
     <message>
         <source>Jina Reader (web_fetch) works without a key; a key enables Jina Search.</source>
-        <translation>Jina Reader (web_fetch) toimii ilman avainta; avain ottaa käyttöön Jina-haun.</translation>
+        <translation type="vanished">Jina Reader (web_fetch) toimii ilman avainta; avain ottaa käyttöön Jina-haun.</translation>
     </message>
     <message>
         <source>Import key from %1</source>
-        <translation>Tuo avain kohteesta %1</translation>
+        <translation type="vanished">Tuo avain kohteesta %1</translation>
     </message>
     <message>
         <source>Favorite models</source>
@@ -1770,11 +2179,11 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Model for photo actions</source>
-        <translation>Kuvatoimintojen malli</translation>
+        <translation type="vanished">Kuvatoimintojen malli</translation>
     </message>
     <message>
         <source>Ollama models may need the vision tag — long-press a model.</source>
-        <translation>Ollama-mallit voivat tarvita näkökyky-merkinnän — paina mallia pitkään.</translation>
+        <translation type="vanished">Ollama-mallit voivat tarvita näkökyky-merkinnän — paina mallia pitkään.</translation>
     </message>
 </context>
 <context>
@@ -1881,24 +2290,56 @@ Esikatselu</translation>
         <translation>Tämän tehtävän malli</translation>
     </message>
     <message>
+        <source>Assistant task</source>
+        <translation>Avustajan tehtävä</translation>
+    </message>
+    <message>
+        <source>Uses the assistant&apos;s tools (folders, calendar, mail, chats) and shows the result in the assistant chat chosen below.</source>
+        <translation>Käyttää avustajan työkaluja (kansiot, kalenteri, sähköposti, keskustelut) ja näyttää tuloksen alla valitussa avustajakeskustelussa.</translation>
+    </message>
+    <message>
+        <source>Run every day</source>
+        <translation>Suorita joka päivä</translation>
+    </message>
+    <message>
+        <source>Only while the app is running.</source>
+        <translation>Vain kun sovellus on käynnissä.</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Aika</translation>
+    </message>
+    <message>
+        <source>Show result in</source>
+        <translation>Näytä tulos kohteessa</translation>
+    </message>
+    <message>
+        <source>A separate chat</source>
+        <translation>Erillinen keskustelu</translation>
+    </message>
+    <message>
+        <source>As in Settings</source>
+        <translation>Kuten asetuksissa</translation>
+    </message>
+    <message>
         <source>Run in the assistant</source>
-        <translation>Suorita avustajassa</translation>
+        <translation type="vanished">Suorita avustajassa</translation>
     </message>
     <message>
         <source>Uses the assistant&apos;s tools (folders, calendar, mail, chats) and adds the result to today&apos;s assistant conversation.</source>
-        <translation>Käyttää avustajan työkaluja (kansiot, kalenteri, sähköposti, keskustelut) ja lisää tuloksen avustajan päivän keskusteluun.</translation>
+        <translation type="vanished">Käyttää avustajan työkaluja (kansiot, kalenteri, sähköposti, keskustelut) ja lisää tuloksen avustajan päivän keskusteluun.</translation>
     </message>
     <message>
         <source>Run daily at (HH:MM, only while the app is running)</source>
-        <translation>Suorita päivittäin kello (HH:MM, vain kun sovellus on käynnissä)</translation>
+        <translation type="vanished">Suorita päivittäin kello (HH:MM, vain kun sovellus on käynnissä)</translation>
     </message>
     <message>
         <source>Use the form HH:MM, e.g. 07:30</source>
-        <translation>Käytä muotoa HH:MM, esim. 07:30</translation>
+        <translation type="vanished">Käytä muotoa HH:MM, esim. 07:30</translation>
     </message>
     <message>
         <source>Result goes to</source>
-        <translation>Tulos menee kohteeseen</translation>
+        <translation type="vanished">Tulos menee kohteeseen</translation>
     </message>
     <message>
         <source>Today&apos;s assistant chat</source>
@@ -1906,7 +2347,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Its own conversation</source>
-        <translation>Oma keskustelu</translation>
+        <translation type="vanished">Oma keskustelu</translation>
     </message>
     <message>
         <source>Web search</source>
@@ -1914,7 +2355,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Inherit global</source>
-        <translation>Peri yleinen</translation>
+        <translation type="vanished">Peri yleinen</translation>
     </message>
     <message>
         <source>On</source>
@@ -2034,7 +2475,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>About</source>
-        <translation>Tietoja</translation>
+        <translation type="vanished">Tietoja</translation>
     </message>
     <message>
         <source>New task</source>
@@ -2117,6 +2558,105 @@ Esikatselu</translation>
     <message>
         <source>Use this backend for web_fetch (reading a page).</source>
         <translation>Käytä tätä taustajärjestelmää web_fetch-toimintoon (sivun luku).</translation>
+    </message>
+</context>
+<context>
+    <name>WebToolsSettingsPage</name>
+    <message>
+        <source>Ollama Cloud</source>
+        <translation>Ollama Cloud</translation>
+    </message>
+    <message>
+        <source>Jina AI</source>
+        <translation>Jina AI</translation>
+    </message>
+    <message>
+        <source>Search + Fetch</source>
+        <translation>Haku + Nouto</translation>
+    </message>
+    <message>
+        <source>Search only</source>
+        <translation>Vain haku</translation>
+    </message>
+    <message>
+        <source>Fetch only</source>
+        <translation>Vain nouto</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Poistettu käytöstä</translation>
+    </message>
+    <message>
+        <source>API key set</source>
+        <translation>API-avain asetettu</translation>
+    </message>
+    <message>
+        <source>no API key</source>
+        <translation>ei API-avainta</translation>
+    </message>
+    <message>
+        <source>Ollama web tools API key (optional)</source>
+        <translation>Ollama-verkkotyökalujen API-avain (valinnainen)</translation>
+    </message>
+    <message>
+        <source>Jina API key (optional)</source>
+        <translation>Jina-API-avain (valinnainen)</translation>
+    </message>
+    <message>
+        <source>Used for web_search / web_fetch via Ollama Cloud</source>
+        <translation>Käytetään web_search / web_fetch -toimintoihin Ollama Cloudin kautta</translation>
+    </message>
+    <message>
+        <source>Needed for Jina Search; Jina Reader works without a key</source>
+        <translation>Tarvitaan Jina-hakuun; Jina Reader toimii ilman avainta</translation>
+    </message>
+    <message>
+        <source>Required for web_search and web_fetch via Ollama Cloud.</source>
+        <translation>Vaaditaan web_search- ja web_fetch-toimintoihin Ollama Cloudin kautta.</translation>
+    </message>
+    <message>
+        <source>Jina Reader (web_fetch) works without a key; a key enables Jina Search.</source>
+        <translation>Jina Reader (web_fetch) toimii ilman avainta; avain ottaa käyttöön Jina-haun.</translation>
+    </message>
+    <message>
+        <source>Import key from %1</source>
+        <translation>Tuo avain kohteesta %1</translation>
+    </message>
+    <message>
+        <source>Web tools</source>
+        <translation>Verkkotyökalut</translation>
+    </message>
+    <message>
+        <source>Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.</source>
+        <translation>Aseta prioriteetti vetämällä. Ylintä käytössä olevaa taustajärjestelmää käytetään ensin; jos se epäonnistuu, kokeillaan seuraavaa.</translation>
+    </message>
+    <message>
+        <source>Max web tool iterations</source>
+        <translation>Verkkotyökalujen enimmäiskierrokset</translation>
+    </message>
+    <message>
+        <source>How many web_search / web_fetch rounds a model may run before a final answer is forced.</source>
+        <translation>Kuinka monta web_search-/web_fetch-kierrosta Ollama-malli voi suorittaa ennen kuin lopullinen vastaus pakotetaan.</translation>
+    </message>
+    <message>
+        <source>3 — minimal</source>
+        <translation>3 — minimaalinen</translation>
+    </message>
+    <message>
+        <source>5 — low</source>
+        <translation>5 — matala</translation>
+    </message>
+    <message>
+        <source>8 — default</source>
+        <translation>8 — oletus</translation>
+    </message>
+    <message>
+        <source>10 — high</source>
+        <translation>10 — korkea</translation>
+    </message>
+    <message>
+        <source>15 — maximum</source>
+        <translation>15 — enimmäismäärä</translation>
     </message>
 </context>
 <context>

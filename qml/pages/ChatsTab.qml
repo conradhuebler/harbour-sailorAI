@@ -59,18 +59,21 @@ Item {
         anchors.fill: parent
         model: conversationList
 
+        // Only this tab's entries; About moved into Settings (UX_REVIEW F7). "New chat with
+        // model..." makes the long-press on New Chat visible. Claude Generated
         PullDownMenu {
             MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
             MenuItem {
-                text: qsTr("About")
-                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
-            }
-            MenuItem {
                 text: showTaskRuns ? qsTr("Hide task runs") : qsTr("Show task runs")
                 onClicked: showTaskRunsConfig.value = !showTaskRuns
+            }
+            MenuItem {
+                visible: app.hasActiveProviders
+                text: qsTr("New chat with model…")
+                onClicked: hostPage.openModelPickerForNewChat()
             }
         }
 
@@ -284,7 +287,7 @@ Item {
                     onClicked: {
                         var listItem = parent.parent.parent;
                         var rowId = model.id;
-                        listItem.remorseAction(qsTr("Deleting conversation"), function() {
+                        listItem.remorseAction(qsTr("Deleting chat"), function() {
                             deleteConversation(rowId);
                         });
                     }
@@ -304,8 +307,8 @@ Item {
 
         ViewPlaceholder {
             enabled: conversationList.count === 0 && app.hasActiveProviders
-            text: qsTr("No conversations yet")
-            hintText: qsTr("Pull down to access settings or tap 'New Chat' to start")
+            text: qsTr("No chats yet")
+            hintText: qsTr("Tap 'New Chat' to start")
         }
 
         VerticalScrollDecorator {}

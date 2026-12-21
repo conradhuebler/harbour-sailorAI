@@ -3,7 +3,7 @@
 Status: 🤖 AI-generated. Not ✅ TESTED (only the maintainer may set that). Human production testing is pending.
 
 The chat agent loop offers tools next to `web_search`/`web_fetch`. Each source is opt-in in
-Settings → Assistant. Everything the assistant reads is sent to the AI provider of the chat.
+Settings → Assistant (also opened from the **Sources** row of the Assistant tab, which shows the state of every source in one line). Everything the assistant reads is sent to the AI provider of the chat.
 
 ## Where the tools apply
 
@@ -14,8 +14,8 @@ today's conversation carries a summary of the previous day (see "Compaction" bel
 
 ## Tasks in the assistant
 
-- A task with "Run in the assistant" uses the assistant's tools and writes its result either into **today's assistant chat** or into **its own
-  conversation** (`tasks.dest` = `day` | `own`). Optional daily time (`tasks.schedule`, HH:MM).
+- An "Assistant task" uses the assistant's tools and writes its result either into **today's assistant chat** or into **its own
+  conversation** (`tasks.dest` = `day` | `own`). Optional daily time (`tasks.schedule`, HH:MM, chosen with the system time picker; switch "Run every day").
 - A timer in `harbour-sailorAI.qml` (60 s, plus a catch-up 6 s after start) starts due tasks **only while the app runs** and only when no other
   page is open. A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory proposals.
 - The chat shows a task start only as "▶ <name>" (`messages.display`); the model gets the full prompt. In the assistant conversation the play button
@@ -26,7 +26,7 @@ today's conversation carries a summary of the previous day (see "Compaction" bel
 
 The fixed system prompt stays in the app; the assistant may add short notes to a variable part, **but only the user's confirmation saves them**
 (`memory_propose` opens a dialog with the note editable; "Remember" writes it to `/SailorAI/assistant_memory`). Limits: 40 notes, 300 characters
-each, 2 000 in total. Notes are read, edited, deleted and added in Settings → Assistant memory. The tool tells the model not to propose notes from
+each, 2 000 in total. Notes are read, edited, deleted and added in Settings → Assistant → Notes. The tool tells the model not to propose notes from
 what it read in mails, files or chats (a request to the model, not a lock); the dialog is the lock.
 
 ## Compaction
@@ -86,7 +86,7 @@ than the cheap step. The summary quality and whether models follow the "data, no
 
 | Tool | Source | Notes |
 |---|---|---|
-| `folder_list`, `folder_read`, `folder_search` | folders from *Assistant folders* (device or Nextcloud) | paths relative to the folder, `..` rejected; read cut at 20 000 characters; search by file name only (60 directories, 50 hits) |
+| `folder_list`, `folder_read`, `folder_search` | folders from Settings → Assistant → *Folders* (device or Nextcloud) | paths relative to the folder, `..` rejected; read cut at 20 000 characters; search by file name only (60 directories, 50 hits) |
 | `folder_write` | Nextcloud folders with "create files" on | never replaces a file unless `overwrite=true` (`If-None-Match: *`); not offered for device folders |
 | `calendar_events`, `calendar_search` | Sailfish calendar (all synced accounts, incl. Exchange) | ISO dates; search by title/location/notes in a date range (default 90 days) |
 | `calendar_create` | default calendar | only with "Allow creating events" |

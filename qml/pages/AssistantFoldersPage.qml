@@ -1,10 +1,13 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// Settings → Assistant folders: the folders (on this device or in Nextcloud) the assistant may
-// read. Stored as JSON in /SailorAI/assistant_folders. Claude Generated.
+// Settings → Assistant → Folders: the folders (on this device or in Nextcloud) the assistant
+// may read. Stored as JSON in /SailorAI/assistant_folders. Adding a device folder opens the
+// system folder picker at once and then the edit dialog with path and name filled in
+// (UX_REVIEW F12). Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
+import Sailfish.Pickers 1.0
 import "../js/LLMApi.js" as LLMApi
 
 Page {
@@ -60,8 +63,10 @@ Page {
         return name
     }
 
-    function edit(index, type) {
-        var entry = index >= 0 ? folders[index] : { type: type, name: "", path: "", enabled: true, writeAllowed: false }
+    function edit(index, type, path) {
+        var entry = index >= 0 ? folders[index]
+                               : { type: type, name: path ? path.substring(path.lastIndexOf("/") + 1) : "",
+                                   path: path || "", enabled: true, writeAllowed: false }
         var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/FolderEditDialog.qml"), { entry: entry, isNew: index < 0 })
         dlg.accepted.connect(function() {
             var result = dlg.result()
@@ -84,6 +89,34 @@ Page {
 
     Component.onCompleted: load()
 
+    // Device folder: the picker returns to this page (its acceptDestination) and sets
+    // selectedPath while it is still animating; the edit dialog is pushed once this page is
+    // active again, never during the transition. Cancelling the picker leaves it empty.
+    // Claude Generated
+    property string pendingLocalPath: ""
+
+    function addDeviceFolder() {
+        pendingLocalPath = ""
+        pageStack.push(localPicker)
+    }
+
+    onStatusChanged: {
+        if (status === PageStatus.Active && pendingLocalPath.length > 0) {
+            var path = pendingLocalPath
+            pendingLocalPath = ""
+            edit(-1, "local", path)
+        }
+    }
+
+    Component {
+        id: localPicker
+
+        FolderPickerPage {
+            dialogTitle: qsTr("Choose folder")
+            onSelectedPathChanged: if (selectedPath.length > 0) page.pendingLocalPath = selectedPath
+        }
+    }
+
     ListModel { id: foldersModel }
 
     SilicaListView {
@@ -91,19 +124,21 @@ Page {
         model: foldersModel
 
         PullDownMenu {
+            // Two direct entries instead of a separate type page (UX_REVIEW F12). Claude Generated
             MenuItem {
-                text: qsTr("Add folder")
-                onClicked: {
-                    var chooser = pageStack.push(Qt.resolvedUrl("FolderTypePage.qml"))
-                    chooser.chosen.connect(function(type) { page.edit(-1, type) })
-                }
+                text: qsTr("Add Nextcloud folder")
+                onClicked: page.edit(-1, "nextcloud")
+            }
+            MenuItem {
+                text: qsTr("Add device folder")
+                onClicked: page.addDeviceFolder()
             }
         }
 
         header: Column {
             width: parent.width
 
-            PageHeader { title: qsTr("Assistant folders") }
+            PageHeader { title: qsTr("Folders") }
 
             Label {
                 x: Theme.horizontalPageMargin

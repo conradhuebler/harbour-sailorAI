@@ -48,6 +48,67 @@ Item {
     ConfigurationValue { id: lastAliasConfig; key: "/SailorAI/last_selected_alias"; defaultValue: "" }
     ConfigurationValue { id: lastModelConfig; key: "/SailorAI/last_selected_model"; defaultValue: "" }
 
+    // What the assistant may read, for the Sources row (UX_REVIEW F6, section 4). Same keys
+    // and defaults as AssistantSettingsPage / ChatPage; ConfigurationValue follows dconf, so
+    // the row changes as soon as a switch in the settings page does. Claude Generated
+    ConfigurationValue { id: calendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
+    ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
+    ConfigurationValue { id: mailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
+    ConfigurationValue { id: chatsConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
+    ConfigurationValue { id: foldersConfig; key: "/SailorAI/assistant_folders"; defaultValue: "" }
+    ConfigurationValue { id: legacyEnabled; key: "/SailorAI/nextcloud_enabled"; defaultValue: false }
+    ConfigurationValue { id: legacyServer; key: "/SailorAI/nextcloud_server"; defaultValue: "" }
+    ConfigurationValue { id: legacyUser; key: "/SailorAI/nextcloud_user"; defaultValue: "" }
+    ConfigurationValue { id: legacyPassword; key: "/SailorAI/nextcloud_app_password"; defaultValue: "" }
+    ConfigurationValue { id: legacyRoot; key: "/SailorAI/nextcloud_root"; defaultValue: "" }
+    ConfigurationValue { id: legacyWrite; key: "/SailorAI/nextcloud_write_allowed"; defaultValue: false }
+    ConfigurationValue { id: memoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
+
+    function isOn(v) { return v === true || v === "true" }
+
+    // One line of state: which sources are on, folder and note counts, and whether the
+    // assistant may write anywhere. Folders are counted as ChatPage uses them (enabled and
+    // complete). Claude Generated
+    function sourcesSummary() {
+        var folders = LLMApi.usableFolders(LLMApi.parseAssistantFolders(foldersConfig.value, {
+            enabled: isOn(legacyEnabled.value), server: legacyServer.value, user: legacyUser.value,
+            password: legacyPassword.value, root: legacyRoot.value, writeAllowed: isOn(legacyWrite.value)
+        }))
+        var notes = LLMApi.parseMemory(memoryConfig.value).length
+        var calendar = isOn(calendarConfig.value)
+        var on = []
+        var off = []
+        if (calendar) on.push(qsTr("Calendar")); else off.push(qsTr("Calendar"))
+        if (isOn(mailConfig.value)) on.push(qsTr("Mail")); else off.push(qsTr("Mail"))
+        if (folders.length > 0) on.push(qsTr("%n folder(s)", "", folders.length)); else off.push(qsTr("Folders"))
+        if (isOn(chatsConfig.value)) on.push(qsTr("Chat history")); else off.push(qsTr("Chat history"))
+        if (on.length === 0 && notes === 0)
+            return qsTr("Nothing switched on yet. Tap to choose what the assistant may read.")
+        var writes = calendar && isOn(calendarWriteConfig.value)
+        for (var i = 0; i < folders.length && !writes; i++)
+            if (folders[i].type === "nextcloud" && folders[i].writeAllowed === true) writes = true
+        var parts = on.slice()
+        if (notes > 0) parts.push(qsTr("%n note(s)", "", notes))
+        if (off.length > 0) parts.push(qsTr("off: %1").arg(off.join(", ")))
+        if (writes) parts.push(qsTr("may write"))
+        return parts.join(" · ")
+    }
+
+    // Pulley "New assistant task": the task editor with the assistant switch on and the last
+    // used model, as in setupBriefing() but empty. Claude Generated
+    function createAssistantTask() {
+        var dlg = pageStack.push(Qt.resolvedUrl("TaskEditPage.qml"), {
+            "taskAliasId": lastAliasConfig.value,
+            "taskModel": lastModelConfig.value,
+            "taskAssistant": true
+        })
+        dlg.accepted.connect(function() {
+            app.database.createTask(dlg.taskName.trim(), dlg.taskPrompt.trim(), dlg.taskAliasId, dlg.taskModel,
+                                    dlg.taskWebSearch, dlg.taskAutoWebFetch, dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
+            assistantTab.checkBriefing()
+        })
+    }
+
     function checkBriefing() {
         var tasks = app.database.loadTasks()
         hasBriefing = false
@@ -169,14 +230,19 @@ Item {
         anchors.fill: parent
         model: daysModel
 
+        // Only this tab's entries; About moved into Settings (UX_REVIEW F7). Claude Generated
         PullDownMenu {
             MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
             MenuItem {
-                text: qsTr("About")
-                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+                text: qsTr("Assistant settings")
+                onClicked: pageStack.push(Qt.resolvedUrl("AssistantSettingsPage.qml"))
+            }
+            MenuItem {
+                text: qsTr("New assistant task")
+                onClicked: assistantTab.createAssistantTask()
             }
         }
 
@@ -207,8 +273,49 @@ Item {
                         color: Theme.secondaryColor
                         text: assistantTab.todayCount > 0
                               ? qsTr("%n message(s)", "", assistantTab.todayCount)
-                              : qsTr("Start today's conversation")
+                              : qsTr("Start today's chat")
                     }
+                }
+            }
+
+            // Sources: everything the assistant may see, at a glance; tap opens its settings
+            // (UX_REVIEW F6, section 4). Also the first-run guidance. Claude Generated
+            BackgroundItem {
+                id: sourcesRow
+                width: parent.width
+                height: Math.max(Theme.itemSizeMedium, sourcesColumn.height + 2 * Theme.paddingMedium)
+                onClicked: pageStack.push(Qt.resolvedUrl("AssistantSettingsPage.qml"))
+
+                Column {
+                    id: sourcesColumn
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.horizontalPageMargin
+                    anchors.right: sourcesArrow.left
+                    anchors.rightMargin: Theme.paddingMedium
+
+                    Label {
+                        width: parent.width
+                        truncationMode: TruncationMode.Fade
+                        color: sourcesRow.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        text: qsTr("Sources")
+                    }
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryColor
+                        text: assistantTab.sourcesSummary()
+                    }
+                }
+                Image {
+                    id: sourcesArrow
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-right?" + (sourcesRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
                 }
             }
 
