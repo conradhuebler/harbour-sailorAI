@@ -110,6 +110,9 @@ Access via Settings → Debug Level:
 - **`SettingsPage.qml`**: Provider configuration and debug controls
 - **`DebugLogger.js`**: Comprehensive logging system
 
+### Tests
+- `scripts/run-tests.sh` runs the desktop checks (duplicate QML members, syntax, translations, JS logic tests, photo resize) before a build; pages need the device. See [tests/README.md](tests/README.md).
+
 ### Build Requirements
 - Sailfish OS SDK
 - Qt5 (Core, Qml, Quick)

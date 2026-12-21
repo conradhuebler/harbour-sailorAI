@@ -1,0 +1,276 @@
+#!/bin/bash
+# Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
+# Claude Generated: runs every automated check of SailorAI on the desktop (no phone, no SDK).
+# Run it before every RPM build (RUN_TESTS=1 scripts/build-rpm.sh does that first).
+#
+# Usage: scripts/run-tests.sh [-v] [--selftest]
+#   -v          print the full output of every check, not only of failing ones
+#   --selftest  feed the checks deliberately broken input (a planted duplicate handler in a temp copy
+#               of qml/, the planted-duplicate fixture, a black JPEG) and verify that each is caught
+# Needs: python3 (+ Pillow for the photo test), qml6, qmllint-qt5, lupdate6, cmp.
+# Exit status: 0 when nothing failed; 1 otherwise. One summary line per check: PASS/FAIL/WARN/SKIP.
+# What is NOT covered (anything that needs Sailfish Silica or the device): see tests/README.md.
+set -u
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT" || exit 1
+VERBOSE=0
+SELFTEST=0
+for a in "$@"; do
+  case "$a" in
+    -v) VERBOSE=1 ;;
+    --selftest) SELFTEST=1 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    *) echo "unknown option: $a" >&2; exit 2 ;;
+  esac
+done
+
+export QT_LOGGING_RULES="js.debug=true;qml.debug=true"
+export QT_FORCE_STDERR_LOGGING=1
+export QT_QPA_PLATFORM=offscreen
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/sailorai-tests.XXXXXX")"
+SERVER_PIDS=()
+cleanup() {
+  for p in "${SERVER_PIDS[@]}"; do kill "$p" 2>/dev/null; done
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
+
+N_PASS=0; N_FAIL=0; N_WARN=0; N_SKIP=0
+SUMMARY=()
+report() {   # report STATUS NAME DETAIL [LOGFILE]
+  local st="$1" name="$2" detail="$3" log="${4:-}"
+  case "$st" in
+    PASS) N_PASS=$((N_PASS + 1)) ;;
+    FAIL) N_FAIL=$((N_FAIL + 1)) ;;
+    WARN) N_WARN=$((N_WARN + 1)) ;;
+    SKIP) N_SKIP=$((N_SKIP + 1)) ;;
+  esac
+  local line
+  line="$(printf '[%s] %-34s %s' "$st" "$name" "$detail")"
+  echo "$line"
+  SUMMARY+=("$line")
+  if [ -n "$log" ] && [ -s "$log" ] && { [ "$st" = FAIL ] || [ "$VERBOSE" = 1 ]; }; then
+    tail -n 40 "$log" | sed 's/^/      /'
+  fi
+}
+have() { command -v "$1" >/dev/null 2>&1; }
+free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()'; }
+wait_port() {  # wait until 127.0.0.1:$1 accepts connections (max 5 s)
+  python3 - "$1" <<'EOF'
+import socket, sys, time
+for _ in range(50):
+    try:
+        socket.create_connection(("127.0.0.1", int(sys.argv[1])), 0.2).close(); sys.exit(0)
+    except OSError:
+        time.sleep(0.1)
+sys.exit(1)
+EOF
+}
+APP_QML_FILES() { find "${1:-qml}" -name '*.qml' -not -path "${1:-qml}/modules/*" | sort; }
+
+# ---------------------------------------------------------------- checks (each: name, then args)
+
+# 1. Duplicate members in one QML object scope (white screen / "page loading failed"; qmllint misses it)
+check_duplicates() {  # [qml dir]
+  local dir="${1:-qml}" log="$TMP/dupscan.log"
+  python3 tests/dupscan.py --tree "$dir" > "$log" 2>&1
+  local rc=$?
+  python3 tests/dupscan.py tests/qml/*.qml tests/notifications/*.qml tests/notifications/mocks/*.qml tests/fixtures/dup_clean.qml >> "$log" 2>&1 || rc=1
+  if [ $rc -eq 0 ]; then report PASS "QML duplicate members" "$(grep -m1 '^dupscan:' "$log")" "$log"
+  else report FAIL "QML duplicate members" "$(grep -c ': duplicate \|PARSE ERROR' "$log") finding(s)" "$log"; fi
+}
+
+# 2. Syntax of every app QML and JS file (vendored qml/modules excluded)
+check_qmllint() {
+  if ! have qmllint-qt5; then report SKIP "qmllint-qt5" "qmllint-qt5 not installed"; return; fi
+  local log="$TMP/qmllint.log" bad=0 n=0 f
+  : > "$log"
+  for f in $(APP_QML_FILES) qml/js/*.js api-abstraction-layer/src/js/*.js; do
+    n=$((n + 1))
+    if ! qmllint-qt5 "$f" >> "$log" 2>&1; then bad=$((bad + 1)); echo "ERROR: $f" >> "$log"; fi
+  done
+  if [ $bad -eq 0 ]; then report PASS "qmllint-qt5 syntax" "$n files, 0 errors" "$log"
+  else report FAIL "qmllint-qt5 syntax" "$bad of $n files with syntax errors" "$log"; fi
+}
+
+# 3. Translations: valid XML, no unfinished de/fr/fi, no qsTr string missing from the .ts
+check_translations() {
+  local log="$TMP/translations.log"
+  if python3 tests/translations_check.py > "$log" 2>&1; then
+    report PASS "translations" "$(grep -o '[0-9]* source texts, [0-9]* new' "$log"); 0 unfinished" "$log"
+  else report FAIL "translations" "see below" "$log"; fi
+}
+
+# 4. Shared JS copies (qml/js and api-abstraction-layer/src/js) must stay identical
+check_js_copies() {
+  local f bad=""
+  for f in ApiAbstraction AliasManager EndpointBuilder ConfigLoader; do
+    cmp -s "qml/js/$f.js" "api-abstraction-layer/src/js/$f.js" || bad="$bad $f.js"
+  done
+  if [ -z "$bad" ]; then report PASS "shared JS copies identical" "ApiAbstraction, AliasManager, EndpointBuilder, ConfigLoader"
+  else report FAIL "shared JS copies identical" "differ:$bad"; fi
+  if cmp -s qml/js/DebugLogger.js api-abstraction-layer/src/js/DebugLogger.js; then
+    report PASS "DebugLogger.js copies" "identical"
+  else report WARN "DebugLogger.js copies" "differ (known, see TODO.md)"; fi
+}
+
+# 5. Static checks for regressions seen on the device
+check_static() {
+  local hits
+  hits="$(grep -rn 'ChatPage\.qml"' qml --include='*.qml' --include='*.js' | grep -v '^qml/modules/' \
+          | grep -v '^qml/harbour-sailorAI.qml:.*pageUrl: Qt.resolvedUrl("pages/ChatPage.qml")')"
+  if [ -z "$hits" ]; then report PASS "chats only via app.openChat" "no ChatPage.qml URL outside the registry"
+  else echo "$hits" > "$TMP/static1.log"; report FAIL "chats only via app.openChat" "ChatPage.qml pushed by URL" "$TMP/static1.log"; fi
+  hits="$(grep -rn 'BackgroundActivity' qml --include='*.qml' --include='*.js' | grep -v '^qml/modules/' | grep -v '^\S*:\s*//')"
+  if [ -z "$hits" ]; then report PASS "no BackgroundActivity" "the device only has BackgroundJob"
+  else echo "$hits" > "$TMP/static2.log"; report FAIL "no BackgroundActivity" "the device only has BackgroundJob" "$TMP/static2.log"; fi
+  if grep -q '^Permissions=.*\bPrivileged\b' harbour-sailorAI.desktop; then
+    report PASS ".desktop Permissions" "contains Privileged"
+  else report FAIL ".desktop Permissions" "Privileged missing (calendar/mail/accounts read 0 items)"; fi
+}
+
+# 6a. Compile check of QML files that need no device module; the rest is listed as not covered
+check_load() {
+  if ! have qml6; then report SKIP "QML compile (qml6)" "qml6 not installed"; return; fi
+  local f ok=() skipped=0
+  for f in $(APP_QML_FILES); do
+    if grep -qE '^import (Sailfish|Nemo|org\.nemomobile|Amber)' "$f"; then skipped=$((skipped + 1)); else ok+=("$ROOT/$f"); fi
+  done
+  local log="$TMP/load.log"
+  timeout 60 qml6 -platform offscreen tests/qml/load_components.qml -- "${ok[@]}" > "$log" 2>&1
+  if grep -q '^qml: RESULT: 0 failures' "$log"; then
+    report PASS "QML compile (qml6)" "${#ok[@]} files compile; $skipped not covered: need Sailfish/Nemo (device)" "$log"
+  else report FAIL "QML compile (qml6)" "$(grep -c 'LOAD ERROR' "$log") file(s) do not compile" "$log"; fi
+}
+
+# 6b. JS/logic tests (headless QML). Pass = exit 0 and a "RESULT: 0 failures" line.
+run_qml_test() {  # name file [port]
+  local name="$1" file="$2" port="${3:-}" log="$TMP/$1.log"
+  if [ -n "$port" ]; then timeout 90 qml6 -platform offscreen "$file" -- --port "$port" > "$log" 2>&1
+  else timeout 90 qml6 -platform offscreen "$file" > "$log" 2>&1; fi
+  local rc=$?
+  local res; res="$(grep -oE 'RESULT: [0-9]+ failures' "$log" | tail -1)"
+  local checks; checks="$(grep -cE '^qml: (PASS|ok:)' "$log")"
+  grep -qE 'passes=[0-9]+' "$log" && checks="$(grep -oE 'passes=[0-9]+' "$log" | tail -1 | cut -d= -f2)"
+  if [ $rc -eq 0 ] && [ "$res" = "RESULT: 0 failures" ] && ! grep -v "LLMApi: Exception encoding .*does-not-exist" "$log" | grep -qE "ReferenceError|TypeError|SyntaxError"; then
+    report PASS "$name" "0 failures${checks:+ ($checks checks logged)}" "$log"
+  else report FAIL "$name" "${res:-no RESULT line} (exit $rc)" "$log"; fi
+}
+start_server() {  # script port [args...] -> registers the pid
+  local script="$1" port="$2"; shift 2
+  python3 "$script" "$port" "$@" > "$TMP/server-$port.log" 2>&1 &
+  SERVER_PIDS+=($!)
+  wait_port "$port"
+}
+check_logic_tests() {
+  if ! have qml6; then report SKIP "JS/logic tests" "qml6 not installed"; return; fi
+  run_qml_test "compaction" tests/qml/compaction_test.qml
+  run_qml_test "todo tools" tests/qml/todo_test.qml
+  local log="$TMP/todo_sql.log"
+  if python3 tests/todo_sql_check.py > "$log" 2>&1; then report PASS "todo SQL (sqlite3)" "$(grep -o 'RESULT:.*' "$log")" "$log"
+  else report FAIL "todo SQL (sqlite3)" "$(grep -o 'RESULT:.*' "$log")" "$log"; fi
+  run_qml_test "mail watch rules" tests/qml/mailwatch_test.qml
+  run_qml_test "chat folder access" tests/qml/chatfolders_test.qml
+  run_qml_test "chat page registry" tests/qml/chat_registry_test.qml
+  # notifications + mail watch: the real components with stub Nemo modules and mocks in a temp tree
+  local nt="$TMP/notif/qml"
+  mkdir -p "$nt/components" "$nt/js"
+  cp qml/components/NotificationService.qml qml/components/MailWatcher.qml tests/notifications/mocks/MailAccess.qml "$nt/components/"
+  cp qml/js/MailWatch.js qml/js/DebugLogger.js tests/notifications/mocks/LLMApi.js tests/notifications/mocks/MockMail.js "$nt/js/"
+  cp tests/notifications/notifications_test.qml "$nt/"
+  QML_IMPORT_PATH="$ROOT/tests/notifications/imports" run_qml_test "notifications + mail watcher" "$nt/notifications_test.qml"
+  local p
+  p="$(free_port)"
+  if start_server tests/qml/mock_provider_server.py "$p" "$TMP/provider-requests.log"; then
+    run_qml_test "context window (mock server)" tests/qml/context_window_e2e_test.qml "$p"
+  else report FAIL "context window (mock server)" "mock server did not start" "$TMP/server-$p.log"; fi
+  p="$(free_port)"
+  if start_server tests/qml/mock_webdav_server.py "$p"; then
+    run_qml_test "folder_write guard (mock DAV)" tests/qml/folder_write_test.qml "$p"
+  else report FAIL "folder_write guard (mock DAV)" "mock server did not start" "$TMP/server-$p.log"; fi
+}
+
+# 7. Photo resize (ChatPage.resizeImageFile) must give a scaled, non-black picture
+check_resize() {
+  if ! have qml6; then report SKIP "photo resize" "qml6 not installed"; return; fi
+  local log="$TMP/resize.log"
+  python3 tests/resize_test.py > "$log" 2>&1
+  local rc=$?
+  local d; d="$(grep -o 'output: .*' "$log" | head -1)"
+  if [ $rc -eq 0 ]; then
+    report PASS "photo resize (ChatPage code)" "${d#output: }" "$log"
+    if grep -q 'negative control OK' "$log"; then report PASS "photo resize: Canvas control" "rejected Canvas.drawImage path is flagged black"
+    else report SKIP "photo resize: Canvas control" "$(grep -o 'SKIP negative control: .*' "$log" | cut -c1-90)"; fi
+  elif [ $rc -eq 77 ]; then report SKIP "photo resize (ChatPage code)" "$(head -1 "$log")"
+  else report FAIL "photo resize (ChatPage code)" "see below" "$log"; fi
+}
+
+# ---------------------------------------------------------------- self-test
+# Each case runs a normal check on broken input; the check must FAIL. Its output is shown indented.
+selftest_case() {  # name command...
+  local name="$1"; shift
+  local f0=$N_FAIL p0=$N_PASS n0=${#SUMMARY[@]}
+  echo "  -- $name (expected: FAIL)"
+  "$@" > "$TMP/selftest-case.log" 2>&1
+  sed 's/^/     /' "$TMP/selftest-case.log"
+  local caught=$((N_FAIL - f0))
+  # the expected failure is not a failure of the self-test: undo its counting
+  N_FAIL=$f0; N_PASS=$p0; SUMMARY=("${SUMMARY[@]:0:$n0}")
+  if [ "$caught" -gt 0 ]; then report PASS "selftest: $name" "caught"
+  else report FAIL "selftest: $name" "NOT caught"; fi
+}
+run_selftest() {
+  echo "Self-test: the checks must fail on deliberately broken input"
+  # a) a duplicate onIsGeneratingChanged planted into a temp copy of qml/
+  cp -r qml "$TMP/qml-planted"
+  python3 - "$TMP/qml-planted/pages/ChatPage.qml" <<'EOF'
+import sys
+p = sys.argv[1]; s = open(p, encoding='utf-8').read()
+s = s.replace('\n    onIsGeneratingChanged: {', '\n    onIsGeneratingChanged: console.log("planted")\n    onIsGeneratingChanged: {', 1)
+open(p, 'w', encoding='utf-8').write(s)
+EOF
+  selftest_case "duplicate handler in ChatPage copy" check_duplicates "$TMP/qml-planted"
+  # b) the planted fixture: exactly the 3 planted duplicates (function, handler, id)
+  local out; out="$(python3 tests/dupscan.py tests/fixtures/dup_planted.qml)"
+  echo "$out" | sed 's/^/     /'
+  if [ "$(echo "$out" | grep -c 'duplicate member: function resizeImageFile\|duplicate handler: onIsGeneratingChanged\|duplicate id: child')" = 3 ] \
+     && echo "$out" | grep -q '1 files, 3 duplicates'; then
+    report PASS "selftest: fixture fn/handler/id" "3 of 3 planted duplicates found"
+  else report FAIL "selftest: fixture fn/handler/id" "planted duplicates not all found"; fi
+  # c) qml6 itself refuses the fixture (proves the planted members are real load errors)
+  if have qml6; then
+    timeout 30 qml6 -platform offscreen tests/qml/load_components.qml -- "$ROOT/tests/fixtures/dup_planted.qml" > "$TMP/selftest-load.log" 2>&1
+    if grep -q 'LOAD ERROR' "$TMP/selftest-load.log"; then
+      report PASS "selftest: qml6 refuses fixture" "$(grep -o 'Property value set multiple times' "$TMP/selftest-load.log" | head -1)"
+    else report FAIL "selftest: qml6 refuses fixture" "fixture compiled" "$TMP/selftest-load.log"; fi
+  fi
+  # d) the photo check on a black JPEG
+  if python3 -c 'from PIL import Image; Image.new("RGB", (1280, 960)).save("'"$TMP"'/black.jpg")' 2>/dev/null; then
+    python3 tests/resize_test.py --check "$TMP/black.jpg" > "$TMP/selftest-black.log" 2>&1
+    local rc=$?
+    sed 's/^/     /' "$TMP/selftest-black.log"
+    if [ $rc -ne 0 ]; then report PASS "selftest: black JPEG flagged" "image check fails as it should"
+    else report FAIL "selftest: black JPEG flagged" "black image passed the check"; fi
+  else report SKIP "selftest: black JPEG flagged" "Pillow missing"; fi
+}
+
+# ---------------------------------------------------------------- main
+echo "SailorAI checks ($(git rev-parse --short HEAD 2>/dev/null || echo no-git)$(git diff --quiet 2>/dev/null || echo ' dirty'))"
+if [ "$SELFTEST" = 1 ]; then
+  run_selftest
+else
+  check_duplicates
+  check_qmllint
+  check_translations
+  check_js_copies
+  check_static
+  check_load
+  check_logic_tests
+  check_resize
+fi
+
+echo
+echo "Summary: $N_PASS passed, $N_FAIL failed, $N_WARN warnings, $N_SKIP skipped"
+[ "$SELFTEST" = 1 ] || echo "Not covered (needs Silica / the device): pages and dialogs, page navigation, real camera/share/calendar/mail/D-Bus, Qt 5 rendering. See tests/README.md."
+[ $N_FAIL -eq 0 ]

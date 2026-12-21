@@ -6,9 +6,16 @@
 #   qml/, translations (*.qm), .desktop, icons, D-Bus service.
 # Needs: rpmbuild (Manjaro: rpm-tools) and lrelease (lrelease-qt5 or lrelease6).
 # Usage: scripts/build-rpm.sh [outdir]      default outdir: ./rpm-out
+#        RUN_TESTS=1 scripts/build-rpm.sh   run scripts/run-tests.sh first, no RPM if a check fails
+# Run the checks before every build (scripts/run-tests.sh, see tests/README.md).
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
+# Claude Generated: optional test gate. Without RUN_TESTS=1 the build does not run the checks
+# (it only reminds of them at the end), so a missing qml6/Pillow never blocks a build silently.
+if [ "${RUN_TESTS:-0}" = 1 ]; then
+  "$SRC/scripts/run-tests.sh" || { echo "run-tests.sh failed: no RPM built" >&2; exit 1; }
+fi
 OUT="$(mkdir -p "${1:-$SRC/rpm-out}" && cd "${1:-$SRC/rpm-out}" && pwd)"
 NAME=harbour-sailorAI
 SPEC="$SRC/rpm/$NAME.spec"
@@ -63,3 +70,4 @@ rpmbuild -bb "$WORK/$NAME.spec" \
   --define "_build_id_links none" >/dev/null
 
 ls -l "$OUT"/noarch/$NAME-$VERSION-$RELEASE.noarch.rpm
+[ "${RUN_TESTS:-0}" = 1 ] || echo "Checks not run: scripts/run-tests.sh (or RUN_TESTS=1 $0)"

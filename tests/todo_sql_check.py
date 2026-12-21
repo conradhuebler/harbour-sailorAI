@@ -1,0 +1,85 @@
+# Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
+# Runs the to-do SQL texts of SimpleDatabase.qml against sqlite3 (the QML accessors themselves do not run here).
+import os, re, sqlite3, sys
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'qml', 'components', 'SimpleDatabase.qml'), encoding='utf-8').read()
+create = re.search(r"tx\.executeSql\('(CREATE TABLE IF NOT EXISTS todos \(.*?)'\s*\n\s*\+ '(.*?)'\s*\n\s*\+ '(.*?)'\);", src, re.S)
+create_sql = ''.join(create.groups())
+index_sql = re.search(r"tx\.executeSql\('(CREATE INDEX IF NOT EXISTS idx_todos_status[^']*)'\)", src).group(1)
+block = re.search(r'readonly property var todoSql: \(\{(.*?)\n    \}\)', src, re.S).group(1)
+sql = dict(re.findall(r'^\s*(\w+): "(.*)",?$', block, re.M))
+print("statements:", len(sql), sorted(sql))
+fails = 0
+def check(name, cond, info=''):
+    global fails
+    if not cond: fails += 1
+    print(('PASS ' if cond else 'FAIL ') + name + (f'  [{info}]' if info != '' else ''))
+
+db = sqlite3.connect(':memory:')
+db.row_factory = sqlite3.Row
+# an "existing" database of an earlier version: other tables already there
+db.execute('CREATE TABLE conversations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)')
+db.execute("INSERT INTO conversations (name) VALUES ('old chat')")
+for _ in range(2):   # bootstrap runs on every start: idempotent
+    db.execute(create_sql); db.execute(index_sql)
+check('bootstrap twice, old data kept', db.execute('SELECT COUNT(*) FROM conversations').fetchone()[0] == 1)
+cols = [r[1] for r in db.execute('PRAGMA table_info(todos)')]
+check('columns', cols == ['id','title','notes','due','status','origin','done_by','done_proposed','created_at','updated_at','done_at','source'], cols)
+for k, v in sql.items():   # every statement compiles
+    try: db.execute('EXPLAIN ' + v, [None] * v.count('?'))
+    except Exception as e: check('compiles ' + k, False, e)
+t = [1000]
+def now(): t[0] += 1; return t[0]
+def ins(title, due=None, status='open', origin='user', source=None):
+    n = now(); return db.execute(sql['insert'], [title, None, due, status, origin, n, n, source]).lastrowid
+a = ins('no date'); b = ins('later', '2026-12-30'); c = ins('overdue', '2026-12-01', origin='assistant')
+d = ins('today', '2026-12-21'); e = ins('no date 2'); p = ins('proposed one', status='proposed', origin='assistant')
+order = [r['title'] for r in db.execute(sql['listOpen'], [-1])]
+check('open order: due asc, no date last, then age', order == ['overdue','today','later','no date','no date 2'], order)
+check('limit', len(db.execute(sql['listOpen'], [2]).fetchall()) == 2)
+check('proposed not in open', 'proposed one' not in order)
+check('listProposed', [r['title'] for r in db.execute(sql['listProposed'], [-1])] == ['proposed one'])
+cnt = dict(db.execute(sql['counts'], ['2026-12-21', '2026-12-21']).fetchone())
+check('counts', cnt == {'open_count':5,'suggested_count':1,'overdue_count':1,'today_count':1,'done_count':0}, cnt)
+# empty-string due counts as no date
+db.execute("UPDATE todos SET due = '' WHERE id = ?", [e])
+check("'' due sorts last", [r['title'] for r in db.execute(sql['listOpen'], [-1])][-1] in ('no date', 'no date 2'))
+# assistant suggests done: status stays open
+rc = db.execute(sql['setDoneProposed'], [1, now(), c]).rowcount
+r = db.execute(sql['get'], [c]).fetchone()
+check('setDoneProposed keeps open', rc == 1 and r['status'] == 'open' and r['done_proposed'] == 1)
+check('listSuggestedDone', [x['id'] for x in db.execute(sql['listSuggestedDone'], [-1])] == [c])
+check('setDoneProposed on proposed item: no row', db.execute(sql['setDoneProposed'], [1, now(), p]).rowcount == 0)
+cnt = dict(db.execute(sql['counts'], ['2026-12-21', '2026-12-21']).fetchone())
+check('suggested counts both kinds', cnt['suggested_count'] == 2, cnt)
+# reject, propose again, accept
+db.execute(sql['setDoneProposed'], [0, now(), c])
+check('reject clears flag', db.execute(sql['get'], [c]).fetchone()['done_proposed'] == 0)
+check('accept without proposal: no row', db.execute(sql['acceptDoneProposal'], [now(), now(), c]).rowcount == 0)
+db.execute(sql['setDoneProposed'], [1, now(), c])
+rc = db.execute(sql['acceptDoneProposal'], [now(), now(), c]).rowcount
+r = db.execute(sql['get'], [c]).fetchone()
+check('accept proposal -> done by assistant', rc == 1 and r['status'] == 'done' and r['done_by'] == 'assistant' and r['done_proposed'] == 0 and r['done_at'])
+# user tick / untick
+n = now(); db.execute(sql['setDone'], ['user', n, n, a])
+r = db.execute(sql['get'], [a]).fetchone()
+check('user ticks off', r['status'] == 'done' and r['done_by'] == 'user')
+check('done order newest first', [x['id'] for x in db.execute(sql['listDone'], [-1])] == [a, c])
+db.execute(sql['setOpen'], [now(), a])
+r = db.execute(sql['get'], [a]).fetchone()
+check('user unticks', r['status'] == 'open' and r['done_by'] is None and r['done_at'] is None)
+check('setDone on proposed: no row', db.execute(sql['setDone'], ['user', 1, 1, p]).rowcount == 0)
+# reopen (assistant) only from done
+check('reopen open item: no row', db.execute(sql['reopen'], [now(), a]).rowcount == 0)
+check('reopen done item', db.execute(sql['reopen'], [now(), c]).rowcount == 1 and db.execute(sql['get'], [c]).fetchone()['status'] == 'open')
+# proposed: accept / dismiss
+check('accept proposed', db.execute(sql['acceptProposed'], [now(), p]).rowcount == 1 and db.execute(sql['get'], [p]).fetchone()['status'] == 'open')
+check('dismiss only proposed', db.execute(sql['dismissProposed'], [p]).rowcount == 0)
+q = ins('to dismiss', status='proposed')
+check('dismiss proposed deletes', db.execute(sql['dismissProposed'], [q]).rowcount == 1 and db.execute(sql['get'], [q]).fetchone() is None)
+# update and delete
+db.execute(sql['update'], ['new title', 'n', '2026-12-25', now(), b])
+r = db.execute(sql['get'], [b]).fetchone()
+check('update keeps status/origin/source', r['title'] == 'new title' and r['due'] == '2026-12-25' and r['status'] == 'open' and r['origin'] == 'user')
+check('delete', db.execute(sql['remove'], [b]).rowcount == 1 and db.execute(sql['get'], [b]).fetchone() is None)
+print('RESULT:', fails, 'failures')
+sys.exit(1 if fails else 0)

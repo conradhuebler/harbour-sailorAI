@@ -1,0 +1,41 @@
+# Tests
+
+Status: 🤖 AI-generated, ⚙️ machine-tested on the desktop (Manjaro, Qt 6.12 `qml6`, `qmllint-qt5`). No check here runs on the phone.
+
+Automated checks that run on the desktop, without the phone and without the Sailfish SDK. Each one guards against a bug that was found only on the device.
+
+```bash
+scripts/run-tests.sh              # all checks, one summary line each, exit 1 if any fails
+scripts/run-tests.sh -v           # also print the output of passing checks
+scripts/run-tests.sh --selftest   # broken input on purpose: every case must be caught
+RUN_TESTS=1 scripts/build-rpm.sh  # checks first, no RPM if one fails
+```
+
+Needs `python3` with Pillow, `qml6`, `qmllint-qt5`, `lupdate6` and `cmp`. A missing tool turns its check into SKIP, not PASS.
+
+## What each check protects against
+
+| Check | Files | Protects against |
+|---|---|---|
+| QML duplicate members | `dupscan.py` | the same `function`, handler (`onIsGeneratingChanged`), property, signal or `id` twice in one object: the page does not load (white screen, "page loading failed"). qmllint-qt5 does not see it. The scanner parses the object tree, so the same name in sibling objects, JS object keys or function bodies is not reported (`fixtures/dup_clean.qml` must give 0). Vendored `qml/modules/` is skipped. |
+| qmllint-qt5 syntax | | syntax errors in every app `.qml` and `.js` file |
+| translations | `translations_check.py` | a `.ts` file that is no longer valid XML; `type="unfinished"` in de/fr/fi; `qsTr()` strings missing from the `.ts` files (lupdate6 on temp copies must report 0 new; the real files are never touched) |
+| shared JS copies | | `qml/js/` and `api-abstraction-layer/src/js/` drifting apart (ApiAbstraction, AliasManager, EndpointBuilder, ConfigLoader). DebugLogger.js differs on purpose for now: WARN only (TODO.md) |
+| static checks | | a chat pushed by `ChatPage.qml` URL instead of `app.openChat` (its answer would die on pop); `BackgroundActivity` (the device has only `BackgroundJob`); `Privileged` missing in the `.desktop` permissions (calendar, mail and accounts read 0 items) |
+| QML compile | `qml/load_components.qml` | the app QML files without Sailfish/Nemo imports (5 components) must compile in qml6 |
+| JS/logic tests | `qml/*_test.qml`, `todo_sql_check.py`, `notifications/` | compaction and context window, to-do tools and SQL, mail-watch rules, folder access in chats and the `folder_write` guard (mock WebDAV), the chat page registry (fake page stack), notifications + mail watcher (stub Nemo modules), context-window detection (mock provider). Mock servers are started on free ports and stopped afterwards |
+| photo resize | `resize_test.py` | the resize gave a black JPEG (Canvas.drawImage of an Image item) and before that hung (Canvas.loadImage of the full photo). The test cuts `resizeImageFile` out of `qml/pages/ChatPage.qml` at run time, runs it on a generated 4000×3000 JPEG with four colour regions and checks the result: long edge ≤ 1280, luminance standard deviation > 20, at least 3 dominant colours. If the function is gone or no longer uses `sourceSize`/`grabToImage`/`saveToFile`, the test fails. Negative control: the rejected Canvas path must be flagged black (it is, in qml6 offscreen) |
+
+Each QML test prints `RESULT: <n> failures` as its last line; the runner passes it only with exit 0, `RESULT: 0 failures` and no `ReferenceError`/`TypeError`/`SyntaxError` in the output.
+
+## Self-test
+
+`--selftest` shows that the checks fail when they should: a duplicate `onIsGeneratingChanged` planted in a temp copy of `qml/`, the fixture `fixtures/dup_planted.qml` (duplicate function, handler and id: all 3 must be found, and qml6 itself must refuse the file), and a black JPEG fed to the image check. The tree is not modified.
+
+## Not covered (needs Silica or the device)
+
+- Every page, dialog and the cover (51 of 56 QML files import Sailfish or Nemo, which qml6 on the desktop does not have): layout, page navigation, pulley menus, the keyboard, bindings to Silica types.
+- The real device modules: camera, share, file pickers, calendar, mail, accounts, notifications, `Nemo.KeepAlive`, D-Bus activation, the sandbox (permissions).
+- Qt 5 and the phone's GPU: the photo test runs ChatPage's code in Qt 6 offscreen; that Qt 5 on the device renders `grabToImage` the same way is not shown.
+- Real providers (network, streaming, tool calls of a real model); the tests use mocks.
+- Translations: only presence is checked, not wording or that strings fit on the screen.

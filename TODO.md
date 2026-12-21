@@ -11,6 +11,7 @@ Restored Dec 21, 2026: this file had been overwritten by a copy of AIChangelog.m
 - Decide about `plugin/accounts` (untracked C++ QML plugin for the Sailfish accounts): revive or delete.
 - `api-abstraction-layer/src/js/DebugLogger.js` differs from `qml/js/DebugLogger.js` and has no sink; unify.
 - Harbour store: `Privileged` is probably not allowed there; the app is private (decision Dec 20, 2026).
+- Tests (`tests/README.md`): not coverable on the desktop and still device-only: all Silica pages/dialogs/cover (51 of 56 QML files), page navigation, camera/share/pickers, calendar/mail/accounts, notifications and `Nemo.KeepAlive`, D-Bus activation, sandbox permissions, Qt 5 rendering of the photo resize (the test runs ChatPage's code in Qt 6), real providers. Possible next steps: stub Silica modules to compile pages in qml6; a check that every `qsTr` string fits is not planned.
 - Contacts as a source; mail body search; attachments (not started).
 
 ## Assistant roadmap (decisions of Dec 21, 2026; see the Obsidian note "SailorAI Personal Assistant")

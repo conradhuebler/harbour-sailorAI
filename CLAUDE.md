@@ -87,6 +87,10 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 `scripts/build-rpm.sh` builds the noarch RPM with plain `rpmbuild` + `lrelease6` (output `rpm-out/noarch/`; Qt Creator/SDK builds also work). Install with `devel-su rpm -U --replacepkgs --force <rpm>` and close the app completely before testing. Details: [docs/SFOS_SANDBOX_NOTES.md](docs/SFOS_SANDBOX_NOTES.md).
 
 ## Dependencies
+## Tests
+
+Run `scripts/run-tests.sh` before every RPM build (or `RUN_TESTS=1 scripts/build-rpm.sh`) and report its summary lines; a new feature's headless tests go into `tests/` and the runner, not the scratchpad. It checks duplicate QML members (`tests/dupscan.py`), syntax, translations, the shared JS copies, known regressions, and runs the JS/logic tests and the photo-resize test headless in `qml6`. Pages and dialogs (Silica) are not covered: they still need the device. Details and the not-covered list: [tests/README.md](tests/README.md).
+
 
 ### Runtime Requirements
 - sailfishsilica-qt5 >= 0.10.9
