@@ -306,6 +306,14 @@ ApplicationWindow
     }
     function _onWake() {
         DebugLogger.logInfo("Notify", "background wake")
+        // Claude Generated: with the app in front the foreground timer does the checks; a wake check
+        // running a mail query next to the user's actions coincided with a crash (Dec 21, 2026, log
+        // ended at "MailAccess: request list account=3"), so the wake skips then.
+        if (app.applicationActive) {
+            DebugLogger.logInfo("Notify", "background wake skipped: app is in front")
+            if (app._wake) { try { app._wake.finished() } catch (e) { } }
+            return
+        }
         runChecks("wake", function() {
             if (app._wake) { try { app._wake.finished() } catch (e) { } }
         })
