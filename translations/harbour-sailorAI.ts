@@ -1843,6 +1843,185 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>MailWatchPage</name>
+    <message>
+        <source>No account is watched.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of the newest %2 mails match your rules.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail watch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watch new mail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A notification for new unread mail from the senders or with the words below. Reads only the mail already on the phone; nothing is sent anywhere.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No mail account found (yet).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Senders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A full address, @domain or part of a name. Upper and lower case do not matter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a sender</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. boss@example.org or @example.org</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words in the subject</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a word</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. invoice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counts matches among the newest mails without notifying. Only mail that arrives after switching on is notified.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rating by a model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sender, subject and a short preview of new mail are sent to the AI provider of the model you choose below. The full text is never sent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model for rating mail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let the model rate new mail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a model first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch on the mail watch first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New mail that matches no rule is rated; a notification comes only for mail the model finds important.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is important to me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Daily limit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At most this many mails a day are sent for rating, 10 per request.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mail(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rated today: %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model runs without tools and can only mark a mail as important. Each mail is rated once; after an error the app waits 30 minutes. Requests are billed by the provider like any other.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mails from real people (not newsletters or advertising) that ask me something or need an answer or action from me, and mails about appointments, deadlines, bills or travel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MailWatcher</name>
+    <message>
+        <source>New mail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new mail matches your rules.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more new mail(s) match your rules.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Model: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Important mail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model marked a new mail as important.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more new mail(s) marked as important.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mails from real people (not newsletters or advertising) that ask me something or need an answer or action from me, and mails about appointments, deadlines, bills or travel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MemoryEditDialog</name>
     <message>
         <source>Remember this?</source>
@@ -1999,6 +2178,167 @@ Preview</translation>
     </message>
     <message>
         <source>This is not a Nextcloud login code.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotificationService</name>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SailorAI</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NotificationSettingsPage</name>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rules + model rating</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Works only while the app is running, also in the background. A closed app cannot notify.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Task due</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scheduled assistant task is due but waits until you open the Assistant tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scheduled task finished</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A scheduled task, e.g. the morning briefing, has finished while the app was in the background.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overdue to-dos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Once a day for each open to-do whose due date has passed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Answer finished</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An answer has finished while the app was minimised.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail watch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check every</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How often to-dos and mail are checked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check while the screen is off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wakes the phone briefly at this interval, so notifications also come with the screen off. Uses a little battery.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch on a notification above first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show details in notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sender and subject of mails, names of tasks and to-dos. When off, notifications only say what happened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quiet hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>During these hours notifications go to the Events view without a pop-up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Until</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send a test notification</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SailorAI test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap to open the Assistant tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows a notification now, also when every switch above is off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications are not available on this device.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2195,6 +2535,17 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n kind(s) on</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Debug level %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2240,6 +2591,10 @@ Preview</translation>
     </message>
     <message>
         <source>No providers yet. Add one and choose its type.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3089,6 +3444,18 @@ Preview</translation>
         <translation type="vanished">Describe photo</translation>
     </message>
     <message>
+        <source>Task “%1” is due</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the Assistant tab to run it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A task is due</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Task “%1” is due. Open the Assistant tab to run it.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3099,6 +3466,57 @@ Preview</translation>
     <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>“%1” is ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The scheduled task has finished.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scheduled task finished</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open SailorAI to read the result.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Answer ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open SailorAI to read it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overdue: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Was due on %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overdue to-do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A to-do is overdue.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overdue to-dos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more overdue to-do(s).</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Translate photo</source>

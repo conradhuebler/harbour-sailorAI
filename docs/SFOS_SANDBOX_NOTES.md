@@ -15,6 +15,13 @@ device behaviour, not documented Jolla behaviour.
 - Changed permissions take effect only after the app was closed completely (invoker keeps the process).
 - Apps cannot read `signond` secrets from QML; the C++ plugin `plugin/accounts` (libaccounts/signon) was built but is unused.
 
+- Notifications and background wake (Dec 21, 2026, 🤖, **not checked on the device**: the phone was unreachable during the
+  work): `Nemo.Notifications` and the `Notifications` permission are reported as present in the base profile (maintainer's check);
+  whether `Nemo.KeepAlive` `BackgroundJob` (`enabled`, `frequency`, `triggered`, `finished()`) may wake the app inside the sandbox (it needs MCE/iphb) is open. To check read-only:
+  `grep -il "mce\|keepalive" /etc/sailjail/permissions/*.permission`, the `plugins.qmltypes` of `Nemo/KeepAlive` and
+  `Nemo/Notifications`, and the app log ("background wake created", "background wake"). The app creates the activity with
+  `Qt.createQmlObject` inside try/catch, so a refused module only disables the wake; no permission was added to the `.desktop` file.
+
 ## QML limits found
 
 - `XMLHttpRequest`: `PROPFIND` works **only with an XML body** (400 without; `POST` + `X-HTTP-Method-Override` gives 501).
@@ -36,3 +43,10 @@ device behaviour, not documented Jolla behaviour.
   `QML/OfflineStorage/Databases`); read with `scripts/read-device-log.sh [lines] [user@host]`. `js/DebugLogger.js` has a
   sink per scope (QML import and the copy included into `LLMApi.js`), both set in `harbour-sailorAI.qml`. The
   `api-abstraction-layer/src/js/DebugLogger.js` copy differs and does not get the sink.
+
+## Notifications and background wake: facts read from the phone (Dec 21, 2026)
+
+- `Nemo.Notifications`: `Notification` has `category`, `appName`, `urgency`, `previewSummary`, `previewBody`, `remoteActions` (QVariantList), `publish()`, `close()` (plugins.qmltypes). The base sandbox profile includes `Notifications.permission` (talks to org.freedesktop.Notifications).
+- `Nemo.KeepAlive` exports **`BackgroundJob`** 1.1/1.2 (C++ `DeclarativeBackgroundJob`: `enabled`, `running`, `frequency` enum from ThirtySeconds to TwentyFourHours, `minimumWait`, `maximumWait`, `triggered` signal, `begin()`, `finished()`), plus `KeepAlive` and `DisplayBlanking`; there is no `BackgroundActivity` type on this device.
+- The base profile allows the system bus `com.nokia.mce` (`dbus-system.talk`). Whether a BackgroundJob wake really fires inside the sandbox with the screen off has not been observed.
+

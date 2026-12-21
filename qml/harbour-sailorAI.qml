@@ -9,6 +9,7 @@ import Nemo.Configuration 1.0
 import "js/DebugLogger.js" as DebugLogger
 import "js/LLMApi.js" as LLMApi
 import "js/TaskRunner.js" as TaskRunner
+import "js/MailWatch.js" as MailWatch
 
 ApplicationWindow
 {
@@ -61,6 +62,18 @@ ApplicationWindow
         DebugLogger.logNormal("Scheduler", "Notice shown for task '" + task.name + "'")
     }
 
+    // Claude Generated: system notification "task is due" while the app is in the background
+    // (Settings -> Notifications). Once per task and day (persisted key), so the foreground timer
+    // and the background wake never notify twice.
+    function _dueNotificationOnce(task) {
+        if (app.applicationActive || !notifier || !notifier.kindOn("due")) return
+        if (!notifier.claimOnce("due|" + task.id)) return
+        notifier.notify("due", qsTr("Task “%1” is due").arg(task.name),
+                        qsTr("Open the Assistant tab to run it."),
+                        { slot: "due:" + task.id, page: "assistant",
+                          genericSummary: qsTr("A task is due"), genericBody: qsTr("Open the Assistant tab to run it.") })
+    }
+
     function runDueAssistantTasks() {
         var now = new Date()
         var day = Qt.formatDate(now, "yyyy-MM-dd")
@@ -73,6 +86,7 @@ ApplicationWindow
             DebugLogger.logInfo("Scheduler", "Task '" + task.name + "' is due; waiting until the Assistant tab or today's assistant chat is in front ("
                                 + due.length + " due)")
             _dueNoticeOnce(day, task, qsTr("Task “%1” is due. Open the Assistant tab to run it.").arg(task.name))
+            _dueNotificationOnce(task)
             return
         }
         if (front === "chat" && task.dest !== "own") {
@@ -87,6 +101,7 @@ ApplicationWindow
             dueTaskIds = dueTaskIds.filter(function(id) { return id !== task.id })
             DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' in the open chat (due " + task.schedule + ")")
             chat.runTaskInChat(task, task.prompt, false, true)
+            _rememberScheduledRun(chat, task.name)
             return
         }
         simpleDb.markTaskAutoRun(task.id, day)
@@ -98,19 +113,237 @@ ApplicationWindow
         }
         DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' (due " + task.schedule + ", front " + front + ")")
         TaskRunner.runTask(pageStack, simpleDb, task, true)
+        // The pushed ChatPage is the current page now (an unattended run page)
+        if (pageStack.currentPage && pageStack.currentPage.unattended === true)
+            _rememberScheduledRun(pageStack.currentPage, task.name)
     }
 
+    // ------------------------------------------------------------------------------------------
+    // Claude Generated: notifications, background wake and mail watch (docs/ASSISTANT.md
+    // "Notifications"). Everything is off by default and works only while the app process runs.
+
+    // NotificationService through a Loader: if Nemo.Notifications cannot be loaded, the app still
+    // starts and notifications are simply off (notifier is null).
+    Loader {
+        id: notifierLoader
+        source: "components/NotificationService.qml"
+        onStatusChanged: if (status === Loader.Error) DebugLogger.logError("Notify", "NotificationService could not be loaded")
+    }
+    property Item notifier: notifierLoader.status === Loader.Ready ? notifierLoader.item : null
+
+    // The mail models exist only while the mail watch is on
+    Loader {
+        id: mailWatcherLoader
+        active: app.notifier !== null && app.notifier.mailWatchOn
+        source: "components/MailWatcher.qml"
+        onLoaded: item.notifier = app.notifier
+        onStatusChanged: if (status === Loader.Error) DebugLogger.logError("MailWatch", "MailWatcher could not be loaded")
+    }
+
+    // Scheduled runs whose end becomes a "run finished" notification: [{ page, name }]
+    property var _scheduledRuns: []
+    function _rememberScheduledRun(page, name) {
+        _scheduledRuns = _scheduledRuns.filter(function(r) { return r.page && r.page !== page })
+        _scheduledRuns.push({ page: page, name: name })
+    }
+
+    // Called by ChatPage when an answer has finished (isGenerating true -> false). A scheduled run
+    // gives "run finished" (once per run), any other answer "answer finished"; both only while the
+    // app is not in front.
+    function notifyAnswerFinished(page) {
+        if (!page) return
+        var run = null
+        var rest = []
+        for (var i = 0; i < _scheduledRuns.length; i++) {
+            var r = _scheduledRuns[i]
+            if (!r.page) continue
+            if (r.page === page && run === null) run = r
+            else rest.push(r)
+        }
+        _scheduledRuns = rest
+        if (!notifier || app.applicationActive) return
+        if (run) {
+            notifier.notify("run", qsTr("“%1” is ready").arg(run.name), qsTr("The scheduled task has finished."),
+                            { slot: "run", page: "current",
+                              genericSummary: qsTr("Scheduled task finished"), genericBody: qsTr("Open SailorAI to read the result.") })
+            return
+        }
+        notifier.notify("answer", qsTr("Answer ready"), page.conversationName || "",
+                        { slot: "answer", page: "current",
+                          genericSummary: qsTr("Answer ready"), genericBody: qsTr("Open SailorAI to read it.") })
+    }
+
+    // Overdue to-dos: once per item and day (persisted key), grouped
+    function checkOverdueTodos() {
+        if (!notifier || !notifier.kindOn("todo")) return
+        var today = Qt.formatDate(new Date(), "yyyy-MM-dd")
+        var overdue = MailWatch.overdueTodos(simpleDb.loadTodos("open", 200), today)
+        var fresh = overdue.filter(function(t) { return notifier.claimOnce("todo|" + t.id) })
+        DebugLogger.logInfo("Notify", "to-dos: overdue " + overdue.length + ", new today " + fresh.length)
+        notifier.notifyGroup("todo", fresh, function(t) {
+            return { id: t.id, summary: qsTr("Overdue: %1").arg(t.title), body: qsTr("Was due on %1").arg(t.due),
+                     genericSummary: qsTr("Overdue to-do"), genericBody: qsTr("A to-do is overdue.") }
+        }, function(n) {
+            return { summary: qsTr("Overdue to-dos"), body: qsTr("%n more overdue to-do(s).", "", n) }
+        }, "todos")
+    }
+
+    // One check run: due tasks, overdue to-dos, mail watch. done() is called at the end (the
+    // background wake goes back to sleep then). Overlapping triggers wait for the running check.
+    property bool _checking: false
+    property var _checkDone: []
+    property double _lastCheck: 0
+    function runChecks(trigger, done) {
+        if (done) _checkDone.push(done)
+        if (_checking) return
+        _checking = true
+        _lastCheck = Date.now()
+        DebugLogger.logInfo("Notify", "check run (" + trigger + ")")
+        var finish = function() {
+            app._checking = false
+            var callbacks = app._checkDone
+            app._checkDone = []
+            for (var i = 0; i < callbacks.length; i++) {
+                try { callbacks[i]() } catch (e) { DebugLogger.logError("Notify", "check callback failed: " + e) }
+            }
+        }
+        try {
+            runDueAssistantTasks()
+            checkOverdueTodos()
+        } catch (e) {
+            DebugLogger.logError("Notify", "check failed: " + e)
+        }
+        if (mailWatcherLoader.status === Loader.Ready && mailWatcherLoader.item) {
+            checkGuard.restart()
+            mailWatcherLoader.item.check(function() { checkGuard.stop(); finish() })
+        } else {
+            finish()
+        }
+    }
+    // A mail check that never answers must not keep the wake running (MailAccess has its own 20 s
+    // watchdog per request; the rating request 60 s)
+    Timer {
+        id: checkGuard
+        interval: 150000
+        onTriggered: {
+            DebugLogger.logError("Notify", "check run did not finish in time")
+            app._checking = false
+            var callbacks = app._checkDone
+            app._checkDone = []
+            for (var i = 0; i < callbacks.length; i++) { try { callbacks[i]() } catch (e) { } }
+        }
+    }
+
+    // Foreground (and background while the phone is awake): the checks other than due tasks run
+    // at the chosen interval, from the scheduler's 60 s timer
+    // Returns true when a check run was started (it includes runDueAssistantTasks).
+    function runChecksIfDue(trigger) {
+        if (!notifier || !notifier.anyOn || _checking) return false
+        if (Date.now() - _lastCheck < notifier.checkMinutes * 60000 - 5000) return false
+        runChecks(trigger)
+        return true
+    }
+
+    // Background wake: Nemo.KeepAlive's BackgroundJob (the type name on SFOS 5.2: DeclarativeBackgroundJob,
+    // exported as BackgroundJob 1.1/1.2; read from the phone's plugins.qmltypes) wakes the RUNNING app at
+    // the chosen interval, also with the screen off; `triggered` fires, `finished()` ends the job. Created with Qt.createQmlObject so that a missing module
+    // or a refused sandbox only disables the wake (the 60 s timer still works while the phone is
+    // awake). It exists only while a notification feature and "Check while the screen is off" are on.
+    property var _wake: null
+    function updateWake() {
+        var want = notifier !== null && notifier.wakeWanted
+        if (!want) {
+            if (_wake) {
+                try { _wake.enabled = false } catch (e) { }
+                _wake.destroy()
+                _wake = null
+                DebugLogger.logInfo("Notify", "background wake off")
+            }
+            return
+        }
+        if (!_wake) {
+            var versions = ["1.2", "1.1"]
+            for (var i = 0; i < versions.length && !_wake; i++) {
+                try {
+                    _wake = Qt.createQmlObject(
+                        "import QtQuick 2.0\n" +
+                        "import Nemo.KeepAlive " + versions[i] + "\n" +
+                        "BackgroundJob {\n" +
+                        "    property int minutes: 15\n" +
+                        "    signal wakeUp()\n" +
+                        "    enabled: true\n" +
+                        "    frequency: minutes <= 5 ? BackgroundJob.FiveMinutes\n" +
+                        "             : minutes <= 15 ? BackgroundJob.FifteenMinutes\n" +
+                        "             : minutes <= 30 ? BackgroundJob.ThirtyMinutes : BackgroundJob.OneHour\n" +
+                        "    onTriggered: wakeUp()\n" +
+                        "}\n", app, "BackgroundWake")
+                    DebugLogger.logInfo("Notify", "background wake created (Nemo.KeepAlive " + versions[i] + ")")
+                } catch (e) {
+                    DebugLogger.logError("Notify", "background wake not available with Nemo.KeepAlive " + versions[i] + ": " + e)
+                    _wake = null
+                }
+            }
+            if (!_wake) return
+            _wake.wakeUp.connect(app._onWake)
+        }
+        _wake.minutes = notifier.checkMinutes
+        _wake.enabled = true
+        DebugLogger.logInfo("Notify", "background wake enabled, every " + notifier.checkMinutes + " min")
+    }
+    function _onWake() {
+        DebugLogger.logInfo("Notify", "background wake")
+        runChecks("wake", function() {
+            if (app._wake) { try { app._wake.finished() } catch (e) { } }
+        })
+    }
+    Connections {
+        target: app.notifier
+        ignoreUnknownSignals: true
+        onWakeWantedChanged: app.updateWake()
+        onCheckMinutesChanged: app.updateWake()
+    }
+    onNotifierChanged: updateWake()
+
+    // Notifications about the app's own events are obsolete once the app is in front
+    onApplicationActiveChanged: {
+        if (applicationActive && notifier) notifier.closeKinds(["due", "run", "answer"])
+    }
+
+    // Notification tap (D-Bus openPage): show a tab of the tab host, or just raise the window
+    // ("current"). Deferred a little, so a cold start has its page stack first.
+    property string _pendingOpenPage: ""
+    function openPage(name) {
+        app.activate()
+        _pendingOpenPage = String(name || "current")
+        openPageTimer.restart()
+    }
+    Timer {
+        id: openPageTimer
+        interval: 300
+        onTriggered: {
+            var name = app._pendingOpenPage
+            app._pendingOpenPage = ""
+            DebugLogger.logInfo("Notify", "open page '" + name + "'")
+            if (name === "" || name === "current") return
+            if (pageStack.depth > 1) pageStack.pop(null, PageStackAction.Immediate)
+            var host = pageStack.currentPage
+            if (host && host.showTab) host.showTab(name)
+        }
+    }
+
+    // The full check run (due tasks + notifications) replaces the plain scheduler call when it is
+    // due, so a tick never runs the scheduler twice. Claude Generated
     Timer {
         interval: 60000
         repeat: true
         running: true
-        onTriggered: app.runDueAssistantTasks()
+        onTriggered: if (!app.runChecksIfDue("timer")) app.runDueAssistantTasks()
     }
 
     Timer {
         interval: 6000   // catch-up after start, once the providers are loaded
         running: true
-        onTriggered: app.runDueAssistantTasks()
+        onTriggered: if (!app.runChecksIfDue("start")) app.runDueAssistantTasks()
     }
 
     // Claude Generated: everything that waits for the user's confirmation, in ONE place. Read by
@@ -187,6 +420,12 @@ ApplicationWindow
             var path = Array.isArray(url) ? (url.length > 0 ? url[0].toString() : "") : url.toString()
             if (path.indexOf("file://") === 0) path = path.substring(7)
             if (path !== "") dispatchPhotoAction({ "mode": "share", "imagePath": path, "prompt": "" })
+        }
+
+        // Claude Generated: tap on one of the app's notifications (NotificationService remoteActions).
+        // name: "assistant" | "todos" | "tasks" | "chats" | "current"
+        function openPage(name) {
+            app.openPage(name)
         }
     }
 

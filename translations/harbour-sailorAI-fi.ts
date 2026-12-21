@@ -1988,6 +1988,185 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>MailWatchPage</name>
+    <message>
+        <source>No account is watched.</source>
+        <translation>Yhtään tiliä ei seurata.</translation>
+    </message>
+    <message>
+        <source>%1 of the newest %2 mails match your rules.</source>
+        <translation>%1 uusimmasta %2 viestistä vastaa sääntöjäsi.</translation>
+    </message>
+    <message>
+        <source>Mail watch</source>
+        <translation>Sähköpostin seuranta</translation>
+    </message>
+    <message>
+        <source>Watch new mail</source>
+        <translation>Seuraa uusia viestejä</translation>
+    </message>
+    <message>
+        <source>A notification for new unread mail from the senders or with the words below. Reads only the mail already on the phone; nothing is sent anywhere.</source>
+        <translation>Ilmoitus uusista lukemattomista viesteistä alla olevilta lähettäjiltä tai alla olevilla sanoilla. Lukee vain puhelimessa jo olevat viestit; mitään ei lähetetä minnekään.</translation>
+    </message>
+    <message>
+        <source>Accounts</source>
+        <translation>Tilit</translation>
+    </message>
+    <message>
+        <source>No mail account found (yet).</source>
+        <translation>Sähköpostitiliä ei (vielä) löytynyt.</translation>
+    </message>
+    <message>
+        <source>Senders</source>
+        <translation>Lähettäjät</translation>
+    </message>
+    <message>
+        <source>A full address, @domain or part of a name. Upper and lower case do not matter.</source>
+        <translation>Koko osoite, @verkkotunnus tai osa nimestä. Isoilla ja pienillä kirjaimilla ei ole väliä.</translation>
+    </message>
+    <message>
+        <source>Add a sender</source>
+        <translation>Lisää lähettäjä</translation>
+    </message>
+    <message>
+        <source>e.g. boss@example.org or @example.org</source>
+        <translation>esim. pomo@example.org tai @example.org</translation>
+    </message>
+    <message>
+        <source>Words in the subject</source>
+        <translation>Sanat aiherivillä</translation>
+    </message>
+    <message>
+        <source>Add a word</source>
+        <translation>Lisää sana</translation>
+    </message>
+    <message>
+        <source>e.g. invoice</source>
+        <translation>esim. lasku</translation>
+    </message>
+    <message>
+        <source>Checking...</source>
+        <translation>Tarkistetaan...</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Tarkista nyt</translation>
+    </message>
+    <message>
+        <source>Counts matches among the newest mails without notifying. Only mail that arrives after switching on is notified.</source>
+        <translation>Laskee osumat uusimmista viesteistä ilmoittamatta. Ilmoitus tulee vain viesteistä, jotka saapuvat käyttöönoton jälkeen.</translation>
+    </message>
+    <message>
+        <source>Rating by a model</source>
+        <translation>Mallin arviointi</translation>
+    </message>
+    <message>
+        <source>Sender, subject and a short preview of new mail are sent to the AI provider of the model you choose below. The full text is never sent.</source>
+        <translation>Uusien viestien lähettäjä, aihe ja lyhyt esikatselu lähetetään alla valitun mallin tekoälypalveluun. Koko tekstiä ei koskaan lähetetä.</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Malli</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>Model for rating mail</source>
+        <translation>Malli viestien arviointiin</translation>
+    </message>
+    <message>
+        <source>Let the model rate new mail</source>
+        <translation>Anna mallin arvioida uudet viestit</translation>
+    </message>
+    <message>
+        <source>Choose a model first.</source>
+        <translation>Valitse ensin malli.</translation>
+    </message>
+    <message>
+        <source>Switch on the mail watch first.</source>
+        <translation>Ota ensin sähköpostin seuranta käyttöön.</translation>
+    </message>
+    <message>
+        <source>New mail that matches no rule is rated; a notification comes only for mail the model finds important.</source>
+        <translation>Uudet viestit, jotka eivät vastaa mitään sääntöä, arvioidaan; ilmoitus tulee vain viesteistä, jotka malli katsoo tärkeiksi.</translation>
+    </message>
+    <message>
+        <source>What is important to me</source>
+        <translation>Mikä on minulle tärkeää</translation>
+    </message>
+    <message>
+        <source>Daily limit</source>
+        <translation>Päiväraja</translation>
+    </message>
+    <message>
+        <source>At most this many mails a day are sent for rating, 10 per request.</source>
+        <translation>Enintään näin monta viestiä päivässä lähetetään arvioitavaksi, 10 pyyntöä kohden.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mail(s)</source>
+        <translation>
+            <numerusform>%n viesti</numerusform>
+            <numerusform>%n viestiä</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rated today: %1 of %2</source>
+        <translation>Arvioitu tänään: %1 / %2</translation>
+    </message>
+    <message>
+        <source>The model runs without tools and can only mark a mail as important. Each mail is rated once; after an error the app waits 30 minutes. Requests are billed by the provider like any other.</source>
+        <translation>Malli toimii ilman työkaluja ja voi vain merkitä viestin tärkeäksi. Jokainen viesti arvioidaan kerran; virheen jälkeen sovellus odottaa 30 minuuttia. Palveluntarjoaja laskuttaa pyynnöt kuten muutkin.</translation>
+    </message>
+    <message>
+        <source>Mails from real people (not newsletters or advertising) that ask me something or need an answer or action from me, and mails about appointments, deadlines, bills or travel.</source>
+        <translation>Oikeiden ihmisten viestit (ei uutiskirjeitä tai mainoksia), joissa minulta kysytään jotain tai odotetaan vastausta tai toimia, sekä viestit tapaamisista, määräajoista, laskuista tai matkoista.</translation>
+    </message>
+</context>
+<context>
+    <name>MailWatcher</name>
+    <message>
+        <source>New mail</source>
+        <translation>Uusi viesti</translation>
+    </message>
+    <message>
+        <source>A new mail matches your rules.</source>
+        <translation>Uusi viesti vastaa sääntöjäsi.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more new mail(s) match your rules.</source>
+        <translation>
+            <numerusform>%n muu uusi viesti vastaa sääntöjäsi.</numerusform>
+            <numerusform>%n muuta uutta viestiä vastaa sääntöjäsi.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Model: %1</source>
+        <translation>Malli: %1</translation>
+    </message>
+    <message>
+        <source>Important mail</source>
+        <translation>Tärkeä viesti</translation>
+    </message>
+    <message>
+        <source>The model marked a new mail as important.</source>
+        <translation>Malli merkitsi uuden viestin tärkeäksi.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more new mail(s) marked as important.</source>
+        <translation>
+            <numerusform>%n muu uusi viesti merkitty tärkeäksi.</numerusform>
+            <numerusform>%n muuta uutta viestiä merkitty tärkeiksi.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mails from real people (not newsletters or advertising) that ask me something or need an answer or action from me, and mails about appointments, deadlines, bills or travel.</source>
+        <translation>Oikeiden ihmisten viestit (ei uutiskirjeitä tai mainoksia), joissa minulta kysytään jotain tai odotetaan vastausta tai toimia, sekä viestit tapaamisista, määräajoista, laskuista tai matkoista.</translation>
+    </message>
+</context>
+<context>
     <name>MemoryEditDialog</name>
     <message>
         <source>Remember this?</source>
@@ -2145,6 +2324,167 @@ Esikatselu</translation>
     <message>
         <source>This is not a Nextcloud login code.</source>
         <translation>Tämä ei ole Nextcloud-kirjautumiskoodi.</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationService</name>
+    <message>
+        <source>Open</source>
+        <translation>Avaa</translation>
+    </message>
+    <message>
+        <source>SailorAI</source>
+        <translation>SailorAI</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationSettingsPage</name>
+    <message>
+        <source>Off</source>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Rules + model rating</source>
+        <translation>Säännöt + mallin arviointi</translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation>Säännöt</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Ilmoitukset</translation>
+    </message>
+    <message>
+        <source>Works only while the app is running, also in the background. A closed app cannot notify.</source>
+        <translation>Toimii vain, kun sovellus on käynnissä, myös taustalla. Suljettu sovellus ei voi ilmoittaa.</translation>
+    </message>
+    <message>
+        <source>App events</source>
+        <translation>Sovelluksen tapahtumat</translation>
+    </message>
+    <message>
+        <source>Task due</source>
+        <translation>Tehtävä erääntynyt</translation>
+    </message>
+    <message>
+        <source>A scheduled assistant task is due but waits until you open the Assistant tab.</source>
+        <translation>Ajastettu avustajan tehtävä on erääntynyt, mutta odottaa, kunnes avaat Avustaja-välilehden.</translation>
+    </message>
+    <message>
+        <source>Scheduled task finished</source>
+        <translation>Ajastettu tehtävä valmis</translation>
+    </message>
+    <message>
+        <source>A scheduled task, e.g. the morning briefing, has finished while the app was in the background.</source>
+        <translation>Ajastettu tehtävä, esim. aamukatsaus, valmistui sovelluksen ollessa taustalla.</translation>
+    </message>
+    <message>
+        <source>Overdue to-dos</source>
+        <translation>Myöhässä olevat tehtävät</translation>
+    </message>
+    <message>
+        <source>Once a day for each open to-do whose due date has passed.</source>
+        <translation>Kerran päivässä jokaisesta avoimesta tehtävästä, jonka eräpäivä on mennyt.</translation>
+    </message>
+    <message>
+        <source>Answer finished</source>
+        <translation>Vastaus valmis</translation>
+    </message>
+    <message>
+        <source>An answer has finished while the app was minimised.</source>
+        <translation>Vastaus valmistui sovelluksen ollessa pienennettynä.</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Sähköposti</translation>
+    </message>
+    <message>
+        <source>Mail watch</source>
+        <translation>Sähköpostin seuranta</translation>
+    </message>
+    <message>
+        <source>Checks</source>
+        <translation>Tarkistukset</translation>
+    </message>
+    <message>
+        <source>Check every</source>
+        <translation>Tarkista joka</translation>
+    </message>
+    <message>
+        <source>How often to-dos and mail are checked.</source>
+        <translation>Kuinka usein tehtävät ja sähköposti tarkistetaan.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n minuutti</numerusform>
+            <numerusform>%n minuuttia</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check while the screen is off</source>
+        <translation>Tarkista myös näytön ollessa pois päältä</translation>
+    </message>
+    <message>
+        <source>Wakes the phone briefly at this interval, so notifications also come with the screen off. Uses a little battery.</source>
+        <translation>Herättää puhelimen hetkeksi tällä välillä, jotta ilmoitukset tulevat myös näytön ollessa pois päältä. Kuluttaa hieman akkua.</translation>
+    </message>
+    <message>
+        <source>Switch on a notification above first.</source>
+        <translation>Ota ensin käyttöön jokin yllä olevista ilmoituksista.</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Esitystapa</translation>
+    </message>
+    <message>
+        <source>Show details in notifications</source>
+        <translation>Näytä yksityiskohdat ilmoituksissa</translation>
+    </message>
+    <message>
+        <source>Sender and subject of mails, names of tasks and to-dos. When off, notifications only say what happened.</source>
+        <translation>Viestien lähettäjä ja aihe, tehtävien nimet. Pois päältä ilmoitukset kertovat vain, mitä tapahtui.</translation>
+    </message>
+    <message>
+        <source>Quiet hours</source>
+        <translation>Hiljaiset tunnit</translation>
+    </message>
+    <message>
+        <source>During these hours notifications go to the Events view without a pop-up.</source>
+        <translation>Näinä tunteina ilmoitukset menevät Tapahtumat-näkymään ilman ponnahdusta.</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>Alkaen</translation>
+    </message>
+    <message>
+        <source>Until</source>
+        <translation>Asti</translation>
+    </message>
+    <message>
+        <source>Test</source>
+        <translation>Testi</translation>
+    </message>
+    <message>
+        <source>Send a test notification</source>
+        <translation>Lähetä testi-ilmoitus</translation>
+    </message>
+    <message>
+        <source>SailorAI test</source>
+        <translation>SailorAI-testi</translation>
+    </message>
+    <message>
+        <source>Tap to open the Assistant tab.</source>
+        <translation>Napauta avataksesi Avustaja-välilehden.</translation>
+    </message>
+    <message>
+        <source>Shows a notification now, also when every switch above is off.</source>
+        <translation>Näyttää ilmoituksen heti, vaikka kaikki yllä olevat kytkimet olisivat pois päältä.</translation>
+    </message>
+    <message>
+        <source>Notifications are not available on this device.</source>
+        <translation>Ilmoitukset eivät ole käytettävissä tällä laitteella.</translation>
     </message>
 </context>
 <context>
@@ -2323,6 +2663,13 @@ Esikatselu</translation>
         <source>Folders, notes, calendar, mail, chat history</source>
         <translation>Kansiot, muistiinpanot, kalenteri, sähköposti, keskusteluhistoria</translation>
     </message>
+    <message numerus="yes">
+        <source>%n kind(s) on</source>
+        <translation>
+            <numerusform>%n laji päällä</numerusform>
+            <numerusform>%n lajia päällä</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Debug level %1</source>
         <translation>Virheenkorjaustaso %1</translation>
@@ -2378,6 +2725,10 @@ Esikatselu</translation>
     <message>
         <source>Chat</source>
         <translation>Keskustelu</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Ilmoitukset</translation>
     </message>
     <message>
         <source>Diagnostics</source>
@@ -2569,7 +2920,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="vanished">Pois</translation>
+        <translation>Pois</translation>
     </message>
     <message>
         <source>%1k tokens</source>
@@ -3370,6 +3721,18 @@ Esikatselu</translation>
         <translation type="vanished">Kuvaile valokuva</translation>
     </message>
     <message>
+        <source>Task “%1” is due</source>
+        <translation>Tehtävä ”%1” on erääntynyt</translation>
+    </message>
+    <message>
+        <source>Open the Assistant tab to run it.</source>
+        <translation>Avaa Avustaja-välilehti suorittaaksesi sen.</translation>
+    </message>
+    <message>
+        <source>A task is due</source>
+        <translation>Tehtävä on erääntynyt</translation>
+    </message>
+    <message>
         <source>Task “%1” is due. Open the Assistant tab to run it.</source>
         <translation>Tehtävä ”%1” on erääntynyt. Avaa Avustaja-välilehti suorittaaksesi sen.</translation>
     </message>
@@ -3380,6 +3743,57 @@ Esikatselu</translation>
     <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
         <translation>Tehtävä ”%1” ohitettiin: sen mallia ei ole enää määritetty.</translation>
+    </message>
+    <message>
+        <source>“%1” is ready</source>
+        <translation>”%1” on valmis</translation>
+    </message>
+    <message>
+        <source>The scheduled task has finished.</source>
+        <translation>Ajastettu tehtävä on valmis.</translation>
+    </message>
+    <message>
+        <source>Scheduled task finished</source>
+        <translation>Ajastettu tehtävä valmis</translation>
+    </message>
+    <message>
+        <source>Open SailorAI to read the result.</source>
+        <translation>Avaa SailorAI lukeaksesi tuloksen.</translation>
+    </message>
+    <message>
+        <source>Answer ready</source>
+        <translation>Vastaus valmis</translation>
+    </message>
+    <message>
+        <source>Open SailorAI to read it.</source>
+        <translation>Avaa SailorAI lukeaksesi sen.</translation>
+    </message>
+    <message>
+        <source>Overdue: %1</source>
+        <translation>Myöhässä: %1</translation>
+    </message>
+    <message>
+        <source>Was due on %1</source>
+        <translation>Erääntyi %1</translation>
+    </message>
+    <message>
+        <source>Overdue to-do</source>
+        <translation>Myöhässä oleva tehtävä</translation>
+    </message>
+    <message>
+        <source>A to-do is overdue.</source>
+        <translation>Tehtävä on myöhässä.</translation>
+    </message>
+    <message>
+        <source>Overdue to-dos</source>
+        <translation>Myöhässä olevat tehtävät</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more overdue to-do(s).</source>
+        <translation>
+            <numerusform>%n muu myöhässä oleva tehtävä.</numerusform>
+            <numerusform>%n muuta myöhässä olevaa tehtävää.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Translate photo</source>

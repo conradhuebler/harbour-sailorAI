@@ -1,6 +1,6 @@
 // Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Settings page: providers and the model for new chats; everything else on sub-pages
-// (Chat, Web tools, Assistant, Diagnostics, About), each row with one line of state.
+// (Chat, Web tools, Assistant, Notifications, Diagnostics, About), each row with one line of state.
 // Restructured & translated with assistance from Claude (Claude Generated sections noted inline).
 
 import QtQuick 2.0
@@ -62,6 +62,14 @@ Page {
     ConfigurationValue { id: assistantChatsConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
+    // Notifications (NotificationSettingsPage, MailWatchPage), all off by default. Claude Generated
+    ConfigurationValue { id: notifyDueConfig; key: "/SailorAI/notify_due_enabled"; defaultValue: false }
+    ConfigurationValue { id: notifyRunConfig; key: "/SailorAI/notify_run_enabled"; defaultValue: false }
+    ConfigurationValue { id: notifyTodoConfig; key: "/SailorAI/notify_todo_enabled"; defaultValue: false }
+    ConfigurationValue { id: notifyAnswerConfig; key: "/SailorAI/notify_answer_enabled"; defaultValue: false }
+    ConfigurationValue { id: mailWatchConfig; key: "/SailorAI/mailwatch_enabled"; defaultValue: false }
+    ConfigurationValue { id: mailRateConfig; key: "/SailorAI/mailwatch_rate_enabled"; defaultValue: false }
+    ConfigurationValue { id: mailRateModelConfig; key: "/SailorAI/mailwatch_rate_model"; defaultValue: "" }
     // Ordered web-tool backend priority/fallback list as JSON (see WebToolsSettingsPage)
     ConfigurationValue {
         id: webToolOrderConfig
@@ -129,6 +137,16 @@ Page {
             if (isOn(assistantChatsConfig.value)) on.push(qsTr("Chat history"));
             return on.length ? on.join(" · ") + " · " + qsTr("folders, notes")
                              : qsTr("Folders, notes, calendar, mail, chat history");
+        }
+        if (key === "notifications") {
+            var kinds = 0;
+            if (isOn(notifyDueConfig.value)) kinds++;
+            if (isOn(notifyRunConfig.value)) kinds++;
+            if (isOn(notifyTodoConfig.value)) kinds++;
+            if (isOn(notifyAnswerConfig.value)) kinds++;
+            if (isOn(mailWatchConfig.value)) kinds++;
+            if (isOn(mailWatchConfig.value) && isOn(mailRateConfig.value) && String(mailRateModelConfig.value || "") !== "") kinds++;
+            return kinds === 0 ? qsTr("Off") : qsTr("%n kind(s) on", "", kinds);
         }
         if (key === "diagnostics") {
             var level = parseInt(debugLevelConfig.value, 10);
@@ -476,6 +494,7 @@ Page {
                     { key: "chat", title: qsTr("Chat"), page: "ChatSettingsPage.qml" },
                     { key: "web", title: qsTr("Web tools"), page: "WebToolsSettingsPage.qml" },
                     { key: "assistant", title: qsTr("Assistant"), page: "AssistantSettingsPage.qml" },
+                    { key: "notifications", title: qsTr("Notifications"), page: "NotificationSettingsPage.qml" },
                     { key: "diagnostics", title: qsTr("Diagnostics"), page: "DiagnosticsSettingsPage.qml" },
                     { key: "about", title: qsTr("About SailorAI"), page: "AboutPage.qml" }
                 ]

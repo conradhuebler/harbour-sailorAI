@@ -1988,6 +1988,185 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>MailWatchPage</name>
+    <message>
+        <source>No account is watched.</source>
+        <translation>Kein Konto wird überwacht.</translation>
+    </message>
+    <message>
+        <source>%1 of the newest %2 mails match your rules.</source>
+        <translation>%1 der neuesten %2 Mails passen zu deinen Regeln.</translation>
+    </message>
+    <message>
+        <source>Mail watch</source>
+        <translation>Mail-Überwachung</translation>
+    </message>
+    <message>
+        <source>Watch new mail</source>
+        <translation>Neue Mails überwachen</translation>
+    </message>
+    <message>
+        <source>A notification for new unread mail from the senders or with the words below. Reads only the mail already on the phone; nothing is sent anywhere.</source>
+        <translation>Eine Benachrichtigung für neue ungelesene Mails von den Absendern oder mit den Wörtern unten. Liest nur die Mails, die schon auf dem Telefon sind; nichts wird irgendwohin gesendet.</translation>
+    </message>
+    <message>
+        <source>Accounts</source>
+        <translation>Konten</translation>
+    </message>
+    <message>
+        <source>No mail account found (yet).</source>
+        <translation>(Noch) kein Mailkonto gefunden.</translation>
+    </message>
+    <message>
+        <source>Senders</source>
+        <translation>Absender</translation>
+    </message>
+    <message>
+        <source>A full address, @domain or part of a name. Upper and lower case do not matter.</source>
+        <translation>Eine vollständige Adresse, @domain oder ein Teil eines Namens. Groß- und Kleinschreibung spielt keine Rolle.</translation>
+    </message>
+    <message>
+        <source>Add a sender</source>
+        <translation>Absender hinzufügen</translation>
+    </message>
+    <message>
+        <source>e.g. boss@example.org or @example.org</source>
+        <translation>z. B. chefin@example.org oder @example.org</translation>
+    </message>
+    <message>
+        <source>Words in the subject</source>
+        <translation>Wörter im Betreff</translation>
+    </message>
+    <message>
+        <source>Add a word</source>
+        <translation>Wort hinzufügen</translation>
+    </message>
+    <message>
+        <source>e.g. invoice</source>
+        <translation>z. B. Rechnung</translation>
+    </message>
+    <message>
+        <source>Checking...</source>
+        <translation>Prüfe...</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Jetzt prüfen</translation>
+    </message>
+    <message>
+        <source>Counts matches among the newest mails without notifying. Only mail that arrives after switching on is notified.</source>
+        <translation>Zählt Treffer unter den neuesten Mails, ohne zu benachrichtigen. Benachrichtigt wird nur über Mails, die nach dem Einschalten ankommen.</translation>
+    </message>
+    <message>
+        <source>Rating by a model</source>
+        <translation>Bewertung durch ein Modell</translation>
+    </message>
+    <message>
+        <source>Sender, subject and a short preview of new mail are sent to the AI provider of the model you choose below. The full text is never sent.</source>
+        <translation>Absender, Betreff und eine kurze Vorschau neuer Mails werden an den KI-Anbieter des unten gewählten Modells gesendet. Der vollständige Text wird nie gesendet.</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keines</translation>
+    </message>
+    <message>
+        <source>Model for rating mail</source>
+        <translation>Modell für die Mail-Bewertung</translation>
+    </message>
+    <message>
+        <source>Let the model rate new mail</source>
+        <translation>Neue Mails vom Modell bewerten lassen</translation>
+    </message>
+    <message>
+        <source>Choose a model first.</source>
+        <translation>Wähle zuerst ein Modell.</translation>
+    </message>
+    <message>
+        <source>Switch on the mail watch first.</source>
+        <translation>Schalte zuerst die Mail-Überwachung ein.</translation>
+    </message>
+    <message>
+        <source>New mail that matches no rule is rated; a notification comes only for mail the model finds important.</source>
+        <translation>Neue Mails, die zu keiner Regel passen, werden bewertet; eine Benachrichtigung kommt nur für Mails, die das Modell wichtig findet.</translation>
+    </message>
+    <message>
+        <source>What is important to me</source>
+        <translation>Was mir wichtig ist</translation>
+    </message>
+    <message>
+        <source>Daily limit</source>
+        <translation>Tageslimit</translation>
+    </message>
+    <message>
+        <source>At most this many mails a day are sent for rating, 10 per request.</source>
+        <translation>Höchstens so viele Mails am Tag werden zur Bewertung gesendet, 10 pro Anfrage.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mail(s)</source>
+        <translation>
+            <numerusform>%n Mail</numerusform>
+            <numerusform>%n Mails</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rated today: %1 of %2</source>
+        <translation>Heute bewertet: %1 von %2</translation>
+    </message>
+    <message>
+        <source>The model runs without tools and can only mark a mail as important. Each mail is rated once; after an error the app waits 30 minutes. Requests are billed by the provider like any other.</source>
+        <translation>Das Modell läuft ohne Werkzeuge und kann eine Mail nur als wichtig markieren. Jede Mail wird einmal bewertet; nach einem Fehler wartet die App 30 Minuten. Anfragen rechnet der Anbieter wie jede andere ab.</translation>
+    </message>
+    <message>
+        <source>Mails from real people (not newsletters or advertising) that ask me something or need an answer or action from me, and mails about appointments, deadlines, bills or travel.</source>
+        <translation>Mails von echten Menschen (keine Newsletter oder Werbung), die mich etwas fragen oder eine Antwort oder Handlung von mir brauchen, und Mails zu Terminen, Fristen, Rechnungen oder Reisen.</translation>
+    </message>
+</context>
+<context>
+    <name>MailWatcher</name>
+    <message>
+        <source>New mail</source>
+        <translation>Neue Mail</translation>
+    </message>
+    <message>
+        <source>A new mail matches your rules.</source>
+        <translation>Eine neue Mail passt zu deinen Regeln.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more new mail(s) match your rules.</source>
+        <translation>
+            <numerusform>%n weitere neue Mail passt zu deinen Regeln.</numerusform>
+            <numerusform>%n weitere neue Mails passen zu deinen Regeln.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Model: %1</source>
+        <translation>Modell: %1</translation>
+    </message>
+    <message>
+        <source>Important mail</source>
+        <translation>Wichtige Mail</translation>
+    </message>
+    <message>
+        <source>The model marked a new mail as important.</source>
+        <translation>Das Modell hat eine neue Mail als wichtig markiert.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more new mail(s) marked as important.</source>
+        <translation>
+            <numerusform>%n weitere neue Mail als wichtig markiert.</numerusform>
+            <numerusform>%n weitere neue Mails als wichtig markiert.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mails from real people (not newsletters or advertising) that ask me something or need an answer or action from me, and mails about appointments, deadlines, bills or travel.</source>
+        <translation>Mails von echten Menschen (keine Newsletter oder Werbung), die mich etwas fragen oder eine Antwort oder Handlung von mir brauchen, und Mails zu Terminen, Fristen, Rechnungen oder Reisen.</translation>
+    </message>
+</context>
+<context>
     <name>MemoryEditDialog</name>
     <message>
         <source>Remember this?</source>
@@ -2145,6 +2324,167 @@ Vorschau</translation>
     <message>
         <source>This is not a Nextcloud login code.</source>
         <translation>Das ist kein Nextcloud-Anmeldecode.</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationService</name>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>SailorAI</source>
+        <translation>SailorAI</translation>
+    </message>
+</context>
+<context>
+    <name>NotificationSettingsPage</name>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Rules + model rating</source>
+        <translation>Regeln + Modellbewertung</translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation>Regeln</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Benachrichtigungen</translation>
+    </message>
+    <message>
+        <source>Works only while the app is running, also in the background. A closed app cannot notify.</source>
+        <translation>Funktioniert nur, solange die App läuft, auch im Hintergrund. Eine geschlossene App kann nicht benachrichtigen.</translation>
+    </message>
+    <message>
+        <source>App events</source>
+        <translation>Ereignisse der App</translation>
+    </message>
+    <message>
+        <source>Task due</source>
+        <translation>Aufgabe fällig</translation>
+    </message>
+    <message>
+        <source>A scheduled assistant task is due but waits until you open the Assistant tab.</source>
+        <translation>Eine geplante Assistenten-Aufgabe ist fällig, wartet aber, bis du den Assistenten-Tab öffnest.</translation>
+    </message>
+    <message>
+        <source>Scheduled task finished</source>
+        <translation>Geplante Aufgabe fertig</translation>
+    </message>
+    <message>
+        <source>A scheduled task, e.g. the morning briefing, has finished while the app was in the background.</source>
+        <translation>Eine geplante Aufgabe, z. B. das Morgen-Briefing, ist fertig, während die App im Hintergrund war.</translation>
+    </message>
+    <message>
+        <source>Overdue to-dos</source>
+        <translation>Überfällige To-dos</translation>
+    </message>
+    <message>
+        <source>Once a day for each open to-do whose due date has passed.</source>
+        <translation>Einmal am Tag für jedes offene To-do, dessen Fälligkeitsdatum vorbei ist.</translation>
+    </message>
+    <message>
+        <source>Answer finished</source>
+        <translation>Antwort fertig</translation>
+    </message>
+    <message>
+        <source>An answer has finished while the app was minimised.</source>
+        <translation>Eine Antwort ist fertig geworden, während die App minimiert war.</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>Mail</translation>
+    </message>
+    <message>
+        <source>Mail watch</source>
+        <translation>Mail-Überwachung</translation>
+    </message>
+    <message>
+        <source>Checks</source>
+        <translation>Prüfungen</translation>
+    </message>
+    <message>
+        <source>Check every</source>
+        <translation>Prüfen alle</translation>
+    </message>
+    <message>
+        <source>How often to-dos and mail are checked.</source>
+        <translation>Wie oft To-dos und Mails geprüft werden.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s)</source>
+        <translation>
+            <numerusform>%n Minute</numerusform>
+            <numerusform>%n Minuten</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Check while the screen is off</source>
+        <translation>Auch bei ausgeschaltetem Bildschirm prüfen</translation>
+    </message>
+    <message>
+        <source>Wakes the phone briefly at this interval, so notifications also come with the screen off. Uses a little battery.</source>
+        <translation>Weckt das Telefon in diesem Abstand kurz auf, damit Benachrichtigungen auch bei ausgeschaltetem Bildschirm kommen. Braucht etwas Akku.</translation>
+    </message>
+    <message>
+        <source>Switch on a notification above first.</source>
+        <translation>Schalte zuerst oben eine Benachrichtigung ein.</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Darstellung</translation>
+    </message>
+    <message>
+        <source>Show details in notifications</source>
+        <translation>Details in Benachrichtigungen zeigen</translation>
+    </message>
+    <message>
+        <source>Sender and subject of mails, names of tasks and to-dos. When off, notifications only say what happened.</source>
+        <translation>Absender und Betreff von Mails, Namen von Aufgaben und To-dos. Wenn aus, sagen Benachrichtigungen nur, was passiert ist.</translation>
+    </message>
+    <message>
+        <source>Quiet hours</source>
+        <translation>Ruhezeiten</translation>
+    </message>
+    <message>
+        <source>During these hours notifications go to the Events view without a pop-up.</source>
+        <translation>In diesen Stunden landen Benachrichtigungen ohne Einblendung in der Ereignisansicht.</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>Von</translation>
+    </message>
+    <message>
+        <source>Until</source>
+        <translation>Bis</translation>
+    </message>
+    <message>
+        <source>Test</source>
+        <translation>Test</translation>
+    </message>
+    <message>
+        <source>Send a test notification</source>
+        <translation>Test-Benachrichtigung senden</translation>
+    </message>
+    <message>
+        <source>SailorAI test</source>
+        <translation>SailorAI-Test</translation>
+    </message>
+    <message>
+        <source>Tap to open the Assistant tab.</source>
+        <translation>Tippen öffnet den Assistenten-Tab.</translation>
+    </message>
+    <message>
+        <source>Shows a notification now, also when every switch above is off.</source>
+        <translation>Zeigt sofort eine Benachrichtigung, auch wenn alle Schalter oben aus sind.</translation>
+    </message>
+    <message>
+        <source>Notifications are not available on this device.</source>
+        <translation>Benachrichtigungen sind auf diesem Gerät nicht verfügbar.</translation>
     </message>
 </context>
 <context>
@@ -2323,6 +2663,13 @@ Vorschau</translation>
         <source>Folders, notes, calendar, mail, chat history</source>
         <translation>Ordner, Notizen, Kalender, Mail, Chatverlauf</translation>
     </message>
+    <message numerus="yes">
+        <source>%n kind(s) on</source>
+        <translation>
+            <numerusform>%n Art an</numerusform>
+            <numerusform>%n Arten an</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Debug level %1</source>
         <translation>Debug-Level %1</translation>
@@ -2378,6 +2725,10 @@ Vorschau</translation>
     <message>
         <source>Chat</source>
         <translation>Chat</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Benachrichtigungen</translation>
     </message>
     <message>
         <source>Diagnostics</source>
@@ -2569,7 +2920,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="vanished">Aus</translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <source>%1k tokens</source>
@@ -3370,6 +3721,18 @@ Vorschau</translation>
         <translation type="vanished">Foto beschreiben</translation>
     </message>
     <message>
+        <source>Task “%1” is due</source>
+        <translation>Aufgabe „%1“ ist fällig</translation>
+    </message>
+    <message>
+        <source>Open the Assistant tab to run it.</source>
+        <translation>Öffne den Assistenten-Tab, um sie auszuführen.</translation>
+    </message>
+    <message>
+        <source>A task is due</source>
+        <translation>Eine Aufgabe ist fällig</translation>
+    </message>
+    <message>
         <source>Task “%1” is due. Open the Assistant tab to run it.</source>
         <translation>Aufgabe „%1“ ist fällig. Öffne den Reiter „Assistent“, um sie auszuführen.</translation>
     </message>
@@ -3380,6 +3743,57 @@ Vorschau</translation>
     <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
         <translation>Aufgabe „%1“ wurde übersprungen: Ihr Modell ist nicht mehr eingerichtet.</translation>
+    </message>
+    <message>
+        <source>“%1” is ready</source>
+        <translation>„%1“ ist fertig</translation>
+    </message>
+    <message>
+        <source>The scheduled task has finished.</source>
+        <translation>Die geplante Aufgabe ist fertig.</translation>
+    </message>
+    <message>
+        <source>Scheduled task finished</source>
+        <translation>Geplante Aufgabe fertig</translation>
+    </message>
+    <message>
+        <source>Open SailorAI to read the result.</source>
+        <translation>Öffne SailorAI, um das Ergebnis zu lesen.</translation>
+    </message>
+    <message>
+        <source>Answer ready</source>
+        <translation>Antwort fertig</translation>
+    </message>
+    <message>
+        <source>Open SailorAI to read it.</source>
+        <translation>Öffne SailorAI, um sie zu lesen.</translation>
+    </message>
+    <message>
+        <source>Overdue: %1</source>
+        <translation>Überfällig: %1</translation>
+    </message>
+    <message>
+        <source>Was due on %1</source>
+        <translation>War fällig am %1</translation>
+    </message>
+    <message>
+        <source>Overdue to-do</source>
+        <translation>Überfälliges To-do</translation>
+    </message>
+    <message>
+        <source>A to-do is overdue.</source>
+        <translation>Ein To-do ist überfällig.</translation>
+    </message>
+    <message>
+        <source>Overdue to-dos</source>
+        <translation>Überfällige To-dos</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more overdue to-do(s).</source>
+        <translation>
+            <numerusform>%n weiteres überfälliges To-do.</numerusform>
+            <numerusform>%n weitere überfällige To-dos.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Translate photo</source>

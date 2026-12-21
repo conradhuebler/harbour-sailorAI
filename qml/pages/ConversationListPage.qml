@@ -267,8 +267,12 @@ Page {
 
     // Claude Generated: cover actions (harbour-sailorAI.qml, runCoverAction). Index = position
     // in swipeView.tabPages. The tab is switched first, so Back from the opened page lands on it.
-    function showTab(index) {
-        swipeView.currentIndex = index
+    // Accepts an index or a name ("chats" | "tasks" | "assistant" | "todos"; names are used by a
+    // notification tap, harbour-sailorAI.qml openPage). One function for both callers: two
+    // functions with this name make the whole page fail to load.
+    function showTab(tab) {
+        var index = (typeof tab === "number") ? tab : ["chats", "tasks", "assistant", "todos"].indexOf(tab)
+        if (index >= 0) swipeView.currentIndex = index
     }
 
     function openTodayAssistant() {

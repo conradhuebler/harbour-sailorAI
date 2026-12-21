@@ -170,6 +170,8 @@ Page {
     property var availableAliases: []
     property var availableModels: []
     property bool isGenerating: false
+    // Claude Generated: an answer (or a scheduled run) has finished: the main window decides
+    // whether a notification is due (docs/ASSISTANT.md "Notifications"); guarded for tests.
     property string streamingContent: ""
     property int streamingMessageIndex: -1
 
@@ -185,7 +187,13 @@ Page {
         _countedGenerating = want
         app.generatingCount = Math.max(0, app.generatingCount + (want ? 1 : -1))
     }
-    onIsGeneratingChanged: _syncAppGenerating()
+    // One handler for both purposes (two handlers with this name make the page fail to load):
+    // keep the app's generation counter (cover) in sync and tell the main window that an answer
+    // ended (notifications, guarded for tests).
+    onIsGeneratingChanged: {
+        _syncAppGenerating()
+        if (!isGenerating && typeof app !== "undefined" && app && app.notifyAnswerFinished) app.notifyAnswerFinished(page)
+    }
     Component.onDestruction: { _destroying = true; _syncAppGenerating() }
 
     // Stop button (docs/UX_REVIEW.md F4). generationSeq is bumped by every new request and by a
