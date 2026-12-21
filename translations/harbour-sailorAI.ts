@@ -2275,11 +2275,11 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Overdue to-dos</source>
+        <source>To-dos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Once a day for each open to-do whose due date has passed.</source>
+        <source>A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3263,6 +3263,22 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set a date first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Clear due date</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3299,6 +3315,10 @@ Preview</translation>
     </message>
     <message>
         <source>tomorrow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3627,6 +3647,29 @@ Preview</translation>
     </message>
     <message numerus="yes">
         <source>%n more overdue to-do(s).</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Due now (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-do reminder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A to-do is due now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-do reminders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more to-do(s) due now.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>

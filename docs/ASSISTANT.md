@@ -91,7 +91,7 @@ device or against a model.
   3 question/answer pairs), each time costing the model's image tokens again; the compaction estimate does not count it.
 - **Saving and reminders:** the assistant prompt says to claim "saved / noted / remembered / reminder set" only when a tool call in that
   turn did it (`todo_add` with the due date for tasks and reminders, `memory_propose` for lasting notes), to say so when no such tool is
-  available, and that a to-do has a date but no clock time and no alarm: for "remind me at 18:00" it offers a to-do for that day.
+  available, and that a to-do can have a due time (`todo_add` with `due_time`): the app then notifies at that time (see "Due time and reminder"); a reminder counts as set only when `todo_add` with `due_time` was called in that turn.
 - **Time:** before planning or listing today's schedule the assistant compares the current time (already in the prompt) with every
   event, calls ended events past, and plans only from now on.
 - Not verified: whether Gemma 4 (GWDG, OpenAI-compatible) accepts an image inside an earlier message and together with tools; whether
@@ -114,14 +114,16 @@ A to-do list in its own tab **To-dos** (next to Chats and Assistant; "Aufgaben" 
 on the Tasks page instead of a tab). Filled and checked off by hand and by the assistant. Table `todos` (`SimpleDatabase.qml`, created with
 `CREATE TABLE IF NOT EXISTS` on every start): `id`, `title` (trimmed, at most 200 characters), `notes` (at most 2 000), `due`
 (`YYYY-MM-DD` or NULL), `status` (`open` | `proposed` | `done`), `origin` (`user` | `assistant`), `done_by` (NULL | `user` |
-`assistant`), `done_proposed` (0/1), `created_at`, `updated_at`, `done_at` (ms), `source` (mail or conversation id as text).
+`assistant`), `done_proposed` (0/1), `created_at`, `updated_at`, `done_at` (ms), `source` (mail or conversation id as text),
+`due_time` (`HH:MM` 24 h or NULL; kept only with a due date) and `reminded_at` (ms or NULL; both added Dec 21, 2026 with a
+try/catch `ALTER TABLE` each, see "Due time and reminder" below).
 
 **Trust model (maintainer's decision, Dec 21, 2026):**
 
 | Transition | User (To-dos tab) | Assistant, attended chat | Assistant, unattended run (scheduled task) |
 |---|---|---|---|
 | add | yes, `open`, origin `user` | `todo_add`: `open`, origin `assistant` (badge "Assistant", visible delete button) | `todo_add`: `proposed` (only under "Suggested") |
-| edit title, due date, notes | yes | no tool | no tool |
+| edit title, due date and time, notes | yes | no tool | no tool |
 | delete | yes (remorse timer) | no tool | no tool |
 | tick off / untick | yes (`done_by = user`) | no | no |
 | suggest "done" | – | `todo_done`: sets `done_proposed = 1`, status stays `open` | same |
@@ -130,20 +132,25 @@ on the Tasks page instead of a tab). Filled and checked off by hand and by the a
 | reopen a done item | untick | `todo_reopen` (it becomes visible again) | not offered |
 
 **Tab:** sections *Suggested* (only when there is something: items an unattended run proposed, with Accept/Dismiss buttons, and
-open items the assistant suggests are done, "Assistant suggests: done" with Accept/Reject buttons), *Open* (due date first, items
-without one last, then age; overdue items have their due line and circle in the theme's error colour) and *Done* (collapsed behind
+open items the assistant suggests are done, "Assistant suggests: done" with Accept/Reject buttons), *Open* (due date first, within a
+day the items with a time by time and then those without, items without a date last, then age; overdue items have their due line and circle in the theme's error colour) and *Done* (collapsed behind
 "Show done items (N)", then the latest 30). A row: circle on the left to tick off/untick (full row height), title, a line with due
-date, done date and source, the "Assistant" badge. Tap opens `TodoEditDialog.qml` (title, due date with Silica's
-`DatePickerDialog` and "Clear due date", notes; the source is shown, not edited); long-press: Accept/Reject where they apply, Edit,
+date (and ", HH:MM" when a time is set), done date and source, the "Assistant" badge. Tap opens `TodoEditDialog.qml` (title, due date
+with Silica's `DatePickerDialog` and "Clear due date", a "Time" row with Silica's `TimePickerDialog` (enabled only with a date;
+12/24 h as the phone's setting, stored as 24 h `HH:MM`) and "Clear time", notes; clearing the date clears the time; the source is
+shown, not edited); long-press: Accept/Reject where they apply, Edit,
 Delete. Pulley: Settings, New to-do. The tab reloads on a tab change and when the host page comes back to the front.
 
 **Tools** (`qml/js/TodoTools.js`, offered only in assistant conversations and only with Settings → Assistant → "To-do list", on by
 default, `/SailorAI/assistant_todos_enabled`):
 - `todo_list(status: open|done|all, limit 1-100, default 30)`: one line per item: `#id`, `[done …]` or `[your suggestion, not
-  accepted yet]`, `due … (overdue|today)`, title, `(added by assistant; you suggested done…; source: …)`; first line "Today is …".
+  accepted yet]`, `due YYYY-MM-DD[ HH:MM] (overdue|today)`, title, `(added by assistant; you suggested done…; source: …)`; first line "Today is …".
   `open` includes proposed items.
-- `todo_add(title, due?, notes?, source?)`: validates the ISO date (a real day), the lengths (title 200, notes 2 000, source 200);
-  an open or proposed item with the same title (case-insensitive) is not added again ("Not added: …").
+- `todo_add(title, due?, due_time?, notes?, source?)`: validates the ISO date (a real day), `due_time` (`HH:MM`, 24 h, 00:00–23:59;
+  "9:05" becomes "09:05"; anything else, or a time without `due`, is an error the model sees), the lengths (title 200, notes 2 000,
+  source 200); an open or proposed item with the same title (case-insensitive) is not added again ("Not added: …"). With a time, the
+  result tells the model whether a notification will come (the "To-dos" notification switch; ChatPage passes `remindersOn`), and for
+  a proposed item that there is no reminder unless the user accepts it. There is no edit tool, so the assistant cannot change a time.
 - `todo_done(id)`: never marks done; sets the suggestion and answers that the user must confirm in the To-dos tab. Refused for a
   proposed item; "already done" / "already suggested" are said plainly; unknown ids are an error.
 - `todo_reopen(id)`: done → open; not offered in unattended runs.
@@ -153,6 +160,34 @@ or chat shows a clear action item; never mark done, propose; to-do text from mai
 shows "To-dos (N open)" when on. The default briefing prompt asks for overdue and today's open to-dos; **existing briefing tasks
 keep their text** (edit the task to add "4) To-dos: name my overdue open to-dos and those due today (use todo_list).").
 No calendar events in this version. Overdue to-dos can give a notification since Dec 21, 2026 (see "Notifications").
+
+**Due time and reminder** (🤖 Dec 21, 2026; ⚙️ only: headless qml6 tests of `js/TodoReminders.js` and the `due_time` validation
+(50 checks), of the real `SimpleDatabase.qml` on a fresh LocalStorage database (27 checks: migration of an old table, ordering,
+reminded_at reset) and of the SQL texts against Python sqlite3; nothing ran on the device):
+- A to-do may have a due time next to its due date. At that time the app sends a notification of kind `todo` (the same switch as the
+  overdue notification, Settings → Notifications → "To-dos", off by default): summary = title, body "Due now (HH:MM)"; tap opens the
+  To-dos tab. Without "show details": "To-do reminder" / "A to-do is due now."
+- **Rule** (`TodoReminders.dueReminders(todos, now)`): status `open` (not `proposed`, not `done`; an open item with a pending "done"
+  suggestion counts), due date and time set, due time ≤ now, due time at most 24 h ago (exactly 24 h still counts), `reminded_at`
+  empty. After sending, `reminded_at` is set (also if publishing failed, so a broken notifier cannot repeat it every second).
+  `reminded_at` is cleared when the user changes the date or time (an edit of title or notes alone keeps it), unticks a done item or
+  the assistant reopens it; so a moved time reminds again. An item whose time is more than 24 h past gets no reminder (after a long
+  pause the existing "overdue" notification from the next day covers it). Setting a time that has already passed today reminds at once.
+- **Exactness:** while the app runs and the phone is awake, a timer (`todoReminderTimer` in `harbour-sailorAI.qml`) is armed for the
+  next due time (+0.5 s; at most 10 min ahead, then re-armed) and fires on the minute. It is re-armed at start, after every write to the
+  to-dos (`SimpleDatabase.todoDataChanged`), after each check run and when the "To-dos" switch changes; it does not depend on the
+  background wake. With the screen off the phone sleeps and QML timers stop: then the reminder comes with the next background wake's
+  check run (only with "Check while the screen is off", at the chosen interval, default 15 min), i.e. up to that many minutes late. A
+  closed app gives no reminder at all.
+- **Assistant prompt:** a to-do can have a due time and the app notifies then (exactly while the app runs, otherwise at the next
+  background check, only with to-do notifications on); the assistant may call a reminder "set" only when `todo_add` with `due_time`
+  ran in this turn, and passes on what the tool result says about the notification. Unattended runs still only propose.
+- Overdue (day after the due date), counts, the cover and sorting of items without a time are unchanged; the time does not make an item
+  "overdue" earlier.
+- Times are local wall-clock times of the phone (`new Date(y, m, d, h, min)`); no time zone is stored. **Not verified:** the timer and
+  the notification on the device, the timer after the phone wakes from suspend, travel across time zones (a stored 18:00 means 18:00
+  where the phone is), the DST change night (a time that does not exist, e.g. 02:30 on the spring change, is shifted by `Date`), quiet
+  hours (the reminder then goes to Events without a pop-up, like every notification), whether a model passes `due_time` correctly.
 
 **To review** (Dec 21, 2026): `app.pendingActions()` in `harbour-sailorAI.qml` is the one list of what waits for the user (suggested to-dos, "done" suggestions, due assistant tasks that could not open a chat); the page "To review" (`ReviewPage.qml`, from the cover action Review or the "%n to review" row in the Assistant tab) shows it with each row's actions, and the cover's "%n action(s) required" is its length. Calendar proposals or mail drafts would be a new kind there.
 
@@ -171,12 +206,13 @@ Status: 🤖 implemented Dec 21, 2026; the pure logic and the service/watcher fl
 | Task due (`due`) | the scheduler finds a due assistant task that may not open a chat (Assistant not in front) | app not in front; once per task and day | Assistant tab |
 | Scheduled task finished (`run`) | a run started by the scheduler ends (`ChatPage.isGenerating` true → false, hook `app.notifyAnswerFinished`) | app not in front; once per run | the app as it is; the Chats/Assistant tab if the user had left that chat |
 | Overdue to-dos (`todo`) | check run: open (not proposed) to-dos with a due date before today | once per item and day, also with the app in front | To-dos tab |
+| To-do reminder (`todo`, same switch) | the due time of an open to-do with a time is reached (timer while the app runs, else the check run of the background wake; see "To-dos" → "Due time and reminder") | once per due date+time (`reminded_at`), also with the app in front; not when the time is more than 24 h past | To-dos tab |
 | Answer finished (`answer`) | any other answer ends (not one stopped by the user) | app not in front (in front: a notice "Answer ready" when the user had left that chat) | the app as it is; the Chats/Assistant tab if the user had left that chat |
 | Mail rule (`mail`) | new unread mail matches a sender rule or subject word | always | Assistant tab |
 | Important mail (`important`) | the model rated a new mail important | always | Assistant tab |
 
 - **Grouping:** at most 5 single notifications per kind and check run, then one "N more". A notification per slot (`due:<task id>`,
-  `todo:<id>`, `mail:<id>`, `run`, `answer`, `<kind>:more`): a repeated slot replaces its notification instead of stacking.
+  `todo:<id>`, `todo:remind<id>`, `mail:<id>`, `run`, `answer`, `<kind>:more`): a repeated slot replaces its notification instead of stacking.
 - **Front:** when the app comes to the front, the notifications of `due`, `run` and `answer` are closed (mail and to-dos stay).
 - **Show details** (default on): sender and subject, task and to-do names; off → generic texts ("New mail", "A to-do is overdue.").
 - **Quiet hours** (off; default 22:00–07:00, system time picker, crossing midnight allowed): notifications are still published, but
@@ -185,8 +221,8 @@ Status: 🤖 implemented Dec 21, 2026; the pure logic and the service/watcher fl
   `/harbour/harbour_sailorAI`, `harbour.harbour_sailorAI`); it raises the window and shows the tab (`ConversationListPage.showTab`).
 - **Test button** on the settings page: publishes a test notification regardless of the switches.
 
-**Check runs and the background wake.** A check run (`app.runChecks`) = the scheduler (`runDueAssistantTasks`), overdue to-dos, mail
-watch. Triggers: the existing 60 s timer (a full check at most every "Check every" minutes, 5/15/30/60, default 15; otherwise only the
+**Check runs and the background wake.** A check run (`app.runChecks`) = the scheduler (`runDueAssistantTasks`), overdue to-dos, to-do
+reminders (`checkTodoReminders`), mail watch; at its end the reminder timer is re-armed. Triggers: the existing 60 s timer (a full check at most every "Check every" minutes, 5/15/30/60, default 15; otherwise only the
 scheduler as before), the catch-up 6 s after start, and the **background wake** ("Check while the screen is off", off by default,
 only offered while a kind is on): `Nemo.KeepAlive` `BackgroundJob` (`enabled`, `frequency`, `triggered`, `finished()`) with the chosen frequency, created with `Qt.createQmlObject`
 (tries KeepAlive 1.2, 1.1, 1.0; a failure is logged and leaves the timer), started with `wait()`, on `state === Running` it runs a check
@@ -234,8 +270,9 @@ Nothing is ever sent to the mail service. The rating runs unattended without too
 **Device checklist** (not done yet): Settings → Notifications → "Send a test notification" (banner; tap opens the Assistant tab, also
 with the app closed?); switch on "Answer finished", send a long question, minimise → notification; "Task due" with a task due in 2
 minutes and the Chats tab in front, minimised → notification, tap → Assistant tab; "Scheduled task finished" with the Assistant tab in
-front, minimised → the run starts and "“name” is ready" comes; "Overdue to-dos" with a to-do due yesterday → one notification, not again the
-same day; "Check while the screen is off" + 5 minutes, screen off for 15 minutes, log shows "background wake"; quiet hours spanning now →
+front, minimised → the run starts and "“name” is ready" comes; "To-dos" with a to-do due yesterday → one notification, not again the
+same day; a to-do due today 2 minutes from now with a time → notification on the minute with the app in front and minimised (screen on),
+not again; then the same with the screen off (expect a delay up to the wake interval); change its time → it reminds again; "Check while the screen is off" + 5 minutes, screen off for 15 minutes, log shows "background wake"; quiet hours spanning now →
 no pop-up, entry in Events; Mail watch: add your own address as sender, "Check now" shows a count, send yourself a mail, wait for the
 sync and the next check → notification; rating: choose a cheap model, receive a mail matching no rule → counter "Rated today" goes up.
 

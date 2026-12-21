@@ -171,6 +171,9 @@ check_logic_tests() {
   local log="$TMP/todo_sql.log"
   if python3 tests/todo_sql_check.py > "$log" 2>&1; then report PASS "todo SQL (sqlite3)" "$(grep -o 'RESULT:.*' "$log")" "$log"
   else report FAIL "todo SQL (sqlite3)" "$(grep -o 'RESULT:.*' "$log")" "$log"; fi
+  run_qml_test "todo due time + reminders" tests/qml/todo_reminders_test.qml
+  # real SimpleDatabase.qml on LocalStorage: needs its own data dir
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "todo database (due time)" tests/qml/todo_db_test.qml
   run_qml_test "mail watch rules" tests/qml/mailwatch_test.qml
   run_qml_test "chat folder access" tests/qml/chatfolders_test.qml
   run_qml_test "chat page registry" tests/qml/chat_registry_test.qml

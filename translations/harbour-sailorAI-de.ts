@@ -2484,11 +2484,19 @@ Vorschau</translation>
     </message>
     <message>
         <source>Overdue to-dos</source>
-        <translation>Überfällige To-dos</translation>
+        <translation type="vanished">Überfällige To-dos</translation>
     </message>
     <message>
         <source>Once a day for each open to-do whose due date has passed.</source>
-        <translation>Einmal am Tag für jedes offene To-do, dessen Fälligkeitsdatum vorbei ist.</translation>
+        <translation type="vanished">Einmal am Tag für jedes offene To-do, dessen Fälligkeitsdatum vorbei ist.</translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
+    </message>
+    <message>
+        <source>A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.</source>
+        <translation>Eine Erinnerung zur Fälligkeitszeit eines To-dos, das eine hat (minutengenau, solange die App läuft, sonst bei der nächsten Prüfung im Hintergrund), und einmal am Tag für jedes offene To-do, dessen Fälligkeitsdatum vorbei ist.</translation>
     </message>
     <message>
         <source>Answer finished</source>
@@ -3655,6 +3663,22 @@ Vorschau</translation>
         <translation>Kein Datum</translation>
     </message>
     <message>
+        <source>Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Set a date first</source>
+        <translation>Erst ein Datum wählen</translation>
+    </message>
+    <message>
+        <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
+        <translation>Zu dieser Zeit kommt eine Benachrichtigung, wenn To-do-Benachrichtigungen an sind (Einstellungen → Benachrichtigungen).</translation>
+    </message>
+    <message>
+        <source>Clear time</source>
+        <translation>Uhrzeit entfernen</translation>
+    </message>
+    <message>
         <source>Clear due date</source>
         <translation>Fälligkeit entfernen</translation>
     </message>
@@ -3692,6 +3716,10 @@ Vorschau</translation>
     <message>
         <source>tomorrow</source>
         <translation>morgen</translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <source>Done %1</source>
@@ -4022,6 +4050,29 @@ Vorschau</translation>
         <translation>
             <numerusform>%n weiteres überfälliges To-do.</numerusform>
             <numerusform>%n weitere überfällige To-dos.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Due now (%1)</source>
+        <translation>Jetzt fällig (%1)</translation>
+    </message>
+    <message>
+        <source>To-do reminder</source>
+        <translation>To-do-Erinnerung</translation>
+    </message>
+    <message>
+        <source>A to-do is due now.</source>
+        <translation>Ein To-do ist jetzt fällig.</translation>
+    </message>
+    <message>
+        <source>To-do reminders</source>
+        <translation>To-do-Erinnerungen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more to-do(s) due now.</source>
+        <translation>
+            <numerusform>%n weiteres To-do ist jetzt fällig.</numerusform>
+            <numerusform>%n weitere To-dos sind jetzt fällig.</numerusform>
         </translation>
     </message>
     <message>

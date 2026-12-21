@@ -10,6 +10,7 @@ import "js/DebugLogger.js" as DebugLogger
 import "js/LLMApi.js" as LLMApi
 import "js/TaskRunner.js" as TaskRunner
 import "js/MailWatch.js" as MailWatch
+import "js/TodoReminders.js" as TodoReminders
 
 ApplicationWindow
 {
@@ -202,6 +203,67 @@ ApplicationWindow
         }, "todos")
     }
 
+    // ------------------------------------------------------------------------------------------
+    // Claude Generated: reminders at a to-do's due time (docs/ASSISTANT.md "To-dos"). Rules in
+    // js/TodoReminders.js: open items with date + time, due time reached, not older than 24 h,
+    // reminder not sent yet (reminded_at). Sent with the "To-dos" notification switch only;
+    // reminded_at is written even if publishing fails, so a broken notifier cannot loop.
+    // While the app runs, todoReminderTimer fires at the next due time (on the minute); in the
+    // background the wake's check run (runChecks) calls this too, so there it is only as exact
+    // as the wake interval. The timer does not depend on the wake.
+    function checkTodoReminders() {
+        if (!notifier || !notifier.kindOn("todo")) return
+        var now = Date.now()
+        var due = TodoReminders.dueReminders(simpleDb.loadTodoReminderCandidates(), now)
+        if (due.length === 0) return
+        DebugLogger.logInfo("Notify", "to-do reminders due: " + due.length)
+        for (var i = 0; i < due.length; i++) simpleDb.markTodoReminded(due[i].id, now)
+        notifier.notifyGroup("todo", due, function(t) {
+            return { id: "remind" + t.id, summary: t.title, body: qsTr("Due now (%1)").arg(t.due_time),
+                     genericSummary: qsTr("To-do reminder"), genericBody: qsTr("A to-do is due now.") }
+        }, function(n) {
+            return { summary: qsTr("To-do reminders"), body: qsTr("%n more to-do(s) due now.", "", n) }
+        }, "todos")
+    }
+
+    // Arms todoReminderTimer for the next reminder (at most 10 min ahead, then re-armed), or
+    // stops it. Called at start, after every change to the to-dos (SimpleDatabase
+    // todoDataChanged), after each check run and when the "To-dos" switch changes. Claude Generated
+    function armTodoReminder() {
+        if (!notifier || !notifier.kindOn("todo")) {
+            if (todoReminderTimer.running) DebugLogger.logInfo("Notify", "to-do reminder timer off")
+            todoReminderTimer.stop()
+            return
+        }
+        var now = Date.now()
+        var at = TodoReminders.nextReminderAt(simpleDb.loadTodoReminderCandidates(), now)
+        // +500 ms: fire just after the minute, not a hair before it
+        var interval = TodoReminders.timerInterval(at > 0 ? at + 500 : 0, now, 1000, 600000)
+        if (interval <= 0) { todoReminderTimer.stop(); return }
+        todoReminderTimer.interval = interval
+        todoReminderTimer.restart()
+        DebugLogger.logVerbose("Notify", "to-do reminder timer in " + Math.round(interval / 1000) + " s")
+    }
+    Timer {
+        id: todoReminderTimer
+        repeat: false
+        onTriggered: {
+            try { app.checkTodoReminders() } catch (e) { DebugLogger.logError("Notify", "to-do reminders failed: " + e) }
+            app.armTodoReminder()
+        }
+    }
+    // Several writes in one action (e.g. marking three reminders) re-arm once
+    Timer {
+        id: todoReminderRearm
+        interval: 0
+        repeat: false
+        onTriggered: app.armTodoReminder()
+    }
+    Connections {
+        target: simpleDb
+        onTodoDataChanged: todoReminderRearm.restart()
+    }
+
     // One check run: due tasks, overdue to-dos, mail watch. done() is called at the end (the
     // background wake goes back to sleep then). Overlapping triggers wait for the running check.
     property bool _checking: false
@@ -215,6 +277,7 @@ ApplicationWindow
         DebugLogger.logInfo("Notify", "check run (" + trigger + ")")
         var finish = function() {
             app._checking = false
+            app.armTodoReminder()
             var callbacks = app._checkDone
             app._checkDone = []
             for (var i = 0; i < callbacks.length; i++) {
@@ -224,6 +287,7 @@ ApplicationWindow
         try {
             runDueAssistantTasks()
             checkOverdueTodos()
+            checkTodoReminders()
         } catch (e) {
             DebugLogger.logError("Notify", "check failed: " + e)
         }
@@ -323,8 +387,9 @@ ApplicationWindow
         ignoreUnknownSignals: true
         onWakeWantedChanged: app.updateWake()
         onCheckMinutesChanged: app.updateWake()
+        onTodoOnChanged: todoReminderRearm.restart()
     }
-    onNotifierChanged: updateWake()
+    onNotifierChanged: { updateWake(); todoReminderRearm.restart() }
 
     // Notifications about the app's own events are obsolete once the app is in front
     onApplicationActiveChanged: {
@@ -381,18 +446,24 @@ ApplicationWindow
     // proposals, mail reply drafts) is appended here and gets its row actions in ReviewPage.
     ConfigurationValue { id: reviewTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
 
+    // 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM' or "" of a to-do row. Claude Generated
+    function _todoDueText(t) {
+        return t && t.due ? t.due + (t.due_time ? " " + t.due_time : "") : ""
+    }
+
     function pendingActions() {
         var out = []
         var todosOn = reviewTodosConfig.value === true || reviewTodosConfig.value === "true"
         if (todosOn) {
             var proposed = simpleDb.loadTodos("proposed", -1)
+            // due: 'YYYY-MM-DD' or 'YYYY-MM-DD HH:MM' with a due time (ReviewPage shows it)
             for (var i = 0; i < proposed.length; i++)
                 out.push({ kind: "todo-proposed", id: proposed[i].id, title: proposed[i].title,
-                           detail: proposed[i].source || "", item: proposed[i] })
+                           detail: proposed[i].source || "", due: _todoDueText(proposed[i]), item: proposed[i] })
             var done = simpleDb.loadTodos("suggestedDone", -1)
             for (var j = 0; j < done.length; j++)
                 out.push({ kind: "todo-done", id: done[j].id, title: done[j].title,
-                           detail: done[j].due || "", item: done[j] })
+                           detail: _todoDueText(done[j]), due: _todoDueText(done[j]), item: done[j] })
         }
         if (dueTaskIds.length > 0) {
             var tasks = simpleDb.loadTasks()

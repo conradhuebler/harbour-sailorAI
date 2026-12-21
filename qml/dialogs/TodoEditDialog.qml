@@ -1,7 +1,9 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // New or edit one to-do: title, optional due date (Silica DatePickerDialog, with a clear
-// option) and a free-text note. The source reference (mail or chat id) is shown, not edited.
-// The caller reads todoTitle / todoDue ("YYYY-MM-DD" or "") / todoNotes on accepted.
+// option), optional due time (Silica TimePickerDialog, only with a date; the app notifies at
+// that time) and a free-text note. The source reference (mail or chat id) is shown, not edited.
+// The caller reads todoTitle / todoDue ("YYYY-MM-DD" or "") / todoDueTime ("HH:MM" 24 h or "")
+// / todoNotes on accepted. Clearing the date clears the time.
 // Claude Generated.
 
 import QtQuick 2.0
@@ -14,6 +16,8 @@ Dialog {
     property alias todoTitle: titleField.text
     property alias todoNotes: notesField.text
     property string todoDue: ""
+    // "HH:MM" (24 h) or "": meaningful only with todoDue. Claude Generated
+    property string todoDueTime: ""
     property string todoSource: ""
     property string todoOrigin: "user"
     readonly property int titleMax: 200
@@ -26,6 +30,26 @@ Dialog {
     Component {
         id: datePickerComponent
         DatePickerDialog {}
+    }
+
+    Component {
+        id: timePickerComponent
+        TimePickerDialog {}
+    }
+
+    function _pad2(n) { return (n < 10 ? "0" : "") + n }
+
+    // The system time picker (12/24 h as the phone's setting, Silica's default hourMode) on the
+    // current due time or 09:00; stored as "HH:MM" 24 h. Claude Generated
+    function chooseDueTime() {
+        var t = /^\d\d:\d\d$/.test(todoDueTime) ? todoDueTime : "09:00"
+        var picker = pageStack.push(timePickerComponent, {
+            hour: parseInt(t.substring(0, 2), 10),
+            minute: parseInt(t.substring(3, 5), 10)
+        })
+        picker.accepted.connect(function() {
+            dialog.todoDueTime = _pad2(picker.hour) + ":" + _pad2(picker.minute)
+        })
     }
 
     function _dueDate() {
@@ -85,11 +109,29 @@ Dialog {
                 onClicked: dialog.chooseDueDate()
             }
 
+            ValueButton {
+                label: qsTr("Time")
+                enabled: dialog.todoDue !== ""
+                value: dialog.todoDue === "" ? qsTr("Set a date first")
+                       : dialog.todoDueTime !== "" ? dialog.todoDueTime : qsTr("None")
+                description: dialog.todoDue !== "" && dialog.todoDueTime !== ""
+                             ? qsTr("You get a notification at this time if to-do notifications are on (Settings → Notifications).")
+                             : ""
+                onClicked: dialog.chooseDueTime()
+            }
+
+            Button {
+                visible: dialog.todoDueTime !== "" && dialog.todoDue !== ""
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Clear time")
+                onClicked: dialog.todoDueTime = ""
+            }
+
             Button {
                 visible: dialog.todoDue !== ""
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Clear due date")
-                onClicked: dialog.todoDue = ""
+                onClicked: { dialog.todoDue = ""; dialog.todoDueTime = "" }
             }
 
             TextArea {

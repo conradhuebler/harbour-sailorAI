@@ -2484,11 +2484,19 @@ Aperçu</translation>
     </message>
     <message>
         <source>Overdue to-dos</source>
-        <translation>To-dos en retard</translation>
+        <translation type="vanished">To-dos en retard</translation>
     </message>
     <message>
         <source>Once a day for each open to-do whose due date has passed.</source>
-        <translation>Une fois par jour pour chaque to-do ouvert dont l&apos;échéance est passée.</translation>
+        <translation type="vanished">Une fois par jour pour chaque to-do ouvert dont l&apos;échéance est passée.</translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
+    </message>
+    <message>
+        <source>A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.</source>
+        <translation>Un rappel à l'heure d'échéance d'un to-do qui en a une (à la minute près tant que l'application tourne, sinon lors de la prochaine vérification en arrière-plan), et une fois par jour pour chaque to-do ouvert dont la date d'échéance est passée.</translation>
     </message>
     <message>
         <source>Answer finished</source>
@@ -3655,6 +3663,22 @@ Aperçu</translation>
         <translation>Aucune</translation>
     </message>
     <message>
+        <source>Time</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <source>Set a date first</source>
+        <translation>Choisissez d'abord une date</translation>
+    </message>
+    <message>
+        <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
+        <translation>Vous recevez une notification à cette heure si les notifications de to-dos sont activées (Paramètres → Notifications).</translation>
+    </message>
+    <message>
+        <source>Clear time</source>
+        <translation>Effacer l'heure</translation>
+    </message>
+    <message>
         <source>Clear due date</source>
         <translation>Supprimer l&apos;échéance</translation>
     </message>
@@ -3692,6 +3716,10 @@ Aperçu</translation>
     <message>
         <source>tomorrow</source>
         <translation>demain</translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <source>Done %1</source>
@@ -4022,6 +4050,29 @@ Aperçu</translation>
         <translation>
             <numerusform>%n autre to-do en retard.</numerusform>
             <numerusform>%n autres to-dos en retard.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Due now (%1)</source>
+        <translation>À faire maintenant (%1)</translation>
+    </message>
+    <message>
+        <source>To-do reminder</source>
+        <translation>Rappel de to-do</translation>
+    </message>
+    <message>
+        <source>A to-do is due now.</source>
+        <translation>Un to-do arrive à échéance maintenant.</translation>
+    </message>
+    <message>
+        <source>To-do reminders</source>
+        <translation>Rappels de to-dos</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more to-do(s) due now.</source>
+        <translation>
+            <numerusform>%n autre to-do arrive à échéance maintenant.</numerusform>
+            <numerusform>%n autres to-dos arrivent à échéance maintenant.</numerusform>
         </translation>
     </message>
     <message>

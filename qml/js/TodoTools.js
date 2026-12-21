@@ -10,9 +10,12 @@
 //   - todo_reopen makes a done item open again (it becomes visible, nothing is lost); not
 //     offered in unattended runs.
 //   - There is no tool to edit or delete items.
+//   - A to-do may have a due time ('HH:MM', only with a due date); the app then notifies the
+//     user at that time (harbour-sailorAI.qml + TodoReminders.js), if to-do notifications are on.
 // Provider functions come from ChatPage as cfg.todos and are synchronous (app.database):
-//   { enabled, unattended, list(which, limit), get(id), add({ title, notes, due, source, status }),
-//     markDone(id), reopen(id), today (optional 'YYYY-MM-DD', for tests) }
+//   { enabled, unattended, list(which, limit), get(id), add({ title, notes, due, due_time, source, status }),
+//     markDone(id), reopen(id), today (optional 'YYYY-MM-DD', for tests),
+//     remindersOn (bool: the "To-dos" notification switch; undefined = unknown) }
 // Included into LLMApi.js's scope via Qt.include. Claude Generated.
 
 var TODO_TITLE_MAX = 200;
@@ -26,8 +29,8 @@ function todoToolDefinitions(todos) {
     var tools = [
         { type: "function", function: {
             name: "todo_list",
-            description: "List the user's to-dos. Open items come sorted by due date (items without a date last); "
-                         + "each line has the id, the due date, the title and marks such as \"added by assistant\" or \"you suggested done\".",
+            description: "List the user's to-dos. Open items come sorted by due date and time (items without a date last); "
+                         + "each line has the id, the due date (and due time, if set), the title and marks such as \"added by assistant\" or \"you suggested done\".",
             parameters: { type: "object", properties: {
                 status: { type: "string", enum: ["open", "done", "all"], description: "open (default; includes your suggestions the user has not accepted yet), done (most recent first) or all." },
                 limit: { type: "number", description: "How many items, 1-" + TODO_LIST_MAX + ". Default " + TODO_LIST_DEFAULT + ".", default: TODO_LIST_DEFAULT }
@@ -41,6 +44,8 @@ function todoToolDefinitions(todos) {
             parameters: { type: "object", properties: {
                 title: { type: "string", description: "Short action, e.g. \"Reply to Anna about the budget\" (at most " + TODO_TITLE_MAX + " characters)." },
                 due: { type: "string", description: "Optional due date, YYYY-MM-DD." },
+                due_time: { type: "string", description: "Optional due time HH:MM (24 h), only together with due. "
+                            + "The app notifies the user at that time (if the user has switched on to-do notifications)." },
                 notes: { type: "string", description: "Optional details (at most " + TODO_NOTES_MAX + " characters)." },
                 source: { type: "string", description: "Optional reference where it came from, e.g. \"mail 1234\" or \"chat 56\"." }
             }, required: ["title"] } } },
@@ -85,6 +90,17 @@ function todoValidDate(text) {
     return s;
 }
 
+// 'HH:MM' (24 h, 00:00-23:59; "9:05" -> "09:05"), otherwise null. Same rule as
+// TodoReminders.validTime and SimpleDatabase.todoCleanDueTime. Claude Generated
+function todoValidTime(text) {
+    var s = String(text === undefined || text === null ? "" : text).replace(/^\s+|\s+$/g, "");
+    var m = /^(\d{1,2}):(\d{2})$/.exec(s);
+    if (!m) return null;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (h > 23 || mi > 59) return null;
+    return (h < 10 ? "0" : "") + h + ":" + m[2];
+}
+
 function _todoOneLine(s) {
     return String(s === undefined || s === null ? "" : s).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
 }
@@ -97,7 +113,7 @@ function todoFormatLine(t, today) {
     } else if (t.status === "proposed") {
         parts.push("[your suggestion, not accepted yet]");
     }
-    if (t.due) parts.push("due " + t.due + (t.status !== "done" && t.due < today ? " (overdue)" : t.due === today && t.status !== "done" ? " (today)" : ""));
+    if (t.due) parts.push("due " + t.due + (t.due_time ? " " + t.due_time : "") + (t.status !== "done" && t.due < today ? " (overdue)" : t.due === today && t.status !== "done" ? " (today)" : ""));
     parts.push(_todoOneLine(t.title));
     var marks = [];
     if (t.origin === "assistant") marks.push("added by assistant");
@@ -105,6 +121,16 @@ function todoFormatLine(t, today) {
     if (t.source) marks.push("source: " + _todoOneLine(t.source));
     if (marks.length) parts.push("(" + marks.join("; ") + ")");
     return parts.join("  ");
+}
+
+// What the tool result says about the reminder of a new item with a due time. Claude Generated
+function _todoReminderNote(todos, dueTime) {
+    if (!dueTime) return "";
+    if (todos.remindersOn === false)
+        return " No notification will come at that time: to-do notifications are switched off in the app's Settings → Notifications. Tell the user.";
+    if (todos.remindersOn === true)
+        return " The app notifies the user at that time (exactly while the app runs, otherwise at the next background check).";
+    return "";
 }
 
 function _todoDay(ms) {
@@ -161,6 +187,12 @@ function executeTodoTool(todos, name, args, callback) {
             due = todoValidDate(args.due);
             if (!due) { callback("Invalid due date \"" + args.due + "\". Use YYYY-MM-DD.", true); return; }
         }
+        var dueTime = "";
+        if (args.due_time !== undefined && args.due_time !== null && String(args.due_time).replace(/\s+/g, "") !== "") {
+            if (!due) { callback("due_time needs a due date (due, YYYY-MM-DD) as well.", true); return; }
+            dueTime = todoValidTime(args.due_time);
+            if (!dueTime) { callback("Invalid due time \"" + args.due_time + "\". Use HH:MM in 24-hour format (00:00-23:59).", true); return; }
+        }
         var existing = todos.list("open", -1).concat(todos.list("proposed", -1));
         for (var i = 0; i < existing.length; i++) {
             if (_todoOneLine(existing[i].title).toLowerCase() === title.toLowerCase()) {
@@ -169,12 +201,14 @@ function executeTodoTool(todos, name, args, callback) {
             }
         }
         var st = todos.unattended ? "proposed" : "open";
-        var id = todos.add({ title: title, notes: notes, due: due, source: source, status: st });
+        var id = todos.add({ title: title, notes: notes, due: due, due_time: dueTime, source: source, status: st });
         if (!(id > 0)) { callback("The to-do could not be saved.", true); return; }
+        var dueText = due ? " (due " + due + (dueTime ? " at " + dueTime : "") + ")" : "";
         callback(st === "proposed"
-                 ? "Suggested to-do #" + id + " \"" + title + "\"" + (due ? " (due " + due + ")" : "")
+                 ? "Suggested to-do #" + id + " \"" + title + "\"" + dueText
                    + ". It is not on the list yet: the user sees it under Suggested and decides whether to keep it."
-                 : "Added to-do #" + id + " \"" + title + "\"" + (due ? " (due " + due + ")" : "") + ".", false);
+                   + (dueTime ? " There is no reminder unless the user accepts it." : "")
+                 : "Added to-do #" + id + " \"" + title + "\"" + dueText + "." + _todoReminderNote(todos, dueTime), false);
     } else if (name === "todo_done" || name === "todo_reopen") {
         var tid = _todoId(args);
         if (!tid) { callback(name + " needs the numeric to-do id (from todo_list).", true); return; }

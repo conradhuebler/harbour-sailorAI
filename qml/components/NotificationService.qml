@@ -43,6 +43,9 @@ Item {
     readonly property bool anyOn: _on(dueConfig.value) || _on(runConfig.value) || _on(todoConfig.value)
                                   || _on(answerConfig.value) || mailWatchOn
     readonly property bool wakeWanted: anyOn && _on(wakeConfig.value)
+    // The "To-dos" switch (overdue items and reminders at a due time); the app re-arms its
+    // reminder timer when it changes. Claude Generated
+    readonly property bool todoOn: _on(todoConfig.value)
     readonly property int checkMinutes: {
         var m = parseInt(wakeMinutesConfig.value, 10)
         return (m === 5 || m === 15 || m === 30 || m === 60) ? m : 15

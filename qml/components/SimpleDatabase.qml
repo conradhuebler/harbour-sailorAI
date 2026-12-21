@@ -1,12 +1,17 @@
 import QtQuick 2.0
 import QtQuick.LocalStorage 2.0
 import "../js/DebugLogger.js" as DebugLogger
+import "../js/TodoReminders.js" as TodoReminders
 
 QtObject {
     id: simpleDb
     
     property var database: null
     property bool isInitialized: false
+
+    // Emitted after every successful write to the todos table (create, edit, status change,
+    // reminder sent), so harbour-sailorAI.qml can re-arm its reminder timer. Claude Generated
+    signal todoDataChanged()
     
     function getDatabase() {
         DebugLogger.logVerbose("SimpleDatabase", "getDatabase() called");
@@ -131,6 +136,18 @@ QtObject {
                                   + 'status TEXT, origin TEXT, done_by TEXT, done_proposed INTEGER, created_at INTEGER, '
                                   + 'updated_at INTEGER, done_at INTEGER, source TEXT)');
                     tx.executeSql('CREATE INDEX IF NOT EXISTS idx_todos_status ON todos(status)');
+                    // Due time and reminder (docs/ASSISTANT.md "To-dos"): due_time 'HH:MM' (24 h) or
+                    // NULL, only meaningful with a due date; reminded_at = ms when the reminder for the
+                    // current due date+time was sent, reset to NULL when date/time change or the item
+                    // is opened again. Claude Generated
+                    var todoCols = [['due_time', 'TEXT'], ['reminded_at', 'INTEGER']];
+                    for (var tdc = 0; tdc < todoCols.length; tdc++) {
+                        try {
+                            tx.executeSql('ALTER TABLE todos ADD COLUMN ' + todoCols[tdc][0] + ' ' + todoCols[tdc][1]);
+                        } catch (e) {
+                            DebugLogger.logVerbose("SimpleDatabase", "todos." + todoCols[tdc][0] + " already exists or error: " + e.toString());
+                        }
+                    }
 
                     // CREATE INDEX IF NOT EXISTS is idempotent, so no try/catch needed.
                     // The messages index is overdue independently of tasks: loadConversations()
@@ -800,20 +817,22 @@ QtObject {
     readonly property int todoSourceMax: 200
 
     readonly property var todoSql: ({
-        insert: "INSERT INTO todos (title, notes, due, status, origin, done_by, done_proposed, created_at, updated_at, done_at, source) VALUES (?, ?, ?, ?, ?, NULL, 0, ?, ?, NULL, ?)",
-        update: "UPDATE todos SET title = ?, notes = ?, due = ?, updated_at = ? WHERE id = ?",
+        insert: "INSERT INTO todos (title, notes, due, due_time, status, origin, done_by, done_proposed, created_at, updated_at, done_at, source, reminded_at) VALUES (?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, NULL, ?, NULL)",
+        update: "UPDATE todos SET title = ?, notes = ?, due = ?, due_time = ?, reminded_at = CASE WHEN COALESCE(due, '') = COALESCE(?, '') AND COALESCE(due_time, '') = COALESCE(?, '') THEN reminded_at ELSE NULL END, updated_at = ? WHERE id = ?",
         get: "SELECT * FROM todos WHERE id = ?",
         setDone: "UPDATE todos SET status = 'done', done_by = ?, done_at = ?, done_proposed = 0, updated_at = ? WHERE id = ? AND status IN ('open', 'done')",
-        setOpen: "UPDATE todos SET status = 'open', done_by = NULL, done_at = NULL, done_proposed = 0, updated_at = ? WHERE id = ? AND status IN ('open', 'done')",
-        reopen: "UPDATE todos SET status = 'open', done_by = NULL, done_at = NULL, done_proposed = 0, updated_at = ? WHERE id = ? AND status = 'done'",
+        setOpen: "UPDATE todos SET status = 'open', done_by = NULL, done_at = NULL, done_proposed = 0, reminded_at = NULL, updated_at = ? WHERE id = ? AND status IN ('open', 'done')",
+        reopen: "UPDATE todos SET status = 'open', done_by = NULL, done_at = NULL, done_proposed = 0, reminded_at = NULL, updated_at = ? WHERE id = ? AND status = 'done'",
         acceptProposed: "UPDATE todos SET status = 'open', updated_at = ? WHERE id = ? AND status = 'proposed'",
         dismissProposed: "DELETE FROM todos WHERE id = ? AND status = 'proposed'",
         setDoneProposed: "UPDATE todos SET done_proposed = ?, updated_at = ? WHERE id = ? AND status = 'open'",
         acceptDoneProposal: "UPDATE todos SET status = 'done', done_by = 'assistant', done_at = ?, done_proposed = 0, updated_at = ? WHERE id = ? AND status = 'open' AND done_proposed = 1",
         remove: "DELETE FROM todos WHERE id = ?",
-        listOpen: "SELECT * FROM todos WHERE status = 'open' ORDER BY CASE WHEN due IS NULL OR due = '' THEN 1 ELSE 0 END, due, created_at, id LIMIT ?",
+        markReminded: "UPDATE todos SET reminded_at = ? WHERE id = ? AND status = 'open' AND reminded_at IS NULL",
+        listReminders: "SELECT * FROM todos WHERE status = 'open' AND due IS NOT NULL AND due <> '' AND due_time IS NOT NULL AND due_time <> '' AND reminded_at IS NULL ORDER BY due, due_time, id",
+        listOpen: "SELECT * FROM todos WHERE status = 'open' ORDER BY CASE WHEN due IS NULL OR due = '' THEN 1 ELSE 0 END, due, CASE WHEN due_time IS NULL OR due_time = '' THEN 1 ELSE 0 END, due_time, created_at, id LIMIT ?",
         listProposed: "SELECT * FROM todos WHERE status = 'proposed' ORDER BY created_at, id LIMIT ?",
-        listSuggestedDone: "SELECT * FROM todos WHERE status = 'open' AND done_proposed = 1 ORDER BY CASE WHEN due IS NULL OR due = '' THEN 1 ELSE 0 END, due, created_at, id LIMIT ?",
+        listSuggestedDone: "SELECT * FROM todos WHERE status = 'open' AND done_proposed = 1 ORDER BY CASE WHEN due IS NULL OR due = '' THEN 1 ELSE 0 END, due, CASE WHEN due_time IS NULL OR due_time = '' THEN 1 ELSE 0 END, due_time, created_at, id LIMIT ?",
         listDone: "SELECT * FROM todos WHERE status = 'done' ORDER BY done_at DESC, id DESC LIMIT ?",
         counts: "SELECT SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open_count, SUM(CASE WHEN status = 'proposed' OR (status = 'open' AND done_proposed = 1) THEN 1 ELSE 0 END) AS suggested_count, SUM(CASE WHEN status = 'open' AND due IS NOT NULL AND due <> '' AND due < ? THEN 1 ELSE 0 END) AS overdue_count, SUM(CASE WHEN status = 'open' AND due = ? THEN 1 ELSE 0 END) AS today_count, SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done_count FROM todos"
     })
@@ -834,17 +853,26 @@ QtObject {
         return s;
     }
 
+    // 'HH:MM' (24 h) when the due date is valid and the time is, otherwise null: a time without
+    // a date is dropped. Claude Generated
+    function todoCleanDueTime(due, dueTime) {
+        if (!todoCleanDue(due)) return null;
+        return TodoReminders.validTime(dueTime);
+    }
+
     // A row as a plain object without NULLs (ListModel cannot hold null). Claude Generated
     function _todoRow(r) {
         return { id: r.id, title: r.title || "", notes: r.notes || "", due: r.due || "",
+                 due_time: r.due_time || "", reminded_at: r.reminded_at || 0,
                  status: r.status || "open", origin: r.origin || "user", done_by: r.done_by || "",
                  done_proposed: r.done_proposed === 1 ? 1 : 0, created_at: r.created_at || 0,
                  updated_at: r.updated_at || 0, done_at: r.done_at || 0, source: r.source || "" };
     }
 
     // status: 'open' (by hand, or the assistant in an attended chat) | 'proposed' (the assistant
-    // in an unattended run). Returns the new id, 0 on failure or an empty title. Claude Generated
-    function createTodo(title, notes, due, origin, status, source) {
+    // in an unattended run). dueTime: optional 'HH:MM', kept only with a valid due date.
+    // Returns the new id, 0 on failure or an empty title. Claude Generated
+    function createTodo(title, notes, due, origin, status, source, dueTime) {
         var t = todoCleanTitle(title);
         if (!t) return 0;
         try {
@@ -852,13 +880,15 @@ QtObject {
             var now = Date.now();
             getDatabase().transaction(function(tx) {
                 var rs = tx.executeSql(todoSql.insert,
-                    [t, String(notes || "").substring(0, todoNotesMax) || null, todoCleanDue(due),
+                    [t, String(notes || "").substring(0, todoNotesMax) || null, todoCleanDue(due), todoCleanDueTime(due, dueTime),
                      status === "proposed" ? "proposed" : "open", origin === "assistant" ? "assistant" : "user",
                      now, now, String(source || "").replace(/^\s+|\s+$/g, "").substring(0, todoSourceMax) || null]);
                 id = parseInt(rs.insertId, 10) || 0;
             });
             DebugLogger.logInfo("SimpleDatabase", "Created to-do " + id + " (" + (status === "proposed" ? "proposed" : "open")
-                                + ", " + (origin === "assistant" ? "assistant" : "user") + ", " + t.length + " characters)");
+                                + ", " + (origin === "assistant" ? "assistant" : "user") + ", " + t.length + " characters"
+                                + (todoCleanDueTime(due, dueTime) ? ", with due time" : "") + ")");
+            if (id > 0) todoDataChanged();
             return id;
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "createTodo failed: " + e.toString());
@@ -874,6 +904,7 @@ QtObject {
                 changed = tx.executeSql(sql, args).rowsAffected;
             });
             DebugLogger.logInfo("SimpleDatabase", "To-do " + id + ": " + what + (changed > 0 ? "" : " (no change)"));
+            if (changed > 0) todoDataChanged();
             return changed > 0;
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "To-do " + id + ": " + what + " failed: " + e.toString());
@@ -881,12 +912,15 @@ QtObject {
         }
     }
 
-    // The user's edit (title, notes, due date; status and source stay). Claude Generated
-    function updateTodo(id, title, notes, due) {
+    // The user's edit (title, notes, due date and time; status and source stay). reminded_at is
+    // reset only when the due date or time changes (SQL). Claude Generated
+    function updateTodo(id, title, notes, due, dueTime) {
         var t = todoCleanTitle(title);
         if (!t) return false;
+        var d = todoCleanDue(due);
+        var tm = todoCleanDueTime(due, dueTime);
         return _todoWrite("update", todoSql.update,
-                          [t, String(notes || "").substring(0, todoNotesMax) || null, todoCleanDue(due), Date.now(), id], id);
+                          [t, String(notes || "").substring(0, todoNotesMax) || null, d, tm, d, tm, Date.now(), id], id);
     }
 
     // The user ticks off (done = true) or unticks an item. Claude Generated
@@ -931,6 +965,26 @@ QtObject {
         return _todoWrite("deleted", todoSql.remove, [id], id);
     }
 
+    // Records that the reminder at the due time was sent (only once per due date+time). Claude Generated
+    function markTodoReminded(id, when) {
+        return _todoWrite("reminder sent", todoSql.markReminded, [when || Date.now(), id], id);
+    }
+
+    // Open items with a due date and time whose reminder was not sent yet (TodoReminders.js
+    // picks the due ones). Claude Generated
+    function loadTodoReminderCandidates() {
+        var out = [];
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql(todoSql.listReminders);
+                for (var i = 0; i < rs.rows.length; i++) out.push(_todoRow(rs.rows.item(i)));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "loadTodoReminderCandidates failed: " + e.toString());
+        }
+        return out;
+    }
+
     // One item or null. Claude Generated
     function getTodo(id) {
         var out = null;
@@ -945,7 +999,8 @@ QtObject {
         return out;
     }
 
-    // which: 'open' (due date first, items without one last, then age) | 'proposed' |
+    // which: 'open' (due date first, within a day items with a time by time, then the ones
+    // without; items without a date last, then age) | 'proposed' |
     // 'suggestedDone' (open with done_proposed) | 'done' (most recent first). Claude Generated
     function loadTodos(which, limit) {
         var sql = which === "proposed" ? todoSql.listProposed

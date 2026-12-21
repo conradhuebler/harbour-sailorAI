@@ -750,8 +750,12 @@ Page {
                 list: function(which, limit) { return app.database.loadTodos(which, limit); },
                 get: function(id) { return app.database.getTodo(id); },
                 add: function(item) {
-                    return app.database.createTodo(item.title, item.notes, item.due, "assistant", item.status, item.source);
+                    return app.database.createTodo(item.title, item.notes, item.due, "assistant", item.status, item.source,
+                                                   item.due_time);
                 },
+                // The "To-dos" notification switch, so the tool result can say whether a due
+                // time gives a notification. Claude Generated
+                remindersOn: !!(app.notifier && app.notifier.kindOn("todo")),
                 markDone: function(id) { return app.database.setTodoDoneProposed(id, true); },
                 reopen: function(id) { return app.database.reopenTodo(id); }
             }
@@ -1514,8 +1518,12 @@ Page {
              // Honesty about saving and reminders (observed: "I'll remember ..." without a tool call). Claude Generated
              + "Say that something is saved, noted, remembered or set as a reminder only when a tool call in this turn did it: "
              + "todo_add for tasks and reminders (with the due date), memory_propose for lasting notes (the user confirms them). "
-             + "If no such tool is available in this turn, say so and offer to do it. A to-do has a date but no clock time and "
-             + "the app gives no alarm at a time: when the user asks to be reminded at a time, say exactly that and offer a to-do for that day. "
+             + "If no such tool is available in this turn, say so and offer to do it. "
+             // Due time of a to-do (TodoReminders.js). Claude Generated
+             + "A to-do can have a due time (todo_add with due and due_time, HH:MM): the app then notifies the user at that time, "
+             + "exactly while the app runs, otherwise at the next background check (every few minutes, only if the user allowed it), "
+             + "and only if to-do notifications are switched on in the app's settings. Call a reminder at a time set only when todo_add "
+             + "with due_time was called in this turn, and pass on what its result says about the notification. "
              // Time awareness (observed: planned an event that had ended hours ago). Claude Generated
              + "Before you plan or list today's schedule, compare the current time above with the start and end of every event: "
              + "an event that has already ended is in the past, say so; plan only from now on, never in the past.";

@@ -20,7 +20,7 @@ Page {
         var rows = app.pendingActions()
         for (var i = 0; i < rows.length; i++)
             reviewModel.append({ kind: rows[i].kind, rowId: rows[i].id, title: rows[i].title || "",
-                                 detail: rows[i].detail || "" })
+                                 detail: rows[i].detail || "", due: rows[i].due || "" })
         DebugLogger.logInfo("ReviewPage", "Loaded " + reviewModel.count + " rows to review")
     }
 
@@ -31,9 +31,15 @@ Page {
         return kind
     }
 
-    function detailText(kind, detail) {
+    // due: 'YYYY-MM-DD[ HH:MM]' of a suggested to-do, shown before its source. Claude Generated
+    function detailText(kind, detail, due) {
+        if (kind === "todo-proposed") {
+            var parts = []
+            if (due) parts.push(qsTr("Due %1").arg(due))
+            if (detail !== "") parts.push(qsTr("Source: %1").arg(detail))
+            return parts.join(" · ")
+        }
         if (detail === "") return ""
-        if (kind === "todo-proposed") return qsTr("Source: %1").arg(detail)
         if (kind === "todo-done") return qsTr("Due %1").arg(detail)
         if (kind === "task-due") return qsTr("daily at %1").arg(detail)
         return detail
@@ -122,7 +128,7 @@ Page {
                     truncationMode: TruncationMode.Fade
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
-                    text: page.detailText(model.kind, model.detail)
+                    text: page.detailText(model.kind, model.detail, model.due)
                 }
                 Row {
                     spacing: Theme.paddingMedium

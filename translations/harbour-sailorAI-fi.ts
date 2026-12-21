@@ -2484,11 +2484,19 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Overdue to-dos</source>
-        <translation>Myöhässä olevat tehtävät</translation>
+        <translation type="vanished">Myöhässä olevat tehtävät</translation>
     </message>
     <message>
         <source>Once a day for each open to-do whose due date has passed.</source>
-        <translation>Kerran päivässä jokaisesta avoimesta tehtävästä, jonka eräpäivä on mennyt.</translation>
+        <translation type="vanished">Kerran päivässä jokaisesta avoimesta tehtävästä, jonka eräpäivä on mennyt.</translation>
+    </message>
+    <message>
+        <source>To-dos</source>
+        <translation>To-dos</translation>
+    </message>
+    <message>
+        <source>A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.</source>
+        <translation>Muistutus tehtävän määräaikaan, jos sillä on kellonaika (minuutilleen sovelluksen ollessa käynnissä, muuten seuraavassa taustatarkistuksessa), ja kerran päivässä jokaisesta avoimesta tehtävästä, jonka määräpäivä on mennyt.</translation>
     </message>
     <message>
         <source>Answer finished</source>
@@ -3655,6 +3663,22 @@ Esikatselu</translation>
         <translation>Ei päivää</translation>
     </message>
     <message>
+        <source>Time</source>
+        <translation>Kellonaika</translation>
+    </message>
+    <message>
+        <source>Set a date first</source>
+        <translation>Valitse ensin päivä</translation>
+    </message>
+    <message>
+        <source>You get a notification at this time if to-do notifications are on (Settings → Notifications).</source>
+        <translation>Saat ilmoituksen tähän aikaan, jos tehtäväilmoitukset ovat päällä (Asetukset → Ilmoitukset).</translation>
+    </message>
+    <message>
+        <source>Clear time</source>
+        <translation>Poista kellonaika</translation>
+    </message>
+    <message>
         <source>Clear due date</source>
         <translation>Poista määräpäivä</translation>
     </message>
@@ -3692,6 +3716,10 @@ Esikatselu</translation>
     <message>
         <source>tomorrow</source>
         <translation>huomenna</translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
     </message>
     <message>
         <source>Done %1</source>
@@ -4022,6 +4050,29 @@ Esikatselu</translation>
         <translation>
             <numerusform>%n muu myöhässä oleva tehtävä.</numerusform>
             <numerusform>%n muuta myöhässä olevaa tehtävää.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Due now (%1)</source>
+        <translation>Erääntyy nyt (%1)</translation>
+    </message>
+    <message>
+        <source>To-do reminder</source>
+        <translation>Tehtävämuistutus</translation>
+    </message>
+    <message>
+        <source>A to-do is due now.</source>
+        <translation>Tehtävä erääntyy nyt.</translation>
+    </message>
+    <message>
+        <source>To-do reminders</source>
+        <translation>Tehtävämuistutukset</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more to-do(s) due now.</source>
+        <translation>
+            <numerusform>%n muu tehtävä erääntyy nyt.</numerusform>
+            <numerusform>%n muuta tehtävää erääntyy nyt.</numerusform>
         </translation>
     </message>
     <message>

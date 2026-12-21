@@ -91,8 +91,8 @@ Page {
                 onClicked: runConfig.value = checked
             }
             TextSwitch {
-                text: qsTr("Overdue to-dos")
-                description: qsTr("Once a day for each open to-do whose due date has passed.")
+                text: qsTr("To-dos")
+                description: qsTr("A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.")
                 checked: isOn(todoConfig.value)
                 onClicked: todoConfig.value = checked
             }

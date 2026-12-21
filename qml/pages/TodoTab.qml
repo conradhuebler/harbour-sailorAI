@@ -2,7 +2,7 @@
 // The To-dos tab: the user's to-do list, filled by hand and by the assistant
 // (docs/ASSISTANT.md "To-dos"). Sections: Suggested (waiting for the user's tap: items an
 // unattended run proposed, and items the assistant suggests are done), Open (due date first,
-// items without one last), Done (collapsed, the latest 30). Root is an Item, not a Page,
+// within a day timed items by time, items without a date last), Done (collapsed, the latest 30). Root is an Item, not a Page,
 // because it lives inside the tab host's SlideshowView. Claude Generated.
 
 import QtQuick 2.0
@@ -73,6 +73,11 @@ Item {
         return Qt.formatDate(d, "ddd dd.MM.yyyy")
     }
 
+    // "<date>, HH:MM" with a due time, else the date alone. Claude Generated
+    function formatDueWithTime(iso, time) {
+        return time ? qsTr("%1, %2").arg(formatDue(iso)).arg(time) : formatDue(iso)
+    }
+
     // The secondary line of a row: due date, done date, source. Claude Generated
     function metaText(item) {
         var parts = []
@@ -80,7 +85,8 @@ Item {
             parts.push(item.done_at ? qsTr("Done %1").arg(Qt.formatDate(new Date(item.done_at), "dd.MM.yyyy")) : qsTr("Done"))
             if (item.done_by === "assistant") parts.push(qsTr("suggested by the assistant"))
         } else if (item.due) {
-            parts.push(item.due < todayIso ? qsTr("Overdue: %1").arg(formatDue(item.due)) : qsTr("Due %1").arg(formatDue(item.due)))
+            var when = formatDueWithTime(item.due, item.due_time)
+            parts.push(item.due < todayIso ? qsTr("Overdue: %1").arg(when) : qsTr("Due %1").arg(when))
         }
         if (item.source) parts.push(qsTr("Source: %1").arg(item.source))
         return parts.join(" · ")
@@ -89,7 +95,7 @@ Item {
     function createTodo() {
         var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/TodoEditDialog.qml"), { "isNew": true })
         dlg.accepted.connect(function() {
-            app.database.createTodo(dlg.todoTitle, dlg.todoNotes, dlg.todoDue, "user", "open", "")
+            app.database.createTodo(dlg.todoTitle, dlg.todoNotes, dlg.todoDue, "user", "open", "", dlg.todoDueTime)
             todoTab.reload()
         })
     }
@@ -101,11 +107,12 @@ Item {
             "todoTitle": item.title,
             "todoNotes": item.notes,
             "todoDue": item.due,
+            "todoDueTime": item.due_time || "",
             "todoSource": item.source,
             "todoOrigin": item.origin
         })
         dlg.accepted.connect(function() {
-            app.database.updateTodo(rowId, dlg.todoTitle, dlg.todoNotes, dlg.todoDue)
+            app.database.updateTodo(rowId, dlg.todoTitle, dlg.todoNotes, dlg.todoDue, dlg.todoDueTime)
             todoTab.reload()
         })
     }
