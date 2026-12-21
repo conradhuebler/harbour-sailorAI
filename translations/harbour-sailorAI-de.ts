@@ -1294,6 +1294,10 @@ Vorschau</translation>
         <translation>Gespräch %1</translation>
     </message>
     <message>
+        <source>Cancel answer</source>
+        <translation>Antwort abbrechen</translation>
+    </message>
+    <message>
         <source>Rename</source>
         <translation>Umbenennen</translation>
     </message>
@@ -3881,6 +3885,10 @@ Vorschau</translation>
     <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
         <translation>Aufgabe „%1“ wurde übersprungen: Ihr Modell ist nicht mehr eingerichtet.</translation>
+    </message>
+    <message>
+        <source>Answer ready: %1</source>
+        <translation>Antwort fertig: %1</translation>
     </message>
     <message>
         <source>“%1” is ready</source>

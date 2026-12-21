@@ -259,7 +259,7 @@ Page {
 
     function newConversation() {
         // Conversation is created lazily in ChatPage.saveMessage() on first send
-        pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {
+        app.openChat({
             "conversationId": 0,
             "conversationName": "New Conversation"
         });
@@ -301,13 +301,16 @@ Page {
 
     function newConversationWithProvider(aliasId, model) {
         // Conversation is created lazily in ChatPage.saveMessage() on first send
-        var chatPage = pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {
+        // The picked model goes in with the creation properties (app.openChat), so loadAliases()
+        // keeps it instead of choosing the default first. Claude Generated
+        var props = {
             "conversationId": 0,
             "conversationName": "New Conversation"
-        });
+        };
+        if (aliasId) props.selectedAliasId = aliasId;
+        if (model) props.selectedModel = model;
+        var chatPage = app.openChat(props);
         if (chatPage) {
-            chatPage.selectedAliasId = aliasId || "";
-            chatPage.selectedModel = model || "";
             if (aliasId && model) {
                 chatPage.saveCurrentSelection();
                 DebugLogger.logInfo("ConversationListPage", "Pre-selected provider: " + aliasId + " with model: " + model);
@@ -327,12 +330,12 @@ Page {
         interval: 1
         repeat: false
         onTriggered: {
-            pageStack.replaceAbove(page, Qt.resolvedUrl("ChatPage.qml"), {
+            app.openChat({
                 "conversationId": 0,
                 "conversationName": _photoChatName || "New Conversation",
                 "initialImages": [_photoChatPath],
                 "initialPrompt": _photoChatPrompt
-            })
+            }, { "replaceAbove": page })
         }
     }
 

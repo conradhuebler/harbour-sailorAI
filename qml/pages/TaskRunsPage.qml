@@ -53,7 +53,7 @@ Page {
             app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id });
             DebugLogger.logInfo("TaskRunsPage", "Due task '" + task.name + "' run by hand");
         }
-        TaskRunner.runTask(pageStack, app.database, task, false);
+        TaskRunner.runTask(app, app.database, task, false);
     }
 
     onStatusChanged: {
@@ -134,7 +134,8 @@ Page {
             width: listView.width
             contentHeight: Theme.itemSizeMedium
 
-            onClicked: pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {
+            // app.openChat: keep generating, reuses a run that is still answering. Claude Generated
+            onClicked: app.openChat({
                 "conversationId": model.id,
                 "conversationName": model.name
             })
@@ -196,6 +197,7 @@ Page {
                         // remorse timer fires. Claude Generated
                         var rowId = model.id;
                         listItem.remorseAction(qsTr("Deleting run"), function() {
+                            app.cancelChat(rowId);   // an answer still running there stops first
                             app.database.deleteConversation(rowId);
                             reload();
                         });

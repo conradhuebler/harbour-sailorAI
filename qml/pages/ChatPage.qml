@@ -190,10 +190,17 @@ Page {
     // One handler for both purposes (two handlers with this name make the page fail to load):
     // keep the app's generation counter (cover) in sync and tell the main window that an answer
     // ended (notifications, guarded for tests).
+    // Keep generating: also tell the app's chat-page registry (chat list busy indicator, sweep of
+    // pages that are off the stack and idle; harbour-sailorAI.qml openChat). Claude Generated
     onIsGeneratingChanged: {
+        if (isGenerating) endedByStop = false
         _syncAppGenerating()
         if (!isGenerating && typeof app !== "undefined" && app && app.notifyAnswerFinished) app.notifyAnswerFinished(page)
+        if (typeof app !== "undefined" && app && app.chatPageStateChanged) app.chatPageStateChanged(page)
     }
+    // The last answer ended by the user's Stop (button, cover, chat list), not by itself: no
+    // "answer ready" notice or notification for it. Claude Generated
+    property bool endedByStop: false
     Component.onDestruction: { _destroying = true; _syncAppGenerating() }
 
     // Stop button (docs/UX_REVIEW.md F4). generationSeq is bumped by every new request and by a
@@ -424,6 +431,10 @@ Page {
 
     // Also reload aliases when the page becomes active again (user returned from SettingsPage) - Claude Generated
     onStatusChanged: {
+        // Keep generating: a page that left the screen may have left the stack; the registry
+        // decides (deferred) whether it is destroyed. Claude Generated
+        if (status === PageStatus.Inactive && typeof app !== "undefined" && app && app.chatPageStateChanged)
+            app.chatPageStateChanged(page)
         if (status === PageStatus.Active) {
             if (providerAliasesConfig.value) {
                 try {
@@ -815,6 +826,21 @@ Page {
 
     property bool taskSendUnattended: false
 
+    // Claude Generated (keep generating): a task prompt for this conversation arrived while this
+    // page is alive (app.openChat reuses it instead of making a second page). It goes through the
+    // normal task start: in the input, sent after 350 ms, refused with a notice (prompt kept in
+    // the input) while an answer still runs.
+    function queueIncomingPrompt(promptText, display, unattendedRun) {
+        promptText = String(promptText || "").trim()
+        if (!promptText) return
+        pendingDisplay = display || ""
+        textField.text = promptText
+        taskSendUnattended = unattendedRun === true
+        DebugLogger.logInfo("ChatPage", "Incoming task prompt for the live page: " + promptText.length
+                            + " characters, generating=" + isGenerating)
+        taskSendTimer.restart()
+    }
+
     // Claude Generated: the user is writing or a task start is pending: the scheduler must not
     // replace the input (harbour-sailorAI.qml, runDueAssistantTasks).
     function textInputBusy() {
@@ -847,9 +873,31 @@ Page {
 
     // Claude Generated: show a note proposed by the assistant; only the user's "Remember" saves it.
     // cb(accepted, finalText) is called exactly once (declined when the dialog is left).
+    // Keep generating (Claude Generated): the dialog is opened only while this chat is the front
+    // page; otherwise (the user left the chat, or another page is on top) the proposal is
+    // declined with reason "absent" and the model is told why. A dialog closed without an answer
+    // (e.g. the stack popped to the tab host by a cover action) counts as declined, so the
+    // agent loop never waits forever.
     function proposeMemory(text, cb) {
+        if (pageStack.currentPage !== page || pageStack.busy) {
+            DebugLogger.logInfo("ChatPage", "Assistant memory: proposal not shown, the chat is not in front")
+            cb(false, "", "absent")
+            return
+        }
         var answered = false
         var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/MemoryEditDialog.qml"), { "note": text, "proposal": true })
+        if (!dlg) {
+            DebugLogger.logError("ChatPage", "Assistant memory: the dialog could not be opened")
+            cb(false, "", "absent")
+            return
+        }
+        dlg.done.connect(function() {
+            // accepted/rejected set the result before done(); None = closed without an answer
+            if (answered || dlg.result !== DialogResult.None) return
+            answered = true
+            DebugLogger.logInfo("ChatPage", "Assistant memory: dialog closed without an answer (declined)")
+            cb(false, "", "closed")
+        })
         dlg.accepted.connect(function() {
             var finalText = dlg.note.replace(/\s+/g, " ").trim()
             var items = LLMApi.parseMemory(assistantMemoryConfig.value)
@@ -1538,6 +1586,7 @@ Page {
         nextRequestUnattended = false;
         finalizeStreamingMessage();
         preparingRequest = false;
+        endedByStop = true;   // before isGenerating: its handler reads it (no "answer ready")
         isGenerating = false;
         DebugLogger.logNormal("ChatPage", "Stopped: " + aborted + " request(s) aborted");
     }

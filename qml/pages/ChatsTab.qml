@@ -50,6 +50,9 @@ Item {
     }
 
     function deleteConversation(conversationId) {
+        // Keep generating: an answer still running in this chat is stopped first, so its page
+        // does not save into a deleted conversation. Claude Generated
+        app.cancelChat(conversationId);
         if (app.database.deleteConversation(conversationId)) {
             DebugLogger.logInfo("ChatsTab", "Deleted conversation: " + conversationId);
             loadConversations();
@@ -222,8 +225,14 @@ Item {
             width: listView.width
             contentHeight: Math.max(Theme.itemSizeLarge, rowColumn.height + 2 * Theme.paddingMedium)
 
+            // Keep generating (Claude Generated): an answer is still running in this chat (its
+            // page was left while generating). app.chatPagesRevision makes the binding follow
+            // starts and ends.
+            readonly property bool answerRunning: app.chatPagesRevision >= 0 && app.isChatGenerating(model.id)
+
+            // app.openChat: shows the live page again while its answer runs. Claude Generated
             onClicked: {
-                pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {
+                app.openChat({
                     "conversationId": model.id,
                     "conversationName": model.name
                 });
@@ -289,9 +298,16 @@ Item {
                 }
             }
 
+            BusyIndicator {
+                anchors.centerIn: messageCountBadge
+                size: BusyIndicatorSize.ExtraSmall
+                visible: answerRunning
+                running: visible
+            }
+
             Rectangle {
                 id: messageCountBadge
-                visible: model.message_count > 0
+                visible: !answerRunning && model.message_count > 0
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.horizontalPageMargin
                 anchors.verticalCenter: parent.verticalCenter
@@ -310,6 +326,12 @@ Item {
             }
 
             menu: ContextMenu {
+                // Keep generating: stop the answer that still runs in this chat. Claude Generated
+                MenuItem {
+                    visible: answerRunning
+                    text: qsTr("Cancel answer")
+                    onClicked: app.cancelChat(model.id)
+                }
                 MenuItem {
                     text: qsTr("Rename")
                     onClicked: {

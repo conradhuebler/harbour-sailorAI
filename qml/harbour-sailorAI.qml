@@ -113,10 +113,11 @@ ApplicationWindow
             return
         }
         DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' (due " + task.schedule + ", front " + front + ")")
-        TaskRunner.runTask(pageStack, simpleDb, task, true)
-        // The pushed ChatPage is the current page now (an unattended run page)
-        if (pageStack.currentPage && pageStack.currentPage.unattended === true)
-            _rememberScheduledRun(pageStack.currentPage, task.name)
+        // runTask returns the chat page (app.openChat); a reused live page of the assistant day
+        // is not an unattended run page and is not remembered. Claude Generated
+        var runPage = TaskRunner.runTask(app, simpleDb, task, true)
+        if (runPage && runPage.unattended === true)
+            _rememberScheduledRun(runPage, task.name)
     }
 
     // ------------------------------------------------------------------------------------------
@@ -151,6 +152,10 @@ ApplicationWindow
     // Called by ChatPage when an answer has finished (isGenerating true -> false). A scheduled run
     // gives "run finished" (once per run), any other answer "answer finished"; both only while the
     // app is not in front.
+    // Keep generating (Claude Generated): an answer that ends while its page is off the stack
+    // (the user left the chat) is saved by the page itself; with the app in front a notice says
+    // so, otherwise the notification's tap opens the Chats or Assistant tab (the page is gone by
+    // then). An answer the user stopped (Stop button, cover Stop, "Cancel answer") gives neither.
     function notifyAnswerFinished(page) {
         if (!page) return
         var run = null
@@ -162,15 +167,23 @@ ApplicationWindow
             else rest.push(r)
         }
         _scheduledRuns = rest
-        if (!notifier || app.applicationActive) return
+        if (page.endedByStop === true) return
+        var offStack = !_chatPageOnStack(page)
+        var name = page.displayConversationName ? page.displayConversationName(page.conversationName) : (page.conversationName || "")
+        if (app.applicationActive) {
+            if (offStack) Notices.show(qsTr("Answer ready: %1").arg(name))
+            return
+        }
+        if (!notifier) return
+        var target = offStack ? (page.assistantMode ? "assistant" : "chats") : "current"
         if (run) {
             notifier.notify("run", qsTr("“%1” is ready").arg(run.name), qsTr("The scheduled task has finished."),
-                            { slot: "run", page: "current",
+                            { slot: "run", page: target,
                               genericSummary: qsTr("Scheduled task finished"), genericBody: qsTr("Open SailorAI to read the result.") })
             return
         }
-        notifier.notify("answer", qsTr("Answer ready"), page.conversationName || "",
-                        { slot: "answer", page: "current",
+        notifier.notify("answer", qsTr("Answer ready"), name,
+                        { slot: "answer", page: target,
                           genericSummary: qsTr("Answer ready"), genericBody: qsTr("Open SailorAI to read it.") })
     }
 
@@ -402,6 +415,34 @@ ApplicationWindow
     property int generatingCount: 0
     readonly property bool generating: generatingCount > 0
 
+    // ------------------------------------------------------------------------------------------
+    // Claude Generated: "keep generating" (decision of Dec 21, 2026, option 2). Every ChatPage is
+    // made and pushed as an object by the registry (components/ChatPageRegistry.qml), so leaving a
+    // chat does not destroy it and its answer goes on; the registry destroys pages that are off
+    // the stack and idle. Never push ChatPage.qml by URL: always app.openChat(props[, options]).
+    ChatPageRegistry {
+        id: chatPages
+        stack: pageStack
+        pageUrl: Qt.resolvedUrl("pages/ChatPage.qml")
+    }
+    // Bumped on every start/end of an answer and registry change (bindings per conversation)
+    readonly property int chatPagesRevision: chatPages.revision
+
+    function openChat(props, options) { return chatPages.openChat(props, options) }
+    function liveChatPage(conversationId) { return chatPages.livePage(conversationId) }
+    function isChatGenerating(conversationId) { return chatPages.isGenerating(conversationId) }
+    function _chatPageOnStack(p) { return chatPages.onStack(p) }
+    // Called by ChatPage when isGenerating changes and when it becomes inactive
+    function chatPageStateChanged(p) { chatPages.pageStateChanged() }
+    // Chat list "Cancel answer" and before deleting a conversation
+    function cancelChat(conversationId) { return chatPages.cancel(conversationId) }
+    // Cover action Stop
+    function stopAllGenerations() {
+        var n = chatPages.stopAll()
+        DebugLogger.logNormal("Cover", "Stop: " + n + " answer(s) stopped, counter now " + generatingCount)
+        return n
+    }
+
     // Claude Generated: Single pending photo action, consumed exactly once by ConversationListPage.
     // Shape: { mode: "camera" | "share", prompt: string, imagePath: string }
     property var pendingPhotoAction: null
@@ -522,6 +563,8 @@ ApplicationWindow
             onAssistantRequested: app.runCoverAction("assistant")
             onNewTodoRequested: app.runCoverAction("todo")
             onReviewRequested: app.runCoverAction("review")
+            // Keep generating: stop every running answer; the app stays in the background
+            onStopRequested: app.stopAllGenerations()
         }
     }
 

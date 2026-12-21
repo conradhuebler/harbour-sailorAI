@@ -1294,6 +1294,10 @@ Esikatselu</translation>
         <translation>Keskustelu %1</translation>
     </message>
     <message>
+        <source>Cancel answer</source>
+        <translation>Peruuta vastaus</translation>
+    </message>
+    <message>
         <source>Rename</source>
         <translation>Nimeä uudelleen</translation>
     </message>
@@ -3881,6 +3885,10 @@ Esikatselu</translation>
     <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
         <translation>Tehtävä ”%1” ohitettiin: sen mallia ei ole enää määritetty.</translation>
+    </message>
+    <message>
+        <source>Answer ready: %1</source>
+        <translation>Vastaus valmis: %1</translation>
     </message>
     <message>
         <source>“%1” is ready</source>

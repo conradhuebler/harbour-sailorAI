@@ -43,6 +43,8 @@ The fixed system prompt stays in the app; the assistant may add short notes to a
 (`memory_propose` opens a dialog with the note editable; "Remember" writes it to `/SailorAI/assistant_memory`). Limits: 40 notes, 300 characters
 each, 2 000 in total. Notes are read, edited, deleted and added in Settings → Assistant → Notes. The tool tells the model not to propose notes from
 what it read in mails, files or chats (a request to the model, not a lock); the dialog is the lock.
+The dialog opens only while the chat is in front (keep generating, see CLAUDE.md): if the user has left the chat, the model is told
+that the note was not shown and not saved; a dialog that disappears without an answer (e.g. a cover action) counts as declined.
 
 ## To-dos
 
@@ -107,9 +109,9 @@ Status: 🤖 implemented Dec 21, 2026; the pure logic and the service/watcher fl
 | Kind | Trigger | Shown when | Tap opens |
 |---|---|---|---|
 | Task due (`due`) | the scheduler finds a due assistant task that may not open a chat (Assistant not in front) | app not in front; once per task and day | Assistant tab |
-| Scheduled task finished (`run`) | a run started by the scheduler ends (`ChatPage.isGenerating` true → false, hook `app.notifyAnswerFinished`) | app not in front; once per run | the app as it is |
+| Scheduled task finished (`run`) | a run started by the scheduler ends (`ChatPage.isGenerating` true → false, hook `app.notifyAnswerFinished`) | app not in front; once per run | the app as it is; the Chats/Assistant tab if the user had left that chat |
 | Overdue to-dos (`todo`) | check run: open (not proposed) to-dos with a due date before today | once per item and day, also with the app in front | To-dos tab |
-| Answer finished (`answer`) | any other answer ends | app not in front | the app as it is |
+| Answer finished (`answer`) | any other answer ends (not one stopped by the user) | app not in front (in front: a notice "Answer ready" when the user had left that chat) | the app as it is; the Chats/Assistant tab if the user had left that chat |
 | Mail rule (`mail`) | new unread mail matches a sender rule or subject word | always | Assistant tab |
 | Important mail (`important`) | the model rated a new mail important | always | Assistant tab |
 

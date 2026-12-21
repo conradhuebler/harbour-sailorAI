@@ -146,6 +146,7 @@ Item {
     // Earlier days can be deleted like chats elsewhere (UX_REVIEW F11). Uses the existing
     // database functions. Claude Generated
     function deleteDay(conversationId) {
+        app.cancelChat(conversationId)   // an answer still running there stops first (keep generating)
         if (app.database.deleteConversation(conversationId)) {
             DebugLogger.logInfo("AssistantTab", "Deleted assistant day: " + conversationId)
         } else {
@@ -183,7 +184,8 @@ Item {
     function openDay(day, title) {
         var id = app.database.findOrCreateAssistantDay(day, title)
         if (id <= 0) return
-        pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {
+        // app.openChat: keep generating; a day that is still answering is shown again. Claude Generated
+        app.openChat({
             "conversationId": id,
             "conversationName": title,
             "assistantMode": true

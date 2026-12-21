@@ -65,7 +65,7 @@ Page {
         app.database.markTaskAutoRun(task.id, Qt.formatDate(new Date(), "yyyy-MM-dd"))
         app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id })
         DebugLogger.logInfo("ReviewPage", "Due task '" + task.name + "' run from the review page")
-        TaskRunner.runTask(pageStack, app.database, task, false)
+        TaskRunner.runTask(app, app.database, task, false)
     }
 
     Timer {

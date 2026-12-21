@@ -68,8 +68,20 @@ function executeMemoryTool(mem, name, args, callback) {
     for (var i = 0; i < items.length; i++) {
         if (items[i].text.toLowerCase() === text.toLowerCase()) { callback("This note is already remembered.", false); return; }
     }
-    mem.propose(text, function(accepted, finalText) {
-        callback(accepted ? "The user confirmed and the note was saved: " + finalText
-                          : "The user declined; nothing was saved. Do not propose the same note again.", false);
+    // reason (third argument, optional; Claude Generated, keep generating): "absent" = the user is
+    // not in this chat right now, so no dialog was shown; "closed" = the dialog went away without
+    // an answer. Neither is a refusal of the note itself.
+    mem.propose(text, function(accepted, finalText, reason) {
+        if (accepted) { callback("The user confirmed and the note was saved: " + finalText, false); return; }
+        if (reason === "absent") {
+            callback("The user is not in this chat right now, so the note could not be shown and was NOT saved. "
+                     + "Mention the suggested note in your answer instead; the user can save it later.", false);
+            return;
+        }
+        if (reason === "closed") {
+            callback("The confirmation was closed without an answer; nothing was saved.", false);
+            return;
+        }
+        callback("The user declined; nothing was saved. Do not propose the same note again.", false);
     });
 }

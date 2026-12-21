@@ -1159,6 +1159,10 @@ Preview</translation>
         <translation type="unfinished">Conversation %1</translation>
     </message>
     <message>
+        <source>Cancel answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Rename</source>
         <translation type="unfinished">Rename</translation>
     </message>
@@ -3511,6 +3515,10 @@ Preview</translation>
     </message>
     <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Answer ready: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

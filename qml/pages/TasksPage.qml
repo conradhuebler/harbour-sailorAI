@@ -115,7 +115,7 @@ Page {
             app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id })
             DebugLogger.logInfo("TasksPage", "Due task '" + task.name + "' run by hand")
         }
-        TaskRunner.runTask(pageStack, app.database, task, false)
+        TaskRunner.runTask(app, app.database, task, false)
     }
 
     // Refresh when returning from a run, an edit or the run history. Claude Generated

@@ -2,8 +2,9 @@
 // CoverPage.qml: the active cover shown while the app is minimised. Claude Generated (cover
 // rework, Dec 2026): app icon, a busy state while an answer is generated anywhere in the app,
 // otherwise open to-dos, chats and today's next calendar event; actions New chat, Assistant,
-// New to-do. Kept cheap: no timers of its own, no network; data is read only when the cover
-// becomes active (status === Cover.Active) and when a generation ends while it is visible.
+// New to-do (Review while actions are required, Stop while an answer runs). Kept cheap: no
+// timers of its own, no network; data is read only when the cover becomes active
+// (status === Cover.Active) and when a generation ends while it is visible.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
@@ -28,6 +29,8 @@ CoverBackground {
     signal assistantRequested()
     signal newTodoRequested()
     signal reviewRequested()
+    // Keep generating: stop every running answer (also of chats the user has left). Claude Generated
+    signal stopRequested()
 
     // Read on activation (refresh()). Claude Generated
     property int openTodoCount: 0
@@ -224,10 +227,30 @@ CoverBackground {
     // something waits for the user; exactly one list is enabled at a time (pattern of
     // jolla-clock / jolla-mediaplayer). The third action is "Review" while actions are required,
     // else "New to-do". Claude Generated
+    // While an answer runs anywhere (also in a chat the user has left, see "keep generating" in
+    // CLAUDE.md), the third action is Stop instead of New to-do / Review; the status area shows
+    // "Answer running" then anyway. Claude Generated
     readonly property bool thirdAction: todosOn || actionsRequired > 0
 
     CoverActionList {
-        enabled: coverBackground.hasActiveProviders && coverBackground.thirdAction
+        enabled: coverBackground.generating
+
+        CoverAction {
+            iconSource: "image://theme/icon-cover-new"
+            onTriggered: coverBackground.newChatRequested()
+        }
+        CoverAction {
+            iconSource: "image://theme/icon-m-person"
+            onTriggered: coverBackground.assistantRequested()
+        }
+        CoverAction {
+            iconSource: "image://theme/icon-cover-cancel"
+            onTriggered: coverBackground.stopRequested()
+        }
+    }
+
+    CoverActionList {
+        enabled: !coverBackground.generating && coverBackground.hasActiveProviders && coverBackground.thirdAction
 
         CoverAction {
             iconSource: "image://theme/icon-cover-new"
@@ -246,7 +269,7 @@ CoverBackground {
 
     // To-do list switched off and nothing waiting: no third action
     CoverActionList {
-        enabled: coverBackground.hasActiveProviders && !coverBackground.thirdAction
+        enabled: !coverBackground.generating && coverBackground.hasActiveProviders && !coverBackground.thirdAction
 
         CoverAction {
             iconSource: "image://theme/icon-cover-new"
@@ -260,7 +283,7 @@ CoverBackground {
 
     // No provider: a chat cannot be answered, but a to-do can still be written down or reviewed
     CoverActionList {
-        enabled: !coverBackground.hasActiveProviders && coverBackground.thirdAction
+        enabled: !coverBackground.generating && !coverBackground.hasActiveProviders && coverBackground.thirdAction
 
         CoverAction {
             iconSource: coverBackground.actionsRequired > 0 ? "image://theme/icon-cover-play"
