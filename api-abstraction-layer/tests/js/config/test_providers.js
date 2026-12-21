@@ -114,7 +114,7 @@ function loadTestConfig() {
                         "enabled": true
                     },
                     "chatai": {
-                        "api_key": "24b579f8e208d098a1aa3321392429ad",
+                        "api_key": "YOUR_API_KEY_HERE",
                         "test_models": ["gemma-3-27b-it", "meta-llama-3.1-8b-instruct"],
                         "enabled": true
                     }

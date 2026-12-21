@@ -171,7 +171,7 @@
       "enabled": true
     },
     "chatai": {
-      "api_key": "24b579f8e208d098a1aa3321392429ad",
+      "api_key": "YOUR_API_KEY_HERE",
       "test_models": ["gemma-3-27b-it", "meta-llama-3.1-8b-instruct"],
       "enabled": true
     },
@@ -186,7 +186,7 @@
       "enabled": true
     },
     "ollama_com": {
-      "api_key": "7137dd85825749f3adcfba97e9a97517.h2vKekcVLBaZdFfj7Gbh_anT",
+      "api_key": "YOUR_API_KEY_HERE",
       "test_models": ["deepseek-v3.1:671b", "qwen3-coder:480b"],
       "enabled": true
     }
