@@ -1148,6 +1148,8 @@ Page {
     // history[i].images = [{data, mimeType}]; ApiAbstraction turns that into the provider's image
     // block. A missing file, a failed encoding or resize: text only, no error. cb() is called once,
     // synchronously when there is nothing to attach; not at all after the stop button (seq).
+    property var _historyImageCache: ({})
+
     function attachHistoryImages(history, seq, cb) {
         var pathsById = {};
         for (var i = 0; i < chatModel.count; i++) {
@@ -1179,6 +1181,22 @@ Page {
             }
             cb();
         };
+        // Claude Generated: one scaled copy per photo and size limit is kept for the page's lifetime, and the
+        // multi-MB original is no longer base64-encoded first (that blocked the UI for ~5 s per request:
+        // the user pressed Stop and the message "did not get through").
+        var cacheKey = path + "|" + imageMaxDimension.value;
+        if (_historyImageCache[cacheKey]) {
+            done(_historyImageCache[cacheKey], "");
+            return;
+        }
+        if (imageMaxDimension.value > 0 && imageMaxDimension.value < 99999) {
+            var url0 = path.indexOf("file://") === 0 ? path : "file://" + path;
+            resizeImageFile(url0, imageMaxDimension.value, imageMaxDimension.value, function(resized0) {
+                if (resized0) _historyImageCache[cacheKey] = resized0;
+                done(resized0, resized0 ? "" : "resize failed");
+            });
+            return;
+        }
         LLMApi.encodeImages([path], function(enc) {
             if (!enc || enc.length === 0) { done(null, "file missing or unreadable"); return; }
             if (enc[0].data.length <= maxImageBase64Size) {
@@ -2498,6 +2516,9 @@ Page {
                                                 id: chatThumb
                                                 anchors.fill: parent
                                                 source: chatImageItem.imgUrl
+                                                // Decode scaled: the originals are up to 50 MP, a full decode per
+                                                // bubble made long chats with photos slower and slower. Claude Generated
+                                                sourceSize: Qt.size(480, 480)
                                                 fillMode: Image.PreserveAspectCrop
                                                 clip: true
                                                 smooth: true
@@ -2766,6 +2787,8 @@ Page {
                                 anchors.fill: parent
                                 anchors.margins: Theme.paddingSmall
                                 source: modelData.toString().indexOf("file://") === 0 ? modelData : "file://" + modelData
+                                sourceSize: Qt.size(480, 480)   // scaled decode of 50 MP photos. Claude Generated
+                                asynchronous: true
                                 fillMode: Image.PreserveAspectCrop
                                 smooth: true
                                 clip: true
