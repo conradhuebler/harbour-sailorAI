@@ -275,35 +275,35 @@
     <name>AdvancedSettingsDialog</name>
     <message>
         <source>Advanced Settings</source>
-        <translation>Erweiterte Einstellungen</translation>
+        <translation type="vanished">Erweiterte Einstellungen</translation>
     </message>
     <message>
         <source>Temperature</source>
-        <translation>Temperatur</translation>
+        <translation type="vanished">Temperatur</translation>
     </message>
     <message>
         <source>Controls randomness: 0 = deterministic, 2 = very creative</source>
-        <translation>Steuert die Zufälligkeit: 0 = deterministisch, 2 = sehr kreativ</translation>
+        <translation type="vanished">Steuert die Zufälligkeit: 0 = deterministisch, 2 = sehr kreativ</translation>
     </message>
     <message>
         <source>Seed</source>
-        <translation>Startwert</translation>
+        <translation type="vanished">Startwert</translation>
     </message>
     <message>
         <source>Seed (optional)</source>
-        <translation>Startwert (optional)</translation>
+        <translation type="vanished">Startwert (optional)</translation>
     </message>
     <message>
         <source>Leave empty for random</source>
-        <translation>Leer lassen für Zufall</translation>
+        <translation type="vanished">Leer lassen für Zufall</translation>
     </message>
     <message>
         <source>Same seed = same response (if supported). Leave empty for random.</source>
-        <translation>Gleicher Startwert = gleiche Antwort (falls unterstützt). Leer lassen für Zufall.</translation>
+        <translation type="vanished">Gleicher Startwert = gleiche Antwort (falls unterstützt). Leer lassen für Zufall.</translation>
     </message>
     <message>
         <source>Reset to Defaults</source>
-        <translation>Auf Standard zurücksetzen</translation>
+        <translation type="vanished">Auf Standard zurücksetzen</translation>
     </message>
 </context>
 <context>
@@ -377,7 +377,23 @@
     </message>
     <message>
         <source>Assistant memory</source>
-        <translation>Gedächtnis des Assistenten</translation>
+        <translation type="vanished">Gedächtnis des Assistenten</translation>
+    </message>
+    <message>
+        <source>Not added: a note can have at most %1 characters.</source>
+        <translation>Nicht hinzugefügt: Eine Notiz darf höchstens %1 Zeichen haben.</translation>
+    </message>
+    <message>
+        <source>Not added: there are already %1 notes. Delete one first.</source>
+        <translation>Nicht hinzugefügt: Es gibt schon %1 Notizen. Lösche zuerst eine.</translation>
+    </message>
+    <message>
+        <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
+        <translation>Nicht hinzugefügt: Die Notizen sind voll (%1 Zeichen). Kürze oder lösche zuerst eine Notiz.</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notizen</translation>
     </message>
     <message>
         <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
@@ -637,6 +653,10 @@
         <translation>Aufgabe wird gelöscht</translation>
     </message>
     <message>
+        <source>Due now</source>
+        <translation>Jetzt fällig</translation>
+    </message>
+    <message>
         <source>daily at %1</source>
         <translation>täglich um %1</translation>
     </message>
@@ -680,6 +700,65 @@
     </message>
 </context>
 <context>
+    <name>ChatOptionsPage</name>
+    <message>
+        <source>Chat options</source>
+        <translation>Chat-Optionen</translation>
+    </message>
+    <message>
+        <source>Web</source>
+        <translation>Web</translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation>Websuche</translation>
+    </message>
+    <message>
+        <source>The model may search the web. Applies to this task run only.</source>
+        <translation>Das Modell darf im Web suchen. Gilt nur für diesen Aufgabenlauf.</translation>
+    </message>
+    <message>
+        <source>The model may search the web. Applies to all chats.</source>
+        <translation>Das Modell darf im Web suchen. Gilt für alle Chats.</translation>
+    </message>
+    <message>
+        <source>Read linked pages automatically</source>
+        <translation>Verlinkte Seiten automatisch lesen</translation>
+    </message>
+    <message>
+        <source>Links in your message and the top search results are read in full before the answer. Applies to this task run only.</source>
+        <translation>Links in deiner Nachricht und die besten Suchergebnisse werden vor der Antwort vollständig gelesen. Gilt nur für diesen Aufgabenlauf.</translation>
+    </message>
+    <message>
+        <source>Links in your message and the top search results are read in full before the answer. Applies to all chats.</source>
+        <translation>Links in deiner Nachricht und die besten Suchergebnisse werden vor der Antwort vollständig gelesen. Gilt für alle Chats.</translation>
+    </message>
+    <message>
+        <source>Display and context</source>
+        <translation>Anzeige und Kontext</translation>
+    </message>
+    <message>
+        <source>Formatted text (Markdown)</source>
+        <translation>Formatierter Text (Markdown)</translation>
+    </message>
+    <message>
+        <source>Shows headings, lists, tables and code formatted. Applies to this chat only, until you leave it.</source>
+        <translation>Zeigt Überschriften, Listen, Tabellen und Code formatiert. Gilt nur für diesen Chat, bis du ihn verlässt.</translation>
+    </message>
+    <message>
+        <source>Tell the model the date and time</source>
+        <translation>Dem Modell Datum und Uhrzeit mitteilen</translation>
+    </message>
+    <message>
+        <source>The assistant always gets the current date and time.</source>
+        <translation>Der Assistent erhält immer das aktuelle Datum und die Uhrzeit.</translation>
+    </message>
+    <message>
+        <source>Adds the current date and time to every request. Applies to all chats.</source>
+        <translation>Fügt jeder Anfrage das aktuelle Datum und die Uhrzeit hinzu. Gilt für alle Chats.</translation>
+    </message>
+</context>
+<context>
     <name>ChatPage</name>
     <message>
         <source>Export chat</source>
@@ -691,15 +770,15 @@
     </message>
     <message>
         <source>Add image</source>
-        <translation>Bild hinzufügen</translation>
+        <translation type="vanished">Bild hinzufügen</translation>
     </message>
     <message>
         <source>From gallery</source>
-        <translation>Aus der Galerie</translation>
+        <translation type="vanished">Aus der Galerie</translation>
     </message>
     <message>
         <source>From files</source>
-        <translation>Aus Dateien</translation>
+        <translation type="vanished">Aus Dateien</translation>
     </message>
     <message>
         <source>Select document</source>
@@ -715,7 +794,7 @@
     </message>
     <message>
         <source>Advanced LLM Parameters</source>
-        <translation>Erweiterte KI-Parameter</translation>
+        <translation type="vanished">Erweiterte KI-Parameter</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -774,12 +853,32 @@
         <translation>Foto übersetzen</translation>
     </message>
     <message>
+        <source>Attach</source>
+        <translation>Anhängen</translation>
+    </message>
+    <message>
+        <source>Image from gallery</source>
+        <translation>Bild aus der Galerie</translation>
+    </message>
+    <message>
+        <source>Image from files</source>
+        <translation>Bild aus Dateien</translation>
+    </message>
+    <message>
+        <source>Text document</source>
+        <translation>Textdokument</translation>
+    </message>
+    <message>
+        <source>Wait until the answer is complete, then start the task.</source>
+        <translation>Warte, bis die Antwort fertig ist, und starte dann die Aufgabe.</translation>
+    </message>
+    <message>
         <source>edited</source>
         <translation>bearbeitet</translation>
     </message>
     <message>
         <source>📁 %1</source>
-        <translation>📁 %1</translation>
+        <translation type="vanished">📁 %1</translation>
     </message>
     <message>
         <source>Run a task here</source>
@@ -822,6 +921,86 @@ Vorschau</translation>
     <message>
         <source>Copy</source>
         <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
+        <translation>Die Aufgabe wurde nicht gestartet: Eine Antwort läuft noch. Tippe auf Senden, wenn sie fertig ist.</translation>
+    </message>
+    <message>
+        <source>🔧 Tools used (%1)</source>
+        <translation>🔧 Werkzeuge verwendet (%1)</translation>
+    </message>
+    <message>
+        <source>Tool log</source>
+        <translation>Werkzeug-Verlauf</translation>
+    </message>
+    <message>
+        <source>Folder %1: list %2</source>
+        <translation>Ordner %1: Inhalt von %2</translation>
+    </message>
+    <message>
+        <source>Folder %1: read %2</source>
+        <translation>Ordner %1: lese %2</translation>
+    </message>
+    <message>
+        <source>Folder %1: search “%2”</source>
+        <translation>Ordner %1: suche „%2“</translation>
+    </message>
+    <message>
+        <source>Folder %1: write %2</source>
+        <translation>Ordner %1: schreibe %2</translation>
+    </message>
+    <message>
+        <source>Calendar: events %1</source>
+        <translation>Kalender: Termine %1</translation>
+    </message>
+    <message>
+        <source>Calendar: search “%1”</source>
+        <translation>Kalender: suche „%1“</translation>
+    </message>
+    <message>
+        <source>Calendar: create “%1”</source>
+        <translation>Kalender: lege „%1“ an</translation>
+    </message>
+    <message>
+        <source>Mail: accounts</source>
+        <translation>Mail: Konten</translation>
+    </message>
+    <message>
+        <source>Mail: newest messages</source>
+        <translation>Mail: neueste Nachrichten</translation>
+    </message>
+    <message>
+        <source>Mail: search “%1”</source>
+        <translation>Mail: suche „%1“</translation>
+    </message>
+    <message>
+        <source>Mail: read message %1</source>
+        <translation>Mail: lese Nachricht %1</translation>
+    </message>
+    <message>
+        <source>Chats: list</source>
+        <translation>Chats: Liste</translation>
+    </message>
+    <message>
+        <source>Chats: search “%1”</source>
+        <translation>Chats: suche „%1“</translation>
+    </message>
+    <message>
+        <source>Chats: read chat %1</source>
+        <translation>Chats: lese Chat %1</translation>
+    </message>
+    <message>
+        <source>Notes: propose a note</source>
+        <translation>Notizen: schlage eine Notiz vor</translation>
+    </message>
+    <message>
+        <source>Tool: %1</source>
+        <translation>Werkzeug: %1</translation>
+    </message>
+    <message>
+        <source>Chat options</source>
+        <translation>Chat-Optionen</translation>
     </message>
     <message>
         <source>Share</source>
@@ -2384,6 +2563,34 @@ Vorschau</translation>
         <source>Create tasks in the Tasks tab</source>
         <translation type="vanished">Aufgaben im Reiter „Aufgaben“ anlegen</translation>
     </message>
+    <message>
+        <source>Run a task</source>
+        <translation>Aufgabe ausführen</translation>
+    </message>
+    <message>
+        <source>Tap a task to run it in this chat. It uses the chat&apos;s model (%1), not the model set in the task. Long-press to change the prompt first.</source>
+        <translation>Tippe auf eine Aufgabe, um sie in diesem Chat auszuführen. Sie nutzt das Modell des Chats (%1), nicht das in der Aufgabe eingestellte. Lange drücken, um vorher den Prompt zu ändern.</translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation>Assistenten-Aufgaben</translation>
+    </message>
+    <message>
+        <source>Other tasks</source>
+        <translation>Weitere Aufgaben</translation>
+    </message>
+    <message>
+        <source>Edit once...</source>
+        <translation>Einmalig ändern…</translation>
+    </message>
+    <message>
+        <source>Edit and save...</source>
+        <translation>Ändern und speichern…</translation>
+    </message>
+    <message>
+        <source>No tasks yet. Create tasks in the Tasks tab.</source>
+        <translation>Noch keine Aufgaben. Lege Aufgaben im Reiter „Aufgaben“ an.</translation>
+    </message>
 </context>
 <context>
     <name>TaskRunDialog</name>
@@ -2397,11 +2604,11 @@ Vorschau</translation>
     </message>
     <message>
         <source>Task</source>
-        <translation>Aufgabe</translation>
+        <translation type="vanished">Aufgabe</translation>
     </message>
     <message>
         <source>No tasks yet. Create tasks in the Tasks tab.</source>
-        <translation>Noch keine Aufgaben. Lege Aufgaben im Reiter „Aufgaben“ an.</translation>
+        <translation type="vanished">Noch keine Aufgaben. Lege Aufgaben im Reiter „Aufgaben“ an.</translation>
     </message>
     <message>
         <source>Prompt (changed)</source>
@@ -2672,6 +2879,18 @@ Vorschau</translation>
     <message>
         <source>Describe photo</source>
         <translation>Foto beschreiben</translation>
+    </message>
+    <message>
+        <source>Task “%1” is due. Open the Assistant tab to run it.</source>
+        <translation>Aufgabe „%1“ ist fällig. Öffne den Reiter „Assistent“, um sie auszuführen.</translation>
+    </message>
+    <message>
+        <source>Task “%1” is due. It starts when this chat is free.</source>
+        <translation>Aufgabe „%1“ ist fällig. Sie startet, sobald dieser Chat frei ist.</translation>
+    </message>
+    <message>
+        <source>Task “%1” was skipped: its model is no longer configured.</source>
+        <translation>Aufgabe „%1“ wurde übersprungen: Ihr Modell ist nicht mehr eingerichtet.</translation>
     </message>
     <message>
         <source>Translate photo</source>

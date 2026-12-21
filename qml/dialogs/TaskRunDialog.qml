@@ -1,7 +1,8 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// Start a task inside the assistant conversation: choose the task, optionally change its prompt
-// for this run only or save the change to the task. The chat then shows only "▶ <task name>".
-// Claude Generated.
+// The editing step of a task start inside the assistant conversation (opened from the context
+// menu of TaskPickerPage): change the task's prompt for this run only, or save the change to the
+// task. The chat then shows only "▶ <task name>". Choosing the task moved to TaskPickerPage
+// (docs/UX_REVIEW.md F5). Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -10,22 +11,23 @@ import "../js/DebugLogger.js" as DebugLogger
 Dialog {
     id: dialog
 
-    property var tasks: []
-    property var selectedTask: tasks.length > 0 ? tasks[taskCombo.currentIndex] : null
+    // The task to run (a row of app.database.loadTasks()); set by the push
+    property var task: null
     property alias promptText: promptField.text
-    property alias savePermanently: saveSwitch.checked
-    readonly property bool edited: selectedTask && promptField.text.trim() !== (selectedTask.prompt || "").trim()
+    // Preset by the caller ("Edit and save..." = true); the switch can still change it
+    property bool savePermanently: false
+    readonly property bool edited: !!task && promptField.text.trim() !== (task.prompt || "").trim()
 
-    canAccept: selectedTask !== null && promptField.text.trim().length > 0
+    allowedOrientations: Orientation.All
+    canAccept: !!task && promptField.text.trim().length > 0
 
     Component.onCompleted: {
-        tasks = app.database.loadTasks()
-        if (tasks.length > 0) promptField.text = tasks[0].prompt || ""
-        DebugLogger.logInfo("TaskRunDialog", "Opened with " + tasks.length + " tasks")
+        promptField.text = task ? (task.prompt || "") : ""
+        DebugLogger.logInfo("TaskRunDialog", "Opened for task=" + (task ? task.name : "none") + ", save preset=" + savePermanently)
     }
 
-    onAccepted: DebugLogger.logInfo("TaskRunDialog", "Accepted: task=" + (selectedTask ? selectedTask.name : "none")
-                                    + ", prompt " + promptField.text.length + " characters, edited=" + edited + ", saved=" + saveSwitch.checked)
+    onAccepted: DebugLogger.logInfo("TaskRunDialog", "Accepted: task=" + (task ? task.name : "none")
+                                    + ", prompt " + promptField.text.length + " characters, edited=" + edited + ", saved=" + savePermanently)
 
     SilicaFlickable {
         anchors.fill: parent
@@ -38,33 +40,8 @@ Dialog {
             width: parent.width
 
             DialogHeader {
-                title: qsTr("Run a task")
+                title: dialog.task ? dialog.task.name : qsTr("Run a task")
                 acceptText: qsTr("Run")
-            }
-
-            ComboBox {
-                id: taskCombo
-                width: parent.width
-                currentIndex: 0
-                label: qsTr("Task")
-                menu: ContextMenu {
-                    Repeater {
-                        model: dialog.tasks
-                        MenuItem { text: modelData.name }
-                    }
-                }
-                onCurrentIndexChanged: {
-                    if (dialog.tasks.length > currentIndex) promptField.text = dialog.tasks[currentIndex].prompt || ""
-                }
-            }
-
-            Label {
-                visible: dialog.tasks.length === 0
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                color: Theme.secondaryHighlightColor
-                text: qsTr("No tasks yet. Create tasks in the Tasks tab.")
             }
 
             TextArea {
@@ -75,7 +52,8 @@ Dialog {
 
             TextSwitch {
                 id: saveSwitch
-                visible: dialog.edited
+                checked: dialog.savePermanently
+                onCheckedChanged: dialog.savePermanently = checked
                 text: qsTr("Save the change to the task")
                 description: qsTr("Off: the change applies to this run only.")
             }

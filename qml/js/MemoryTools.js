@@ -33,8 +33,8 @@ function memoryPromptSection(items) {
 // Whether a new note still fits: null if yes, otherwise the reason
 function memoryRoomFor(items, text) {
     if (text.length > MEMORY_MAX_NOTE) return "The note is too long (" + MEMORY_MAX_NOTE + " characters at most).";
-    if (items.length >= MEMORY_MAX_ITEMS) return "The memory has " + MEMORY_MAX_ITEMS + " notes already; ask the user to delete some in Settings → Assistant memory.";
-    if (memoryTotalChars(items) + text.length > MEMORY_MAX_TOTAL) return "The memory is full; ask the user to shorten or delete notes in Settings → Assistant memory.";
+    if (items.length >= MEMORY_MAX_ITEMS) return "The memory has " + MEMORY_MAX_ITEMS + " notes already; ask the user to delete some in Settings → Assistant → Notes.";
+    if (memoryTotalChars(items) + text.length > MEMORY_MAX_TOTAL) return "The memory is full; ask the user to shorten or delete notes in Settings → Assistant → Notes.";
     return null;
 }
 

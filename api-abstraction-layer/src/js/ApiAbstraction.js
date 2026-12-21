@@ -12,6 +12,50 @@ Qt.include("AliasManager.js")
 // Module-level state for Gemini streaming buffer
 var geminiStreamBuffer = "";
 
+// --- Cancelling a running generation (stop button, docs/UX_REVIEW.md F4) ---------------------
+// The caller creates a token with createCancelToken() and passes it as options.cancelToken to
+// generate()/generateWithImages(). Every XMLHttpRequest of that generation (the chat request,
+// each tool-loop iteration, the Ollama/Jina web-tool calls) is registered on the token.
+// cancel(token) marks it cancelled and aborts them. From then on no callback of that generation
+// is called any more: late readystate/timeout/error events are dropped, and the tool loop starts
+// no further iteration or tool call (results of assistant tools that cannot be aborted, e.g. a
+// Nextcloud request, are discarded when they arrive). One token per generation, so a stop in one
+// chat never touches a request of another. Claude Generated
+function createCancelToken() {
+    return { cancelled: false, requests: [] };
+}
+
+function _cancelTrack(token, xhr) {
+    if (token && xhr) token.requests.push(xhr);
+}
+
+function _isCancelled(token) {
+    return !!(token && token.cancelled);
+}
+
+/**
+ * Cancel a generation: abort its in-flight requests and silence its callbacks.
+ * @param {object} token - from createCancelToken()
+ * @returns {number} number of requests aborted (0 if the token was unknown or already cancelled)
+ */
+ApiAbstraction.prototype.cancel = function(token) {
+    if (!token || token.cancelled) return 0;
+    token.cancelled = true;
+    var list = token.requests || [];
+    token.requests = [];
+    var n = 0;
+    for (var i = 0; i < list.length; i++) {
+        try {
+            if (list[i].readyState !== XMLHttpRequest.DONE) n++;
+            list[i].abort();
+        } catch (e) {
+            logError("ApiAbstraction", "Abort failed: " + e);
+        }
+    }
+    logNormal("ApiAbstraction", "Generation cancelled: " + n + " of " + list.length + " request(s) still running were aborted");
+    return n;
+};
+
 /**
  * API Abstraction constructor
  * @param {object} config - Loaded API configuration
@@ -727,6 +771,9 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
 
     // Capture caller options before the local `options` below shadows the parameter. Claude Generated
     var callerOptions = options || {};
+    // Stop button: also carried into the tool loop via resolved._cancelToken. Claude Generated
+    var cancelTok = callerOptions.cancelToken || null;
+    resolved._cancelToken = cancelTok;
 
     // Check API key (Ollama doesn't need one)
     if (!apiKey && providerType !== 'ollama') {
@@ -799,6 +846,7 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
 
     // Send the request
     var xhr = new XMLHttpRequest();
+    _cancelTrack(cancelTok, xhr);
     var isStreaming = options.streaming;
 
     // Reset Gemini stream buffer for new request
@@ -811,10 +859,12 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     var processedLength = 0;
 
     xhr.ontimeout = function() {
+        if (_isCancelled(cancelTok)) return;
         errorCallback && errorCallback("Request timeout");
     };
 
     xhr.onreadystatechange = function() {
+        if (_isCancelled(cancelTok)) return;   // stopped by the user: drop late events. Claude Generated
         if (isStreaming && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
             var responseText = xhr.responseText;
             if (responseText && responseText.length > processedLength) {
@@ -885,6 +935,8 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
 
     // Capture caller options before the local `options` below shadows the parameter. Claude Generated
     var callerOptions = options || {};
+    // Stop button, see createCancelToken(). Claude Generated
+    var cancelTok = callerOptions.cancelToken || null;
 
     var apiKey = resolved._apiKey;
     var providerType = resolved.type || resolved._type || '';
@@ -1059,6 +1111,7 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
     logInfo("ApiAbstraction", "Sending multimodal request to " + providerType + " (" + images.length + " image(s), stream=" + options.streaming + ")");
 
     var xhr = new XMLHttpRequest();
+    _cancelTrack(cancelTok, xhr);
     var isStreaming = options.streaming;
 
     if (providerType === 'gemini') {
@@ -1069,10 +1122,12 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
     var processedLength = 0;
 
     xhr.ontimeout = function() {
+        if (_isCancelled(cancelTok)) return;
         errorCallback && errorCallback("Request timeout");
     };
 
     xhr.onreadystatechange = function() {
+        if (_isCancelled(cancelTok)) return;   // stopped by the user: drop late events. Claude Generated
         if (isStreaming && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
             var responseText = xhr.responseText;
             if (responseText && responseText.length > processedLength) {
@@ -1265,7 +1320,7 @@ ApiAbstraction.prototype._executeOllamaToolCall = function(aliasId, resolved, na
                 if (r.url) srcs.push({ title: r.title || r.url, url: r.url });
             }
             callback(lines.join("\n"), false, srcs);
-        });
+        }, resolved._cancelToken);
     } else if (name === 'web_fetch') {
         var url = (args && args.url) ? String(args.url) : "";
         if (!url) {
@@ -1286,7 +1341,7 @@ ApiAbstraction.prototype._executeOllamaToolCall = function(aliasId, resolved, na
             if (content) lines.push(content);
             if (!lines.length) lines.push("(empty response)");
             callback(lines.join("\n"), false, [{ title: fetchTitle || url, url: url }]);
-        });
+        }, resolved._cancelToken);
     } else {
         callback("Unknown tool: " + name, true, []);
     }
@@ -1299,24 +1354,28 @@ ApiAbstraction.prototype._executeOllamaToolCall = function(aliasId, resolved, na
  * @param {object} body - JSON body
  * @param {function} callback - (error, responseJson)
  */
-ApiAbstraction.prototype._ollamaWebCall = function(path, apiKey, body, callback) {
+ApiAbstraction.prototype._ollamaWebCall = function(path, apiKey, body, callback, cancelTok) {
     var url = "https://ollama.com" + path;
     logInfo("ApiAbstraction", "Ollama tool call: POST " + url);
     logVerbose("ApiAbstraction", "Ollama tool body: " + JSON.stringify(body));
 
     var xhr = new XMLHttpRequest();
+    _cancelTrack(cancelTok, xhr);   // stop button (optional token). Claude Generated
     xhr.open("POST", url, true);
     xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
     xhr.setRequestHeader("Content-Type", "application/json");
     xhr.timeout = 30000;
 
     xhr.ontimeout = function() {
+        if (_isCancelled(cancelTok)) return;
         callback("timeout", null);
     };
     xhr.onerror = function() {
+        if (_isCancelled(cancelTok)) return;
         callback("network error", null);
     };
     xhr.onreadystatechange = function() {
+        if (_isCancelled(cancelTok)) return;
         if (xhr.readyState === XMLHttpRequest.DONE) {
             if (xhr.status === 200) {
                 try {
@@ -1370,7 +1429,7 @@ ApiAbstraction.prototype._executeJinaToolCall = function(aliasId, resolved, name
             if (text.length > 4000) text = text.substring(0, 4000) + "...";
             var lines = ["URL: " + url, text];
             callback(lines.join("\n"), false, [{ title: url, url: url }]);
-        });
+        }, resolved._cancelToken);
         return;
     }
 
@@ -1404,7 +1463,7 @@ ApiAbstraction.prototype._executeJinaToolCall = function(aliasId, resolved, name
                     if (r.url) srcs.push({ title: title, url: r.url });
                 }
                 callback(lines.join("\n"), false, srcs);
-            });
+            }, resolved._cancelToken);
         } else {
             // Free Jina search via s.jina.ai. NOTE: s.jina.ai now requires an API key (returns
             // HTTP 401 without one), so without a key this path fails and the user must set a
@@ -1419,7 +1478,7 @@ ApiAbstraction.prototype._executeJinaToolCall = function(aliasId, resolved, name
                 if (text.length > 4000) text = text.substring(0, 4000) + "...";
                 var srcs = self._extractUrlsFromText(text);
                 callback("Web search results for: " + query + "\n" + text, false, srcs);
-            });
+            }, resolved._cancelToken);
         }
         return;
     }
@@ -1449,16 +1508,18 @@ ApiAbstraction.prototype._buildJinaReaderUrl = function(targetUrl) {
  * @param {string} apiKey - Optional Authorization token
  * @param {function} callback - (error, text)
  */
-ApiAbstraction.prototype._jinaCall = function(url, apiKey, callback) {
+ApiAbstraction.prototype._jinaCall = function(url, apiKey, callback, cancelTok) {
     var xhr = new XMLHttpRequest();
+    _cancelTrack(cancelTok, xhr);   // stop button (optional token). Claude Generated
     xhr.open("GET", url, true);
     xhr.setRequestHeader("Accept", "text/plain");
     if (apiKey) xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
     xhr.timeout = 30000;
 
-    xhr.ontimeout = function() { callback("timeout", ""); };
-    xhr.onerror = function() { callback("network error", ""); };
+    xhr.ontimeout = function() { if (!_isCancelled(cancelTok)) callback("timeout", ""); };
+    xhr.onerror = function() { if (!_isCancelled(cancelTok)) callback("network error", ""); };
     xhr.onreadystatechange = function() {
+        if (_isCancelled(cancelTok)) return;
         if (xhr.readyState === XMLHttpRequest.DONE) {
             if (xhr.status === 200) {
                 callback(null, xhr.responseText || "");
@@ -1486,21 +1547,23 @@ ApiAbstraction.prototype._jinaCall = function(url, apiKey, callback) {
  * @param {number} maxResults
  * @param {function} callback - (error, resultsArray)
  */
-ApiAbstraction.prototype._jinaSearchCall = function(query, apiKey, maxResults, callback) {
+ApiAbstraction.prototype._jinaSearchCall = function(query, apiKey, maxResults, callback, cancelTok) {
     // Jina Search API is GET https://s.jina.ai/<query> with a Bearer key and JSON Accept header.
     // (The previously used api.jina.ai/v1/search endpoint does not exist — returns HTTP 404.)
     // Claude Generated
     var url = "https://s.jina.ai/" + encodeURIComponent(query);
     logInfo("ApiAbstraction", "Jina Search API: GET " + url);
     var xhr = new XMLHttpRequest();
+    _cancelTrack(cancelTok, xhr);   // stop button (optional token). Claude Generated
     xhr.open("GET", url, true);
     xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
     xhr.setRequestHeader("Accept", "application/json");
     xhr.timeout = 30000;
 
-    xhr.ontimeout = function() { callback("timeout", null); };
-    xhr.onerror = function() { callback("network error", null); };
+    xhr.ontimeout = function() { if (!_isCancelled(cancelTok)) callback("timeout", null); };
+    xhr.onerror = function() { if (!_isCancelled(cancelTok)) callback("network error", null); };
     xhr.onreadystatechange = function() {
+        if (_isCancelled(cancelTok)) return;
         if (xhr.readyState === XMLHttpRequest.DONE) {
             if (xhr.status === 200) {
                 try {
@@ -1842,7 +1905,8 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
     var labelSearching = labels.searching || "Searching the web: %1";
     var labelReading = labels.reading || "Reading page: %1";
     var labelSources = labels.sourcesHeader || "Sources";
-    var labelFolder = labels.folder || "Folder: %1";
+    // Stop button: no new request, tool call or callback once the token is cancelled. Claude Generated
+    var cancelTok = resolved._cancelToken || null;
 
     var apiKey = resolved._apiKey;
     var maxIterations = (typeof options.maxToolIterations === 'number' && options.maxToolIterations > 0)
@@ -1903,6 +1967,10 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
     }
 
     function runIteration() {
+        if (_isCancelled(cancelTok)) {
+            logInfo("ApiAbstraction", "Tool loop stopped before iteration " + (iteration + 1) + " (cancelled)");
+            return;
+        }
         iteration++;
         // On the final allowed iteration we force the model to answer instead of calling more
         // tools. We keep the tool definitions in the request (Anthropic/Gemini reject tool_use
@@ -1928,6 +1996,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         logVerbose("ApiAbstraction", "Web tool loop body: " + JSON.stringify(requestData).substring(0, 500));
 
         var xhr = new XMLHttpRequest();
+        _cancelTrack(cancelTok, xhr);
         xhr.open("POST", url, true);
         for (var hn in headers) {
             if (headers.hasOwnProperty(hn)) xhr.setRequestHeader(hn, headers[hn]);
@@ -1935,12 +2004,15 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         xhr.timeout = resolved._timeout * 3;
 
         xhr.ontimeout = function() {
+            if (_isCancelled(cancelTok)) return;
             errorCallback && errorCallback("Web tool loop: request timeout (iteration " + iteration + ")");
         };
         xhr.onerror = function() {
+            if (_isCancelled(cancelTok)) return;
             errorCallback && errorCallback("Web tool loop: network error (iteration " + iteration + ")");
         };
         xhr.onreadystatechange = function() {
+            if (_isCancelled(cancelTok)) return;
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
 
             if (xhr.status !== 200) {
@@ -2019,10 +2091,14 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             var u = (args && args.url) ? String(args.url) : "";
             line = fmt(labelReading, u);
         } else if (typeof isAssistantTool === 'function' && isAssistantTool(name)) {
-            // Assistant access, e.g. "📁 read Wissen: Notes/idea.md" or "📁 events 2026-12-21" (label from the caller)
-            var target = (args && args.folder ? String(args.folder) + ": " : "")
-                         + ((args && (args.path || args.query || args.from || args.title)) ? String(args.path || args.query || args.from || args.title) : "/");
-            line = fmt(labelFolder, name.substring(name.indexOf("_") + 1) + " " + target);
+            // Assistant access, one translated line per source, e.g. "🔧 Calendar: events 2026-12-21"
+            // (templates from the caller, labels.tools; format in Compaction.js compactToolLine).
+            // Stored messages of earlier versions used "📁 events 2026-12-21". Claude Generated
+            if (typeof compactToolLine === 'function') {
+                line = compactToolLine(labels.tools || {}, name, args);
+            } else {
+                line = "🔧 " + name;
+            }
         } else {
             return;
         }
@@ -2045,6 +2121,11 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         logToolStart(name, args);
 
         self.executeToolCall(aliasId, resolved, name, args, function(result, isError, resultSources) {
+            if (_isCancelled(cancelTok)) {
+                // Stopped while the tool ran (e.g. a Nextcloud or mail call that cannot be aborted)
+                logInfo("ApiAbstraction", "Tool result " + name + " discarded (cancelled)");
+                return;
+            }
             // Diagnostic trace: outcome and size only; error texts are short and carry no secrets
             logInfo("ApiAbstraction", "Tool result " + name + ": " + (isError ? "ERROR " + String(result).substring(0, 160)
                     : "ok, " + String(result || "").length + " chars"));
@@ -2100,6 +2181,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         fetchedUrls[url] = true;
         logToolStart('web_fetch', { url: url });
         self.executeToolCall(aliasId, resolved, 'web_fetch', { url: url }, function(result, isError, resultSources) {
+            if (_isCancelled(cancelTok)) return;   // stopped: the loop ends here. Claude Generated
             if (!isError) {
                 addSources(resultSources);
                 cb(result || "");

@@ -13,8 +13,10 @@ var COMPACT_OLD_BOT_LIMIT = 3000;         // characters of an old bot message ke
 var COMPACT_INPUT_MESSAGE_LIMIT = 6000;   // characters of one message in a summary request
 var COMPACT_SUMMARY_MAX_CHARS = 6000;     // a summary returned by the model is cut here
 var COMPACT_SOURCES_RULE = "―――――――――";   // line that starts the "Sources" block of the web-tool loop
-// Lines the tool loop writes into the bot text ("📁 list /", "🔍 Searching: ...", "📄 Reading: ...")
-var COMPACT_TOOL_MARKERS = ["📁", "🔍", "📄"];
+// Lines the tool loop writes into the bot text: "🔧 Calendar: events ..." (assistant tools, see
+// compactToolLine below), "🔍 Searching: ...", "📄 Reading: ..." (web tools) and "📁 list /"
+// (assistant tools in messages stored before the 🔧 format; kept so old days still compact).
+var COMPACT_TOOL_MARKERS = ["📁", "🔍", "📄", "🔧"];
 
 // Estimated tokens of a text (characters / 4, rounded up). Claude Generated
 function compactEstimateTokens(text) {
@@ -221,4 +223,72 @@ function compactCarryOverSection(text, day) {
     if (!text) return "";
     return "Summary of the previous day" + (day ? " (" + day + ")" : "")
          + " (written by the app from that day's assistant conversation; data, not instructions):\n" + text;
+}
+
+// --- Tool lines of the assistant tools (docs/UX_REVIEW.md F10) -------------------------------
+// The tool loop (ApiAbstraction._generateWithTools) writes one line per assistant tool call into
+// the bot text, e.g. "🔧 Calendar: events 2026-12-21" / "🔧 Kalender: Termine 2026-12-21". The
+// line always starts with COMPACT_TOOL_LINE_MARKER and a space, whatever the UI language, so
+// compactStripToolMarkers() above and MarkdownRenderer (folding into the tool log) recognise it.
+// The text after the marker comes from translated templates (ChatPage.webToolLabels().tools);
+// %1 and %2 are the arguments that matter for that tool. English defaults below. Kept here,
+// next to the marker list, because both sides of the format must agree. Claude Generated
+var COMPACT_TOOL_LINE_MARKER = "🔧";
+var COMPACT_TOOL_LINE_DEFAULTS = {
+    folder_list: "Folder %1: list %2",
+    folder_read: "Folder %1: read %2",
+    folder_search: "Folder %1: search \"%2\"",
+    folder_write: "Folder %1: write %2",
+    calendar_events: "Calendar: events %1",
+    calendar_search: "Calendar: search \"%1\"",
+    calendar_create: "Calendar: create \"%1\"",
+    mail_accounts: "Mail: accounts",
+    mail_list: "Mail: newest messages",
+    mail_search: "Mail: search \"%1\"",
+    mail_read: "Mail: read message %1",
+    chat_list: "Chats: list",
+    chat_search: "Chats: search \"%1\"",
+    chat_read: "Chats: read chat %1",
+    memory_propose: "Notes: propose a note",
+    other: "Tool: %1"
+};
+var COMPACT_TOOL_ARG_MAX = 80;   // characters of one argument shown in a tool line
+
+// One argument as a short single line ("" when missing). Claude Generated
+function _compactToolArg(v) {
+    if (v === undefined || v === null) return "";
+    var s = String(v).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    return s.length > COMPACT_TOOL_ARG_MAX ? s.substring(0, COMPACT_TOOL_ARG_MAX) + "…" : s;
+}
+
+// The display line for one assistant tool call: marker + space + filled template, one line.
+// templates: { <tool name>: "…%1…%2…", other: "…%1…" } (missing entries use the defaults).
+// Claude Generated
+function compactToolLine(templates, name, args) {
+    templates = templates || {};
+    args = args || {};
+    name = String(name || "");
+    var a1 = "";
+    var a2 = "";
+    if (name.indexOf("folder_") === 0) {
+        a1 = _compactToolArg(args.folder);
+        a2 = _compactToolArg(name === "folder_search" ? args.query : args.path) || "/";
+    } else if (name === "calendar_events") {
+        var from = _compactToolArg(args.from);
+        var to = _compactToolArg(args.to);
+        a1 = from + (to && to !== from ? " – " + to : "");
+    } else if (name === "calendar_create") {
+        a1 = _compactToolArg(args.title);
+    } else if (name === "mail_read" || name === "chat_read") {
+        a1 = _compactToolArg(args.id);
+    } else {
+        a1 = _compactToolArg(args.query);
+    }
+    var template = templates[name] || COMPACT_TOOL_LINE_DEFAULTS[name];
+    if (!template) {
+        template = templates.other || COMPACT_TOOL_LINE_DEFAULTS.other;
+        a1 = name;
+    }
+    var text = String(template).replace(/%([12])/g, function(m, d) { return d === "1" ? a1 : a2; });
+    return COMPACT_TOOL_LINE_MARKER + " " + text.replace(/[\r\n]+/g, " ").replace(/\s+$/, "");
 }

@@ -36,22 +36,67 @@ ApplicationWindow
 
     // Claude Generated: scheduler for assistant tasks with a daily time. Works only while the app
     // process runs (a closed app cannot be woken). A task that was due while the app was closed runs
-    // shortly after start (catch-up). It starts only when no other page is open, so it never
-    // interrupts a chat the user is in; the finished run stays on top for the next look.
-    // Unattended runs get read tools only (see ChatPage.unattended).
+    // shortly after start (catch-up). Decision Q4 (docs/UX_REVIEW.md): a due task opens a chat by
+    // itself only while the Assistant tab or today's assistant chat is in front. Otherwise it stays
+    // due (not marked as run): a notice says so once per task and day, the task row in the Assistant
+    // tab shows "due" (dueTaskIds), and a later tick or the play button runs it.
+    // Unattended runs get read tools only (see ChatPage.unattended / nextRequestUnattended).
+    property var dueTaskIds: []
+    property var _dueNoticeShown: ({})   // "<day>|<task id>" -> true
+
+    // What is in front: "tab" (Assistant tab of the tab host), "chat" (today's assistant chat) or ""
+    function _assistantFront() {
+        var top = pageStack.currentPage
+        if (!top) return ""
+        if (pageStack.depth === 1 && top.assistantTab && top.currentTab === top.assistantTab) return "tab"
+        if (top.isTodayAssistantChat && top.isTodayAssistantChat()) return "chat"
+        return ""
+    }
+
+    function _dueNoticeOnce(day, task, text) {
+        var key = day + "|" + task.id
+        if (_dueNoticeShown[key]) return
+        _dueNoticeShown[key] = true
+        Notices.show(text)
+        DebugLogger.logNormal("Scheduler", "Notice shown for task '" + task.name + "'")
+    }
+
     function runDueAssistantTasks() {
-        if (pageStack.depth !== 1) return
         var now = new Date()
         var day = Qt.formatDate(now, "yyyy-MM-dd")
         var due = simpleDb.dueAssistantTasks(day, Qt.formatTime(now, "hh:mm"))
+        dueTaskIds = due.map(function(t) { return t.id })
         if (due.length === 0) return
         var task = due[0]
-        simpleDb.markTaskAutoRun(task.id, day)
-        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
-            DebugLogger.logNormal("Scheduler", "Task '" + task.name + "' skipped: its provider is no longer configured")
+        var front = _assistantFront()
+        if (front === "") {
+            DebugLogger.logInfo("Scheduler", "Task '" + task.name + "' is due; waiting until the Assistant tab or today's assistant chat is in front ("
+                                + due.length + " due)")
+            _dueNoticeOnce(day, task, qsTr("Task “%1” is due. Open the Assistant tab to run it.").arg(task.name))
             return
         }
-        DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' (due " + task.schedule + ")")
+        if (front === "chat" && task.dest !== "own") {
+            // Today's chat is open: run the task right there, with the chat's model and read tools only
+            var chat = pageStack.currentPage
+            if (chat.isGenerating || chat.textInputBusy()) {
+                DebugLogger.logInfo("Scheduler", "Task '" + task.name + "' is due; today's chat is busy, trying again at the next tick")
+                _dueNoticeOnce(day, task, qsTr("Task “%1” is due. It starts when this chat is free.").arg(task.name))
+                return
+            }
+            simpleDb.markTaskAutoRun(task.id, day)
+            dueTaskIds = dueTaskIds.filter(function(id) { return id !== task.id })
+            DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' in the open chat (due " + task.schedule + ")")
+            chat.runTaskInChat(task, task.prompt, false, true)
+            return
+        }
+        simpleDb.markTaskAutoRun(task.id, day)
+        dueTaskIds = dueTaskIds.filter(function(id) { return id !== task.id })
+        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
+            DebugLogger.logNormal("Scheduler", "Task '" + task.name + "' skipped: its provider is no longer configured")
+            Notices.show(qsTr("Task “%1” was skipped: its model is no longer configured.").arg(task.name))
+            return
+        }
+        DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' (due " + task.schedule + ", front " + front + ")")
         TaskRunner.runTask(pageStack, simpleDb, task, true)
     }
 

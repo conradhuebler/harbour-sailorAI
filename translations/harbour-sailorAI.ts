@@ -275,35 +275,35 @@
     <name>AdvancedSettingsDialog</name>
     <message>
         <source>Advanced Settings</source>
-        <translation>Advanced Settings</translation>
+        <translation type="vanished">Advanced Settings</translation>
     </message>
     <message>
         <source>Temperature</source>
-        <translation>Temperature</translation>
+        <translation type="vanished">Temperature</translation>
     </message>
     <message>
         <source>Controls randomness: 0 = deterministic, 2 = very creative</source>
-        <translation>Controls randomness: 0 = deterministic, 2 = very creative</translation>
+        <translation type="vanished">Controls randomness: 0 = deterministic, 2 = very creative</translation>
     </message>
     <message>
         <source>Seed</source>
-        <translation>Seed</translation>
+        <translation type="vanished">Seed</translation>
     </message>
     <message>
         <source>Seed (optional)</source>
-        <translation>Seed (optional)</translation>
+        <translation type="vanished">Seed (optional)</translation>
     </message>
     <message>
         <source>Leave empty for random</source>
-        <translation>Leave empty for random</translation>
+        <translation type="vanished">Leave empty for random</translation>
     </message>
     <message>
         <source>Same seed = same response (if supported). Leave empty for random.</source>
-        <translation>Same seed = same response (if supported). Leave empty for random.</translation>
+        <translation type="vanished">Same seed = same response (if supported). Leave empty for random.</translation>
     </message>
     <message>
         <source>Reset to Defaults</source>
-        <translation>Reset to Defaults</translation>
+        <translation type="vanished">Reset to Defaults</translation>
     </message>
 </context>
 <context>
@@ -360,7 +360,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Assistant memory</source>
+        <source>Not added: a note can have at most %1 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not added: there are already %1 notes. Delete one first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -617,6 +629,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Due now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>daily at %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -649,6 +665,65 @@
     </message>
 </context>
 <context>
+    <name>ChatOptionsPage</name>
+    <message>
+        <source>Chat options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Web</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation type="unfinished">Web search</translation>
+    </message>
+    <message>
+        <source>The model may search the web. Applies to this task run only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model may search the web. Applies to all chats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read linked pages automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Links in your message and the top search results are read in full before the answer. Applies to this task run only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Links in your message and the top search results are read in full before the answer. Applies to all chats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display and context</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Formatted text (Markdown)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows headings, lists, tables and code formatted. Applies to this chat only, until you leave it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tell the model the date and time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant always gets the current date and time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds the current date and time to every request. Applies to all chats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ChatPage</name>
     <message>
         <source>Export chat</source>
@@ -660,15 +735,15 @@
     </message>
     <message>
         <source>Add image</source>
-        <translation>Add image</translation>
+        <translation type="vanished">Add image</translation>
     </message>
     <message>
         <source>From gallery</source>
-        <translation>From gallery</translation>
+        <translation type="vanished">From gallery</translation>
     </message>
     <message>
         <source>From files</source>
-        <translation>From files</translation>
+        <translation type="vanished">From files</translation>
     </message>
     <message>
         <source>Select document</source>
@@ -684,7 +759,7 @@
     </message>
     <message>
         <source>Advanced LLM Parameters</source>
-        <translation>Advanced LLM Parameters</translation>
+        <translation type="vanished">Advanced LLM Parameters</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -743,11 +818,27 @@
         <translation>Translate photo</translation>
     </message>
     <message>
-        <source>edited</source>
+        <source>Attach</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>📁 %1</source>
+        <source>Image from gallery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image from files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text document</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wait until the answer is complete, then start the task.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>edited</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -787,6 +878,86 @@ Preview</translation>
     <message>
         <source>Copy</source>
         <translation>Copy</translation>
+    </message>
+    <message>
+        <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>🔧 Tools used (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tool log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder %1: list %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder %1: read %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder %1: search “%2”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder %1: write %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: events %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: search “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar: create “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail: accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail: newest messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail: search “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail: read message %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chats: list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chats: search “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chats: read chat %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes: propose a note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tool: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chat options</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Share</source>
@@ -2186,6 +2357,37 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>TaskPickerPage</name>
+    <message>
+        <source>Run a task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap a task to run it in this chat. It uses the chat&apos;s model (%1), not the model set in the task. Long-press to change the prompt first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit once...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit and save...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No tasks yet. Create tasks in the Tasks tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TaskRunDialog</name>
     <message>
         <source>Run a task</source>
@@ -2193,14 +2395,6 @@ Preview</translation>
     </message>
     <message>
         <source>Run</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Task</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No tasks yet. Create tasks in the Tasks tab.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2468,6 +2662,18 @@ Preview</translation>
     <message>
         <source>Describe photo</source>
         <translation>Describe photo</translation>
+    </message>
+    <message>
+        <source>Task “%1” is due. Open the Assistant tab to run it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Task “%1” is due. It starts when this chat is free.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Task “%1” was skipped: its model is no longer configured.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Translate photo</source>

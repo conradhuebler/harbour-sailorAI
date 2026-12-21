@@ -37,7 +37,11 @@ Page {
                 id: debugLevelComboBox
                 label: qsTr("Debug level")
                 width: parent.width
-                currentIndex: parseInt(debugLevelConfig.value) || 1
+                // Level 0 is a valid choice: "|| 1" turned a stored 0 into 1. Claude Generated
+                currentIndex: {
+                    var level = parseInt(debugLevelConfig.value, 10)
+                    return (isNaN(level) || level < 0 || level > 3) ? 1 : level
+                }
                 menu: ContextMenu {
                     MenuItem {
                         text: qsTr("0 — None (Production)")

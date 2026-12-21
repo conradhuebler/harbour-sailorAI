@@ -1,5 +1,5 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// Settings → Assistant memory: the notes the assistant keeps (variable part of its system
+// Settings → Assistant → Notes: the notes the assistant keeps (variable part of its system
 // prompt). Read, edit, delete and add by hand; the assistant itself can only propose notes
 // that the user confirms. Stored as JSON in /SailorAI/assistant_memory. Claude Generated.
 
@@ -7,6 +7,7 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
+import "../js/DebugLogger.js" as DebugLogger
 
 Page {
     id: page
@@ -34,11 +35,27 @@ Page {
                 items[index].text = text
             } else {
                 var reason = LLMApi.memoryRoomFor(items, text)
-                if (reason) return
+                if (reason) {
+                    // Say why instead of dropping the note silently (docs/UX_REVIEW.md F10). Claude Generated
+                    Notices.show(page.noRoomText(text))
+                    DebugLogger.logNormal("AssistantMemoryPage", "Note not added (" + text.length + " characters, "
+                                          + items.length + " notes): " + reason)
+                    return
+                }
                 items.push({ id: String(Date.now()), text: text, added: Qt.formatDate(new Date(), "yyyy-MM-dd") })
             }
             page.save()
         })
+    }
+
+    // Claude Generated: translated reason for a note that does not fit (same checks and order as
+    // LLMApi.memoryRoomFor, whose text is addressed to the model)
+    function noRoomText(text) {
+        if (text.length > LLMApi.MEMORY_MAX_NOTE)
+            return qsTr("Not added: a note can have at most %1 characters.").arg(LLMApi.MEMORY_MAX_NOTE)
+        if (items.length >= LLMApi.MEMORY_MAX_ITEMS)
+            return qsTr("Not added: there are already %1 notes. Delete one first.").arg(LLMApi.MEMORY_MAX_ITEMS)
+        return qsTr("Not added: the notes are full (%1 characters). Shorten or delete a note first.").arg(LLMApi.MEMORY_MAX_TOTAL)
     }
 
     function remove(index) {
@@ -64,7 +81,7 @@ Page {
         header: Column {
             width: parent.width
 
-            PageHeader { title: qsTr("Assistant memory") }
+            PageHeader { title: qsTr("Notes") }
 
             Label {
                 x: Theme.horizontalPageMargin

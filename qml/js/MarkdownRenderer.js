@@ -53,7 +53,7 @@ function _autolink(s) {
     });
 }
 
-// Tool-log helpers. Live web-tool lines (e.g. "🔍 Searching: ...") are collapsed to a
+// Tool-log helpers. Live tool lines (e.g. "🔍 Searching: ...") are collapsed to a
 // single clickable line in chat bubbles; the full log can be inspected in a dialog.
 // The labels object comes from ChatPage.webToolLabels(). - Claude Generated
 function _toolLogPrefix(label) {
@@ -63,13 +63,23 @@ function _toolLogPrefix(label) {
     return label.substring(0, idx) + label.substring(idx + 2);
 }
 
+// Assistant tool lines ("🔧 Calendar: events 2026-12-21") start with this marker in every
+// language (format: Compaction.js, compactToolLine). Lines of older messages ("📁 list /") are
+// left visible on purpose: models also start their own lines with 📁 (folder listings), and
+// folding those away would hide answer text. Claude Generated
+var _ASSISTANT_TOOL_MARKER = "🔧 ";
+
 function _isToolLogLine(line, labels) {
+    if (line.indexOf(_ASSISTANT_TOOL_MARKER) === 0) return true;
     var s = _toolLogPrefix(labels.searching);
     var r = _toolLogPrefix(labels.reading);
     return (s && line.indexOf(s) === 0) || (r && line.indexOf(r) === 0);
 }
 
 function _parseToolLogLine(line, labels) {
+    if (line.indexOf(_ASSISTANT_TOOL_MARKER) === 0) {
+        return { type: "tool", value: line.substring(_ASSISTANT_TOOL_MARKER.length) };
+    }
     var s = _toolLogPrefix(labels.searching);
     if (s && line.indexOf(s) === 0) {
         var q = line.substring(s.length).replace(/^"|"$/g, "").replace(/^“|”$/g, "");
@@ -83,8 +93,9 @@ function _parseToolLogLine(line, labels) {
 }
 
 /**
- * Extract web-tool calls from a message. Returns an array of {type, value} objects
- * without duplicates, in order of first appearance.
+ * Extract tool calls from a message. Returns an array of {type, value} objects
+ * (type "search", "read" for web tools, "tool" for assistant tools) without duplicates,
+ * in order of first appearance.
  * @param {string} src - Markdown source
  * @param {object} labels - {searching, reading} from ChatPage.webToolLabels()
  * @returns {Array}
@@ -129,7 +140,12 @@ function collapseToolLog(src, labels) {
         }
     }
 
-    var summaryTemplate = labels.toolLogSummary || "🔍 Web-Tools used (%1 calls)";
+    // Only web calls keep the "Web-Tools" wording; with calendar, mail, folders etc. the
+    // neutral summary is used. Claude Generated
+    var onlyWeb = true;
+    for (var c = 0; c < calls.length; c++) if (calls[c].type === "tool") { onlyWeb = false; break; }
+    var summaryTemplate = onlyWeb ? (labels.toolLogSummary || "🔍 Web-Tools used (%1 calls)")
+                                  : (labels.toolLogSummaryAll || "🔧 Tools used (%1)");
     var summary = summaryTemplate.replace("%1", String(calls.length));
     var placeholder = "[" + summary + "](sailorai:toollog:)";
     if (firstIdx >= 0 && firstIdx <= out.length) {

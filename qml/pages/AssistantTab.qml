@@ -128,6 +128,13 @@ Item {
             })
             return
         }
+        // A due scheduled task run by hand counts as today's scheduled run (decision Q4), so the
+        // scheduler does not start it a second time. Claude Generated
+        if (app.dueTaskIds.indexOf(task.id) !== -1) {
+            app.database.markTaskAutoRun(task.id, isoDay(new Date()))
+            app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id })
+            DebugLogger.logInfo("AssistantTab", "Due task '" + task.name + "' run by hand")
+        }
         TaskRunner.runTask(pageStack, app.database, task, false)
     }
 
@@ -359,6 +366,8 @@ Item {
                     onClicked: assistantTab.openTask(model)
 
                     property bool providerAvailable: LLMApi.getProviderAliases().indexOf(model.provider_alias) !== -1
+                    // Scheduled but not started yet (the scheduler waits for this tab, decision Q4). Claude Generated
+                    property bool isDue: app.dueTaskIds.indexOf(model.id) !== -1
 
                     menu: ContextMenu {
                         MenuItem {
@@ -396,8 +405,9 @@ Item {
                             width: parent.width
                             truncationMode: TruncationMode.Fade
                             font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryColor
-                            text: (model.schedule ? qsTr("daily at %1").arg(model.schedule) : qsTr("manual"))
+                            color: taskItem.isDue ? Theme.highlightColor : Theme.secondaryColor
+                            text: (taskItem.isDue ? qsTr("Due now") + " · " : "")
+                                  + (model.schedule ? qsTr("daily at %1").arg(model.schedule) : qsTr("manual"))
                                   + " · " + qsTr("%1 runs").arg(model.run_count)
                         }
                     }

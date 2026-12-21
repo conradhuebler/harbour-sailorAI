@@ -16,10 +16,19 @@ today's conversation carries a summary of the previous day (see "Compaction" bel
 
 - An "Assistant task" uses the assistant's tools and writes its result either into **today's assistant chat** or into **its own
   conversation** (`tasks.dest` = `day` | `own`). Optional daily time (`tasks.schedule`, HH:MM, chosen with the system time picker; switch "Run every day").
-- A timer in `harbour-sailorAI.qml` (60 s, plus a catch-up 6 s after start) starts due tasks **only while the app runs** and only when no other
-  page is open. A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory proposals.
+- A timer in `harbour-sailorAI.qml` (60 s, plus a catch-up 6 s after start) starts due tasks **only while the app runs** and only while the
+  **Assistant tab or today's assistant chat** is in front (decision Q4 in [UX_REVIEW.md](UX_REVIEW.md)). In today's chat a task with result
+  target "today's chat" runs right there (with the chat's model), unless an answer is running or the input is not empty. Otherwise the task
+  stays due: one notice per task and day, "Due now" on its row in the Assistant tab, and the next tick (or the play button, which then counts as
+  today's run) starts it. A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory
+  proposals (also when started in the open chat).
 - The chat shows a task start only as "▶ <name>" (`messages.display`); the model gets the full prompt. In the assistant conversation the play button
-  opens a dialog: choose the task, edit its prompt for this run only or save the change to the task.
+  opens a list of tasks (assistant tasks first): a tap runs the task at once with **the chat's model** (the task's own model is ignored, decision
+  Q3); the context menu "Edit once..." / "Edit and save..." opens the prompt editor (this run only, or saved to the task).
+- The stop button (in place of send while an answer runs) aborts the request, the tool loop and a summary request in progress; the text received
+  so far stays as the answer. Tool requests that cannot be aborted (calendar, mail, Nextcloud) finish in the background; their result is dropped.
+- Each assistant tool call shows one line in the UI language, e.g. "🔧 Calendar: events 2026-12-21"; these lines fold into "🔧 Tools used (N)"
+  like the web-tool log. Messages stored before keep their "📁 events ..." lines (shown as they are).
 - "Set up the morning briefing" in the Assistant tab creates such a task with a default instruction.
 
 ## Memory ("learning")
@@ -39,7 +48,7 @@ text sent to the model is shortened.
 
 - **Measure.** Before each request the size is estimated as characters / 4 over system prompt + history + new prompt (tool definitions and
   tool results inside one request are not counted). Below the threshold nothing changes.
-- **Cheap step first.** Above the threshold the tool-log lines (`📁 ...`, `🔍 ...`, `📄 ...`) are removed from all bot texts in the history,
+- **Cheap step first.** Above the threshold the tool-log lines (`🔧 ...`, older `📁 ...`, `🔍 ...`, `📄 ...`) are removed from all bot texts in the history,
   and older bot texts (outside the recent window) lose their "Sources" block and are cut to 3 000 characters (head and tail kept). User
   texts stay whole, so a task start keeps its full prompt (`messages.message`; `display` is only for the UI). If that is enough, the request goes
   out like this.

@@ -401,6 +401,14 @@ folder → name, and the access test runs after a folder is chosen; `FolderTypeP
 day" switch plus Silica `TimePickerDialog`, still stored as `HH:MM`; F9 wording in the touched files. All
 `ConfigurationValue` keys and defaults are unchanged.
 
+**Status (Dec 21, 2026, 🤖), third block:** steps 6, 8, 9, 10 and 11 are implemented but not yet checked on the device;
+decisions Q3 (chat's model), Q4 (scheduled task only with the Assistant tab or today's chat in front, else notice + "Due now") and
+Q5 (tap opens, play runs) applied. Input row: attach · task · send/stop; the four toggles are on `ChatOptionsPage` (pulley "Chat options").
+Stop uses a per-generation cancel token in `ApiAbstraction.js`. Task start: `TaskPickerPage` (tap runs) plus `TaskRunDialog` as the
+editing step. Assistant tool lines: "🔧 " + translated text, folded like the web-tool log; old "📁" lines stay visible and are still
+stripped by compaction. The tool-log dialog still shows the 📄 icon for assistant rows (`ToolLogDialog.qml` not changed).
+"Advanced LLM Parameters" and `AdvancedSettingsDialog.qml` are removed.
+
 ## 6. Open questions
 
 - **Q1. Should the tab strip stay pinned while a list is scrolled?** Pinned is what the stock apps do, but needs an

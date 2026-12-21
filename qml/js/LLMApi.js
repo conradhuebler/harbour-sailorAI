@@ -328,13 +328,25 @@ function saveProviderAliases() {
 
 // The API key is resolved from the alias internally.
 // options (optional): { systemPrompt, toolLabels, maxToolIterations, webToolOrder,
-// ollamaWebApiKey, jinaApiKey, autoFetchUrls, folders } - Claude Generated
+// ollamaWebApiKey, jinaApiKey, autoFetchUrls, assistant, cancelToken } - Claude Generated
 function generateContent(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options) {
     _api.generate(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options);
 }
 
 function generateContentWithImages(aliasId, model, prompt, history, images, callback, errorCallback, streamCallback, options) {
     _api.generateWithImages(aliasId, model, prompt, history, images, callback, errorCallback, streamCallback, options);
+}
+
+// Claude Generated: stop button (docs/UX_REVIEW.md F4). newCancelToken() gives a token for one
+// generation; pass it as options.cancelToken to generateContent/generateContentWithImages.
+// cancelGeneration(token) aborts that generation's in-flight requests (chat request, tool-loop
+// iterations, web-tool calls) and silences its callbacks; returns the number aborted.
+function newCancelToken() {
+    return createCancelToken();
+}
+
+function cancelGeneration(token) {
+    return _api.cancel(token);
 }
 
 // Claude Generated: temporarily set the alias web search / fetch flags for the next call.

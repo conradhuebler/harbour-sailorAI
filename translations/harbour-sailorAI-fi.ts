@@ -275,35 +275,35 @@
     <name>AdvancedSettingsDialog</name>
     <message>
         <source>Advanced Settings</source>
-        <translation>Lisäasetukset</translation>
+        <translation type="vanished">Lisäasetukset</translation>
     </message>
     <message>
         <source>Temperature</source>
-        <translation>Lämpötila</translation>
+        <translation type="vanished">Lämpötila</translation>
     </message>
     <message>
         <source>Controls randomness: 0 = deterministic, 2 = very creative</source>
-        <translation>Satunnaisuuden säätö: 0 = deterministinen, 2 = erittäin luova</translation>
+        <translation type="vanished">Satunnaisuuden säätö: 0 = deterministinen, 2 = erittäin luova</translation>
     </message>
     <message>
         <source>Seed</source>
-        <translation>Siemen</translation>
+        <translation type="vanished">Siemen</translation>
     </message>
     <message>
         <source>Seed (optional)</source>
-        <translation>Siemen (valinnainen)</translation>
+        <translation type="vanished">Siemen (valinnainen)</translation>
     </message>
     <message>
         <source>Leave empty for random</source>
-        <translation>Jätä tyhjäksi satunnaista varten</translation>
+        <translation type="vanished">Jätä tyhjäksi satunnaista varten</translation>
     </message>
     <message>
         <source>Same seed = same response (if supported). Leave empty for random.</source>
-        <translation>Sama siemen = sama vastaus (jos tuettu). Jätä tyhjäksi satunnaista varten.</translation>
+        <translation type="vanished">Sama siemen = sama vastaus (jos tuettu). Jätä tyhjäksi satunnaista varten.</translation>
     </message>
     <message>
         <source>Reset to Defaults</source>
-        <translation>Palauta oletusarvot</translation>
+        <translation type="vanished">Palauta oletusarvot</translation>
     </message>
 </context>
 <context>
@@ -377,7 +377,23 @@
     </message>
     <message>
         <source>Assistant memory</source>
-        <translation>Avustajan muisti</translation>
+        <translation type="vanished">Avustajan muisti</translation>
+    </message>
+    <message>
+        <source>Not added: a note can have at most %1 characters.</source>
+        <translation>Ei lisätty: muistiinpanossa voi olla enintään %1 merkkiä.</translation>
+    </message>
+    <message>
+        <source>Not added: there are already %1 notes. Delete one first.</source>
+        <translation>Ei lisätty: muistiinpanoja on jo %1. Poista ensin yksi.</translation>
+    </message>
+    <message>
+        <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
+        <translation>Ei lisätty: muistiinpanot ovat täynnä (%1 merkkiä). Lyhennä tai poista ensin jokin muistiinpano.</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Muistiinpanot</translation>
     </message>
     <message>
         <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
@@ -637,6 +653,10 @@
         <translation>Poistetaan tehtävää</translation>
     </message>
     <message>
+        <source>Due now</source>
+        <translation>Odottaa suoritusta</translation>
+    </message>
+    <message>
         <source>daily at %1</source>
         <translation>päivittäin klo %1</translation>
     </message>
@@ -680,6 +700,65 @@
     </message>
 </context>
 <context>
+    <name>ChatOptionsPage</name>
+    <message>
+        <source>Chat options</source>
+        <translation>Keskustelun asetukset</translation>
+    </message>
+    <message>
+        <source>Web</source>
+        <translation>Verkko</translation>
+    </message>
+    <message>
+        <source>Web search</source>
+        <translation>Verkkohaku</translation>
+    </message>
+    <message>
+        <source>The model may search the web. Applies to this task run only.</source>
+        <translation>Malli saa hakea verkosta. Koskee vain tätä tehtävän suoritusta.</translation>
+    </message>
+    <message>
+        <source>The model may search the web. Applies to all chats.</source>
+        <translation>Malli saa hakea verkosta. Koskee kaikkia keskusteluja.</translation>
+    </message>
+    <message>
+        <source>Read linked pages automatically</source>
+        <translation>Lue linkitetyt sivut automaattisesti</translation>
+    </message>
+    <message>
+        <source>Links in your message and the top search results are read in full before the answer. Applies to this task run only.</source>
+        <translation>Viestisi linkit ja parhaat hakutulokset luetaan kokonaan ennen vastausta. Koskee vain tätä tehtävän suoritusta.</translation>
+    </message>
+    <message>
+        <source>Links in your message and the top search results are read in full before the answer. Applies to all chats.</source>
+        <translation>Viestisi linkit ja parhaat hakutulokset luetaan kokonaan ennen vastausta. Koskee kaikkia keskusteluja.</translation>
+    </message>
+    <message>
+        <source>Display and context</source>
+        <translation>Näyttö ja konteksti</translation>
+    </message>
+    <message>
+        <source>Formatted text (Markdown)</source>
+        <translation>Muotoiltu teksti (Markdown)</translation>
+    </message>
+    <message>
+        <source>Shows headings, lists, tables and code formatted. Applies to this chat only, until you leave it.</source>
+        <translation>Näyttää otsikot, luettelot, taulukot ja koodin muotoiltuina. Koskee vain tätä keskustelua, kunnes poistut siitä.</translation>
+    </message>
+    <message>
+        <source>Tell the model the date and time</source>
+        <translation>Kerro mallille päivämäärä ja kellonaika</translation>
+    </message>
+    <message>
+        <source>The assistant always gets the current date and time.</source>
+        <translation>Avustaja saa aina nykyisen päivämäärän ja kellonajan.</translation>
+    </message>
+    <message>
+        <source>Adds the current date and time to every request. Applies to all chats.</source>
+        <translation>Lisää nykyisen päivämäärän ja kellonajan jokaiseen pyyntöön. Koskee kaikkia keskusteluja.</translation>
+    </message>
+</context>
+<context>
     <name>ChatPage</name>
     <message>
         <source>Export chat</source>
@@ -691,15 +770,15 @@
     </message>
     <message>
         <source>Add image</source>
-        <translation>Lisää kuva</translation>
+        <translation type="vanished">Lisää kuva</translation>
     </message>
     <message>
         <source>From gallery</source>
-        <translation>Galleriasta</translation>
+        <translation type="vanished">Galleriasta</translation>
     </message>
     <message>
         <source>From files</source>
-        <translation>Tiedostoista</translation>
+        <translation type="vanished">Tiedostoista</translation>
     </message>
     <message>
         <source>Select document</source>
@@ -715,7 +794,7 @@
     </message>
     <message>
         <source>Advanced LLM Parameters</source>
-        <translation>Tekoälyn lisäasetukset</translation>
+        <translation type="vanished">Tekoälyn lisäasetukset</translation>
     </message>
     <message>
         <source>Provider</source>
@@ -774,12 +853,32 @@
         <translation>Käännä kuva</translation>
     </message>
     <message>
+        <source>Attach</source>
+        <translation>Liitä</translation>
+    </message>
+    <message>
+        <source>Image from gallery</source>
+        <translation>Kuva galleriasta</translation>
+    </message>
+    <message>
+        <source>Image from files</source>
+        <translation>Kuva tiedostoista</translation>
+    </message>
+    <message>
+        <source>Text document</source>
+        <translation>Tekstiasiakirja</translation>
+    </message>
+    <message>
+        <source>Wait until the answer is complete, then start the task.</source>
+        <translation>Odota, kunnes vastaus on valmis, ja käynnistä sitten tehtävä.</translation>
+    </message>
+    <message>
         <source>edited</source>
         <translation>muokattu</translation>
     </message>
     <message>
         <source>📁 %1</source>
-        <translation>📁 %1</translation>
+        <translation type="vanished">📁 %1</translation>
     </message>
     <message>
         <source>Run a task here</source>
@@ -822,6 +921,86 @@ Esikatselu</translation>
     <message>
         <source>Copy</source>
         <translation>Kopioi</translation>
+    </message>
+    <message>
+        <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
+        <translation>Tehtävää ei käynnistetty: vastaus on vielä kesken. Napauta Lähetä, kun se on valmis.</translation>
+    </message>
+    <message>
+        <source>🔧 Tools used (%1)</source>
+        <translation>🔧 Käytetyt työkalut (%1)</translation>
+    </message>
+    <message>
+        <source>Tool log</source>
+        <translation>Työkaluloki</translation>
+    </message>
+    <message>
+        <source>Folder %1: list %2</source>
+        <translation>Kansio %1: listaa %2</translation>
+    </message>
+    <message>
+        <source>Folder %1: read %2</source>
+        <translation>Kansio %1: lue %2</translation>
+    </message>
+    <message>
+        <source>Folder %1: search “%2”</source>
+        <translation>Kansio %1: hae ”%2”</translation>
+    </message>
+    <message>
+        <source>Folder %1: write %2</source>
+        <translation>Kansio %1: kirjoita %2</translation>
+    </message>
+    <message>
+        <source>Calendar: events %1</source>
+        <translation>Kalenteri: tapahtumat %1</translation>
+    </message>
+    <message>
+        <source>Calendar: search “%1”</source>
+        <translation>Kalenteri: hae ”%1”</translation>
+    </message>
+    <message>
+        <source>Calendar: create “%1”</source>
+        <translation>Kalenteri: luo ”%1”</translation>
+    </message>
+    <message>
+        <source>Mail: accounts</source>
+        <translation>Sähköposti: tilit</translation>
+    </message>
+    <message>
+        <source>Mail: newest messages</source>
+        <translation>Sähköposti: uusimmat viestit</translation>
+    </message>
+    <message>
+        <source>Mail: search “%1”</source>
+        <translation>Sähköposti: hae ”%1”</translation>
+    </message>
+    <message>
+        <source>Mail: read message %1</source>
+        <translation>Sähköposti: lue viesti %1</translation>
+    </message>
+    <message>
+        <source>Chats: list</source>
+        <translation>Keskustelut: luettelo</translation>
+    </message>
+    <message>
+        <source>Chats: search “%1”</source>
+        <translation>Keskustelut: hae ”%1”</translation>
+    </message>
+    <message>
+        <source>Chats: read chat %1</source>
+        <translation>Keskustelut: lue keskustelu %1</translation>
+    </message>
+    <message>
+        <source>Notes: propose a note</source>
+        <translation>Muistiinpanot: ehdota muistiinpanoa</translation>
+    </message>
+    <message>
+        <source>Tool: %1</source>
+        <translation>Työkalu: %1</translation>
+    </message>
+    <message>
+        <source>Chat options</source>
+        <translation>Keskustelun asetukset</translation>
     </message>
     <message>
         <source>Share</source>
@@ -2384,6 +2563,34 @@ Esikatselu</translation>
         <source>Create tasks in the Tasks tab</source>
         <translation type="vanished">Luo tehtäviä Tehtävät-välilehdellä</translation>
     </message>
+    <message>
+        <source>Run a task</source>
+        <translation>Suorita tehtävä</translation>
+    </message>
+    <message>
+        <source>Tap a task to run it in this chat. It uses the chat&apos;s model (%1), not the model set in the task. Long-press to change the prompt first.</source>
+        <translation>Napauta tehtävää suorittaaksesi sen tässä keskustelussa. Se käyttää keskustelun mallia (%1), ei tehtävään asetettua mallia. Paina pitkään muuttaaksesi kehotetta ensin.</translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation>Avustajan tehtävät</translation>
+    </message>
+    <message>
+        <source>Other tasks</source>
+        <translation>Muut tehtävät</translation>
+    </message>
+    <message>
+        <source>Edit once...</source>
+        <translation>Muokkaa kerran…</translation>
+    </message>
+    <message>
+        <source>Edit and save...</source>
+        <translation>Muokkaa ja tallenna…</translation>
+    </message>
+    <message>
+        <source>No tasks yet. Create tasks in the Tasks tab.</source>
+        <translation>Ei vielä tehtäviä. Luo tehtäviä Tehtävät-välilehdellä.</translation>
+    </message>
 </context>
 <context>
     <name>TaskRunDialog</name>
@@ -2397,11 +2604,11 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Task</source>
-        <translation>Tehtävä</translation>
+        <translation type="vanished">Tehtävä</translation>
     </message>
     <message>
         <source>No tasks yet. Create tasks in the Tasks tab.</source>
-        <translation>Ei vielä tehtäviä. Luo tehtäviä Tehtävät-välilehdellä.</translation>
+        <translation type="vanished">Ei vielä tehtäviä. Luo tehtäviä Tehtävät-välilehdellä.</translation>
     </message>
     <message>
         <source>Prompt (changed)</source>
@@ -2672,6 +2879,18 @@ Esikatselu</translation>
     <message>
         <source>Describe photo</source>
         <translation>Kuvaile valokuva</translation>
+    </message>
+    <message>
+        <source>Task “%1” is due. Open the Assistant tab to run it.</source>
+        <translation>Tehtävä ”%1” on erääntynyt. Avaa Avustaja-välilehti suorittaaksesi sen.</translation>
+    </message>
+    <message>
+        <source>Task “%1” is due. It starts when this chat is free.</source>
+        <translation>Tehtävä ”%1” on erääntynyt. Se käynnistyy, kun tämä keskustelu on vapaa.</translation>
+    </message>
+    <message>
+        <source>Task “%1” was skipped: its model is no longer configured.</source>
+        <translation>Tehtävä ”%1” ohitettiin: sen mallia ei ole enää määritetty.</translation>
     </message>
     <message>
         <source>Translate photo</source>

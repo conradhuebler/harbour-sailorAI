@@ -173,6 +173,18 @@ Page {
     property string streamingContent: ""
     property int streamingMessageIndex: -1
 
+    // Stop button (docs/UX_REVIEW.md F4). generationSeq is bumped by every new request and by a
+    // stop; a callback whose captured number differs belongs to an earlier or stopped generation
+    // and is ignored. activeCancelToken / summaryCancelToken abort the HTTP requests of the
+    // running answer / summary request (LLMApi.cancelGeneration). Claude Generated
+    property int generationSeq: 0
+    property var activeCancelToken: null
+    property var summaryCancelToken: null
+
+    // A scheduled task started in this open chat runs with read tools only, like any unattended
+    // run; the flag is consumed by the next request (takeAssistantOptions). Claude Generated
+    property bool nextRequestUnattended: false
+
     // Claude Generated: native Sailfish share sheet for individual messages.
     ShareAction {
         id: shareAction
@@ -198,9 +210,10 @@ Page {
         }
     }
 
-    // Claude Generated: Lets the user choose where to pick an image from — the gallery grid or the
-    // file manager (filesystem browser). Pops back to the chat (Immediate) before opening the picker
-    // so there is no chooser page left underneath it.
+    // Claude Generated: the attach button's chooser: an image from the gallery grid or the file
+    // manager (vision models only), or a text document (docs/UX_REVIEW.md F3: one attach button
+    // instead of two). Pops back to the chat (Immediate) before opening the picker so there is no
+    // chooser page left underneath it.
     Component {
         id: imageSourceChooser
         Page {
@@ -208,9 +221,10 @@ Page {
             Column {
                 width: parent.width
 
-                PageHeader { title: qsTr("Add image") }
+                PageHeader { title: qsTr("Attach") }
 
                 BackgroundItem {
+                    visible: page.currentModelSupportsVision
                     width: parent.width
                     height: Theme.itemSizeLarge
                     onClicked: {
@@ -227,12 +241,13 @@ Page {
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("From gallery")
+                            text: qsTr("Image from gallery")
                         }
                     }
                 }
 
                 BackgroundItem {
+                    visible: page.currentModelSupportsVision
                     width: parent.width
                     height: Theme.itemSizeLarge
                     onClicked: {
@@ -249,7 +264,30 @@ Page {
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("From files")
+                            text: qsTr("Image from files")
+                        }
+                    }
+                }
+
+                // Text or document file: its content is appended to the input (pickTextDocument)
+                BackgroundItem {
+                    width: parent.width
+                    height: Theme.itemSizeLarge
+                    onClicked: {
+                        pageStack.pop(page, PageStackAction.Immediate)
+                        page.pickTextDocument()
+                    }
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.horizontalPageMargin
+                        spacing: Theme.paddingLarge
+                        Icon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: "image://theme/icon-m-document"
+                        }
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Text document")
                         }
                     }
                 }
@@ -521,8 +559,21 @@ Page {
     ConfigurationValue { id: calendarEnabledConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
     ConfigurationValue { id: calendarWriteConfig; key: "/SailorAI/assistant_calendar_write"; defaultValue: false }
 
+    // Claude Generated: assistantOptions() for one request; clears the one-shot unattended flag
+    // of a scheduled task run in this chat (see nextRequestUnattended).
+    function takeAssistantOptions() {
+        var opts = assistantOptions();
+        if (nextRequestUnattended) {
+            DebugLogger.logInfo("ChatPage", "Request runs unattended (scheduled task in the open chat): read tools only");
+            nextRequestUnattended = false;
+        }
+        return opts;
+    }
+
     function assistantOptions() {
         if (!assistantMode) return null;
+        // An unattended page, or a scheduled task started in this open chat. Claude Generated
+        var unattended = page.unattended || page.nextRequestUnattended;
         var legacy = {
             enabled: nextcloudEnabledConfig.value === true || nextcloudEnabledConfig.value === "true",
             server: nextcloudServerConfig.value,
@@ -672,29 +723,63 @@ Page {
                         }
                         }
 
-    // Claude Generated: start a task inside this conversation. The dialog lets the user pick the
-    // task and change its prompt for this run only or for good; the chat shows only "▶ <name>"
-    // (the model gets the full prompt).
+    // Claude Generated: start a task inside this conversation (docs/UX_REVIEW.md F5). The list page
+    // runs a task with one tap; its context menu opens TaskRunDialog to change the prompt for this
+    // run only or for good. The chat shows only "▶ <name>"; the model gets the full prompt and the
+    // chat's model is used (the task's own model is ignored here, decision Q3).
     function chooseTask() {
-        var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/TaskRunDialog.qml"), {})
-        dlg.accepted.connect(function() {
-            var task = dlg.selectedTask
-            if (!task) return
-            var promptText = dlg.promptText.trim()
-            var edited = promptText !== (task.prompt || "").trim()
-            if (edited && dlg.savePermanently) {
-                app.database.updateTask(task.id, task.name, promptText, task.provider_alias, task.model_name,
-                                        task.web_search, task.auto_web_fetch, task.assistant === 1, task.schedule, task.dest)
-                DebugLogger.logInfo("ChatPage", "Task '" + task.name + "' prompt saved permanently from the chat")
-            }
-            app.database.touchTaskRun(task.id)
-            pendingDisplay = "▶ " + task.name + (edited && !dlg.savePermanently ? " (" + qsTr("edited") + ")" : "")
-            textField.text = promptText
-            DebugLogger.logInfo("ChatPage", "Task '" + task.name + "' chosen in the chat: " + promptText.length + " characters, edited=" + edited
-                                + ", generating=" + isGenerating)
-            // Send after the dialog page has finished closing, not inside its accepted signal
-            taskSendTimer.start()
+        if (isGenerating) {
+            Notices.show(qsTr("Wait until the answer is complete, then start the task."))
+            DebugLogger.logNormal("ChatPage", "Task list not opened: a response is still being generated (notice shown)")
+            return
+        }
+        pageStack.push(Qt.resolvedUrl("TaskPickerPage.qml"), {
+            "chatPage": page,
+            "modelLabel": selectedModel ? selectedModel + " (" + getProviderDisplayName() + ")" : getProviderDisplayName()
         })
+    }
+
+    // Claude Generated: put a task's prompt into the input and send it after the current page
+    // transition (taskSendTimer, 350 ms). promptText may differ from task.prompt (edited for this
+    // run, or saved to the task when savePermanently). scheduled: started by the scheduler in this
+    // open chat, so the request gets read tools only (nextRequestUnattended).
+    function runTaskInChat(task, promptText, savePermanently, scheduled) {
+        if (!task) return
+        promptText = String(promptText || "").trim()
+        if (!promptText) {
+            DebugLogger.logError("ChatPage", "Task '" + task.name + "' has an empty prompt: not started")
+            return
+        }
+        var edited = promptText !== (task.prompt || "").trim()
+        if (edited && savePermanently) {
+            app.database.updateTask(task.id, task.name, promptText, task.provider_alias, task.model_name,
+                                    task.web_search, task.auto_web_fetch, task.assistant === 1, task.schedule, task.dest)
+            DebugLogger.logInfo("ChatPage", "Task '" + task.name + "' prompt saved permanently from the chat")
+        }
+        app.database.touchTaskRun(task.id)
+        pendingDisplay = "▶ " + task.name + (edited && !savePermanently ? " (" + qsTr("edited") + ")" : "")
+        textField.text = promptText
+        taskSendUnattended = scheduled === true
+        DebugLogger.logInfo("ChatPage", "Task '" + task.name + "' chosen in the chat: " + promptText.length + " characters, edited=" + edited
+                            + ", saved=" + (edited && savePermanently) + ", scheduled=" + (scheduled === true) + ", generating=" + isGenerating)
+        // Send after the list/dialog page has finished closing, not inside its signal
+        taskSendTimer.start()
+    }
+
+    // Claude Generated: today's assistant day conversation (not an assistant task with its own
+    // conversation). Read by the scheduler in harbour-sailorAI.qml (decision Q4).
+    function isTodayAssistantChat() {
+        if (!assistantMode || taskId > 0 || currentConversationId <= 0) return false
+        var st = app.database.compactionState(currentConversationId)
+        return !!st && st.kind === "assistant" && st.day === todayIso()
+    }
+
+    property bool taskSendUnattended: false
+
+    // Claude Generated: the user is writing or a task start is pending: the scheduler must not
+    // replace the input (harbour-sailorAI.qml, runDueAssistantTasks).
+    function textInputBusy() {
+        return textField.text.trim() !== "" || hasImages || taskSendTimer.running || pendingDisplay !== ""
     }
 
     Timer {
@@ -702,15 +787,22 @@ Page {
         interval: 350
         onTriggered: {
             if (isGenerating) {
-                DebugLogger.logNormal("ChatPage", "Task not sent: a response is still being generated")
+                // The prompt stays in the input (shown as "▶ <name>" once sent). Claude Generated
+                Notices.show(qsTr("The task was not started: an answer is still running. Tap send when it is complete."))
+                DebugLogger.logNormal("ChatPage", "Task not sent: a response is still being generated (notice shown)")
+                page.taskSendUnattended = false
                 return
             }
+            page.nextRequestUnattended = page.taskSendUnattended
+            page.taskSendUnattended = false
             try {
                 submitInput()
                 DebugLogger.logInfo("ChatPage", "Task prompt sent")
             } catch (e) {
                 DebugLogger.logError("ChatPage", "Sending the task prompt failed: " + e)
             }
+            // Nothing went out: the one-shot flag must not reach the user's next message
+            if (!isGenerating) page.nextRequestUnattended = false
         }
     }
 
@@ -835,6 +927,7 @@ Page {
             settled = true;
             summaryTimeoutTimer.stop();
             if (page.summarySettle === settle) page.summarySettle = null;
+            page.summaryCancelToken = null;   // at most one summary request at a time
             page.preparingRequest = false;
             var clean = LLMApi.compactCleanSummary(text);
             if (clean) {
@@ -858,12 +951,15 @@ Page {
         try {
             var aliasId = selectedAliasId;
             var model = selectedModel;
+            // The stop button aborts this request too (stopGeneration). Claude Generated
+            var token = LLMApi.newCancelToken();
+            summaryCancelToken = token;
             LLMApi.withTemporaryWebToolOverride(aliasId, false, false, function() {
                 LLMApi.generateContent(aliasId, model, inputText, [],
                     function(response) { settle(response, "ok"); },
                     function(error) { settle("", "error: " + String(error).substring(0, 160)); },
                     null,
-                    { systemPrompt: instruction });
+                    { systemPrompt: instruction, cancelToken: token });
             });
         } catch (e) {
             settle("", "exception: " + e);
@@ -988,12 +1084,27 @@ Page {
             return;
         }
         isGenerating = true;
-        runSummaryJob(function(done) { ensureCarryOver(done) });
+        // A stop while the summaries are prepared bumps generationSeq: the queued jobs then end
+        // without a request and the message is not sent (stopGeneration). Claude Generated
+        var seq = generationSeq;
         runSummaryJob(function(done) {
+            if (seq !== generationSeq) { done(); return; }
+            ensureCarryOver(done);
+        });
+        runSummaryJob(function(done) {
+            if (seq !== generationSeq) {
+                DebugLogger.logInfo("ChatPage", "Stopped before the request: compaction skipped, nothing sent");
+                done();
+                return;
+            }
             var sent = false;
             var send = function(prepared) {
                 if (sent) return;
                 sent = true;
+                if (seq !== generationSeq) {
+                    DebugLogger.logInfo("ChatPage", "Stopped while summarising: request not sent");
+                    return;
+                }
                 preparingRequest = false;
                 isGenerating = false;
                 generateResponseWithImages(prompt, images, prepared);
@@ -1050,13 +1161,74 @@ Page {
         return {
             searching: qsTr("🔍 Searching: %1"),
             reading: qsTr("📄 Reading: %1"),
-            folder: qsTr("📁 %1"),
             sourcesHeader: qsTr("Sources"),
             sourcesSummary: qsTr("📚 Sources (%1)"),
             sourcesTitle: qsTr("Sources"),
             toolLogSummary: qsTr("🔍 Web-Tools used (%1 calls)"),
-            toolLogTitle: qsTr("Web-Tools log")
+            toolLogTitle: qsTr("Web-Tools log"),
+            // Assistant tools (folders, calendar, mail, chats, notes): one line per call,
+            // "🔧 " + template (Compaction.js compactToolLine; the marker is added in code, so
+            // these texts carry none). %1/%2: folder name, path, query, date, id. Claude Generated
+            toolLogSummaryAll: qsTr("🔧 Tools used (%1)"),
+            toolLogTitleAll: qsTr("Tool log"),
+            tools: {
+                folder_list: qsTr("Folder %1: list %2"),
+                folder_read: qsTr("Folder %1: read %2"),
+                folder_search: qsTr("Folder %1: search “%2”"),
+                folder_write: qsTr("Folder %1: write %2"),
+                calendar_events: qsTr("Calendar: events %1"),
+                calendar_search: qsTr("Calendar: search “%1”"),
+                calendar_create: qsTr("Calendar: create “%1”"),
+                mail_accounts: qsTr("Mail: accounts"),
+                mail_list: qsTr("Mail: newest messages"),
+                mail_search: qsTr("Mail: search “%1”"),
+                mail_read: qsTr("Mail: read message %1"),
+                chat_list: qsTr("Chats: list"),
+                chat_search: qsTr("Chats: search “%1”"),
+                chat_read: qsTr("Chats: read chat %1"),
+                memory_propose: qsTr("Notes: propose a note"),
+                other: qsTr("Tool: %1")
+            }
         };
+    }
+
+    // Claude Generated: title of the tool-log dialog: "Web-Tools log" only when every call was a
+    // web search/read, otherwise the neutral "Tool log".
+    function toolLogTitle(calls) {
+        var labels = webToolLabels();
+        for (var i = 0; i < calls.length; i++) {
+            if (calls[i].type === "tool") return labels.toolLogTitleAll;
+        }
+        return labels.toolLogTitle;
+    }
+
+    // --- Chat options (ChatOptionsPage, docs/UX_REVIEW.md F3) ------------------------------
+    // The web toggles change the run-local override in a task run (also an assistant day opened
+    // by a task with its own web setting), otherwise the app-wide setting. Markdown is a
+    // per-session override, date/time the app-wide setting. Claude Generated
+    readonly property bool webSearchIsLocal: taskId > 0 || taskWebSearch >= 0
+    readonly property bool autoFetchIsLocal: taskId > 0 || taskAutoWebFetch >= 0
+
+    function setWebSearch(on) {
+        if (webSearchIsLocal) taskWebSearch = on ? 1 : 0
+        else webSearchEnabledConfig.value = on
+        DebugLogger.logInfo("ChatPage", "Web search " + (on ? "on" : "off") + (webSearchIsLocal ? " (this run)" : " (app-wide)"))
+    }
+
+    function setAutoWebFetch(on) {
+        if (autoFetchIsLocal) taskAutoWebFetch = on ? 1 : 0
+        else autoWebFetchConfig.value = on
+        DebugLogger.logInfo("ChatPage", "Auto-fetch " + (on ? "on" : "off") + (autoFetchIsLocal ? " (this run)" : " (app-wide)"))
+    }
+
+    function setMarkdownRendering(on) {
+        sessionMarkdownEnabled = on
+        DebugLogger.logInfo("ChatPage", "Markdown rendering session override: " + on)
+    }
+
+    function setIncludeDateTime(on) {
+        includeDateTimeInSystemPromptConfig.value = on
+        DebugLogger.logInfo("ChatPage", "Date/time in system prompt (app-wide): " + on)
     }
 
     // Web tools are a global feature decoupled from the chat provider (backend + key live in
@@ -1140,6 +1312,32 @@ Page {
             streamingMessageIndex = -1;
             streamingContent = "";
         }
+    }
+
+    // Claude Generated: the stop button (docs/UX_REVIEW.md F4). Aborts the HTTP requests of the
+    // running answer (chat request, tool-loop iterations, web-tool calls) and of a summary request
+    // that is being made before it; their callbacks stay silent (cancel token in ApiAbstraction,
+    // and generationSeq here for anything that still arrives, e.g. image encoding). The text
+    // received so far is kept as the bot message and saved; an empty bubble is removed.
+    function stopGeneration() {
+        if (!isGenerating) return;
+        DebugLogger.logNormal("ChatPage", "Stop requested: streaming=" + (streamingMessageIndex >= 0)
+                              + ", received " + streamingContent.length + " characters, summarising=" + preparingRequest);
+        generationSeq++;
+        var aborted = 0;
+        if (activeCancelToken) aborted += LLMApi.cancelGeneration(activeCancelToken);
+        if (summaryCancelToken) aborted += LLMApi.cancelGeneration(summaryCancelToken);
+        activeCancelToken = null;
+        summaryCancelToken = null;
+        // A summary request in flight: settle it now, so the summary queue moves on (the queued
+        // request itself is dropped by the generationSeq check in generateWithPreparation)
+        if (summarySettle) summarySettle(null, "stopped by the user");
+        imageRequestTimer.stop();
+        nextRequestUnattended = false;
+        finalizeStreamingMessage();
+        preparingRequest = false;
+        isGenerating = false;
+        DebugLogger.logNormal("ChatPage", "Stopped: " + aborted + " request(s) aborted");
     }
 
     // Auto-generate conversation title from first user message
@@ -1371,6 +1569,10 @@ Page {
 
         isGenerating = true;
         DebugLogger.logInfo("ChatPage", "Generating response with alias: " + selectedAliasId + ", model: " + selectedModel);
+        // Stop button: callbacks of a stopped or replaced generation are ignored. Claude Generated
+        var seq = ++generationSeq;
+        var cancelToken = LLMApi.newCancelToken();
+        activeCancelToken = cancelToken;
         
         // History without the prompt just added; compacted in the assistant (see generateWithPreparation)
         var history = prepared ? prepared.history : buildApiHistory();
@@ -1408,6 +1610,8 @@ Page {
             prompt,
             history,
             function(response) {
+                if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
+                activeCancelToken = null;
                 if (!supportsStreaming) {
                     // Non-streaming response
                     var botTimestamp = Date.now();
@@ -1432,6 +1636,8 @@ Page {
                 isGenerating = false;
             },
             function(error) {
+                if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late error ignored (stopped)"); return; }
+                activeCancelToken = null;
                 // Finalize streaming message (will remove if empty or save if has content)
                 finalizeStreamingMessage();
                 
@@ -1441,6 +1647,7 @@ Page {
             },
             supportsStreaming ? function(chunk) {
                 // Streaming callback (only passed if streaming is supported)
+                if (seq !== generationSeq) return;
                 if (streamingMessageIndex >= 0) {
                     streamingContent += chunk;
                     chatModel.setProperty(streamingMessageIndex, "message", streamingContent);
@@ -1454,7 +1661,8 @@ Page {
               webToolOrder: parseWebToolOrder(),
               ollamaWebApiKey: ollamaWebApiKeyConfig.value,
               jinaApiKey: jinaApiKeyConfig.value,
-              assistant: assistantOptions() }
+              assistant: takeAssistantOptions(),
+              cancelToken: cancelToken }
         );
         }; if (canOverride) LLMApi.withTemporaryWebToolOverride(selectedAliasId, webSearchEnabled, webSearchEnabled, doCall); else doCall();
     }
@@ -1483,6 +1691,10 @@ Page {
 
             isGenerating = true;
             DebugLogger.logInfo("ChatPage", "Generating multimodal response with alias: " + selectedAliasId + ", model: " + selectedModel);
+            // Stop button, see generateResponse(). Claude Generated
+            var seq = ++generationSeq;
+            var cancelToken = LLMApi.newCancelToken();
+            activeCancelToken = cancelToken;
 
             // Safety timeout: reset isGenerating if no response within 60 seconds
             imageRequestTimer.interval = 60000;
@@ -1513,6 +1725,7 @@ Page {
 
             // Asynchronously encode images to base64 before sending
             LLMApi.encodeImages(images, function(encodedImages) {
+                if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while encoding images: nothing sent"); return; }
                 if (encodedImages.length === 0 && images.length > 0) {
                     imageRequestTimer.stop();
                     chatModel.append({role: "error", message: "Error: Failed to process images", timestamp: Date.now()});
@@ -1528,6 +1741,7 @@ Page {
 
                 // Send images to API (called directly or after resize)
                 var sendImages = function(imgs) {
+                    if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while resizing images: nothing sent"); return; }
                     DebugLogger.logInfo("ChatPage", "Sending " + imgs.length + " images");
                     for (var fi2 = 0; fi2 < imgs.length; fi2++) {
                         DebugLogger.logVerbose("ChatPage", "Final image " + fi2 + ": " + imgs[fi2].mimeType + ", data length=" + imgs[fi2].data.length);
@@ -1543,6 +1757,8 @@ Page {
                         history,
                         imgs,
                         function(response) {
+                            if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
+                            activeCancelToken = null;
                             imageRequestTimer.stop();
                             if (!supportsStreaming) {
                                 var botTimestamp2 = Date.now();
@@ -1565,6 +1781,8 @@ Page {
                             isGenerating = false;
                         },
                         function(error) {
+                            if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late error ignored (stopped)"); return; }
+                            activeCancelToken = null;
                             imageRequestTimer.stop();
                             finalizeStreamingMessage();
                             chatModel.append({role: "error", message: error, timestamp: Date.now()});
@@ -1572,6 +1790,7 @@ Page {
                             DebugLogger.logError("ChatPage", "Multimodal generation error: " + error);
                         },
                         function(chunk) {
+                            if (seq !== generationSeq) return;
                             if (streamingMessageIndex >= 0) {
                                 streamingContent += chunk;
                                 chatModel.setProperty(streamingMessageIndex, "message", streamingContent);
@@ -1583,7 +1802,8 @@ Page {
                           webToolOrder: parseWebToolOrder(),
                           ollamaWebApiKey: ollamaWebApiKeyConfig.value,
                           jinaApiKey: jinaApiKeyConfig.value,
-                          assistant: assistantOptions() }
+                          assistant: takeAssistantOptions(),
+                          cancelToken: cancelToken }
                     );
                     };
                     if (canOverrideImgs) {
@@ -1650,14 +1870,11 @@ Page {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
+            // Web search, auto-fetch, Markdown and date/time; moved out of the input row
+            // (docs/UX_REVIEW.md F3). The dead "Advanced LLM Parameters" entry is gone. Claude Generated
             MenuItem {
-                text: qsTr("Advanced LLM Parameters")
-                onClicked: {
-                    pageStack.push(Qt.resolvedUrl("../dialogs/AdvancedSettingsDialog.qml"), {
-                        "temperature": 0.7,
-                        "seed": -1
-                    })
-                }
+                text: qsTr("Chat options")
+                onClicked: pageStack.push(Qt.resolvedUrl("ChatOptionsPage.qml"), { "chatPage": page })
             }
             MenuItem {
                 text: qsTr("Provider") + ": " + getProviderDisplayName()
@@ -1812,7 +2029,7 @@ Page {
                                             if (toolCalls.length > 0) {
                                                 pageStack.push(Qt.resolvedUrl("../dialogs/ToolLogDialog.qml"), {
                                                     "toolCalls": toolCalls,
-                                                    "title": webToolLabels().toolLogTitle
+                                                    "title": page.toolLogTitle(toolCalls)
                                                 })
                                             }
                                         } else if (link.indexOf("sailorai:sources:") === 0) {
@@ -2174,7 +2391,7 @@ Page {
                     if (!(event.modifiers & Qt.ShiftModifier)) {
                         // Enter without Shift - send message
                         if (!isGenerating && (textField.text.trim() !== "" || hasImages)) {
-                            sendButton.clicked();
+                            page.submitInput();
                         }
                         event.accepted = true;
                     }
@@ -2183,94 +2400,40 @@ Page {
             }
         }
 
-        // Button row with proper layout
+        // Button row (docs/UX_REVIEW.md F3): attach, task (assistant chats only) and send/stop.
+        // The four toggles (web search, auto-fetch, Markdown, date/time) are labelled switches on
+        // ChatOptionsPage, opened from the pulley. Claude Generated
         Row {
             id: buttonRow
             width: parent.width
-            
+
             // Left side buttons
             Row {
                 id: leftButtons
                 spacing: Theme.paddingSmall
 
-                // Assistant conversation: start a task here (choose it, optionally edit it once or for good)
+                // Image (vision models) or text document; without vision the document picker opens directly
+                IconButton {
+                    id: attachButton
+                    icon.source: "image://theme/icon-m-attach"
+                    onClicked: {
+                        if (currentModelSupportsVision) pageStack.push(imageSourceChooser)
+                        else pickTextDocument()
+                    }
+                }
+
+                // Assistant conversation: start a task here (list page: tap runs, long-press edits)
                 IconButton {
                     id: runTaskButton
                     visible: assistantMode
                     icon.source: "image://theme/icon-m-play"
                     onClicked: page.chooseTask()
                 }
-
-                IconButton {
-                    id: documentButton
-                    icon.source: "image://theme/icon-m-document"
-                    onClicked: pickTextDocument()
-                }
-
-                IconButton {
-                    id: attachButton
-                    visible: currentModelSupportsVision
-                    icon.source: "image://theme/icon-m-image"
-                    onClicked: pageStack.push(imageSourceChooser)
-                }
-
-                // Per-session web search toggle, available for every provider (web tools are global).
-                // Toggling writes the config value; the webSearchEnabled binding recomputes from it,
-                // and generateResponse() applies it via withTemporaryWebToolOverride. - Claude Generated
-                IconButton {
-                    id: webSearchButton
-                    visible: currentAliasSupportsWebTools
-                    enabled: currentAliasSupportsWebTools
-                    icon.source: "image://theme/icon-m-search"
-                    opacity: webSearchEnabled ? 1.0 : 0.4
-                    // In a task run, flip the run-local override so the global default is
-                    // left untouched; in a normal chat, write the global config. Claude Generated
-                    onClicked: {
-                        if (taskId > 0) taskWebSearch = webSearchEnabled ? 0 : 1
-                        else webSearchEnabledConfig.value = !webSearchEnabled
-                    }
-                }
-
-                // Opt-in auto web_fetch toggle: when on, URLs in the user's message are fetched
-                // automatically before the model runs (off by default). - Claude Generated
-                IconButton {
-                    id: autoFetchButton
-                    visible: currentAliasSupportsWebFetch
-                    enabled: currentAliasSupportsWebFetch
-                    icon.source: "image://theme/icon-m-link"
-                    opacity: autoWebFetch ? 1.0 : 0.4
-                    // See the web-search toggle above. Claude Generated
-                    onClicked: {
-                        if (taskId > 0) taskAutoWebFetch = autoWebFetch ? 0 : 1
-                        else autoWebFetchConfig.value = !autoWebFetch
-                    }
-                }
-
-                // Claude Generated: per-session Markdown rendering toggle. The session override
-                // is independent of the global default stored in markdownRenderingEnabledConfig.
-                IconButton {
-                    id: markdownToggleButton
-                    icon.source: "image://theme/icon-m-edit"
-                    opacity: markdownRenderingEnabled ? 1.0 : 0.4
-                    onClicked: {
-                        sessionMarkdownEnabled = !markdownRenderingEnabled
-                        DebugLogger.logInfo("ChatPage", "Markdown rendering session override: " + sessionMarkdownEnabled)
-                    }
-                }
-
-                // Claude Generated: per-session date/time system prompt toggle.
-                // Mirrors and edits the global config in-place, like the other chat toggles.
-                IconButton {
-                    id: dateTimeToggleButton
-                    icon.source: "image://theme/icon-m-time"
-                    opacity: includeDateTimeInSystemPrompt ? 1.0 : 0.4
-                    onClicked: includeDateTimeInSystemPromptConfig.value = !includeDateTimeInSystemPrompt
-                }
             }
 
             // Spacer to push right buttons to the right
             Item {
-                width: parent.width - leftButtons.width - rightButtons.width
+                width: Math.max(0, parent.width - leftButtons.width - rightButtons.width)
                 height: 1
             }
 
@@ -2279,13 +2442,15 @@ Page {
                 id: rightButtons
                 spacing: Theme.paddingSmall
 
-                
+                // Send, or stop while an answer (or the summary before it) is running (F4)
                 IconButton {
                     id: sendButton
-                    icon.source: isGenerating ? "image://theme/icon-s-sync" : "image://theme/icon-s-message"
-                    enabled: !isGenerating
-                    onClicked: page.submitInput()
-
+                    icon.source: isGenerating ? "image://theme/icon-m-stop" : "image://theme/icon-m-send"
+                    enabled: isGenerating || textField.text.trim() !== "" || hasImages
+                    onClicked: {
+                        if (isGenerating) page.stopGeneration()
+                        else page.submitInput()
+                    }
                 }
             }
         }
@@ -2347,7 +2512,7 @@ Page {
                 && (initialImages.length > 0 || autoSendText)) {
             var autoSend = autoSendText || (photoActionAutoSendConfig.value === true || photoActionAutoSendConfig.value === "true")
             if (autoSend && (currentModelSupportsVision || initialImages.length === 0)) {
-                sendButton.clicked()
+                page.submitInput()
             } else if (autoSend && !currentModelSupportsVision) {
                 DebugLogger.logInfo("ChatPage", "Auto-send skipped: selected model is not vision-capable")
             }
