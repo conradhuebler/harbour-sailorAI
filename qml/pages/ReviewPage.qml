@@ -48,7 +48,7 @@ Page {
         reloadTimer.restart()
     }
 
-    // Due task, "Run now": as the play button in the Assistant tab (counts as today's scheduled
+    // Due task, "Run now": as the play button on the Tasks page (counts as today's scheduled
     // run, so the scheduler does not start it again).
     function runTask(taskId) {
         var tasks = app.database.loadTasks()
@@ -147,8 +147,8 @@ Page {
                             } else if (model.kind === "todo-done") {
                                 page.todoAction("rejectTodoDoneProposal", model.rowId)
                             } else {
-                                // Later: the task stays due (row, cover count and the Assistant
-                                // tab's "Due now" stay); the scheduler starts it once the
+                                // Later: the task stays due (row, cover count, "Due now" on the
+                                // Tasks page and the Assistant tab's Tasks row stay); the scheduler starts it once the
                                 // Assistant tab or today's assistant chat is in front.
                                 DebugLogger.logInfo("ReviewPage", "Due task " + model.rowId + " left for later")
                                 pageStack.pop()

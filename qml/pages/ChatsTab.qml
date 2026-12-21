@@ -6,7 +6,6 @@
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/DateUtils.js" as DateUtils
@@ -16,27 +15,37 @@ Item {
     anchors.fill: parent
 
     property var hostPage: null
-    // Read by the host's updateCoverStatistics() - the cover count is "visible chats".
+    // Rows shown (after the filter) and all rows of the chat list. The host's
+    // updateCoverStatistics() reads totalCount, so the cover counts every chat. Claude Generated
     property alias count: conversationList.count
+    property int totalCount: 0
+    // Task runs among all rows; the filter entry in the pulley is offered only when > 0
+    property int taskRunCount: 0
 
-    // View filter, not a preference: task runs are hidden from the chat list by default.
-    ConfigurationValue {
-        id: showTaskRunsConfig
-        key: "/SailorAI/show_task_runs"
-        defaultValue: false
-        onValueChanged: loadConversations()
-    }
-    property bool showTaskRuns: showTaskRunsConfig.value === true || showTaskRunsConfig.value === "true"
+    // View filter "only task runs" (pulley). Runs of normal tasks are ordinary chats in this list
+    // (label "Task: <name>"); the filter hides everything else. Not persisted: the app always
+    // starts with all chats. Claude Generated
+    property bool onlyTaskRuns: false
+    onOnlyTaskRunsChanged: loadConversations()
 
     function loadConversations() {
         conversationList.clear();
-        var conversations = app.database.loadConversations(showTaskRuns);
+        var conversations = app.database.loadConversations();
+        var runs = 0;
         for (var i = 0; i < conversations.length; i++) {
             var c = conversations[i];
+            // A string in every row, so the ListModel role keeps one type (kind is NULL for old rows)
+            c.kind = c.kind || "";
+            var isRun = c.kind === "task";
+            if (isRun) runs++;
+            if (onlyTaskRuns && !isRun) continue;
             c.section_key = DateUtils.getDateSectionKey(c.last_activity);
             conversationList.append(c);
         }
-        DebugLogger.logInfo("ChatsTab", "Loaded " + conversations.length + " conversations (showTaskRuns=" + showTaskRuns + ")");
+        totalCount = conversations.length;
+        taskRunCount = runs;
+        DebugLogger.logInfo("ChatsTab", "Loaded " + conversations.length + " conversations, " + runs
+                            + " task runs, shown " + conversationList.count + " (onlyTaskRuns=" + onlyTaskRuns + ")");
         if (hostPage) hostPage.updateCoverStatistics();
     }
 
@@ -67,8 +76,13 @@ Item {
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
             MenuItem {
-                text: showTaskRuns ? qsTr("Hide task runs") : qsTr("Show task runs")
-                onClicked: showTaskRunsConfig.value = !showTaskRuns
+                text: qsTr("Tasks")
+                onClicked: if (hostPage) hostPage.openTasks()
+            }
+            MenuItem {
+                visible: chatsTab.onlyTaskRuns || chatsTab.taskRunCount > 0
+                text: chatsTab.onlyTaskRuns ? qsTr("Show all chats") : qsTr("Show only task runs")
+                onClicked: chatsTab.onlyTaskRuns = !chatsTab.onlyTaskRuns
             }
             MenuItem {
                 visible: app.hasActiveProviders
@@ -178,6 +192,25 @@ Item {
 
             // Gap between the action buttons and the first conversation row.
             Item { width: 1; height: Theme.paddingLarge }
+
+            // While the filter is on, say so; a tap shows all chats again. Claude Generated
+            BackgroundItem {
+                id: filterRow
+                visible: chatsTab.onlyTaskRuns
+                width: parent.width
+                height: visible ? Theme.itemSizeSmall : 0
+                onClicked: chatsTab.onlyTaskRuns = false
+
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    text: qsTr("Only task runs. Tap to show all chats.")
+                }
+            }
         }
 
         section.property: "section_key"
@@ -187,7 +220,7 @@ Item {
 
         delegate: ListItem {
             width: listView.width
-            contentHeight: Theme.itemSizeLarge
+            contentHeight: Math.max(Theme.itemSizeLarge, rowColumn.height + 2 * Theme.paddingMedium)
 
             onClicked: {
                 pageStack.push(Qt.resolvedUrl("ChatPage.qml"), {
@@ -197,6 +230,7 @@ Item {
             }
 
             Column {
+                id: rowColumn
                 anchors.left: parent.left
                 anchors.leftMargin: Theme.horizontalPageMargin
                 anchors.right: messageCountBadge.left
@@ -204,14 +238,22 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.paddingSmall
 
+                // A task run is an ordinary chat with this small label (the task's current
+                // name; a run of a since-deleted task has lost its tag and shows none). Claude Generated
                 Label {
-                    // A visible task-run marker, so showing runs does not look like an
-                    // unexplained pile of new rows. Claude Generated
-                    text: (model.kind === "task" ? "⟳ " : "")
-                          + (model.name && hostPage ? hostPage.displayConversationName(model.name) : qsTr("Conversation %1").arg(model.id))
+                    visible: model.kind === "task"
+                    width: parent.width
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("Task: %1").arg(model.task_name || "")
+                }
+
+                Label {
+                    text: model.name && hostPage ? hostPage.displayConversationName(model.name) : qsTr("Conversation %1").arg(model.id)
                     width: parent.width
                     font.pixelSize: Theme.fontSizeMedium
-                    color: model.kind === "task" ? Theme.secondaryHighlightColor : Theme.primaryColor
+                    color: Theme.primaryColor
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -306,7 +348,7 @@ Item {
         }
 
         ViewPlaceholder {
-            enabled: conversationList.count === 0 && app.hasActiveProviders
+            enabled: conversationList.count === 0 && app.hasActiveProviders && !chatsTab.onlyTaskRuns
             text: qsTr("No chats yet")
             hintText: qsTr("Tap 'New Chat' to start")
         }

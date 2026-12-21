@@ -39,8 +39,9 @@ ApplicationWindow
     // process runs (a closed app cannot be woken). A task that was due while the app was closed runs
     // shortly after start (catch-up). Decision Q4 (docs/UX_REVIEW.md): a due task opens a chat by
     // itself only while the Assistant tab or today's assistant chat is in front. Otherwise it stays
-    // due (not marked as run): a notice says so once per task and day, the task row in the Assistant
-    // tab shows "due" (dueTaskIds), and a later tick or the play button runs it.
+    // due (not marked as run): a notice says so once per task and day, the task's row on the Tasks
+    // page and the Assistant tab's "Tasks" row show "due" (dueTaskIds), and a later tick or the play
+    // button runs it.
     // Unattended runs get read tools only (see ChatPage.unattended / nextRequestUnattended).
     property var dueTaskIds: []
     property var _dueNoticeShown: ({})   // "<day>|<task id>" -> true
@@ -327,7 +328,9 @@ ApplicationWindow
             if (name === "" || name === "current") return
             if (pageStack.depth > 1) pageStack.pop(null, PageStackAction.Immediate)
             var host = pageStack.currentPage
-            if (host && host.showTab) host.showTab(name)
+            // Tasks are a page over the tab host, not a tab (TasksPage.qml). Claude Generated
+            if (name === "tasks" && host && host.openTasks) host.openTasks()
+            else if (host && host.showTab) host.showTab(name)
         }
     }
 

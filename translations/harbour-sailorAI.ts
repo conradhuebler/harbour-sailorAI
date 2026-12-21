@@ -549,11 +549,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Provider unavailable</source>
+        <source>Tasks (%1)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <source>%n due now</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
-        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <source>no scheduled task</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -566,6 +573,10 @@
     </message>
     <message>
         <source>Assistant settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tasks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -611,40 +622,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Assistant tasks</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Run now</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Edit</source>
-        <translation type="unfinished">Edit</translation>
+        <translation type="obsolete">Edit</translation>
     </message>
     <message>
         <source>Delete</source>
         <translation type="unfinished">Delete</translation>
-    </message>
-    <message>
-        <source>Deleting task</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Due now</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>daily at %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>manual</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 runs</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Earlier days</source>
@@ -1112,16 +1095,20 @@ Preview</translation>
         <translation type="obsolete">About</translation>
     </message>
     <message>
-        <source>Hide task runs</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Show task runs</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Conversations</source>
         <translation type="obsolete">Conversations</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all chats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show only task runs</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>New chat with model…</source>
@@ -1158,6 +1145,14 @@ Preview</translation>
     <message>
         <source>Translate</source>
         <translation type="unfinished">Translate</translation>
+    </message>
+    <message>
+        <source>Only task runs. Tap to show all chats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Task: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Conversation %1</source>
@@ -1405,10 +1400,6 @@ Preview</translation>
     </message>
     <message>
         <source>Chats</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tasks</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2965,6 +2956,10 @@ Preview</translation>
 <context>
     <name>TaskPickerPage</name>
     <message>
+        <source>Manage tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run a task</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2989,7 +2984,11 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No tasks yet. Create tasks in the Tasks tab.</source>
+        <source>No tasks yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;Manage tasks&apos; to create one</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3060,7 +3059,7 @@ Preview</translation>
     </message>
 </context>
 <context>
-    <name>TasksTab</name>
+    <name>TasksPage</name>
     <message>
         <source>Provider unavailable</source>
         <translation type="unfinished"></translation>
@@ -3070,15 +3069,43 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Settings</source>
-        <translation type="unfinished">Settings</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation type="obsolete">About</translation>
+        <source>New assistant task</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>New task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other tasks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Due now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in its own chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in today&apos;s assistant chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3112,6 +3139,25 @@ Preview</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>TasksTab</name>
+    <message>
+        <source>Settings</source>
+        <translation type="obsolete">Settings</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="obsolete">About</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="obsolete">Edit</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="obsolete">Delete</translation>
     </message>
 </context>
 <context>

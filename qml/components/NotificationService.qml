@@ -90,7 +90,8 @@ Item {
     }
 
     // Tap on a notification: the app's D-Bus adaptor (harbour-sailorAI.qml, openPage) raises
-    // the window and shows `page` ("assistant", "todos", "tasks", "chats" or "current").
+    // the window and shows `page`: a tab ("assistant", "todos", "chats"), the Tasks page
+    // ("tasks") or just the window ("current").
     function _actions(page) {
         var target = {
             "service": "harbour.harbour-sailorAI",

@@ -617,12 +617,27 @@
         <translation>saa kirjoittaa</translation>
     </message>
     <message>
+        <source>Tasks (%1)</source>
+        <translation>Tehtävät (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n due now</source>
+        <translation>
+            <numerusform>%n odottaa suoritusta</numerusform>
+            <numerusform>%n odottaa suoritusta</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>no scheduled task</source>
+        <translation>ei ajastettua tehtävää</translation>
+    </message>
+    <message>
         <source>Provider unavailable</source>
-        <translation>Palveluntarjoaja ei käytettävissä</translation>
+        <translation type="vanished">Palveluntarjoaja ei käytettävissä</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+        <translation type="vanished">Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
     </message>
     <message>
         <source>Morning briefing</source>
@@ -635,6 +650,10 @@
     <message>
         <source>Assistant settings</source>
         <translation>Avustajan asetukset</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>Tehtävät</translation>
     </message>
     <message>
         <source>New assistant task</source>
@@ -684,15 +703,15 @@
     </message>
     <message>
         <source>Assistant tasks</source>
-        <translation>Avustajan tehtävät</translation>
+        <translation type="vanished">Avustajan tehtävät</translation>
     </message>
     <message>
         <source>Run now</source>
-        <translation>Suorita nyt</translation>
+        <translation type="vanished">Suorita nyt</translation>
     </message>
     <message>
         <source>Edit</source>
-        <translation>Muokkaa</translation>
+        <translation type="vanished">Muokkaa</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -700,23 +719,23 @@
     </message>
     <message>
         <source>Deleting task</source>
-        <translation>Poistetaan tehtävää</translation>
+        <translation type="vanished">Poistetaan tehtävää</translation>
     </message>
     <message>
         <source>Due now</source>
-        <translation>Odottaa suoritusta</translation>
+        <translation type="vanished">Odottaa suoritusta</translation>
     </message>
     <message>
         <source>daily at %1</source>
-        <translation>päivittäin klo %1</translation>
+        <translation type="vanished">päivittäin klo %1</translation>
     </message>
     <message>
         <source>manual</source>
-        <translation>manuaalinen</translation>
+        <translation type="vanished">manuaalinen</translation>
     </message>
     <message>
         <source>%1 runs</source>
-        <translation>%1 ajoa</translation>
+        <translation type="vanished">%1 ajoa</translation>
     </message>
     <message>
         <source>Earlier days</source>
@@ -1204,15 +1223,27 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Hide task runs</source>
-        <translation>Piilota tehtäväajot</translation>
+        <translation type="vanished">Piilota tehtäväajot</translation>
     </message>
     <message>
         <source>Show task runs</source>
-        <translation>Näytä tehtäväajot</translation>
+        <translation type="vanished">Näytä tehtäväajot</translation>
     </message>
     <message>
         <source>Conversations</source>
         <translation type="vanished">Keskustelut</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>Tehtävät</translation>
+    </message>
+    <message>
+        <source>Show all chats</source>
+        <translation>Näytä kaikki keskustelut</translation>
+    </message>
+    <message>
+        <source>Show only task runs</source>
+        <translation>Näytä vain tehtäväajot</translation>
     </message>
     <message>
         <source>New chat with model…</source>
@@ -1249,6 +1280,14 @@ Esikatselu</translation>
     <message>
         <source>Translate</source>
         <translation>Käännä</translation>
+    </message>
+    <message>
+        <source>Only task runs. Tap to show all chats.</source>
+        <translation>Vain tehtäväajot. Napauta näyttääksesi kaikki.</translation>
+    </message>
+    <message>
+        <source>Task: %1</source>
+        <translation>Tehtävä: %1</translation>
     </message>
     <message>
         <source>Conversation %1</source>
@@ -1504,7 +1543,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation>Tehtävät</translation>
+        <translation type="vanished">Tehtävät</translation>
     </message>
 </context>
 <context>
@@ -3223,11 +3262,15 @@ Esikatselu</translation>
     </message>
     <message>
         <source>No tasks yet</source>
-        <translation type="vanished">Ei vielä tehtäviä</translation>
+        <translation>Ei vielä tehtäviä</translation>
     </message>
     <message>
         <source>Create tasks in the Tasks tab</source>
         <translation type="vanished">Luo tehtäviä Tehtävät-välilehdellä</translation>
+    </message>
+    <message>
+        <source>Manage tasks</source>
+        <translation>Hallitse tehtäviä</translation>
     </message>
     <message>
         <source>Run a task</source>
@@ -3254,8 +3297,12 @@ Esikatselu</translation>
         <translation>Muokkaa ja tallenna…</translation>
     </message>
     <message>
+        <source>Pull down and tap &apos;Manage tasks&apos; to create one</source>
+        <translation>Vedä alas ja napauta &apos;Hallitse tehtäviä&apos; luodaksesi tehtävän</translation>
+    </message>
+    <message>
         <source>No tasks yet. Create tasks in the Tasks tab.</source>
-        <translation>Ei vielä tehtäviä. Luo tehtäviä Tehtävät-välilehdellä.</translation>
+        <translation type="vanished">Ei vielä tehtäviä. Luo tehtäviä Tehtävät-välilehdellä.</translation>
     </message>
 </context>
 <context>
@@ -3333,7 +3380,7 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
-    <name>TasksTab</name>
+    <name>TasksPage</name>
     <message>
         <source>Provider unavailable</source>
         <translation>Palveluntarjoaja ei käytettävissä</translation>
@@ -3343,12 +3390,8 @@ Esikatselu</translation>
         <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
     </message>
     <message>
-        <source>Settings</source>
-        <translation>Asetukset</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation type="vanished">Tietoja</translation>
+        <source>New assistant task</source>
+        <translation>Uusi avustajan tehtävä</translation>
     </message>
     <message>
         <source>New task</source>
@@ -3356,7 +3399,43 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation type="vanished">Tehtävät</translation>
+        <translation>Tehtävät</translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation>Avustajan tehtävät</translation>
+    </message>
+    <message>
+        <source>Other tasks</source>
+        <translation>Muut tehtävät</translation>
+    </message>
+    <message>
+        <source>Due now</source>
+        <translation>Odottaa suoritusta</translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation>päivittäin klo %1</translation>
+    </message>
+    <message>
+        <source>manual</source>
+        <translation>manuaalinen</translation>
+    </message>
+    <message>
+        <source>in its own chat</source>
+        <translation>omassa keskustelussa</translation>
+    </message>
+    <message>
+        <source>in today&apos;s assistant chat</source>
+        <translation>tämän päivän avustajakeskustelussa</translation>
+    </message>
+    <message>
+        <source>A separate chat</source>
+        <translation type="vanished">Erillinen keskustelu</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant chat</source>
+        <translation type="vanished">Päivän avustajakeskustelu</translation>
     </message>
     <message>
         <source>No model</source>
@@ -3389,6 +3468,65 @@ Esikatselu</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation>Vedä alas ja napauta &apos;Uusi tehtävä&apos;</translation>
+    </message>
+</context>
+<context>
+    <name>TasksTab</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation type="vanished">Palveluntarjoaja ei käytettävissä</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="vanished">Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="vanished">Asetukset</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="vanished">Tietoja</translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation type="vanished">Uusi tehtävä</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation type="vanished">Tehtävät</translation>
+    </message>
+    <message>
+        <source>No model</source>
+        <translation type="vanished">Ei mallia</translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation type="vanished">%1 ajoa</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation type="vanished">Suorita</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="vanished">Muokkaa</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Poista</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation type="vanished">Poistetaan tehtävää</translation>
+    </message>
+    <message>
+        <source>No tasks yet</source>
+        <translation type="vanished">Ei tehtäviä vielä</translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;New task&apos; to create one</source>
+        <translation type="vanished">Vedä alas ja napauta &apos;Uusi tehtävä&apos;</translation>
     </message>
 </context>
 <context>

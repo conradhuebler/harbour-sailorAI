@@ -170,18 +170,29 @@ QtObject {
         }
     }
     
-    // includeTasks has NO default on purpose: every caller states what it wants.
-    // A default is exactly how task runs leak back into the chat list later.
+    // The rows of the Chats list: normal chats AND runs of normal tasks (kind='task', shown as
+    // ordinary chats with a "Task: <name>" label; task_name = the task's current name). Never
+    // in it: assistant days (own tab) and runs of assistant tasks with their own conversation
+    // (reached through the Tasks page, as before). One WHERE clause for both queries, so the
+    // fallback cannot filter differently. COALESCE, not a bare comparison: kind is NULL for
+    // every conversation that existed before this column, and NULL <> 'task' is NULL, not true.
+    // The "only task runs" view filter is applied by ChatsTab on these rows.
     // - Claude Generated
-    function loadConversations(includeTasks) {
+    function _chatListWhere() {
+        return "WHERE COALESCE(c.kind, 'chat') <> 'assistant' " +
+               "AND NOT (COALESCE(c.kind, 'chat') = 'task' AND EXISTS (SELECT 1 FROM tasks t " +
+               "WHERE t.id = c.task_id AND t.assistant = 1)) ";
+    }
+
+    function _taskNameColumn() {
+        return "(SELECT t2.name FROM tasks t2 WHERE t2.id = c.task_id) as task_name ";
+    }
+
+    function loadConversations() {
         try {
             var db = getDatabase();
             var conversations = [];
-            // COALESCE, not a bare comparison: kind is NULL for every conversation that
-            // existed before this column, and NULL <> 'task' is NULL, not true.
-            // Assistant days have their own tab and never appear in the chat list
-            var taskFilter = includeTasks ? "WHERE COALESCE(c.kind, 'chat') <> 'assistant' "
-                                          : "WHERE COALESCE(c.kind, 'chat') NOT IN ('task', 'assistant') ";
+            var taskFilter = _chatListWhere();
 
             db.readTransaction(function(tx) {
                 // Enhanced query with message count, first/last activity, and last used provider/model
@@ -194,7 +205,8 @@ QtObject {
                     "ORDER BY m2.timestamp DESC LIMIT 1) as last_provider, " +
                     "(SELECT m2.model_name FROM messages m2 " +
                     "WHERE m2.conversation_id = c.id AND m2.role = 'bot' " +
-                    "ORDER BY m2.timestamp DESC LIMIT 1) as last_model " +
+                    "ORDER BY m2.timestamp DESC LIMIT 1) as last_model, " +
+                    _taskNameColumn() +
                     "FROM conversations c " +
                     "LEFT JOIN messages m ON c.id = m.conversation_id " +
                     taskFilter +
@@ -210,6 +222,7 @@ QtObject {
                     row.last_activity = row.last_activity || Date.now();
                     row.last_provider = row.last_provider || null;
                     row.last_model = row.last_model || null;
+                    row.task_name = row.task_name || "";
                     conversations.push(row);
                 }
             });
@@ -218,21 +231,19 @@ QtObject {
             return conversations;
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "Failed to load conversations: " + e.toString());
-            // Fallback to simple query if enhanced query fails. The flag MUST be forwarded:
-            // otherwise a transient error leaks task runs into the chat list.
-            return loadConversationsSimple(includeTasks);
+            // Fallback to simple query if enhanced query fails (same WHERE clause)
+            return loadConversationsSimple();
         }
     }
 
-    function loadConversationsSimple(includeTasks) {
+    function loadConversationsSimple() {
         try {
             var db = getDatabase();
             var conversations = [];
-            var taskFilter = includeTasks ? "WHERE COALESCE(kind, 'chat') <> 'assistant' "
-                                          : "WHERE COALESCE(kind, 'chat') NOT IN ('task', 'assistant') ";
+            var taskFilter = _chatListWhere();
 
             db.readTransaction(function(tx) {
-                var rs = tx.executeSql('SELECT * FROM conversations ' + taskFilter + 'ORDER BY id DESC');
+                var rs = tx.executeSql('SELECT c.*, ' + _taskNameColumn() + 'FROM conversations c ' + taskFilter + 'ORDER BY c.id DESC');
                 for (var i = 0; i < rs.rows.length; i++) {
                     var row = rs.rows.item(i);
                     // Add default metadata for compatibility
@@ -241,6 +252,7 @@ QtObject {
                     row.last_activity = Date.now();
                     row.last_provider = null;
                     row.last_model = null;
+                    row.task_name = row.task_name || "";
                     conversations.push(row);
                 }
             });

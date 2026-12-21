@@ -15,7 +15,7 @@ Page {
 
     property int taskId: 0
     property var task: null   // full row, so we can run and edit from here
-    // The tab host (ConversationListPage), passed in by the tab that pushes this page; only
+    // The tab host (ConversationListPage), passed in by TasksPage; only
     // its sectionLabel() is used, so the date headers read like the chat list's (UX_REVIEW
     // F14) without copying the strings into this file's translation context. Claude Generated
     property var labelHost: null
@@ -46,7 +46,14 @@ Page {
             });
             return;
         }
-        TaskRunner.runTask(pageStack, app.database, task);
+        // A due scheduled task run by hand counts as today's scheduled run (as on the Tasks
+        // page), so the scheduler does not start it a second time. Claude Generated
+        if (app.dueTaskIds.indexOf(task.id) !== -1) {
+            app.database.markTaskAutoRun(task.id, Qt.formatDate(new Date(), "yyyy-MM-dd"));
+            app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id });
+            DebugLogger.logInfo("TaskRunsPage", "Due task '" + task.name + "' run by hand");
+        }
+        TaskRunner.runTask(pageStack, app.database, task, false);
     }
 
     onStatusChanged: {

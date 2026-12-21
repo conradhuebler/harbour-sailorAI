@@ -9,7 +9,6 @@ import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/LLMApi.js" as LLMApi
-import "../js/TaskRunner.js" as TaskRunner
 
 Item {
     id: assistantTab
@@ -50,6 +49,10 @@ Item {
     // Rows of the "To review" page (app.pendingActions()), for the row on top. Claude Generated
     property int reviewCount: 0
     property bool hasBriefing: false
+    // Assistant tasks for the "Tasks (N)" row: their ids (due count) and "name HH:MM" of the
+    // scheduled ones. The list itself is on the Tasks page. Claude Generated
+    property var assistantTaskIds: []
+    property string scheduledSummary: ""
 
     ConfigurationValue { id: lastAliasConfig; key: "/SailorAI/last_selected_alias"; defaultValue: "" }
     ConfigurationValue { id: lastModelConfig; key: "/SailorAI/last_selected_model"; defaultValue: "" }
@@ -120,44 +123,28 @@ Item {
 
     function checkBriefing() {
         var tasks = app.database.loadTasks()
-        hasBriefing = false
-        tasksModel.clear()
+        var ids = []
+        var scheduled = []
         for (var i = 0; i < tasks.length; i++) {
             if (tasks[i].assistant !== 1) continue
-            hasBriefing = true
-            tasksModel.append(tasks[i])
+            ids.push(tasks[i].id)
+            if (tasks[i].schedule) scheduled.push(tasks[i].name + " " + tasks[i].schedule)
         }
+        assistantTaskIds = ids
+        hasBriefing = ids.length > 0
+        scheduledSummary = scheduled.join(", ")
     }
 
-    function runTask(task) {
-        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
-            pageStack.push(Qt.resolvedUrl("../dialogs/InfoDialog.qml"), {
-                "title": qsTr("Provider unavailable"),
-                "message": qsTr("This task's provider is no longer configured. Edit the task and pick a model.")
-            })
-            return
-        }
-        // A due scheduled task run by hand counts as today's scheduled run (decision Q4), so the
-        // scheduler does not start it a second time. Claude Generated
-        if (app.dueTaskIds.indexOf(task.id) !== -1) {
-            app.database.markTaskAutoRun(task.id, isoDay(new Date()))
-            app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id })
-            DebugLogger.logInfo("AssistantTab", "Due task '" + task.name + "' run by hand")
-        }
-        TaskRunner.runTask(pageStack, app.database, task, false)
+    // Due assistant tasks; reads app.dueTaskIds, so a binding follows the scheduler. Claude Generated
+    function dueCount() {
+        var n = 0
+        for (var i = 0; i < assistantTaskIds.length; i++)
+            if (app.dueTaskIds.indexOf(assistantTaskIds[i]) !== -1) n++
+        return n
     }
 
-    // Same tap behaviour as the Tasks tab (UX_REVIEW F11): a tap opens the task's page, the
-    // play button runs it. Claude Generated
-    function openTask(task) {
-        pageStack.push(Qt.resolvedUrl("TaskRunsPage.qml"), {
-            "taskId": task.id,
-            "labelHost": hostPage
-        })
-    }
-
-    // Earlier days and assistant tasks can be deleted like chats and tasks elsewhere
-    // (UX_REVIEW F11). Uses the existing database functions. Claude Generated
+    // Earlier days can be deleted like chats elsewhere (UX_REVIEW F11). Uses the existing
+    // database functions. Claude Generated
     function deleteDay(conversationId) {
         if (app.database.deleteConversation(conversationId)) {
             DebugLogger.logInfo("AssistantTab", "Deleted assistant day: " + conversationId)
@@ -165,33 +152,6 @@ Item {
             DebugLogger.logError("AssistantTab", "Failed to delete assistant day: " + conversationId)
         }
         reload()
-    }
-
-    function deleteTask(taskId) {
-        app.database.deleteTask(taskId)
-        DebugLogger.logInfo("AssistantTab", "Deleted assistant task: " + taskId)
-        checkBriefing()
-    }
-
-    function editTask(task) {
-        var dlg = pageStack.push(Qt.resolvedUrl("TaskEditPage.qml"), {
-            "taskId": task.id,
-            "taskName": task.name,
-            "taskPrompt": task.prompt,
-            "taskAliasId": task.provider_alias || "",
-            "taskModel": task.model_name || "",
-            "taskWebSearch": task.web_search === undefined ? -1 : task.web_search,
-            "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch,
-            "taskAssistant": task.assistant === 1,
-            "taskSchedule": task.schedule || "",
-            "taskDest": task.dest || "day"
-        })
-        var rowId = task.id
-        dlg.accepted.connect(function() {
-            app.database.updateTask(rowId, dlg.taskName.trim(), dlg.taskPrompt.trim(), dlg.taskAliasId, dlg.taskModel,
-                                    dlg.taskWebSearch, dlg.taskAutoWebFetch, dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
-            assistantTab.checkBriefing()
-        })
     }
 
     // The default instruction of the morning briefing (sent to the model, so kept in English)
@@ -245,7 +205,6 @@ Item {
     }
 
     ListModel { id: daysModel }
-    ListModel { id: tasksModel }
 
     // Read by the host to move its tab strip with this list (UX_REVIEW F1). Claude Generated
     property alias flickable: listView
@@ -264,6 +223,10 @@ Item {
             MenuItem {
                 text: qsTr("Assistant settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("AssistantSettingsPage.qml"))
+            }
+            MenuItem {
+                text: qsTr("Tasks")
+                onClicked: if (assistantTab.hostPage) assistantTab.hostPage.openTasks()
             }
             MenuItem {
                 text: qsTr("New assistant task")
@@ -396,78 +359,47 @@ Item {
                 }
             }
 
-            SectionHeader {
-                visible: tasksModel.count > 0
-                text: qsTr("Assistant tasks")
-            }
+            // One row for the assistant tasks; the list, run history and editing are on the Tasks
+            // page (no second list here). "Due now" stays visible in the second line. Claude Generated
+            BackgroundItem {
+                id: tasksRow
+                visible: assistantTab.hasBriefing
+                width: parent.width
+                height: visible ? Math.max(Theme.itemSizeMedium, tasksColumn.height + 2 * Theme.paddingMedium) : 0
+                onClicked: if (assistantTab.hostPage) assistantTab.hostPage.openTasks()
 
-            Repeater {
-                model: tasksModel
+                readonly property int due: assistantTab.dueCount()
 
-                ListItem {
-                    id: taskItem
-                    width: listView.width
-                    contentHeight: Theme.itemSizeMedium
-                    onClicked: assistantTab.openTask(model)
+                Column {
+                    id: tasksColumn
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.horizontalPageMargin
+                    anchors.right: tasksArrow.left
+                    anchors.rightMargin: Theme.paddingMedium
 
-                    property bool providerAvailable: LLMApi.getProviderAliases().indexOf(model.provider_alias) !== -1
-                    // Scheduled but not started yet (the scheduler waits for this tab, decision Q4). Claude Generated
-                    property bool isDue: app.dueTaskIds.indexOf(model.id) !== -1
-
-                    menu: ContextMenu {
-                        MenuItem {
-                            text: qsTr("Run now")
-                            onClicked: assistantTab.runTask(model)
-                        }
-                        MenuItem {
-                            text: qsTr("Edit")
-                            onClicked: assistantTab.editTask(model)
-                        }
-                        MenuItem {
-                            text: qsTr("Delete")
-                            onClicked: {
-                                var rowId = model.id
-                                taskItem.remorseAction(qsTr("Deleting task"), function() {
-                                    assistantTab.deleteTask(rowId)
-                                })
-                            }
-                        }
+                    Label {
+                        width: parent.width
+                        truncationMode: TruncationMode.Fade
+                        color: tasksRow.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        text: qsTr("Tasks (%1)").arg(assistantTab.assistantTaskIds.length)
                     }
-
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.horizontalPageMargin
-                        anchors.right: taskRunButton.left
-                        anchors.rightMargin: Theme.paddingMedium
-
-                        Label {
-                            width: parent.width
-                            truncationMode: TruncationMode.Fade
-                            text: model.name
-                        }
-                        Label {
-                            width: parent.width
-                            truncationMode: TruncationMode.Fade
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: taskItem.isDue ? Theme.highlightColor : Theme.secondaryColor
-                            text: (taskItem.isDue ? qsTr("Due now") + " · " : "")
-                                  + (model.schedule ? qsTr("daily at %1").arg(model.schedule) : qsTr("manual"))
-                                  + " · " + qsTr("%1 runs").arg(model.run_count)
-                        }
+                    Label {
+                        width: parent.width
+                        truncationMode: TruncationMode.Fade
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: tasksRow.due > 0 ? Theme.highlightColor : Theme.secondaryColor
+                        text: tasksRow.due > 0
+                              ? qsTr("%n due now", "", tasksRow.due)
+                              : (assistantTab.scheduledSummary !== "" ? assistantTab.scheduledSummary : qsTr("no scheduled task"))
                     }
-
-                    // Run is the one-tap primary action, as in the Tasks tab. Claude Generated
-                    IconButton {
-                        id: taskRunButton
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon.source: "image://theme/icon-m-play"
-                        enabled: taskItem.providerAvailable
-                        opacity: enabled ? 1.0 : 0.4
-                        onClicked: assistantTab.runTask(model)
-                    }
+                }
+                Image {
+                    id: tasksArrow
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-right?" + (tasksRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
                 }
             }
 

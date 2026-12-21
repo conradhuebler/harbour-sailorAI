@@ -13,10 +13,10 @@ Page {
     // lives in ChatsTab now; this page is the host that keeps all the shared plumbing
     // (cover stats, photo actions, timers) and stays the identity that cover actions and
     // ChatPage's loadConversations() call reach. Claude Generated
+    // Three tabs since the Tasks tab became a page of its own (TasksPage.qml, openTasks()).
     property Item chatsTab: null
-    property Item tasksTab: null
     property Item assistantTab: null
-    // Fourth tab: the to-do list (TodoTab.qml). Claude Generated
+    // Third tab: the to-do list (TodoTab.qml). Claude Generated
     property Item todoTab: null
 
     // Debug level configuration
@@ -112,11 +112,11 @@ Page {
     }
 
     function updateCoverStatistics() {
-        // Update app-wide statistics for cover. The count is the Chats tab's visible rows,
-        // so with task runs hidden the cover shows "visible chats", not every conversation.
+        // Update app-wide statistics for cover. The count is every row of the Chats list
+        // (normal chats and task runs), also while its "only task runs" filter is on.
         // Claude Generated
         app.activeProviderCount = getActiveProviderCount();
-        app.conversationCount = chatsTab ? chatsTab.count : 0;
+        app.conversationCount = chatsTab ? chatsTab.totalCount : 0;
         app.hasActiveProviders = hasActiveProviders();
         
         DebugLogger.logVerbose("ConversationListPage", "Updated cover stats: " + 
@@ -267,28 +267,35 @@ Page {
 
     // Claude Generated: cover actions (harbour-sailorAI.qml, runCoverAction). Index = position
     // in swipeView.tabPages. The tab is switched first, so Back from the opened page lands on it.
-    // Accepts an index or a name ("chats" | "tasks" | "assistant" | "todos"; names are used by a
+    // Accepts an index or a name ("chats" | "assistant" | "todos"; names are used by a
     // notification tap, harbour-sailorAI.qml openPage). One function for both callers: two
-    // functions with this name make the whole page fail to load.
+    // functions with this name make the whole page fail to load. Tasks are no tab any more:
+    // see openTasks().
     function showTab(tab) {
-        var index = (typeof tab === "number") ? tab : ["chats", "tasks", "assistant", "todos"].indexOf(tab)
+        var index = (typeof tab === "number") ? tab : ["chats", "assistant", "todos"].indexOf(tab)
         if (index >= 0) swipeView.currentIndex = index
     }
 
+    // The Tasks page (templates, runs, history), from the pulleys of the Chats and Assistant
+    // tabs, the Assistant tab's "Tasks" row and a notification naming "tasks". Claude Generated
+    function openTasks() {
+        pageStack.push(Qt.resolvedUrl("TasksPage.qml"), { "labelHost": page })
+    }
+
     function openTodayAssistant() {
-        showTab(2)
+        showTab(1)
         if (assistantTab) assistantTab.openDay(assistantTab.isoDay(new Date()), assistantTab.dayTitle(new Date()))
     }
 
     function startNewTodo() {
-        showTab(3)
+        showTab(2)
         if (todoTab) todoTab.createTodo()
     }
 
     // The "To review" page (cover action Review, row in the Assistant tab). Shown over the
     // Assistant tab, so Back lands there. Claude Generated
     function openReview() {
-        showTab(2)
+        showTab(1)
         pageStack.push(Qt.resolvedUrl("ReviewPage.qml"))
     }
 
@@ -449,19 +456,17 @@ Page {
     // TabItem/TabView, rebuilt with public API only). No PageHeader in the tabs: the strip is
     // the header. Claude Generated
     readonly property Item currentTab: swipeView.currentIndex === 0 ? chatsTab
-                                     : swipeView.currentIndex === 1 ? tasksTab
-                                     : swipeView.currentIndex === 2 ? assistantTab : todoTab
+                                     : swipeView.currentIndex === 1 ? assistantTab : todoTab
     // < 0 while a pulley is pulled, > 0 when the list is scrolled down. Claude Generated
     readonly property real tabYOffset: currentTab && currentTab.flickable
                                        ? currentTab.flickable.contentY - currentTab.flickable.originY : 0
     readonly property real tabBarHeight: tabHeader.height
 
-    // The tabs share the task list and the day list: refresh when the user switches tab, so a
-    // task created in one tab shows up in the other. Claude Generated
+    // Refresh the Assistant and To-dos tabs when the user switches tab, so a change made in
+    // one place (e.g. a to-do added by the assistant) shows up. Claude Generated
     Connections {
         target: swipeView
         onCurrentIndexChanged: {
-            if (page.tasksTab && page.tasksTab.reload) page.tasksTab.reload()
             if (page.assistantTab && page.assistantTab.reload) { page.assistantTab.reload(); page.assistantTab.checkBriefing() }
             if (page.todoTab && page.todoTab.reload) page.todoTab.reload()
         }
@@ -473,9 +478,9 @@ Page {
         itemWidth: width
         itemHeight: height
         orientation: Qt.Horizontal
-        model: 4
+        model: 3
 
-        property var tabPages: ["ChatsTab.qml", "TasksTab.qml", "AssistantTab.qml", "TodoTab.qml"]
+        property var tabPages: ["ChatsTab.qml", "AssistantTab.qml", "TodoTab.qml"]
 
         delegate: Loader {
             width: swipeView.itemWidth
@@ -488,8 +493,7 @@ Page {
             onLoaded: {
                 item.hostPage = page
                 if (index === 0) page.chatsTab = item
-                else if (index === 1) page.tasksTab = item
-                else if (index === 2) page.assistantTab = item
+                else if (index === 1) page.assistantTab = item
                 else page.todoTab = item
             }
         }
@@ -504,8 +508,7 @@ Page {
         y: -page.tabYOffset
         visible: y > -height
         listView: swipeView
-        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-repeat", "image://theme/icon-m-person",
-                    "image://theme/icon-m-acknowledge"]
-        textArray: [qsTr("Chats"), qsTr("Tasks"), qsTr("Assistant"), qsTr("To-dos")]
+        iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-person", "image://theme/icon-m-acknowledge"]
+        textArray: [qsTr("Chats"), qsTr("Assistant"), qsTr("To-dos")]
     }
 }

@@ -2,7 +2,8 @@
 // Start a task inside an assistant chat (docs/UX_REVIEW.md F5). A tap on a task runs it at once
 // in the chat; the context menu opens the prompt editor (TaskRunDialog) to change the prompt for
 // this run only or to save the change to the task. Assistant tasks come first. The chat's model
-// is used, not the task's own model (decision Q3); the header says which one.
+// is used, not the task's own model (decision Q3); the header says which one. The pulley opens
+// the Tasks page (TasksPage.qml) to create, edit or delete tasks.
 // Claude Generated.
 
 import QtQuick 2.0
@@ -74,12 +75,23 @@ Page {
 
     Component.onCompleted: load()
 
+    // Back from the Tasks page: show tasks created or changed there. Claude Generated
+    onStatusChanged: if (status === PageStatus.Active) load()
+
     ListModel { id: tasksModel }
 
     SilicaListView {
         id: listView
         anchors.fill: parent
         model: tasksModel
+
+        // Claude Generated
+        PullDownMenu {
+            MenuItem {
+                text: qsTr("Manage tasks")
+                onClicked: pageStack.push(Qt.resolvedUrl("TasksPage.qml"))
+            }
+        }
 
         header: Column {
             width: listView.width
@@ -143,7 +155,8 @@ Page {
 
         ViewPlaceholder {
             enabled: tasksModel.count === 0
-            text: qsTr("No tasks yet. Create tasks in the Tasks tab.")
+            text: qsTr("No tasks yet")
+            hintText: qsTr("Pull down and tap 'Manage tasks' to create one")
         }
 
         VerticalScrollDecorator {}

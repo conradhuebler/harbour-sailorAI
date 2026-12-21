@@ -617,12 +617,27 @@
         <translation>darf schreiben</translation>
     </message>
     <message>
+        <source>Tasks (%1)</source>
+        <translation>Aufgaben (%1)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n due now</source>
+        <translation>
+            <numerusform>%n jetzt fällig</numerusform>
+            <numerusform>%n jetzt fällig</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>no scheduled task</source>
+        <translation>keine geplante Aufgabe</translation>
+    </message>
+    <message>
         <source>Provider unavailable</source>
-        <translation>Anbieter nicht verfügbar</translation>
+        <translation type="vanished">Anbieter nicht verfügbar</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+        <translation type="vanished">Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
         <source>Morning briefing</source>
@@ -635,6 +650,10 @@
     <message>
         <source>Assistant settings</source>
         <translation>Assistent-Einstellungen</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>Aufgaben</translation>
     </message>
     <message>
         <source>New assistant task</source>
@@ -684,15 +703,15 @@
     </message>
     <message>
         <source>Assistant tasks</source>
-        <translation>Assistenten-Aufgaben</translation>
+        <translation type="vanished">Assistenten-Aufgaben</translation>
     </message>
     <message>
         <source>Run now</source>
-        <translation>Jetzt ausführen</translation>
+        <translation type="vanished">Jetzt ausführen</translation>
     </message>
     <message>
         <source>Edit</source>
-        <translation>Bearbeiten</translation>
+        <translation type="vanished">Bearbeiten</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -700,23 +719,23 @@
     </message>
     <message>
         <source>Deleting task</source>
-        <translation>Aufgabe wird gelöscht</translation>
+        <translation type="vanished">Aufgabe wird gelöscht</translation>
     </message>
     <message>
         <source>Due now</source>
-        <translation>Jetzt fällig</translation>
+        <translation type="vanished">Jetzt fällig</translation>
     </message>
     <message>
         <source>daily at %1</source>
-        <translation>täglich um %1</translation>
+        <translation type="vanished">täglich um %1</translation>
     </message>
     <message>
         <source>manual</source>
-        <translation>manuell</translation>
+        <translation type="vanished">manuell</translation>
     </message>
     <message>
         <source>%1 runs</source>
-        <translation>%1 Läufe</translation>
+        <translation type="vanished">%1 Läufe</translation>
     </message>
     <message>
         <source>Earlier days</source>
@@ -1204,15 +1223,27 @@ Vorschau</translation>
     </message>
     <message>
         <source>Hide task runs</source>
-        <translation>Aufgaben-Läufe verbergen</translation>
+        <translation type="vanished">Aufgaben-Läufe verbergen</translation>
     </message>
     <message>
         <source>Show task runs</source>
-        <translation>Aufgaben-Läufe zeigen</translation>
+        <translation type="vanished">Aufgaben-Läufe zeigen</translation>
     </message>
     <message>
         <source>Conversations</source>
         <translation type="vanished">Gespräche</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation>Aufgaben</translation>
+    </message>
+    <message>
+        <source>Show all chats</source>
+        <translation>Alle Chats zeigen</translation>
+    </message>
+    <message>
+        <source>Show only task runs</source>
+        <translation>Nur Aufgaben-Läufe zeigen</translation>
     </message>
     <message>
         <source>New chat with model…</source>
@@ -1249,6 +1280,14 @@ Vorschau</translation>
     <message>
         <source>Translate</source>
         <translation>Übersetzen</translation>
+    </message>
+    <message>
+        <source>Only task runs. Tap to show all chats.</source>
+        <translation>Nur Aufgaben-Läufe. Tippen zeigt alle Chats.</translation>
+    </message>
+    <message>
+        <source>Task: %1</source>
+        <translation>Aufgabe: %1</translation>
     </message>
     <message>
         <source>Conversation %1</source>
@@ -1504,7 +1543,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation>Aufgaben</translation>
+        <translation type="vanished">Aufgaben</translation>
     </message>
 </context>
 <context>
@@ -3223,11 +3262,15 @@ Vorschau</translation>
     </message>
     <message>
         <source>No tasks yet</source>
-        <translation type="vanished">Noch keine Aufgaben</translation>
+        <translation>Noch keine Aufgaben</translation>
     </message>
     <message>
         <source>Create tasks in the Tasks tab</source>
         <translation type="vanished">Aufgaben im Reiter „Aufgaben“ anlegen</translation>
+    </message>
+    <message>
+        <source>Manage tasks</source>
+        <translation>Aufgaben verwalten</translation>
     </message>
     <message>
         <source>Run a task</source>
@@ -3254,8 +3297,12 @@ Vorschau</translation>
         <translation>Ändern und speichern…</translation>
     </message>
     <message>
+        <source>Pull down and tap &apos;Manage tasks&apos; to create one</source>
+        <translation>Nach unten ziehen und auf &apos;Aufgaben verwalten&apos; tippen, um eine anzulegen</translation>
+    </message>
+    <message>
         <source>No tasks yet. Create tasks in the Tasks tab.</source>
-        <translation>Noch keine Aufgaben. Lege Aufgaben im Reiter „Aufgaben“ an.</translation>
+        <translation type="vanished">Noch keine Aufgaben. Lege Aufgaben im Reiter „Aufgaben“ an.</translation>
     </message>
 </context>
 <context>
@@ -3333,7 +3380,7 @@ Vorschau</translation>
     </message>
 </context>
 <context>
-    <name>TasksTab</name>
+    <name>TasksPage</name>
     <message>
         <source>Provider unavailable</source>
         <translation>Anbieter nicht verfügbar</translation>
@@ -3343,12 +3390,8 @@ Vorschau</translation>
         <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
-        <source>Settings</source>
-        <translation>Einstellungen</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation type="vanished">Über</translation>
+        <source>New assistant task</source>
+        <translation>Neue Assistenten-Aufgabe</translation>
     </message>
     <message>
         <source>New task</source>
@@ -3356,7 +3399,43 @@ Vorschau</translation>
     </message>
     <message>
         <source>Tasks</source>
-        <translation type="vanished">Tasks</translation>
+        <translation>Aufgaben</translation>
+    </message>
+    <message>
+        <source>Assistant tasks</source>
+        <translation>Assistenten-Aufgaben</translation>
+    </message>
+    <message>
+        <source>Other tasks</source>
+        <translation>Weitere Aufgaben</translation>
+    </message>
+    <message>
+        <source>Due now</source>
+        <translation>Jetzt fällig</translation>
+    </message>
+    <message>
+        <source>daily at %1</source>
+        <translation>täglich um %1</translation>
+    </message>
+    <message>
+        <source>manual</source>
+        <translation>manuell</translation>
+    </message>
+    <message>
+        <source>in its own chat</source>
+        <translation>in eigenem Chat</translation>
+    </message>
+    <message>
+        <source>in today&apos;s assistant chat</source>
+        <translation>im heutigen Assistenten-Chat</translation>
+    </message>
+    <message>
+        <source>A separate chat</source>
+        <translation type="vanished">Einem eigenen Chat</translation>
+    </message>
+    <message>
+        <source>Today&apos;s assistant chat</source>
+        <translation type="vanished">Heutiger Assistenten-Chat</translation>
     </message>
     <message>
         <source>No model</source>
@@ -3389,6 +3468,65 @@ Vorschau</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation>Nach unten ziehen und auf &apos;Neue Aufgabe&apos; tippen</translation>
+    </message>
+</context>
+<context>
+    <name>TasksTab</name>
+    <message>
+        <source>Provider unavailable</source>
+        <translation type="vanished">Anbieter nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="vanished">Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="vanished">Einstellungen</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="vanished">Über</translation>
+    </message>
+    <message>
+        <source>New task</source>
+        <translation type="vanished">Neue Aufgabe</translation>
+    </message>
+    <message>
+        <source>Tasks</source>
+        <translation type="vanished">Tasks</translation>
+    </message>
+    <message>
+        <source>No model</source>
+        <translation type="vanished">Kein Modell</translation>
+    </message>
+    <message>
+        <source>%1 runs</source>
+        <translation type="vanished">%1 Läufe</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation type="vanished">Ausführen</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="vanished">Bearbeiten</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="vanished">Löschen</translation>
+    </message>
+    <message>
+        <source>Deleting task</source>
+        <translation type="vanished">Aufgabe wird gelöscht</translation>
+    </message>
+    <message>
+        <source>No tasks yet</source>
+        <translation type="vanished">Noch keine Aufgaben</translation>
+    </message>
+    <message>
+        <source>Pull down and tap &apos;New task&apos; to create one</source>
+        <translation type="vanished">Nach unten ziehen und auf &apos;Neue Aufgabe&apos; tippen</translation>
     </message>
 </context>
 <context>

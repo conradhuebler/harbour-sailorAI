@@ -23,7 +23,7 @@ Page {
     property string initialPrompt: ""
     property var initialImages: []
 
-    // Task-run support (set by TasksTab when a task is executed). taskId > 0 marks this
+    // Task-run support (set by TaskRunner.js when a task is executed). taskId > 0 marks this
     // conversation as a task run; autoSendText fires the initial prompt without a keystroke;
     // taskWebSearch/taskAutoWebFetch are tri-state overrides (-1 inherit global, 0 off, 1 on)
     // so a task run never rewrites the user's global web-tool defaults. - Claude Generated
@@ -1692,7 +1692,7 @@ Page {
     // Claude Generated: save a message to the DB and return the new row id.
     function saveMessage(role, message, providerAlias, modelName, images, display) {
         // Lazy conversation creation: new chats start with conversationId=0. A task run
-        // stamps kind='task'+task_id here so it is filtered out of the normal chat list.
+        // stamps kind='task'+task_id here: its task label in the chat list and the run history.
         // Claude Generated
         if (currentConversationId <= 0) {
             currentConversationId = taskId > 0

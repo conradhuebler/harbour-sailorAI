@@ -19,12 +19,18 @@ today's conversation carries a summary of the previous day (see "Compaction" bel
 - A timer in `harbour-sailorAI.qml` (60 s, plus a catch-up 6 s after start) starts due tasks **only while the app runs** and only while the
   **Assistant tab or today's assistant chat** is in front (decision Q4 in [UX_REVIEW.md](UX_REVIEW.md)). In today's chat a task with result
   target "today's chat" runs right there (with the chat's model), unless an answer is running or the input is not empty. Otherwise the task
-  stays due: one notice per task and day, "Due now" on its row in the Assistant tab, and the next tick (or the play button, which then counts as
+  stays due: one notice per task and day, "Due now" on its row on the Tasks page and "%n due now" in the Assistant tab's "Tasks (N)" row
+  (and a row in "To review"), and the next tick (or the play button on the Tasks page, in its run history or in "To review", which then counts as
   today's run) starts it. A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory
   proposals (also when started in the open chat).
 - The chat shows a task start only as "▶ <name>" (`messages.display`); the model gets the full prompt. In the assistant conversation the play button
   opens a list of tasks (assistant tasks first): a tap runs the task at once with **the chat's model** (the task's own model is ignored, decision
-  Q3); the context menu "Edit once..." / "Edit and save..." opens the prompt editor (this run only, or saved to the task).
+  Q3); the context menu "Edit once..." / "Edit and save..." opens the prompt editor (this run only, or saved to the task); its pulley "Manage tasks" opens the Tasks page.
+- Tasks have no tab of their own any more (decision Dec 21, 2026): the **Tasks page** (`TasksPage.qml`) lists all task templates (assistant
+  tasks first, with schedule, "Due now" and result target) to run, edit, delete and open their run history. It opens from the pulleys of the Chats
+  and Assistant tabs, from the Assistant tab's one row "Tasks (N)" (N = assistant tasks; second line: scheduled times or "%n due now") and from
+  the chat's task list. Runs of normal tasks are ordinary chats in the Chats list with a "Task: <name>" label (pulley filter "Show only task runs",
+  not saved); runs of assistant tasks with their own conversation stay out of the Chats list and are reached through the task's run history.
 - The stop button (in place of send while an answer runs) aborts the request, the tool loop and a summary request in progress; the text received
   so far stays as the answer. Tool requests that cannot be aborted (calendar, mail, Nextcloud) finish in the background; their result is dropped.
 - Each assistant tool call shows one line in the UI language, e.g. "🔧 Calendar: events 2026-12-21"; these lines fold into "🔧 Tools used (N)"
@@ -42,8 +48,8 @@ what it read in mails, files or chats (a request to the model, not a lock); the 
 
 Status: 🤖 implemented Dec 21, 2026; not run on the device or against a model (see "Not tested").
 
-A to-do list in its own fourth tab **To-dos** (next to Chats, Aufgaben/Tasks, Assistant; "Aufgaben" stays the name of the task
-templates). Filled and checked off by hand and by the assistant. Table `todos` (`SimpleDatabase.qml`, created with
+A to-do list in its own tab **To-dos** (next to Chats and Assistant; "Aufgaben" stays the name of the task templates, which now live
+on the Tasks page instead of a tab). Filled and checked off by hand and by the assistant. Table `todos` (`SimpleDatabase.qml`, created with
 `CREATE TABLE IF NOT EXISTS` on every start): `id`, `title` (trimmed, at most 200 characters), `notes` (at most 2 000), `due`
 (`YYYY-MM-DD` or NULL), `status` (`open` | `proposed` | `done`), `origin` (`user` | `assistant`), `done_by` (NULL | `user` |
 `assistant`), `done_proposed` (0/1), `created_at`, `updated_at`, `done_at` (ms), `source` (mail or conversation id as text).
@@ -344,7 +350,7 @@ with tool calls, the inbox lookup through the `folderType` role (added after the
 To-dos (Dec 21, 2026): nothing ran on the device or against a model. Machine checks only: the tool logic in a headless qml6 test
 (validation, formatting, attended/unattended status, the tool never sets done, dispatch through `FolderTools.js`) and the table's SQL
 texts against Python's sqlite3 (ordering, counts, every transition); the QML accessors, the tab, the dialog and the
-`DatePickerDialog` hand-over, the table creation on an existing device database, and the strip with four tabs are unchecked.
+`DatePickerDialog` hand-over, the table creation on an existing device database, and the tab strip (four tabs then, three since the Tasks page) are unchecked.
 
 ## Not implemented
 
