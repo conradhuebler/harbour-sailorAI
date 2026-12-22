@@ -36,6 +36,10 @@ Page {
     ConfigurationValue { id: assistantCarryOverConfig; key: "/SailorAI/assistant_carry_over"; defaultValue: true }
     // Read only here, for the state line of the Notes row (same key as AssistantMemoryPage)
     ConfigurationValue { id: memoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
+    // Notes per request and the opt-in model pick (js/MemorySelect.js, docs/ASSISTANT.md "Memory"). Claude Generated
+    ConfigurationValue { id: memoryBudgetConfig; key: "/SailorAI/assistant_memory_budget"; defaultValue: 2000 }
+    ConfigurationValue { id: memoryModelSelectConfig; key: "/SailorAI/assistant_memory_model_select"; defaultValue: false }
+    readonly property var budgetChoices: [500, 1000, 2000, 4000, 8000]
 
     function isOn(v) { return v === true || v === "true" }
 
@@ -186,8 +190,9 @@ Page {
                             truncationMode: TruncationMode.Fade
                             font.pixelSize: Theme.fontSizeExtraSmall
                             color: Theme.secondaryColor
+                            // Claude Generated (Dec 22, 2026): count and pinned instead of a character cap
                             text: qsTr("%n note(s)", "", page.notes.length) + " · "
-                                  + qsTr("%1 of %2 characters").arg(LLMApi.memoryTotalChars(page.notes)).arg(LLMApi.MEMORY_MAX_TOTAL)
+                                  + qsTr("%1 pinned").arg(LLMApi.memoryPinnedCount(page.notes))
                         }
                     }
                     Image {
@@ -197,6 +202,52 @@ Page {
                         anchors.verticalCenter: parent.verticalCenter
                         source: "image://theme/icon-m-right?" + (notesRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
                     }
+                }
+
+                // Claude Generated (Dec 22, 2026)
+                ComboBox {
+                    id: memoryBudgetBox
+                    width: parent.width
+                    label: qsTr("Notes per request")
+                    description: qsTr("How many characters of notes go into each assistant request: pinned notes first, then those that fit the message. More costs more tokens on every request. The assistant can search the others.")
+                    currentIndex: {
+                        var v = LLMApi.memoryBudgetValue(memoryBudgetConfig.value)
+                        var best = 0
+                        for (var i = 0; i < page.budgetChoices.length; i++) {
+                            if (Math.abs(page.budgetChoices[i] - v) < Math.abs(page.budgetChoices[best] - v)) best = i
+                        }
+                        return best
+                    }
+                    menu: ContextMenu {
+                        MenuItem {
+                            text: qsTr("up to %1 characters").arg(500)
+                            onClicked: memoryBudgetConfig.value = 500
+                        }
+                        MenuItem {
+                            text: qsTr("up to %1 characters").arg(1000)
+                            onClicked: memoryBudgetConfig.value = 1000
+                        }
+                        MenuItem {
+                            text: qsTr("up to %1 characters").arg(2000)
+                            onClicked: memoryBudgetConfig.value = 2000
+                        }
+                        MenuItem {
+                            text: qsTr("up to %1 characters").arg(4000)
+                            onClicked: memoryBudgetConfig.value = 4000
+                        }
+                        MenuItem {
+                            text: qsTr("up to %1 characters").arg(8000)
+                            onClicked: memoryBudgetConfig.value = 8000
+                        }
+                    }
+                }
+
+                // Claude Generated (Dec 22, 2026): option C, opt-in
+                TextSwitch {
+                    text: qsTr("Let the model choose the notes")
+                    description: qsTr("Off by default. When the notes do not all fit, the chat's model is first asked which ones help with your message: one extra short request per message (costs tokens, up to 15 seconds longer). If it fails, the app chooses by matching words as usual.")
+                    checked: isOn(memoryModelSelectConfig.value)
+                    onClicked: memoryModelSelectConfig.value = checked
                 }
 
                 TextSwitch {

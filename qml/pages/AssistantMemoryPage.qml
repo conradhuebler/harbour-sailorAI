@@ -1,6 +1,6 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// Settings → Assistant → Notes: the notes the assistant keeps (variable part of its system
-// prompt). Read, edit, delete and add by hand; the assistant itself can only propose notes
+// Settings → Assistant → Notes: the notes the assistant keeps (a selection goes into its system
+// prompt, js/MemorySelect.js). Read, edit, pin, delete and add by hand; the assistant itself can only propose notes
 // (proposal cards in the chat and in "To review"; their Save appends through the same
 // LLMApi.memoryAddNote as "Add note" here). Stored as JSON in /SailorAI/assistant_memory.
 // Claude Generated.
@@ -18,58 +18,85 @@ Page {
     allowedOrientations: Orientation.All
 
     ConfigurationValue { id: memoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
+    // Characters of notes per request (Settings -> Assistant), for the header line. Claude Generated
+    ConfigurationValue { id: memoryBudgetConfig; key: "/SailorAI/assistant_memory_budget"; defaultValue: 2000 }
 
     property var items: []
 
+    // Rows by note id (not by position): pinned notes first (LLMApi.memoryDisplayOrder). Claude Generated
     function load() {
         items = LLMApi.parseMemory(memoryConfig.value)
         notesModel.clear()
-        for (var i = 0; i < items.length; i++) notesModel.append({ text: items[i].text, added: items[i].added || "" })
+        var shown = LLMApi.memoryDisplayOrder(items)
+        for (var i = 0; i < shown.length; i++)
+            notesModel.append({ noteId: shown[i].id, text: shown[i].text, added: shown[i].added || "", pinned: shown[i].pinned === true })
     }
 
+    // The one writer (LLMApi.memorySerialize): the first save migrates old entries. Claude Generated
     function save() {
-        memoryConfig.value = JSON.stringify(items)
+        memoryConfig.value = LLMApi.memorySerialize(items)
         load()
     }
 
-    function edit(index) {
-        var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/MemoryEditDialog.qml"), { "note": index >= 0 ? items[index].text : "" })
+    function findNote(id) {
+        for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]
+        return null
+    }
+
+    // id: the note to edit, "" for a new one
+    function edit(id) {
+        var note = id ? findNote(id) : null
+        var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/MemoryEditDialog.qml"), {
+                                     "note": note ? note.text : "",
+                                     "showPinned": true,
+                                     "pinned": note ? note.pinned === true : false,
+                                     "maxChars": LLMApi.MEMORY_MAX_NOTE })
         dlg.accepted.connect(function() {
             var text = LLMApi.memoryNormalize(dlg.note)
-            if (index >= 0) {
-                items[index].text = text
+            var res
+            if (note) {
+                res = LLMApi.memoryUpdateNote(items, id, text, dlg.pinned)
             } else {
                 // the one append rule, shared with the note proposal cards (Proposals.js). Claude Generated
-                var add = LLMApi.memoryAddNote(items, text, Qt.formatDate(new Date(), "yyyy-MM-dd"))
-                if (!add.ok) {
-                    // Say why instead of dropping the note silently (docs/UX_REVIEW.md F10). Claude Generated
-                    Notices.show(page.noRoomText(add.code))
-                    DebugLogger.logNormal("AssistantMemoryPage", "Note not added (" + text.length + " characters, "
-                                          + items.length + " notes): " + LLMApi.memoryProblemText(add.code))
-                    return
-                }
-                items = add.items
+                res = LLMApi.memoryAddNote(items, text, Qt.formatDate(new Date(), "yyyy-MM-dd"))
+                if (res.ok && dlg.pinned) res.items = LLMApi.memorySetPinned(res.items, res.items[res.items.length - 1].id, true)
             }
+            if (!res.ok) {
+                // Say why instead of dropping the note silently (docs/UX_REVIEW.md F10). Claude Generated
+                Notices.show(page.noRoomText(res.code))
+                DebugLogger.logNormal("AssistantMemoryPage", "Note not " + (note ? "changed" : "added") + " (" + text.length + " characters, "
+                                      + items.length + " notes): " + LLMApi.memoryProblemText(res.code))
+                return
+            }
+            items = res.items
             page.save()
         })
     }
 
+    // Claude Generated: pin or unpin one note (pinned = always in the assistant's requests)
+    function setPinned(id, pinned) {
+        items = LLMApi.memorySetPinned(items, id, pinned)
+        save()
+    }
+
     // Claude Generated: translated reason for a note that does not fit (code of
-    // LLMApi.memoryAddProblem, whose English text is addressed to the model)
+    // LLMApi.memoryAddProblem / memoryUpdateNote, whose English text is addressed to the model)
     function noRoomText(code) {
         if (code === "long")
-            return qsTr("Not added: a note can have at most %1 characters.").arg(LLMApi.MEMORY_MAX_NOTE)
+            return qsTr("Not saved: a note can have at most %1 characters.").arg(LLMApi.MEMORY_MAX_NOTE)
         if (code === "count")
             return qsTr("Not added: there are already %1 notes. Delete one first.").arg(LLMApi.MEMORY_MAX_ITEMS)
         if (code === "duplicate")
-            return qsTr("Not added: this note already exists.")
+            return qsTr("Not saved: this note already exists.")
         if (code === "empty")
-            return qsTr("Not added: the note is empty.")
-        return qsTr("Not added: the notes are full (%1 characters). Shorten or delete a note first.").arg(LLMApi.MEMORY_MAX_TOTAL)
+            return qsTr("Not saved: the note is empty.")
+        if (code === "missing")
+            return qsTr("Not saved: the note no longer exists.")
+        return qsTr("Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.").arg(LLMApi.MEMORY_MAX_TOTAL)
     }
 
-    function remove(index) {
-        items.splice(index, 1)
+    function remove(id) {
+        items = LLMApi.memoryRemoveNote(items, id)
         save()
     }
 
@@ -84,7 +111,7 @@ Page {
         PullDownMenu {
             MenuItem {
                 text: qsTr("Add note")
-                onClicked: page.edit(-1)
+                onClicked: page.edit("")
             }
         }
 
@@ -100,20 +127,30 @@ Page {
                 bottomPadding: Theme.paddingLarge
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
-                text: qsTr("Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.")
-                      .arg(LLMApi.memoryTotalChars(page.items)).arg(LLMApi.MEMORY_MAX_TOTAL)
+                // Claude Generated (Dec 22, 2026): counts and the per-request budget
+                text: qsTr("%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.", "", page.items.length)
+                      .arg(LLMApi.memoryPinnedCount(page.items)).arg(LLMApi.memoryBudgetValue(memoryBudgetConfig.value))
+                      + " " + qsTr("Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.")
             }
         }
 
         delegate: ListItem {
             id: noteRow
             contentHeight: Math.max(Theme.itemSizeMedium, noteColumn.height + 2 * Theme.paddingMedium)
-            onClicked: page.edit(index)
+            onClicked: page.edit(model.noteId)
 
             menu: ContextMenu {
+                // Claude Generated
+                MenuItem {
+                    text: model.pinned ? qsTr("Unpin") : qsTr("Pin (always include)")
+                    onClicked: page.setPinned(model.noteId, !model.pinned)
+                }
                 MenuItem {
                     text: qsTr("Remove")
-                    onClicked: noteRow.remorseDelete(function() { page.remove(index) })
+                    onClicked: {
+                        var id = model.noteId
+                        noteRow.remorseDelete(function() { page.remove(id) })
+                    }
                 }
             }
 
@@ -129,11 +166,12 @@ Page {
                     text: model.text
                 }
                 Label {
-                    visible: model.added.length > 0
+                    visible: text.length > 0
                     width: parent.width
                     font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    text: model.added
+                    color: model.pinned ? Theme.highlightColor : Theme.secondaryColor
+                    // Claude Generated: "Pinned" before the date
+                    text: (model.pinned ? qsTr("Pinned") : "") + (model.pinned && model.added.length > 0 ? " · " : "") + model.added
                 }
             }
         }

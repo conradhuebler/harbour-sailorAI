@@ -14,7 +14,11 @@ Dialog {
 
     property alias note: noteField.text
     property string title: qsTr("Note")
-    property int maxChars: 300
+    property int maxChars: 500
+    // Claude Generated (Dec 22, 2026): "Always include" switch, only on the notes page (showPinned);
+    // a proposal card's Edit has no switch (new notes start unpinned)
+    property bool showPinned: false
+    property alias pinned: pinnedSwitch.checked
 
     canAccept: noteField.text.trim().length > 0 && noteField.text.length <= maxChars
 
@@ -45,6 +49,13 @@ Dialog {
                     label: qsTr("%1 of %2 characters").arg(text.length).arg(dialog.maxChars)
                     placeholderText: qsTr("e.g. Mails from my line manager are always important")
                     color: text.length > dialog.maxChars ? Theme.errorColor : Theme.primaryColor
+                }
+
+                TextSwitch {
+                    id: pinnedSwitch
+                    visible: dialog.showPinned
+                    text: qsTr("Always include")
+                    description: qsTr("A pinned note goes into every assistant request. The others are included when they fit the conversation.")
                 }
             }
         }

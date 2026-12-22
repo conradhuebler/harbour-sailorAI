@@ -780,7 +780,7 @@ ApplicationWindow
     function _proposalMemory() {
         return {
             items: function() { return LLMApi.parseMemory(propMemoryConfig.value) },
-            save: function(items) { propMemoryConfig.value = JSON.stringify(items); return true }
+            save: function(items) { propMemoryConfig.value = LLMApi.memorySerialize(items); return true }
         }
     }
 

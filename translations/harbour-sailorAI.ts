@@ -380,23 +380,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Not added: a note can have at most %1 characters.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Not added: there are already %1 notes. Delete one first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Not added: this note already exists.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Not added: the note is empty.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -404,11 +388,50 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
+        <source>Not saved: a note can have at most %1 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: this note already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the note is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the note no longer exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unpin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pin (always include)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pinned</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -530,7 +553,27 @@
         </translation>
     </message>
     <message>
-        <source>%1 of %2 characters</source>
+        <source>%1 pinned</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes per request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many characters of notes go into each assistant request: pinned notes first, then those that fit the message. More costs more tokens on every request. The assistant can search the others.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>up to %1 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let the model choose the notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off by default. When the notes do not all fit, the chat&apos;s model is first asked which ones help with your message: one extra short request per message (costs tokens, up to 15 seconds longer). If it fails, the app chooses by matching words as usual.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1142,6 +1185,10 @@ Preview</translation>
     </message>
     <message>
         <source>Notes: propose a note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes: search “%1”</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2308,6 +2355,14 @@ Preview</translation>
         <source>e.g. Mails from my line manager are always important</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Always include</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A pinned note goes into every assistant request. The others are included when they fit the conversation.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ModelPickerPage</name>
@@ -2661,10 +2716,6 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Not saved: the notes are full (%1 characters). Shorten or delete a note first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Not saved: a note can have at most %1 characters.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2710,10 +2761,6 @@ Preview</translation>
     </message>
     <message>
         <source>Delete: %1 (%2)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The assistant would keep this note for every future conversation.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2826,6 +2873,14 @@ Preview</translation>
     </message>
     <message>
         <source>unknown reason</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant would keep this note and use it in future conversations where it fits.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

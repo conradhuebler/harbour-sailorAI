@@ -401,7 +401,7 @@
     </message>
     <message>
         <source>Not added: a note can have at most %1 characters.</source>
-        <translation>Ei lisätty: muistiinpanossa voi olla enintään %1 merkkiä.</translation>
+        <translation type="vanished">Ei lisätty: muistiinpanossa voi olla enintään %1 merkkiä.</translation>
     </message>
     <message>
         <source>Not added: there are already %1 notes. Delete one first.</source>
@@ -409,15 +409,15 @@
     </message>
     <message>
         <source>Not added: this note already exists.</source>
-        <translation>Ei lisätty: tämä muistiinpano on jo olemassa.</translation>
+        <translation type="vanished">Ei lisätty: tämä muistiinpano on jo olemassa.</translation>
     </message>
     <message>
         <source>Not added: the note is empty.</source>
-        <translation>Ei lisätty: muistiinpano on tyhjä.</translation>
+        <translation type="vanished">Ei lisätty: muistiinpano on tyhjä.</translation>
     </message>
     <message>
         <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
-        <translation>Ei lisätty: muistiinpanot ovat täynnä (%1 merkkiä). Lyhennä tai poista ensin jokin muistiinpano.</translation>
+        <translation type="vanished">Ei lisätty: muistiinpanot ovat täynnä (%1 merkkiä). Lyhennä tai poista ensin jokin muistiinpano.</translation>
     </message>
     <message>
         <source>Notes</source>
@@ -425,11 +425,54 @@
     </message>
     <message>
         <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
-        <translation>Muistiinpanot, jotka avustaja säilyttää jokaista keskustelua varten. Se voi vain ehdottaa muistiinpanoa; mitään ei tallenneta ilman vahvistustasi. %1 / %2 merkkiä käytössä.</translation>
+        <translation type="vanished">Muistiinpanot, jotka avustaja säilyttää jokaista keskustelua varten. Se voi vain ehdottaa muistiinpanoa; mitään ei tallenneta ilman vahvistustasi. %1 / %2 merkkiä käytössä.</translation>
+    </message>
+    <message>
+        <source>Not saved: a note can have at most %1 characters.</source>
+        <translation>Ei tallennettu: muistiinpanossa voi olla enintään %1 merkkiä.</translation>
+    </message>
+    <message>
+        <source>Not saved: this note already exists.</source>
+        <translation>Ei tallennettu: tämä muistiinpano on jo olemassa.</translation>
+    </message>
+    <message>
+        <source>Not saved: the note is empty.</source>
+        <translation>Ei tallennettu: muistiinpano on tyhjä.</translation>
+    </message>
+    <message>
+        <source>Not saved: the note no longer exists.</source>
+        <translation>Ei tallennettu: muistiinpanoa ei enää ole.</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
+        <translation>Ei tallennettu: muistiinpanot ovat saavuttaneet tallennusrajan (yhteensä %1 merkkiä). Lyhennä tai poista ensin muistiinpanoja.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.</source>
+        <translation>
+            <numerusform>%n muistiinpano, %1 kiinnitetty; avustaja näkee niistä enintään noin %2 merkkiä per pyyntö.</numerusform>
+            <numerusform>%n muistiinpanoa, %1 kiinnitetty; avustaja näkee niistä enintään noin %2 merkkiä per pyyntö.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.</source>
+        <translation>Kiinnitetyt muistiinpanot ovat aina mukana, muut silloin kun ne sopivat keskusteluun; avustaja voi hakea niistä kaikista. Se voi vain ehdottaa muistiinpanoa; mitään ei tallenneta ilman vahvistustasi.</translation>
+    </message>
+    <message>
+        <source>Unpin</source>
+        <translation>Irrota</translation>
+    </message>
+    <message>
+        <source>Pin (always include)</source>
+        <translation>Kiinnitä (aina mukana)</translation>
     </message>
     <message>
         <source>Remove</source>
         <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Pinned</source>
+        <translation>Kiinnitetty</translation>
     </message>
     <message>
         <source>No notes yet</source>
@@ -507,6 +550,30 @@
         <translation>Avustaja ei koskaan kirjoita muihin kalentereihin ja muuttaa tai poistaa tapahtumia vain tässä.</translation>
     </message>
     <message>
+        <source>%1 pinned</source>
+        <translation>%1 kiinnitetty</translation>
+    </message>
+    <message>
+        <source>Notes per request</source>
+        <translation>Muistiinpanoja per pyyntö</translation>
+    </message>
+    <message>
+        <source>How many characters of notes go into each assistant request: pinned notes first, then those that fit the message. More costs more tokens on every request. The assistant can search the others.</source>
+        <translation>Kuinka monta merkkiä muistiinpanoja kuhunkin avustajan pyyntöön otetaan: ensin kiinnitetyt, sitten viestiin sopivat. Enemmän maksaa enemmän tokeneita joka pyynnössä. Avustaja voi hakea muista.</translation>
+    </message>
+    <message>
+        <source>up to %1 characters</source>
+        <translation>enintään %1 merkkiä</translation>
+    </message>
+    <message>
+        <source>Let the model choose the notes</source>
+        <translation>Anna mallin valita muistiinpanot</translation>
+    </message>
+    <message>
+        <source>Off by default. When the notes do not all fit, the chat&apos;s model is first asked which ones help with your message: one extra short request per message (costs tokens, up to 15 seconds longer). If it fails, the app chooses by matching words as usual.</source>
+        <translation>Oletuksena pois. Jos kaikki muistiinpanot eivät mahdu, keskustelun mallilta kysytään ensin, mitkä auttavat viestissäsi: yksi ylimääräinen lyhyt pyyntö viestiä kohden (maksaa tokeneita, enintään 15 sekuntia pidempään). Jos se epäonnistuu, sovellus valitsee tavalliseen tapaan sopivien sanojen mukaan.</translation>
+    </message>
+    <message>
         <source>Ask before adding events</source>
         <translation type="vanished">Kysy ennen tapahtumien lisäämistä</translation>
     </message>
@@ -582,7 +649,7 @@
     </message>
     <message>
         <source>%1 of %2 characters</source>
-        <translation>%1 / %2 merkkiä</translation>
+        <translation type="vanished">%1 / %2 merkkiä</translation>
     </message>
     <message>
         <source>Summary of the previous day</source>
@@ -1305,6 +1372,10 @@ Esikatselu</translation>
     <message>
         <source>Notes: propose a note</source>
         <translation>Muistiinpanot: ehdota muistiinpanoa</translation>
+    </message>
+    <message>
+        <source>Notes: search “%1”</source>
+        <translation>Muistiinpanot: hae ”%1”</translation>
     </message>
     <message>
         <source>To-dos: list</source>
@@ -2552,6 +2623,14 @@ Esikatselu</translation>
         <source>e.g. Mails from my line manager are always important</source>
         <translation>esim. Esimieheni sähköpostit ovat aina tärkeitä</translation>
     </message>
+    <message>
+        <source>Always include</source>
+        <translation>Ota aina mukaan</translation>
+    </message>
+    <message>
+        <source>A pinned note goes into every assistant request. The others are included when they fit the conversation.</source>
+        <translation>Kiinnitetty muistiinpano menee jokaiseen avustajan pyyntöön. Muut otetaan mukaan, kun ne sopivat keskusteluun.</translation>
+    </message>
 </context>
 <context>
     <name>ModelPickerPage</name>
@@ -2914,7 +2993,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Not saved: the notes are full (%1 characters). Shorten or delete a note first.</source>
-        <translation>Ei tallennettu: muistiinpanot ovat täynnä (%1 merkkiä). Lyhennä tai poista ensin jokin muistiinpano.</translation>
+        <translation type="vanished">Ei tallennettu: muistiinpanot ovat täynnä (%1 merkkiä). Lyhennä tai poista ensin jokin muistiinpano.</translation>
     </message>
     <message>
         <source>Not saved: a note can have at most %1 characters.</source>
@@ -2966,7 +3045,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>The assistant would keep this note for every future conversation.</source>
-        <translation>Avustaja säilyttäisi tämän muistiinpanon kaikkia tulevia keskusteluja varten.</translation>
+        <translation type="vanished">Avustaja säilyttäisi tämän muistiinpanon kaikkia tulevia keskusteluja varten.</translation>
     </message>
     <message>
         <source>From: %1</source>
@@ -3079,6 +3158,14 @@ Esikatselu</translation>
     <message>
         <source>unknown reason</source>
         <translation>tuntematon syy</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
+        <translation>Ei tallennettu: muistiinpanot ovat saavuttaneet tallennusrajan (yhteensä %1 merkkiä). Lyhennä tai poista ensin muistiinpanoja.</translation>
+    </message>
+    <message>
+        <source>The assistant would keep this note and use it in future conversations where it fits.</source>
+        <translation>Avustaja säilyttäisi tämän muistiinpanon ja käyttäisi sitä tulevissa keskusteluissa, joihin se sopii.</translation>
     </message>
     <message>
         <source>Dismissed</source>

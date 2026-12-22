@@ -62,17 +62,19 @@ Item {
         // ---- pure rules (MemoryTools.js)
         check("normalize", L.memoryNormalize("  a \n b  ") === "a b")
         check("add problem: empty", L.memoryAddProblem([], "   ") === "empty")
-        check("add problem: too long", L.memoryAddProblem([], new Array(302).join("y")) === "long")
-        check("add problem: 300 characters fit", L.memoryAddProblem([], new Array(301).join("y")) === "")
+        check("add problem: too long", L.memoryAddProblem([], new Array(502).join("y")) === "long")
+        check("add problem: 500 characters fit", L.memoryAddProblem([], new Array(501).join("y")) === "")
         check("add problem: duplicate ignores case and spaces", L.memoryAddProblem([{ text: "Call me Conrad" }], " call  me conrad ") === "duplicate")
-        check("add problem: 40 notes", L.memoryAddProblem(L.parseMemory(fill(40, 10)), "new") === "count")
-        check("add problem: 2000 characters", L.memoryAddProblem(L.parseMemory(fill(7, 290)), "a note with forty characters at least ok") === "total")
+        check("add problem: 200 notes", L.memoryAddProblem(L.parseMemory(fill(200, 10)), "new") === "count")
+        check("add problem: 199 notes still fit", L.memoryAddProblem(L.parseMemory(fill(199, 10)), "new") === "")
+        check("add problem: storage cap 60000 characters", L.memoryAddProblem(L.parseMemory(fill(128, 470)), "a note with forty characters at least ok") === "total")
+        check("add problem: 2000+ characters no longer a limit", L.memoryAddProblem(L.parseMemory(fill(7, 290)), "a note with forty characters at least ok") === "")
         var add = L.memoryAddNote([], " Short  note ", "2026-12-22", 5)
         check("memoryAddNote appends a normalized note", add.ok && add.items.length === 1 && add.items[0].text === "Short note"
               && add.items[0].added === "2026-12-22" && add.items[0].id === "5", JSON.stringify(add))
         check("memoryAddNote refuses with the code, items unchanged", L.memoryAddNote(add.items, "short note", "2026-12-22").code === "duplicate"
               && L.memoryAddNote(add.items, "short note", "x").items.length === 1)
-        check("memoryRoomFor keeps its English texts", L.memoryRoomFor([], new Array(400).join("z")).indexOf("too long") >= 0
+        check("memoryRoomFor keeps its English texts", L.memoryRoomFor([], new Array(600).join("z")).indexOf("too long") >= 0
               && L.memoryRoomFor([], "ok") === null)
 
         // ---- tool definition: offered in unattended runs too (only proposals), text says nothing is saved
@@ -102,11 +104,11 @@ Item {
               && db.loadProposals("all").length === 1, r.text)
         r = propose(mem, "")
         check("propose: empty refused", r.err === true && db.loadProposals("all").length === 1)
-        r = propose(mem, new Array(320).join("q"))
+        r = propose(mem, new Array(520).join("q"))
         check("propose: too long refused", r.err === true && r.text.indexOf("too long") >= 0 && db.loadProposals("all").length === 1, r.text)
-        memJson = fill(40, 10)
+        memJson = fill(200, 10)
         r = propose(mem, "One more")
-        check("propose: 40 notes refused", r.err === true && r.text.indexOf("40 notes") >= 0 && db.loadProposals("all").length === 1, r.text)
+        check("propose: 200 notes refused", r.err === true && r.text.indexOf("200 notes") >= 0 && db.loadProposals("all").length === 1, r.text)
         memJson = ""
         var noProp = chatMem(db, conv); noProp.propose = undefined
         r = propose(noProp, "Something new")
@@ -128,20 +130,20 @@ Item {
         var u = L.updateNoteProposal(db, id, "  Briefing at 7:00 please ")
         check("edit: text changed, pending", u.ok && db.getProposal(id).payload.text === "Briefing at 7:00 please" && db.getProposal(id).status === "pending")
         check("edit: empty refused", L.updateNoteProposal(db, id, "  ").ok === false && db.getProposal(id).payload.text === "Briefing at 7:00 please")
-        check("edit: too long refused", L.updateNoteProposal(db, id, new Array(305).join("w")).code === "long")
+        check("edit: too long refused", L.updateNoteProposal(db, id, new Array(505).join("w")).code === "long")
         check("edit: not for an event", L.updateNoteProposal(db, ev, "x").ok === false)
 
         // ---- accept: limits re-checked NOW
-        memJson = fill(40, 10)
+        memJson = fill(200, 10)
         r = accept(db, id)
         p = db.getProposal(id)
-        check("accept with 40 notes: failed 'count', nothing written", r.ok === false && p.status === "failed" && p.result === "count"
-              && notes().length === 40 && saves === 0, JSON.stringify(p))
+        check("accept with 200 notes: failed 'count', nothing written", r.ok === false && p.status === "failed" && p.result === "count"
+              && notes().length === 200 && saves === 0, JSON.stringify(p))
         check("failed note still open (counts in To review)", L.proposalIsOpen(p)
               && L.proposalReviewRows(db.loadProposals("open")).some(function(x) { return x.id === id }))
-        memJson = fill(7, 290)
+        memJson = fill(128, 470)
         r = accept(db, id)
-        check("accept with 2000 characters used: failed 'total'", r.ok === false && db.getProposal(id).result === "total" && saves === 0)
+        check("accept with 60000 characters stored: failed 'total'", r.ok === false && db.getProposal(id).result === "total" && saves === 0)
         memJson = JSON.stringify([{ id: "1", text: "briefing at 7:00 PLEASE", added: "2026-12-01" }])
         r = accept(db, id)
         check("accept when the same note was added meanwhile: failed 'duplicate'", r.ok === false && db.getProposal(id).result === "duplicate" && saves === 0)

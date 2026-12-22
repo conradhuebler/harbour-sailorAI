@@ -61,7 +61,7 @@ ProposalCard {
     // MemoryTools.js memoryAddProblem code, or "store")
     function noteFailText(code) {
         if (code === "count") return qsTr("Not saved: the notes are full (%1). Delete one in Settings → Assistant → Notes.").arg(LLMApi.MEMORY_MAX_ITEMS)
-        if (code === "total") return qsTr("Not saved: the notes are full (%1 characters). Shorten or delete a note first.").arg(LLMApi.MEMORY_MAX_TOTAL)
+        if (code === "total") return qsTr("Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.").arg(LLMApi.MEMORY_MAX_TOTAL)
         if (code === "long") return qsTr("Not saved: a note can have at most %1 characters.").arg(LLMApi.MEMORY_MAX_NOTE)
         if (code === "empty") return qsTr("Not saved: the note is empty.")
         if (code === "duplicate") return qsTr("Not saved: this note is already saved.")
@@ -77,7 +77,7 @@ ProposalCard {
         var out = []
         if (isNote) {
             // Claude Generated
-            if (open) out.push(qsTr("The assistant would keep this note for every future conversation."))
+            if (open) out.push(qsTr("The assistant would keep this note and use it in future conversations where it fits."))
             return out
         }
         if (isUpdate) {

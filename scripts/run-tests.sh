@@ -207,6 +207,8 @@ check_logic_tests() {
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "proposal cards (ask mode, accept once)" tests/qml/proposals_test.qml
   # note proposals (memory_propose): rules at proposal and accept time, real SimpleDatabase.qml (Claude Generated)
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "note proposals (propose, save once, limits)" tests/qml/memory_proposals_test.qml
+  # note selection (js/MemorySelect.js), note format reader/writer, memory_search, model-pick parsing (Claude Generated)
+  run_qml_test "note selection + memory_search" tests/qml/memory_select_test.qml
   # action dashboard: js/ReviewLogic.js + the origin columns and "decided today" queries of the real database (Claude Generated)
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "action dashboard (order, origin, done today)" tests/qml/review_test.qml
   # changing/deleting events: tools with a mock calendar, proposal kinds on the real database

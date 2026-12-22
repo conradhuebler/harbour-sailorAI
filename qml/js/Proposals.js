@@ -142,7 +142,7 @@ function acceptProposalAny(db, cal, id, callback, mem) {
 }
 
 // Claude Generated: "Save" on a note card. Re-checks NOW with the notes as they are at the tap
-// (MemoryTools.js memoryAddNote: empty, too long, already a note, 40 notes, 2000 characters; a
+// (MemoryTools.js memoryAddNote: empty, too long, already a note, 200 notes, storage cap; a
 // refusal leaves status 'failed' with the code as result, the card says why and offers Retry), then
 // claims the row (pending/failed -> accepted, conditional, so a double tap or the other page does
 // nothing), then stores the notes once through mem.save. result: "saved" when accepted, the

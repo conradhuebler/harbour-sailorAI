@@ -401,7 +401,7 @@
     </message>
     <message>
         <source>Not added: a note can have at most %1 characters.</source>
-        <translation>Nicht hinzugefügt: Eine Notiz darf höchstens %1 Zeichen haben.</translation>
+        <translation type="vanished">Nicht hinzugefügt: Eine Notiz darf höchstens %1 Zeichen haben.</translation>
     </message>
     <message>
         <source>Not added: there are already %1 notes. Delete one first.</source>
@@ -409,15 +409,15 @@
     </message>
     <message>
         <source>Not added: this note already exists.</source>
-        <translation>Nicht hinzugefügt: Diese Notiz gibt es schon.</translation>
+        <translation type="vanished">Nicht hinzugefügt: Diese Notiz gibt es schon.</translation>
     </message>
     <message>
         <source>Not added: the note is empty.</source>
-        <translation>Nicht hinzugefügt: Die Notiz ist leer.</translation>
+        <translation type="vanished">Nicht hinzugefügt: Die Notiz ist leer.</translation>
     </message>
     <message>
         <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
-        <translation>Nicht hinzugefügt: Die Notizen sind voll (%1 Zeichen). Kürze oder lösche zuerst eine Notiz.</translation>
+        <translation type="vanished">Nicht hinzugefügt: Die Notizen sind voll (%1 Zeichen). Kürze oder lösche zuerst eine Notiz.</translation>
     </message>
     <message>
         <source>Notes</source>
@@ -425,11 +425,54 @@
     </message>
     <message>
         <source>Notes the assistant keeps for every conversation. It can only propose a note; nothing is saved without your confirmation. %1 of %2 characters used.</source>
-        <translation>Notizen, die der Assistent für jedes Gespräch behält. Er kann eine Notiz nur vorschlagen; ohne deine Bestätigung wird nichts gespeichert. %1 von %2 Zeichen belegt.</translation>
+        <translation type="vanished">Notizen, die der Assistent für jedes Gespräch behält. Er kann eine Notiz nur vorschlagen; ohne deine Bestätigung wird nichts gespeichert. %1 von %2 Zeichen belegt.</translation>
+    </message>
+    <message>
+        <source>Not saved: a note can have at most %1 characters.</source>
+        <translation>Nicht gespeichert: Eine Notiz darf höchstens %1 Zeichen haben.</translation>
+    </message>
+    <message>
+        <source>Not saved: this note already exists.</source>
+        <translation>Nicht gespeichert: Diese Notiz gibt es schon.</translation>
+    </message>
+    <message>
+        <source>Not saved: the note is empty.</source>
+        <translation>Nicht gespeichert: Die Notiz ist leer.</translation>
+    </message>
+    <message>
+        <source>Not saved: the note no longer exists.</source>
+        <translation>Nicht gespeichert: Die Notiz gibt es nicht mehr.</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
+        <translation>Nicht gespeichert: Die Notizen haben die Speichergrenze erreicht (%1 Zeichen insgesamt). Kürze oder lösche zuerst Notizen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.</source>
+        <translation>
+            <numerusform>%n Notiz, %1 angeheftet; der Assistent sieht davon bis zu etwa %2 Zeichen pro Anfrage.</numerusform>
+            <numerusform>%n Notizen, %1 angeheftet; der Assistent sieht davon bis zu etwa %2 Zeichen pro Anfrage.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.</source>
+        <translation>Angeheftete Notizen sind immer dabei, die anderen, wenn sie zum Gespräch passen; der Assistent kann alle durchsuchen. Er kann eine Notiz nur vorschlagen; ohne deine Bestätigung wird nichts gespeichert.</translation>
+    </message>
+    <message>
+        <source>Unpin</source>
+        <translation>Lösen</translation>
+    </message>
+    <message>
+        <source>Pin (always include)</source>
+        <translation>Anheften (immer dabei)</translation>
     </message>
     <message>
         <source>Remove</source>
         <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Pinned</source>
+        <translation>Angeheftet</translation>
     </message>
     <message>
         <source>No notes yet</source>
@@ -507,6 +550,30 @@
         <translation>Der Assistent schreibt nie in einen anderen Kalender und ändert oder löscht Termine nur in diesem.</translation>
     </message>
     <message>
+        <source>%1 pinned</source>
+        <translation>%1 angeheftet</translation>
+    </message>
+    <message>
+        <source>Notes per request</source>
+        <translation>Notizen pro Anfrage</translation>
+    </message>
+    <message>
+        <source>How many characters of notes go into each assistant request: pinned notes first, then those that fit the message. More costs more tokens on every request. The assistant can search the others.</source>
+        <translation>Wie viele Zeichen an Notizen in jede Anfrage des Assistenten gehen: zuerst die angehefteten, dann die zur Nachricht passenden. Mehr kostet bei jeder Anfrage mehr Tokens. Die übrigen kann der Assistent durchsuchen.</translation>
+    </message>
+    <message>
+        <source>up to %1 characters</source>
+        <translation>bis zu %1 Zeichen</translation>
+    </message>
+    <message>
+        <source>Let the model choose the notes</source>
+        <translation>Modell wählt die Notizen</translation>
+    </message>
+    <message>
+        <source>Off by default. When the notes do not all fit, the chat&apos;s model is first asked which ones help with your message: one extra short request per message (costs tokens, up to 15 seconds longer). If it fails, the app chooses by matching words as usual.</source>
+        <translation>Standardmäßig aus. Passen nicht alle Notizen hinein, wird zuerst das Modell des Chats gefragt, welche zu deiner Nachricht passen: eine zusätzliche kurze Anfrage pro Nachricht (kostet Tokens, bis zu 15 Sekunden länger). Schlägt das fehl, wählt die App wie sonst nach passenden Wörtern.</translation>
+    </message>
+    <message>
         <source>Ask before adding events</source>
         <translation type="vanished">Vor dem Eintragen fragen</translation>
     </message>
@@ -582,7 +649,7 @@
     </message>
     <message>
         <source>%1 of %2 characters</source>
-        <translation>%1 von %2 Zeichen</translation>
+        <translation type="vanished">%1 von %2 Zeichen</translation>
     </message>
     <message>
         <source>Summary of the previous day</source>
@@ -1305,6 +1372,10 @@ Vorschau</translation>
     <message>
         <source>Notes: propose a note</source>
         <translation>Notizen: schlage eine Notiz vor</translation>
+    </message>
+    <message>
+        <source>Notes: search “%1”</source>
+        <translation>Notizen: suchen „%1“</translation>
     </message>
     <message>
         <source>To-dos: list</source>
@@ -2552,6 +2623,14 @@ Vorschau</translation>
         <source>e.g. Mails from my line manager are always important</source>
         <translation>z. B. Mails meiner Vorgesetzten sind immer wichtig</translation>
     </message>
+    <message>
+        <source>Always include</source>
+        <translation>Immer einbeziehen</translation>
+    </message>
+    <message>
+        <source>A pinned note goes into every assistant request. The others are included when they fit the conversation.</source>
+        <translation>Eine angeheftete Notiz geht in jede Anfrage des Assistenten. Die anderen kommen hinzu, wenn sie zum Gespräch passen.</translation>
+    </message>
 </context>
 <context>
     <name>ModelPickerPage</name>
@@ -2914,7 +2993,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>Not saved: the notes are full (%1 characters). Shorten or delete a note first.</source>
-        <translation>Nicht gespeichert: Die Notizen sind voll (%1 Zeichen). Kürze oder lösche zuerst eine Notiz.</translation>
+        <translation type="vanished">Nicht gespeichert: Die Notizen sind voll (%1 Zeichen). Kürze oder lösche zuerst eine Notiz.</translation>
     </message>
     <message>
         <source>Not saved: a note can have at most %1 characters.</source>
@@ -2966,7 +3045,7 @@ Vorschau</translation>
     </message>
     <message>
         <source>The assistant would keep this note for every future conversation.</source>
-        <translation>Der Assistent würde diese Notiz für jedes künftige Gespräch behalten.</translation>
+        <translation type="vanished">Der Assistent würde diese Notiz für jedes künftige Gespräch behalten.</translation>
     </message>
     <message>
         <source>From: %1</source>
@@ -3079,6 +3158,14 @@ Vorschau</translation>
     <message>
         <source>unknown reason</source>
         <translation>unbekannter Grund</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
+        <translation>Nicht gespeichert: Die Notizen haben die Speichergrenze erreicht (%1 Zeichen insgesamt). Kürze oder lösche zuerst Notizen.</translation>
+    </message>
+    <message>
+        <source>The assistant would keep this note and use it in future conversations where it fits.</source>
+        <translation>Der Assistent würde diese Notiz behalten und in künftigen Gesprächen nutzen, wo sie passt.</translation>
     </message>
     <message>
         <source>Dismissed</source>

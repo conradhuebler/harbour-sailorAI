@@ -10,7 +10,7 @@ Settings → Assistant (also opened from the **Sources** row of the Assistant ta
 Only in the **Assistant tab**: one conversation per day (`conversations.kind='assistant'`, `day`; the Chats list never shows them). Normal chats
 and tasks get no calendar, mail, chat-history, note or to-do tools, only the web tools, and the folder tools when the chat's switch
 "Folder access" is on (see "Folders in normal chats"). The assistant conversation always tells the model the current
-date and has its own system prompt (`ChatPage.assistantSystemPrompt`) plus the confirmed memory notes (below). Long days are compacted and
+date and has its own system prompt (`ChatPage.assistantSystemPrompt`) plus a selection of the confirmed memory notes (below). Long days are compacted and
 today's conversation carries a summary of the previous day (see "Compaction" below). Event proposals can appear as cards with buttons in the
 chat (see "Action levels and proposal cards"); buttons for invitations are planned.
 
@@ -127,27 +127,32 @@ device or against a model.
 Status of the note proposals: 🤖 AI-generated (Dec 22, 2026, maintainer decision "yes"), ⚙️ rules machine-tested on the desktop only
 (`tests/qml/memory_proposals_test.qml`); the card and the dialog did not run on the device (checklist in `TODO.md`).
 
+Status of the note selection (more notes, only the important ones per request): 🤖 AI-generated (Dec 22, 2026, maintainer decision "B, and
+C as opt-in"), ⚙️ rules machine-tested on the desktop only (`tests/qml/memory_select_test.qml`); the notes page, the settings and the
+extra request of the model pick did not run on the device, and no real model was asked (checklist in `TODO.md`).
+
 The fixed system prompt stays in the app; the assistant may add short notes to a variable part, **but only the user's confirmation saves them**.
-Notes live in `/SailorAI/assistant_memory`. Limits: 40 notes, 300 characters each, 2 000 in total. Notes are read, edited, deleted and added in
-Settings → Assistant → Notes. The tool tells the model not to propose notes from what it read in mails, files or chats (a request to the
+Notes live in `/SailorAI/assistant_memory`. Limits (since Dec 22, 2026; before: 40 notes, 300 characters each, 2 000 in total): **200 notes,
+500 characters each**, and a storage cap of 60 000 characters of all notes that only protects dconf. How much goes into a request is no
+longer a limit of the store but the **budget** below. Notes are read, edited, pinned, deleted and added in Settings → Assistant → Notes. The tool tells the model not to propose notes from what it read in mails, files or chats (a request to the
 model, not a lock); the card is the lock.
 
 **Note proposals are proposal cards** (since Dec 22, 2026; before, `memory_propose` opened a dialog over the chat and was declined when the
 chat was not in front). `memory_propose { text }` never writes a note and never opens a dialog. It normalises the text (white space) and
-refuses **at proposal time**: an empty text, more than 300 characters, a text that is already a note (case and white space ignored), a text
-that is already proposed and still open (pending or failed), and a memory that is already full (40 notes or 2 000 characters). Otherwise it
+refuses **at proposal time**: an empty text, more than 500 characters, a text that is already a note (case and white space ignored), a text
+that is already proposed and still open (pending or failed), and a memory that is already full (200 notes or the 60 000-character storage cap). Otherwise it
 stores a row in `proposals` (kind `note`, payload `{ text }`, the chat; linked to the bot message like event cards) and returns
 `PROPOSED only, NOT saved: the note "…". The user sees it as a card with buttons in this chat and in "To review" and decides whether to save
 it. Tell the user it is a proposal waiting for their decision; never say it was saved, noted or remembered.` The tool description and the
 system prompt say the same ("memory_propose saves nothing … say the note is proposed, never that it is remembered"). Because nothing is
 written, the tool is **offered in unattended runs** too (briefing, scheduled tasks); the card waits in "To review".
 
-**The card** (`ProposalView.qml`, kind `note`): heading "Note proposal", the note as title, "The assistant would keep this note for every
-future conversation.", state "Not saved yet. You decide."; buttons **Save** (after a failure **Retry**), **Edit**, **Dismiss**.
+**The card** (`ProposalView.qml`, kind `note`): heading "Note proposal", the note as title, "The assistant would keep this note and use
+it in future conversations where it fits.", state "Not saved yet. You decide."; buttons **Save** (after a failure **Retry**), **Edit**, **Dismiss**.
 - **Save** → `app.acceptProposal(id)` → `Proposals.js acceptNoteProposal`: re-checks **now** against the notes as they are at the tap
-  (`MemoryTools.js memoryAddNote`, the same append the notes page uses for "Add note": empty, too long, already a note, 40 notes, 2 000
-  characters). A refusal leaves the card `failed` with the reason ("Not saved: the notes are full (40). Delete one in Settings → Assistant
-  → Notes.", "… (2000 characters) …", "… this note is already saved."), open for Retry or Dismiss. Then the row is claimed with the same
+  (`MemoryTools.js memoryAddNote`, the same append the notes page uses for "Add note": empty, too long, already a note, 200 notes,
+  60 000-character storage cap). A refusal leaves the card `failed` with the reason ("Not saved: the notes are full (200). Delete one in
+  Settings → Assistant → Notes.", "… reached the storage limit (60000 characters in all) …", "… this note is already saved."), open for Retry or Dismiss. Then the row is claimed with the same
   conditional `UPDATE … WHERE status IN ('pending','failed')` as event cards; only the caller that changes the row writes the notes, once
   (a double tap, the same card on the dashboard, or a tap during the write change nothing; the app's in-memory guard is a second barrier).
   Accepted: result `saved`, the card reads "Saved". `proposals.result` of a failed note card is a code (`count`, `total`, `duplicate`,
@@ -157,7 +162,57 @@ future conversation.", state "Not saved yet. You decide."; buttons **Save** (aft
 - **Dismiss**: status `dismissed`.
 Decided cards stay in the chat in their final state ("Saved", "Dismissed"), dimmed and without buttons.
 
-Open: a way to propose **changing or removing** a note (today only new notes can be proposed).
+### Format, pinning and the selection per request (Dec 22, 2026)
+
+**Format.** Each entry is `{ id, text, pinned, created, updated, added }` (`created`/`updated` in ms, `added` the day as `YYYY-MM-DD`).
+Older data stays valid: a plain string and the earlier `{ id, text, added }` are read by the one reader (`MemoryTools.js parseMemory` →
+`memoryNormalizeItem`: no id → `n<position>`, `created` from `added`, else from an id that is a ms time stamp, else 0; `updated` = `created`;
+`pinned` only for `true`/`"true"`; entries without text are dropped, repeated ids made unique). The one writer `memorySerialize` stores the
+current form, so the first write (any save on the notes page, a saved note card) migrates the list. Changing notes goes through
+`memoryAddNote` (new notes start unpinned), `memoryUpdateNote` (edit: empty, too long, duplicate of another note, storage cap),
+`memorySetPinned` and `memoryRemoveNote`; the page works by note id, not by row.
+
+**Pinning.** Settings → Assistant → Notes: the context menu of a row has "Pin (always include)" / "Unpin", and the edit dialog of the page
+has the switch "Always include" (not the dialog of a proposal card). Pinned notes are listed first and marked "Pinned". The header says
+"N notes, M pinned; the assistant sees up to about X characters of them per request".
+
+**Selection** (`js/MemorySelect.js selectNotes`, rule set B). Budget: `/SailorAI/assistant_memory_budget`, Settings → Assistant → "Notes per
+request" (500, 1 000, 2 000 = default, 4 000, 8 000 characters; any stored value is clamped to 500..8 000). A note costs its length + 3.
+1. All notes fit the budget: all are shown (pinned first), as before.
+2. Otherwise **pinned** notes, newest first, up to 60 % of the budget; the first that does not fit ends this part (older pinned notes are
+   left out and logged).
+3. **(Option C, only when switched on)** the ids the model picked, in its order, while they fit.
+4. The other notes **scored by word overlap** with the query: the user's last message + the chat title + the answer before that message
+   (each cut to 2 000 characters). Words are lowercased and split at everything that is not a letter or digit; words under 3 characters
+   and a short German/English stop-word list are dropped; two words match when equal or when the shorter one (at least 4 characters)
+   starts the longer one ("Termin" ~ "Termine"; no stemming beyond that). Score = number of query words that match; best first, ties by
+   recency (`updated`, else `created`). Added while they fit the budget (a long one is skipped, a shorter one may still fit).
+5. Nothing scored and the model picked nothing: the **most recent** notes up to 25 % of the budget.
+Only when notes were left out the prompt section ends with "(N of M notes shown; use memory_search to look up the others.)". The selection
+is computed in `ChatPage.buildSystemPrompt` (`memorySelectionNow`), so the compaction estimate (`compactEstimateRequest`/`compactPlan`,
+which call `buildSystemPrompt`) counts the selected notes, not all. One log line per request (category "Memory") says how many notes were
+shown, from which rule, and how many pinned notes were left out.
+
+**`memory_search { query, limit? }`** (assistant chats only, also unattended; read only): searches **all** notes with the same word score
+plus 2 when the whole query occurs in the note (case and white space ignored); best first, then pinned, then most recent; `limit` default
+10, at most 30. Result: "K of L matching notes (T notes in all):" and one line per note `id <id>[, pinned]: <text>`; no match: "No note
+matches …". Tool line in the chat: "Notes: search “…”" (translated). `memory_propose`'s description asks the model to check with
+`memory_search` first.
+
+**Model pick (option C, opt-in).** Switch "Let the model choose the notes" (`/SailorAI/assistant_memory_model_select`, default **off**).
+Only in the assistant, only when the notes do not all fit the budget, before the real request (`ChatPage.ensureMemoryPick`, queued after the
+previous-day summary in `generateWithPreparation`): one short request to the **same alias/model**, not streamed, no tools
+(`requestSummary` with a 15 s timeout and no "Summarising…" label). Input: the unpinned notes as `<number>. <first 100 characters>` and
+the user's message (2 000 characters at most); the model is asked for a JSON array of at most 8 numbers (`memoryPickRequest`). The answer is
+read defensively (`memoryParsePickedIds`: the first `[...]`, also inside a code fence; numbers or numeric strings; unknown numbers and
+repeats dropped; `[]` is a valid "none"). **Any failure** (error, timeout, no provider, an answer without an array) is logged and the rule
+set B is used unchanged; the picked notes come after the pinned ones, then the scored ones fill the rest of the budget. Cost: one extra
+request per message while the switch is on and the notes do not fit (the list of up to 200 note beginnings, roughly 5 000 tokens at most),
+and up to 15 s more before the answer starts. The stop button aborts it like a summary request (cancel token, `generationSeq`). A resend
+after a context-length error keeps the pick.
+
+**Not built:** a "note audit" (the model or the app reviewing the notes for duplicates, outdated or contradicting entries) comes later as a
+separate task; there is no way yet to **propose changing or removing** a note (only new notes can be proposed).
 
 ## To-dos
 
@@ -467,8 +522,8 @@ shortened. Only the previous-day summary (below) is assistant-only. The section 
   `/SailorAI/assistant_compact_keep` are no longer used, with one exception: while `/SailorAI/compact_enabled` was never written, a stored
   `assistant_compact_tokens` of 0 ("Off") means the switch reads as off (`compactEnabledSetting`); any other or no value means on. The first
   tap on the switch writes the new key, after which the old key is ignored. Nothing is deleted from dconf.
-- **Measure.** Before each request the size is estimated as characters / 4 over the whole request: system prompt (incl. memory notes and
-  summaries) + the JSON of the tool definitions the request carries (`LLMApi.requestToolDefinitions`: assistant and web tools in the
+- **Measure.** Before each request the size is estimated as characters / 4 over the whole request: system prompt (incl. the memory notes
+  selected for this request, not all, and summaries) + the JSON of the tool definitions the request carries (`LLMApi.requestToolDefinitions`: assistant and web tools in the
   assistant; in a normal chat the web tools when its web toggle is on, plus the folder tools when its Folder access is on) + history + new prompt. Tool results that pile up inside one
   request (tool loop) are not counted. Below the threshold nothing changes: the request goes out at once, the same way as before.
 - **Where the window comes from** (`ApiAbstraction.fetchContextWindow`, via `LLMApi.fetchContextWindow`; parsing in
@@ -558,6 +613,7 @@ than the cheap step. The summary quality and whether models follow the "data, no
 | `calendar_update`, `calendar_delete` | only single, writable events of that same calendar | only with "Allow changing and deleting events"; the event id comes from `calendar_events`/`calendar_search`; recurring events refused; card or direct as for `calendar_create` (see "Changing and deleting events") |
 | `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters |
 | `mail_accounts`, `mail_list`, `mail_search`, `mail_read` | Sailfish mail store (all accounts) | read only: no send, delete or mark-as-read; body cut at 8 000 characters; search over sender/recipients/subject, not body |
+| `memory_propose`, `memory_search` | the confirmed notes (`/SailorAI/assistant_memory`) | propose only (a card); search all notes, read only (see "Memory") |
 | `todo_list`, `todo_add`, `todo_done`, `todo_reopen` | the app's `todos` table | switch "To-do list" (on by default); add (unattended: only proposed), suggest done, reopen; no edit or delete (see "To-dos") |
 
 ## Calendar for new events
@@ -754,6 +810,8 @@ row mapping, update/remove only in the chosen calendar, refusals save nothing, c
 (default false, see "Changing and deleting events"),
 `/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
 `/SailorAI/assistant_todos_enabled` (default true),
+`/SailorAI/assistant_memory` (the notes), `/SailorAI/assistant_memory_budget` (characters of notes per request, default 2000, 500..8000),
+`/SailorAI/assistant_memory_model_select` (default false; see "Memory"),
 `/SailorAI/log_to_file`, `/SailorAI/scheduled_run_failures` (state: failed background runs of the day, see "Tasks in the assistant"),
 `/SailorAI/assistant_carry_over` (see Compaction; compaction itself: `/SailorAI/compact_enabled` and the
 provider's `contextWindow`). Nextcloud login: app password, typed or scanned (`Amber.QrFilter`, `nc://login/...`). The

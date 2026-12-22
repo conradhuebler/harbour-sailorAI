@@ -1028,6 +1028,12 @@ Page {
     // Read only, for the migration (compactEnabledSetting): a stored 0 ("Off") keeps compaction off
     ConfigurationValue { id: legacyCompactTokensConfig; key: "/SailorAI/assistant_compact_tokens"; defaultValue: "" }
     ConfigurationValue { id: carryOverEnabledConfig; key: "/SailorAI/assistant_carry_over"; defaultValue: true }
+    // Notes per request (MemorySelect.js): the budget in characters and the opt-in model pick (one
+    // short extra request when the notes do not all fit). docs/ASSISTANT.md "Memory". Claude Generated
+    ConfigurationValue { id: memoryBudgetConfig; key: "/SailorAI/assistant_memory_budget"; defaultValue: 2000 }
+    ConfigurationValue { id: memoryModelSelectConfig; key: "/SailorAI/assistant_memory_model_select"; defaultValue: false }
+    // The model's pick for the current send: { query, ids }; used only while the query is the same
+    property var memoryPick: null
 
     property string carryOverText: ""       // summary of the previous assistant day (from the DB)
     property string carryOverDay: ""
@@ -1229,6 +1235,65 @@ Page {
         if (!summaryJobRunning) nextSummaryJob();
     }
 
+    // Claude Generated: the query of the note selection: the last user message in the chat, the chat
+    // title and the answer before that message (MemorySelect.js memoryQueryText)
+    function memoryQueryNow() {
+        var user = "";
+        var bot = "";
+        var i = chatModel.count - 1;
+        for (; i >= 0; i--) {
+            if (chatModel.get(i).role === "user") { user = chatModel.get(i).message; break; }
+        }
+        for (var j = i - 1; j >= 0; j--) {
+            if (chatModel.get(j).role === "bot") { bot = chatModel.get(j).message; break; }
+        }
+        return LLMApi.memoryQueryText(user, conversationName, bot);
+    }
+
+    // Claude Generated: the notes for the request being prepared (MemorySelect.js selectNotes), with
+    // the model's pick when it was made for this same query
+    function memorySelectionNow() {
+        var notes = LLMApi.parseMemory(assistantMemoryConfig.value);
+        var query = memoryQueryNow();
+        var pick = memoryPick && memoryPick.query === query ? memoryPick.ids : null;
+        return LLMApi.selectNotes(notes, query, LLMApi.memoryBudgetValue(memoryBudgetConfig.value), { pickedIds: pick });
+    }
+
+    // Claude Generated: the opt-in model pick (C). Only in the assistant, only with the switch on and
+    // only when the notes do not all fit the budget: one short request (same alias/model, not
+    // streamed, no tools, 15 s) for the numbers of the notes that help with this message. Any
+    // failure (error, timeout, unreadable answer) is logged and the rule-based selection is used.
+    // The stop button ends it like a summary request. done() is always called once.
+    function ensureMemoryPick(prompt, done) {
+        if (!assistantMode || !(memoryModelSelectConfig.value === true || memoryModelSelectConfig.value === "true")) {
+            done();
+            return;
+        }
+        var notes = LLMApi.parseMemory(assistantMemoryConfig.value);
+        if (!LLMApi.memoryNeedsSelection(notes, LLMApi.memoryBudgetValue(memoryBudgetConfig.value))) {
+            done();
+            return;
+        }
+        var req = LLMApi.memoryPickRequest(notes, prompt);
+        if (req.count === 0) {
+            done();
+            return;
+        }
+        var query = memoryQueryNow();
+        DebugLogger.logInfo("Memory", "Note selection by the model: " + req.count + " unpinned notes listed");
+        requestSummary(req.instruction, req.input, "Note selection", function(text, reason) {
+            var ids = text ? LLMApi.memoryParsePickedIds(text, req.ids) : null;
+            if (ids === null) {
+                DebugLogger.logNormal("Memory", "Note selection by the model failed (" + (text ? "unreadable answer: "
+                                      + String(text).substring(0, 80) : (reason || "no answer")) + "): rule-based selection");
+            } else {
+                page.memoryPick = { query: query, ids: ids };
+                DebugLogger.logInfo("Memory", "Note selection by the model: " + ids.length + " note(s) picked");
+            }
+            done();
+        }, { timeoutMs: 15000, quiet: true });
+    }
+
     function nextSummaryJob() {
         if (summaryJobs.length === 0) {
             summaryJobRunning = false;
@@ -1255,7 +1320,10 @@ Page {
     // Claude Generated: ask the chat's model for a summary: same alias/model, not streamed, no
     // tools (no assistant option, web tools forced off for this call). cb(text, reason) is called
     // exactly once; text is "" on error, timeout (60 s) or an empty answer.
-    function requestSummary(instruction, inputText, purpose, cb) {
+    // opts (optional, Claude Generated): { timeoutMs, quiet (no "Summarising..." label) }; used by
+    // the note selection (ensureMemoryPick)
+    function requestSummary(instruction, inputText, purpose, cb, opts) {
+        opts = opts || {};
         var settled = false;
         var started = Date.now();
         var settle = function(text, reason) {
@@ -1282,7 +1350,8 @@ Page {
                             + ", input " + inputText.length + " characters (~" + LLMApi.compactEstimateTokens(inputText) + " tokens)");
         summarySettle = settle;
         // A message is waiting for this summary: say so instead of "AI is thinking..."
-        if (isGenerating) preparingRequest = true;
+        if (isGenerating && !opts.quiet) preparingRequest = true;
+        summaryTimeoutTimer.interval = opts.timeoutMs > 0 ? opts.timeoutMs : 60000;
         summaryTimeoutTimer.restart();
         try {
             var aliasId = selectedAliasId;
@@ -1435,7 +1504,10 @@ Page {
     // force (internal): the resend after a context-length error (see retryOnContextError below);
     // a user send (submitInput) never passes it and so resets the one-resend guard.
     function generateWithPreparation(prompt, images, force) {
-        if (!force) contextRetryUsed = false;
+        if (!force) {
+            contextRetryUsed = false;
+            memoryPick = null;   // a new message gets a new note selection. Claude Generated
+        }
         var compactOn = compactionEnabled();
         if (!compactOn && !assistantMode) {
             generateResponseWithImages(prompt, images);
@@ -1450,6 +1522,13 @@ Page {
                 if (seq !== generationSeq) { done(); return; }
                 ensureCarryOver(done);
             });
+            // The opt-in note selection by the model (resend after a context error: the pick is kept)
+            if (!force) {
+                runSummaryJob(function(done) {
+                    if (seq !== generationSeq) { done(); return; }
+                    ensureMemoryPick(prompt, done);
+                });
+            }
         }
         runSummaryJob(function(done) {
             if (seq !== generationSeq) {
@@ -1467,6 +1546,7 @@ Page {
                 }
                 preparingRequest = false;
                 isGenerating = false;
+                if (assistantMode) logMemorySelection();
                 // A context-length error of this request compacts (forced) and resends once
                 if (prepared) prepared.retryOnContextError = function(error) {
                     return page.retryOnContextError(error, prompt, images);
@@ -1531,6 +1611,20 @@ Page {
         return true;
     }
 
+    // Claude Generated: one log line about the notes of the request being sent
+    function logMemorySelection() {
+        try {
+            var sel = memorySelectionNow();
+            if (!sel.total) return;
+            DebugLogger.logInfo("Memory", "Notes in this request: " + sel.shown + " of " + sel.total + " (" + sel.chars + " of "
+                                + sel.budget + " characters" + (sel.allFit ? ", all fit" : ", pinned " + sel.pinnedShown
+                                + (sel.leftOutPinned ? " (" + sel.leftOutPinned + " pinned left out)" : "") + ", model pick "
+                                + sel.pickedShown + ", matching " + sel.matched + (sel.fallback ? ", most recent as fallback" : "")) + ")");
+        } catch (e) {
+            DebugLogger.logError("Memory", "Note selection log failed: " + e);
+        }
+    }
+
     // Claude Generated: instructions for the assistant day conversation
     function assistantSystemPrompt() {
         return "You are the user's personal assistant inside the SailorAI app. The user's data is reachable only through "
@@ -1593,7 +1687,10 @@ Page {
         }
         if (assistantMode) {
             parts.push(assistantSystemPrompt());
-            var notes = LLMApi.memoryPromptSection(LLMApi.parseMemory(assistantMemoryConfig.value));
+            // Only a selection of the notes (pinned, matching, model pick); also in the estimate of
+            // compaction, which calls this function. Claude Generated (Dec 22, 2026)
+            var sel = memorySelectionNow();
+            var notes = LLMApi.memoryPromptSection(sel.notes, { shown: sel.shown, total: sel.total });
             if (notes) parts.push(notes);
             // Summary of the previous day (data), see ensureCarryOver(). Claude Generated
             var carry = LLMApi.compactCarryOverSection(carryOverText, carryOverDay);
@@ -1640,6 +1737,8 @@ Page {
                 chat_search: qsTr("Chats: search “%1”"),
                 chat_read: qsTr("Chats: read chat %1"),
                 memory_propose: qsTr("Notes: propose a note"),
+                // Claude Generated
+                memory_search: qsTr("Notes: search “%1”"),
                 // To-do tools: compactToolLine fills no argument for them. Claude Generated
                 todo_list: qsTr("To-dos: list"),
                 todo_add: qsTr("To-dos: add an item"),
