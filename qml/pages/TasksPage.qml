@@ -48,6 +48,8 @@ Page {
                 // One type per ListModel role (NULL in older rows)
                 row.assistant = isAssistant ? 1 : 0
                 row.schedule = row.schedule || ""
+                // "Start in the background": NULL (older rows) counts as on. Claude Generated
+                row.background = row.background === 0 ? 0 : 1
                 row.dest = row.dest || "day"
                 row.run_count = row.run_count || 0
                 tasksModel.append(row)
@@ -65,7 +67,7 @@ Page {
         dlg.accepted.connect(function() {
             app.database.createTask(dlg.taskName.trim(), dlg.taskPrompt.trim(),
                                     dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch,
-                                    dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
+                                    dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest, dlg.taskBackground)
             reload()
         })
     }
@@ -82,13 +84,14 @@ Page {
             "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch,
             "taskAssistant": task.assistant === 1,
             "taskSchedule": task.schedule || "",
-            "taskDest": task.dest || "day"
+            "taskDest": task.dest || "day",
+            "taskBackground": task.background !== 0
         })
         var rowId = task.id
         dlg.accepted.connect(function() {
             app.database.updateTask(rowId, dlg.taskName.trim(), dlg.taskPrompt.trim(),
                                     dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch,
-                                    dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
+                                    dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest, dlg.taskBackground)
             reload()
         })
     }

@@ -129,7 +129,8 @@ Item {
         })
         dlg.accepted.connect(function() {
             app.database.createTask(dlg.taskName.trim(), dlg.taskPrompt.trim(), dlg.taskAliasId, dlg.taskModel,
-                                    dlg.taskWebSearch, dlg.taskAutoWebFetch, dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
+                                    dlg.taskWebSearch, dlg.taskAutoWebFetch, dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest,
+                                    dlg.taskBackground)
             assistantTab.checkBriefing()
         })
     }
@@ -185,11 +186,14 @@ Item {
             "taskAliasId": lastAliasConfig.value,
             "taskModel": lastModelConfig.value,
             "taskAssistant": true,
-            "taskSchedule": "07:30"
+            "taskSchedule": "07:30",
+            // Decision "A" of Dec 22, 2026: the briefing starts by itself at its time. Claude Generated
+            "taskBackground": true
         })
         dlg.accepted.connect(function() {
             app.database.createTask(dlg.taskName.trim(), dlg.taskPrompt.trim(), dlg.taskAliasId, dlg.taskModel,
-                                    dlg.taskWebSearch, dlg.taskAutoWebFetch, dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
+                                    dlg.taskWebSearch, dlg.taskAutoWebFetch, dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest,
+                                    dlg.taskBackground)
             assistantTab.checkBriefing()
         })
     }

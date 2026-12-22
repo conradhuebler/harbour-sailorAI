@@ -104,7 +104,10 @@ QtObject {
                     // Assistant tasks: run in the assistant's day conversation, optionally daily at
                     // `schedule` (HH:MM) while the app runs. last_auto_day = ISO day of the last automatic run.
                     // Claude Generated
-                    var taskCols = [['assistant', 'INTEGER'], ['schedule', 'TEXT'], ['last_auto_day', 'TEXT'], ['dest', 'TEXT']];
+                    // background: "Start in the background" (NULL = on for a scheduled assistant task,
+                    // js/TaskScheduling.js backgroundOn; decision "A" of Dec 22, 2026)
+                    var taskCols = [['assistant', 'INTEGER'], ['schedule', 'TEXT'], ['last_auto_day', 'TEXT'], ['dest', 'TEXT'],
+                                    ['background', 'INTEGER']];
                     for (var tc = 0; tc < taskCols.length; tc++) {
                         try {
                             tx.executeSql('ALTER TABLE tasks ADD COLUMN ' + taskCols[tc][0] + ' ' + taskCols[tc][1]);
@@ -610,17 +613,20 @@ QtObject {
     // All methods follow the file's contract: synchronous, exceptions swallowed,
     // returning a sentinel (id | 0, bool, []). - Claude Generated
 
-    function createTask(name, prompt, aliasId, model, webSearch, autoWebFetch, assistant, schedule, dest) {
+    // background (optional, Claude Generated): "Start in the background", true/false; undefined
+    // stores NULL (counts as on for a scheduled assistant task)
+    function createTask(name, prompt, aliasId, model, webSearch, autoWebFetch, assistant, schedule, dest, background) {
         try {
             var db = getDatabase();
             var taskId = 0;
             db.transaction(function(tx) {
                 var rs = tx.executeSql(
-                    'INSERT INTO tasks (name, prompt, provider_alias, model_name, web_search, auto_web_fetch, created_at, last_run_at, run_count, assistant, schedule, dest) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    'INSERT INTO tasks (name, prompt, provider_alias, model_name, web_search, auto_web_fetch, created_at, last_run_at, run_count, assistant, schedule, dest, background) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                     [name, prompt, aliasId || null, model || null,
                      (webSearch === undefined ? -1 : webSearch),
                      (autoWebFetch === undefined ? -1 : autoWebFetch),
-                     Date.now(), null, 0, assistant ? 1 : 0, schedule || null, dest === 'own' ? 'own' : 'day']);
+                     Date.now(), null, 0, assistant ? 1 : 0, schedule || null, dest === 'own' ? 'own' : 'day',
+                     background === undefined || background === null ? null : (background ? 1 : 0)]);
                 taskId = rs.insertId;
                 skipTodayIfPassed(tx, taskId, schedule);
             });
@@ -632,7 +638,9 @@ QtObject {
         }
     }
 
-    function updateTask(taskId, name, prompt, aliasId, model, webSearch, autoWebFetch, assistant, schedule, dest) {
+    // background (optional, Claude Generated): true/false sets "Start in the background";
+    // undefined leaves it as it is (callers that do not edit it, e.g. ChatPage saving a prompt)
+    function updateTask(taskId, name, prompt, aliasId, model, webSearch, autoWebFetch, assistant, schedule, dest, background) {
         try {
             var db = getDatabase();
             db.transaction(function(tx) {
@@ -644,6 +652,8 @@ QtObject {
                      (webSearch === undefined ? -1 : webSearch),
                      (autoWebFetch === undefined ? -1 : autoWebFetch),
                      assistant ? 1 : 0, schedule || null, dest === 'own' ? 'own' : 'day', taskId]);
+                if (background !== undefined && background !== null)
+                    tx.executeSql('UPDATE tasks SET background = ? WHERE id = ?', [background ? 1 : 0, taskId]);
                 if ((schedule || "") !== oldSchedule) skipTodayIfPassed(tx, taskId, schedule);
             });
             DebugLogger.logInfo("SimpleDatabase", "Updated task: " + taskId);

@@ -18,7 +18,11 @@
 // creation stamps kind='task'+task_id at first send. For the assistant day conversation
 // (id > 0) a page that is still answering there is reused (app.openChat): the prompt then goes
 // through that page's task start, which refuses with a notice while the answer runs.
-function runTask(opener, db, task, unattended) {
+//
+// options (optional, Claude Generated): handed to opener.openChat; { background: true } makes the
+// page without pushing it (scheduled background run, decision "A" of Dec 22, 2026; the registry
+// refuses when the conversation already has a live page and returns null).
+function runTask(opener, db, task, unattended, options) {
     if (!task || task.id <= 0) return null;
     db.touchTaskRun(task.id);
     var stamp = Qt.formatDateTime(new Date(), "dd.MM.yyyy hh:mm");
@@ -43,7 +47,7 @@ function runTask(opener, db, task, unattended) {
                 "autoSendText": true,
                 "taskWebSearch": task.web_search === undefined ? -1 : task.web_search,
                 "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch
-            });
+            }, options);
         }
         var day = Qt.formatDate(now, "yyyy-MM-dd");
         var convId = db.findOrCreateAssistantDay(day, "Assistent " + Qt.formatDate(now, "ddd dd.MM.yyyy"));
@@ -60,7 +64,7 @@ function runTask(opener, db, task, unattended) {
             "autoSendText": true,
             "taskWebSearch": task.web_search === undefined ? -1 : task.web_search,
             "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch
-        });
+        }, options);
     }
     return opener.openChat({
         "conversationId": 0,
@@ -72,5 +76,5 @@ function runTask(opener, db, task, unattended) {
         "autoSendText": true,
         "taskWebSearch": task.web_search === undefined ? -1 : task.web_search,
         "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch
-    });
+    }, options);
 }

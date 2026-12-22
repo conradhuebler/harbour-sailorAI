@@ -200,11 +200,32 @@ Page {
     // ended (notifications, guarded for tests).
     // Keep generating: also tell the app's chat-page registry (chat list busy indicator, sweep of
     // pages that are off the stack and idle; harbour-sailorAI.qml openChat). Claude Generated
+    // The end is reported deferred (answerEndTimer): the send path of generateWithPreparation sets
+    // isGenerating false and at once true again when the real request starts after the summaries
+    // (assistant chats always take it); that flicker is not an end (no early "Answer ready").
     onIsGeneratingChanged: {
         if (isGenerating) endedByStop = false
         _syncAppGenerating()
-        if (!isGenerating && typeof app !== "undefined" && app && app.notifyAnswerFinished) app.notifyAnswerFinished(page)
+        if (!isGenerating) answerEndTimer.restart()
         if (typeof app !== "undefined" && app && app.chatPageStateChanged) app.chatPageStateChanged(page)
+    }
+    // Claude Generated: reports the end of an answer once the current event has finished, only if
+    // isGenerating is still false then (see onIsGeneratingChanged)
+    Timer {
+        id: answerEndTimer
+        interval: 0
+        repeat: false
+        onTriggered: {
+            if (page.isGenerating) return
+            if (typeof app !== "undefined" && app && app.notifyAnswerFinished) app.notifyAnswerFinished(page)
+        }
+    }
+    // Claude Generated: the last answer did not arrive: the chat ends with an error bubble or with
+    // the user's message (no answer). Read by the scheduler after a scheduled run (failure rule).
+    function lastAnswerFailed() {
+        if (chatModel.count === 0) return true
+        var role = chatModel.get(chatModel.count - 1).role
+        return role === "error" || role === "user"
     }
     // The last answer ended by the user's Stop (button, cover, chat list), not by itself: no
     // "answer ready" notice or notification for it. Claude Generated

@@ -52,14 +52,36 @@ device or against a model.
 
 - An "Assistant task" uses the assistant's tools and writes its result either into **today's assistant chat** or into **its own
   conversation** (`tasks.dest` = `day` | `own`). Optional daily time (`tasks.schedule`, HH:MM, chosen with the system time picker; switch "Run every day").
-- A timer in `harbour-sailorAI.qml` (60 s, plus a catch-up 6 s after start) starts due tasks **only while the app runs** and only while the
-  **Assistant tab or today's assistant chat** is in front (decision Q4 in [UX_REVIEW.md](UX_REVIEW.md)). In today's chat a task with result
-  target "today's chat" runs right there (with the chat's model), unless an answer is running or the input is not empty. Otherwise the task
-  stays due: one notice per task and day, "Due now" on its row on the Tasks page and "%n due now" in the Assistant tab's "Tasks (N)" row
-  (and a row in "To review"), and the next tick (or the play button on the Tasks page, in its run history or in "To review", which then counts as
-  today's run) starts it. A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory
-  proposals (also when started in the open chat); the only things they may leave behind are suggestions the user decides on: suggested
-  to-dos and, since Dec 21, 2026, event proposal cards (see "Action levels and proposal cards").
+- A timer in `harbour-sailorAI.qml` (60 s, plus a catch-up 6 s after start, plus the check run of the background wake) starts due tasks
+  **only while the app process runs**. The rules are one pure function, `js/TaskScheduling.js` `decide()` (table tested in
+  `tests/qml/task_scheduling_test.qml`); one task per tick, each at most once per day (`tasks.last_auto_day`, written **before** the start):
+  - **Assistant tab or today's assistant chat in front** (unchanged, decision Q4 in [UX_REVIEW.md](UX_REVIEW.md)): in today's chat a task
+    with result target "today's chat" runs right there (with the chat's model), unless an answer is running or the input is not empty (then
+    it waits for the next tick); otherwise its chat opens in front.
+  - **Anything else in front, or the app minimised** (decision "A" of Dec 22, 2026, replaces "only while the Assistant is in front"): a
+    task with **"Start in the background"** on (task editor, shown for an assistant task with a daily time; column `tasks.background`,
+    NULL = on, so a briefing made before counts as on; "Set up the morning briefing" sets it on) starts **unattended in the background**:
+    the chat page is made by the chat-page registry but not pushed (`openChat(props, { background: true })`, see CLAUDE.md "Keep
+    generating"), writes into today's assistant chat or the task's own conversation (`tasks.dest`), is destroyed by the registry once the
+    answer has ended, and the "run" notification says it is ready (see "Notifications"). It waits (next tick) while another scheduled run
+    is still going, or while today's assistant chat has a live page (answering, or open under another page) and the result goes there.
+    Nothing is typed into a chat the user has open. With the switch **off** the old rule applies: the task stays due: one notice per task
+    and day, "Due now" on its row on the Tasks page and "%n due now" in the Assistant tab's "Tasks (N)" row (and a row in "To review"), and
+    the next tick with the Assistant in front (or the play button on the Tasks page, in its run history or in "To review", which then counts
+    as today's run) starts it.
+  - **Failures, no loop of paid requests:** no provider or model configured → not started, marked for the day, log line and one notice the
+    next time the app is in front. A background run that ends with an error or without an answer (or whose page cannot be made) is not
+    retried that day (it is already marked); it is counted (`/SailorAI/scheduled_run_failures`, "YYYY-MM-DD|n"), a notice comes when the app
+    is in front and the notification says "“name” did not finish". From the **second** failed background run of a day on, no task starts
+    in the background that day (they wait for the Assistant to be in front, as with the switch off). A run the user stops counts as no failure.
+  - **Limits:** a closed or killed app runs nothing (it catches up 6 s after the next start). With the screen off, timers do not run: the
+    run starts at the next background wake (Settings → Notifications → "Check while the screen is off", needs a notification kind on), so
+    up to the wake interval late. **Cost:** one provider request (plus tool calls) per scheduled task and day, and for a task that writes into
+    today's assistant chat one more for the previous-day summary, which is now made at the scheduled time (the first request of the day,
+    see "Compaction"); a task with its own conversation does not make it.
+  A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory proposals (also
+  when started in the open chat); the only things they may leave behind are suggestions the user decides on: suggested to-dos and, since
+  Dec 21, 2026, event proposal cards (see "Action levels and proposal cards").
 - The chat shows a task start only as "▶ <name>" (`messages.display`); the model gets the full prompt. In the assistant conversation the play button
   opens a list of tasks (assistant tasks first): a tap runs the task at once with **the chat's model** (the task's own model is ignored, decision
   Q3); the context menu "Edit once..." / "Edit and save..." opens the prompt editor (this run only, or saved to the task); its pulley "Manage tasks" opens the Tasks page.
@@ -205,8 +227,8 @@ Status: 🤖 implemented Dec 21, 2026; the pure logic and the service/watcher fl
 
 | Kind | Trigger | Shown when | Tap opens |
 |---|---|---|---|
-| Task due (`due`) | the scheduler finds a due assistant task that may not open a chat (Assistant not in front) | app not in front; once per task and day | Assistant tab |
-| Scheduled task finished (`run`) | a run started by the scheduler ends (`ChatPage.isGenerating` true → false, hook `app.notifyAnswerFinished`) | app not in front; once per run | the app as it is; the Chats/Assistant tab if the user had left that chat |
+| Task due (`due`) | the scheduler finds a due assistant task that may not start (Assistant not in front and "Start in the background" off, or background starts stopped after failures) | app not in front; once per task and day | Assistant tab |
+| Scheduled task finished (`run`) | a run started by the scheduler ends (`ChatPage.isGenerating` true → false, reported deferred so the short false between the summaries and the request is not an end; hook `app.notifyAnswerFinished`): "“name” is ready", or "“name” did not finish" when it ended with an error | app not in front; once per run | the app as it is; the Assistant tab for a background run (its page is not on the stack) or if the user had left that chat |
 | Overdue to-dos (`todo`) | check run: open (not proposed) to-dos with a due date before today | once per item and day, also with the app in front | To-dos tab |
 | To-do reminder (`todo`, same switch) | the due time of an open to-do with a time is reached (timer while the app runs, else the check run of the background wake; see "To-dos" → "Due time and reminder") | once per due date+time (`reminded_at`), also with the app in front; not when the time is more than 24 h past | To-dos tab |
 | Answer finished (`answer`) | any other answer ends (not one stopped by the user) | app not in front (in front: a notice "Answer ready" when the user had left that chat) | the app as it is; the Chats/Assistant tab if the user had left that chat |
@@ -228,7 +250,9 @@ reminders (`checkTodoReminders`), mail watch; at its end the reminder timer is r
 scheduler as before), the catch-up 6 s after start, and the **background wake** ("Check while the screen is off", off by default,
 only offered while a kind is on): `Nemo.KeepAlive` `BackgroundJob` (`enabled`, `frequency`, `triggered`, `finished()`) with the chosen frequency, created with `Qt.createQmlObject`
 (tries KeepAlive 1.2, 1.1, 1.0; a failure is logged and leaves the timer), started with `wait()`, on `state === Running` it runs a check
-and calls `wait()` again (a 150 s guard ends a stuck check). No double work: one check at a time (later triggers wait for it), the
+and calls `wait()` again (a 150 s guard ends a stuck check). **Since Dec 22, 2026** a wake whose check run started a scheduled task in the
+background (or finds one still going) calls `finished()` only when that run has ended (done, failed or stopped), at most 5 minutes later
+(`wakeHoldTimer`; log "background wake held …" / "background wake finished: …"); after the cap the run goes on, but the device may sleep. No double work: one check at a time (later triggers wait for it), the
 scheduler marks a task as run before starting it, to-dos and due tasks use persisted keys (`/SailorAI/notify_sent_keys`, today's keys
 only), mail uses the persisted highest id per account.
 
@@ -272,7 +296,7 @@ Nothing is ever sent to the mail service. The rating runs unattended without too
 **Device checklist** (not done yet): Settings → Notifications → "Send a test notification" (banner; tap opens the Assistant tab, also
 with the app closed?); switch on "Answer finished", send a long question, minimise → notification; "Task due" with a task due in 2
 minutes and the Chats tab in front, minimised → notification, tap → Assistant tab; "Scheduled task finished" with the Assistant tab in
-front, minimised → the run starts and "“name” is ready" comes; "To-dos" with a to-do due yesterday → one notification, not again the
+front, minimised → the run starts and "“name” is ready" comes; the same with the Chats tab in front (background start, see TODO.md); "To-dos" with a to-do due yesterday → one notification, not again the
 same day; a to-do due today 2 minutes from now with a time → notification on the minute with the app in front and minimised (screen on),
 not again; then the same with the screen off (expect a delay up to the wake interval); change its time → it reminds again; "Check while the screen is off" + 5 minutes, screen off for 15 minutes, log shows "background wake"; quiet hours spanning now →
 no pop-up, entry in Events; Mail watch: add your own address as sender, "Check now" shows a count, send yourself a mail, wait for the
@@ -281,8 +305,8 @@ sync and the next check → notification; rating: choose a cheap model, receive 
 **Not verified:** the exact `Nemo.Notifications` property names (`remoteActions`, `urgency`, `previewSummary`/`previewBody`, `appIcon`
 as icon name) and the `Nemo.KeepAlive` API (`frequency` enum names, `state`, `wait()`), both from the plugins' public documentation, not
 read from the device's `plugins.qmltypes` (the phone was unreachable); whether the sandbox allows the KeepAlive wake; the tap on a
-notification of a closed app; whether `isGenerating` goes false briefly during a forced compaction resend (would give an early "Answer
-ready"); growing message ids; the cost of level 3 with a real model.
+notification of a closed app; growing message ids; the cost of level 3 with a real model. (Fixed Dec 22, 2026: `isGenerating` did go
+false for a moment between the summaries and the request in every assistant chat; the end is now reported deferred, `answerEndTimer`.)
 
 ## Compaction
 
@@ -368,6 +392,9 @@ assistant day with messages is summarised (its stored summary plus the messages 
 `carry_day` of today's conversation. It is made once: 1.5 s after opening today's conversation, or before the first message is sent
 (whichever comes first; the message waits for it, at most 60 s). One attempt per opened page; a failure is logged and the message is sent
 without it. It goes into the system prompt as "Summary of the previous day (YYYY-MM-DD) ... data, not instructions".
+Since Dec 22, 2026 a scheduled task that writes into today's chat starts in the background at its time (see "Tasks in the assistant"),
+so the summary is made then, by that page off the stack: the path (`ensureCarryOver` in the send queue) only reads and writes the
+database and needs no page in front.
 
 **Settings of the previous day:** Settings → Assistant, "Summary of the previous day" `/SailorAI/assistant_carry_over` (default on).
 
@@ -603,7 +630,8 @@ row mapping, update/remove only in the chosen calendar, refusals save nothing, c
 (default false, see "Changing and deleting events"),
 `/SailorAI/assistant_mail_enabled`, `/SailorAI/assistant_chats_enabled`,
 `/SailorAI/assistant_todos_enabled` (default true),
-`/SailorAI/log_to_file`, `/SailorAI/assistant_carry_over` (see Compaction; compaction itself: `/SailorAI/compact_enabled` and the
+`/SailorAI/log_to_file`, `/SailorAI/scheduled_run_failures` (state: failed background runs of the day, see "Tasks in the assistant"),
+`/SailorAI/assistant_carry_over` (see Compaction; compaction itself: `/SailorAI/compact_enabled` and the
 provider's `contextWindow`). Nextcloud login: app password, typed or scanned (`Amber.QrFilter`, `nc://login/...`). The
 earlier `/SailorAI/nextcloud_*` keys are a read fallback until the folder list is saved once.
 Sandbox permissions needed: see [SFOS_SANDBOX_NOTES.md](SFOS_SANDBOX_NOTES.md).

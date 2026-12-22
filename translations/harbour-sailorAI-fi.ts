@@ -3761,6 +3761,14 @@ Esikatselu</translation>
         <translation>Aika</translation>
     </message>
     <message>
+        <source>Start in the background</source>
+        <translation>Käynnistä taustalla</translation>
+    </message>
+    <message>
+        <source>Starts at its time while the app is running, also in the background or with another page in front. Off: it waits until the Assistant tab is in front.</source>
+        <translation>Käynnistyy ajallaan, kun sovellus on käynnissä, myös taustalla tai kun jokin muu sivu on edessä. Pois: odottaa, kunnes Avustaja-välilehti on edessä.</translation>
+    </message>
+    <message>
         <source>Show result in</source>
         <translation>Näytä tulos kohteessa</translation>
     </message>
@@ -4466,12 +4474,32 @@ Esikatselu</translation>
         <translation>Tehtävä ”%1” on erääntynyt. Se käynnistyy, kun tämä keskustelu on vapaa.</translation>
     </message>
     <message>
+        <source>“%1” could not run in the background. Run it by hand from the Assistant tab.</source>
+        <translation>”%1” ei voinut suorittua taustalla. Suorita se käsin Avustaja-välilehdeltä.</translation>
+    </message>
+    <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
         <translation>Tehtävä ”%1” ohitettiin: sen mallia ei ole enää määritetty.</translation>
     </message>
     <message>
         <source>Answer ready: %1</source>
         <translation>Vastaus valmis: %1</translation>
+    </message>
+    <message>
+        <source>“%1” did not finish</source>
+        <translation>”%1” ei valmistunut</translation>
+    </message>
+    <message>
+        <source>The scheduled task ended without an answer.</source>
+        <translation>Ajastettu tehtävä päättyi ilman vastausta.</translation>
+    </message>
+    <message>
+        <source>Scheduled task failed</source>
+        <translation>Ajastettu tehtävä epäonnistui</translation>
+    </message>
+    <message>
+        <source>Open SailorAI to see why.</source>
+        <translation>Avaa SailorAI nähdäksesi syyn.</translation>
     </message>
     <message>
         <source>“%1” is ready</source>

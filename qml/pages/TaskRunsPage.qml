@@ -89,12 +89,13 @@ Page {
                         "taskAutoWebFetch": task.auto_web_fetch === undefined ? -1 : task.auto_web_fetch,
                         "taskAssistant": task.assistant === 1,
                         "taskSchedule": task.schedule || "",
-                            "taskDest": task.dest || "day"
+                        "taskDest": task.dest || "day",
+                        "taskBackground": task.background !== 0
                     })
                     dlg.accepted.connect(function() {
                         app.database.updateTask(task.id, dlg.taskName.trim(), dlg.taskPrompt.trim(),
                                                 dlg.taskAliasId, dlg.taskModel, dlg.taskWebSearch, dlg.taskAutoWebFetch,
-                                                dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest)
+                                                dlg.taskAssistant, dlg.taskSchedule, dlg.taskDest, dlg.taskBackground)
                         reload()
                     })
                 }

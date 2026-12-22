@@ -188,6 +188,8 @@ check_logic_tests() {
   run_qml_test "mail watch rules" tests/qml/mailwatch_test.qml
   run_qml_test "chat folder access" tests/qml/chatfolders_test.qml
   run_qml_test "chat page registry" tests/qml/chat_registry_test.qml
+  # scheduler decision (background start, decision "A") + tasks.background on the real database (Claude Generated)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "task scheduling (background start)" tests/qml/task_scheduling_test.qml
   # interaction hints: the key list against the pages and the reset (Claude Generated)
   run_qml_test "hints: keys, pages, reset" tests/qml/hints_test.qml
   run_qml_test "photos in follow-ups (history)" tests/qml/history_images_test.qml

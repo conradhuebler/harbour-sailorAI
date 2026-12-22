@@ -14,6 +14,18 @@ Restored Dec 21, 2026: this file had been overwritten by a copy of AIChangelog.m
 - Tests (`tests/README.md`): not coverable on the desktop and still device-only: all Silica pages/dialogs/cover (51 of 56 QML files), page navigation, camera/share/pickers, calendar/mail/accounts, notifications and `Nemo.KeepAlive`, D-Bus activation, sandbox permissions, Qt 5 rendering of the photo resize (the test runs ChatPage's code in Qt 6), real providers. Possible next steps: stub Silica modules to compile pages in qml6; a check that every `qsTr` string fits is not planned.
 - Contacts as a source; mail body search; attachments (not started).
 
+## Scheduled tasks in the background, implemented Dec 22, 2026 (decision "A"; docs/ASSISTANT.md "Tasks in the assistant"); nothing ran on the device
+Device checklist (Settings → Diagnostics → Write log file on; set the briefing's time 2 minutes ahead each time; "Scheduled task finished" notifications on):
+- App minimised (screen on), Chats tab in front: at the time the log shows "Background run of task '…' starts" and later "… finished (answer ended): answer saved"; the cover shows "Answer running"; a notification "“Morning briefing” is ready" comes, its tap opens the Assistant tab and today's chat holds the briefing; the log shows "Background chat page created … (not on the stack" and afterwards "Chat page off the stack and idle: destroyed".
+- Screen off with "Check while the screen is off" (5 min): the run starts at the next wake; log "background wake held: scheduled run …" and then "background wake finished: scheduled run ended" (or the 5-minute cap); the result is complete when the screen comes on.
+- Assistant tab in front (app in front and minimised): unchanged old behaviour, today's chat opens in front and runs it.
+- Settings in front (app in front): background start, notice "Answer ready: …" at the end; today's chat open under Chat options: waits ("background start waits") until the chat is in front again, then runs in the chat.
+- Switch "Start in the background" off for the task: old behaviour (log "waiting until the Assistant tab …", due notice/notification).
+- Previous day: the first run of the day makes the previous-day summary at the scheduled time (log "Previous day YYYY-MM-DD: N messages").
+- Failure: pick a provider with a wrong key: notification "did not finish", notice when the app comes to the front, the task does not start again that day; a second failing task stops background starts for the day (log "no further background start today").
+- Open the Assistant tab while the background run streams: the running page is shown (no second answer).
+- Decide after the check: the 5-minute cap of a held wake, the limit of two failures, whether a failed run should come back as "due" in "To review".
+
 ## Landscape (phone), implemented Dec 22, 2026 (CLAUDE.md "Orientation"); nothing was looked at on a device
 Device checklist, each in landscape (rotate on the page, and also open the page while already in landscape):
 - Tab host: the strip is lower with icon beside label, three labels fit (fr "Discussions", fi "Keskustelut"), swipe between tabs, each tab's pulley opens from the top edge, the strip scrolls away with the list and comes back; rotate while a pulley is open.
@@ -51,7 +63,7 @@ Device checklist (start from Settings → About → "Show hints again"; each hin
 - Invitation replies as proposal cards (C): Accept / Decline / Tentative on a card; `EmailAgent.respondToCalendarInvitation` may need an enum QML cannot pass (C++); not started.
 - Other proposal kinds (to-do suggestions as cards, folder writes) and a per-capability "execute without asking" switch beyond the calendar: not started.
 - Interactive reply tool: buttons in the chat ("Accept", "Decline", "Add to calendar", "Do nothing"); the invitation reply API (`EmailAgent.respondToCalendarInvitation`) may need an enum QML cannot pass.
-- Briefing: a system timer that starts a closed app is not checked; unattended runs have read tools only. Notification when a run finishes: implemented Dec 21, 2026 (see below).
+- Briefing: a system timer that starts a closed app is not checked; unattended runs have read tools only. Since Dec 22, 2026 it starts in the background while the app lives (see "Scheduled tasks in the background" above). Notification when a run finishes: implemented Dec 21, 2026 (see below).
 - Assistant memory: open: a way to propose removing or changing a note, and notes per profile once profiles exist.
 - Per-account / per-calendar switches; assistant profiles (instruction, sources, model, write rights, confirmation rule).
 - UX review and implementation (agent report pending), new app icon (agent pending).

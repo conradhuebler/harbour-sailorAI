@@ -3761,6 +3761,14 @@ Vorschau</translation>
         <translation>Uhrzeit</translation>
     </message>
     <message>
+        <source>Start in the background</source>
+        <translation>Im Hintergrund starten</translation>
+    </message>
+    <message>
+        <source>Starts at its time while the app is running, also in the background or with another page in front. Off: it waits until the Assistant tab is in front.</source>
+        <translation>Startet zur eingestellten Zeit, solange die App läuft, auch im Hintergrund oder wenn eine andere Seite vorne ist. Aus: wartet, bis der Assistenten-Tab vorne ist.</translation>
+    </message>
+    <message>
         <source>Show result in</source>
         <translation>Ergebnis zeigen in</translation>
     </message>
@@ -4466,12 +4474,32 @@ Vorschau</translation>
         <translation>Aufgabe „%1“ ist fällig. Sie startet, sobald dieser Chat frei ist.</translation>
     </message>
     <message>
+        <source>“%1” could not run in the background. Run it by hand from the Assistant tab.</source>
+        <translation>„%1“ konnte im Hintergrund nicht laufen. Starte sie von Hand im Assistenten-Tab.</translation>
+    </message>
+    <message>
         <source>Task “%1” was skipped: its model is no longer configured.</source>
         <translation>Aufgabe „%1“ wurde übersprungen: Ihr Modell ist nicht mehr eingerichtet.</translation>
     </message>
     <message>
         <source>Answer ready: %1</source>
         <translation>Antwort fertig: %1</translation>
+    </message>
+    <message>
+        <source>“%1” did not finish</source>
+        <translation>„%1“ wurde nicht fertig</translation>
+    </message>
+    <message>
+        <source>The scheduled task ended without an answer.</source>
+        <translation>Die geplante Aufgabe endete ohne Antwort.</translation>
+    </message>
+    <message>
+        <source>Scheduled task failed</source>
+        <translation>Geplante Aufgabe fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Open SailorAI to see why.</source>
+        <translation>Öffne SailorAI, um den Grund zu sehen.</translation>
     </message>
     <message>
         <source>“%1” is ready</source>

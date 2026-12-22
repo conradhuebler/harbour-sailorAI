@@ -30,6 +30,10 @@ Dialog {
     property string taskSchedule: ""
     // Where an assistant task writes its result: "day" = today's assistant conversation, "own" = its own conversation
     property string taskDest: "day"
+    // Claude Generated (decision "A", Dec 22, 2026): a scheduled assistant task starts at its time
+    // also while the Assistant is not in front (app in the background or another page in front).
+    // Off: it waits until the Assistant tab or today's assistant chat is in front (old rule).
+    property bool taskBackground: true
     readonly property bool scheduleValid: taskSchedule.length === 0 || /^([01]\d|2[0-3]):[0-5]\d$/.test(taskSchedule)
     // The time offered when the daily run is switched on and none is set yet
     readonly property string defaultSchedule: "07:30"
@@ -147,6 +151,15 @@ Dialog {
                     value: taskSchedule
                     valueColor: scheduleValid ? Theme.highlightColor : Theme.errorColor
                     onClicked: chooseScheduleTime()
+                }
+
+                TextSwitch {
+                    id: backgroundSwitch
+                    visible: taskAssistant && taskSchedule.length > 0
+                    text: qsTr("Start in the background")
+                    description: qsTr("Starts at its time while the app is running, also in the background or with another page in front. Off: it waits until the Assistant tab is in front.")
+                    checked: taskBackground
+                    onClicked: taskBackground = checked
                 }
 
                 ComboBox {

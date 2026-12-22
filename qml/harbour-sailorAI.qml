@@ -11,6 +11,7 @@ import "js/LLMApi.js" as LLMApi
 import "js/TaskRunner.js" as TaskRunner
 import "js/MailWatch.js" as MailWatch
 import "js/TodoReminders.js" as TodoReminders
+import "js/TaskScheduling.js" as TaskScheduling
 
 ApplicationWindow
 {
@@ -38,11 +39,16 @@ ApplicationWindow
 
     // Claude Generated: scheduler for assistant tasks with a daily time. Works only while the app
     // process runs (a closed app cannot be woken). A task that was due while the app was closed runs
-    // shortly after start (catch-up). Decision Q4 (docs/UX_REVIEW.md): a due task opens a chat by
-    // itself only while the Assistant tab or today's assistant chat is in front. Otherwise it stays
-    // due (not marked as run): a notice says so once per task and day, the task's row on the Tasks
-    // page and the Assistant tab's "Tasks" row show "due" (dueTaskIds), and a later tick or the play
-    // button runs it.
+    // shortly after start (catch-up). The rules are in js/TaskScheduling.js (decide):
+    // - Assistant tab or today's assistant chat in front: decision Q4 (docs/UX_REVIEW.md), unchanged:
+    //   the task runs in the open chat or opens its chat in front.
+    // - Otherwise, decision "A" of Dec 22, 2026: a task with "Start in the background" on (tasks.background,
+    //   NULL = on) starts unattended without touching the page stack (ChatPageRegistry background
+    //   page), one at a time, not while today's assistant conversation has a live page, not after
+    //   MAX_FAILURES_PER_DAY failed runs that day. Its end gives the "run" notification.
+    // - With the switch off (or after the failures): the task stays due (not marked as run): a notice
+    //   says so once per task and day, the task's row on the Tasks page and the Assistant tab's
+    //   "Tasks" row show "due" (dueTaskIds), and a later tick or the play button runs it.
     // Unattended runs get read tools only (see ChatPage.unattended / nextRequestUnattended).
     property var dueTaskIds: []
     property var _dueNoticeShown: ({})   // "<day>|<task id>" -> true
@@ -76,6 +82,83 @@ ApplicationWindow
                           genericSummary: qsTr("A task is due"), genericBody: qsTr("Open the Assistant tab to run it.") })
     }
 
+    // Claude Generated: the scheduled run that is going on: { page, task, day, background, started }
+    // or null. Set for runs the scheduler starts (in front and in the background); ended by
+    // notifyAnswerFinished or by scheduledRunWatch. While it runs, no background start and the
+    // background wake waits for it (_onWake).
+    property var _scheduledRun: null
+    // Failed background runs of the day, "YYYY-MM-DD|n" (TaskScheduling.failuresOn)
+    ConfigurationValue { id: scheduledRunFailuresConfig; key: "/SailorAI/scheduled_run_failures"; defaultValue: "" }
+    // Notices for the user while the app was in the background: shown when it comes to the front
+    property var _laterNotices: []
+
+    function _noticeWhenInFront(text) {
+        if (app.applicationActive) Notices.show(text)
+        else _laterNotices = _laterNotices.concat([text])
+    }
+
+    function _scheduledRunBusy() {
+        var r = _scheduledRun
+        return !!r && !!r.page && r.page.isGenerating === true
+    }
+
+    // Today's assistant conversation has a live page (answering, or open somewhere on the stack):
+    // a background run into it would type into the user's chat or run two answers. Claude Generated
+    function _todayAssistantPageLive() {
+        var list = chatPages.pages
+        for (var i = 0; i < list.length; i++) {
+            var p = list[i]
+            if (p && p.isTodayAssistantChat && p.isTodayAssistantChat()) return true
+        }
+        return false
+    }
+
+    function _trackScheduledRun(page, task, day, background) {
+        _scheduledRun = { page: page, task: task, day: day, background: background, started: Date.now() }
+        scheduledRunWatch.restart()
+    }
+
+    // The tracked run ended (answer done, failed or stopped), or its page is gone. Claude Generated
+    function _endScheduledRun(page, why) {
+        var run = _scheduledRun
+        if (!run || run.page !== page) return
+        _scheduledRun = null
+        scheduledRunWatch.stop()
+        var stopped = !!page && page.endedByStop === true
+        var failed = !page || (!stopped && page.lastAnswerFailed && page.lastAnswerFailed())
+        DebugLogger.logInfo("Scheduler", (run.background ? "Background" : "Scheduled") + " run of task '" + run.task.name + "' finished ("
+                            + why + "): " + (stopped ? "stopped by the user" : (failed ? "FAILED, no answer" : "answer saved"))
+                            + ", " + Math.round((Date.now() - run.started) / 1000) + " s")
+        if (run.background && failed && !stopped) _backgroundRunFailed(run.task, run.day, why)
+        if (_wakeHeld) _finishWake("scheduled run ended")
+    }
+
+    // Rule against a loop of paid requests: the task is already marked as run today (never retried
+    // by itself); the failure is counted, and from MAX_FAILURES_PER_DAY on no task starts in the
+    // background that day. One notice when the app is in front. Claude Generated
+    function _backgroundRunFailed(task, day, why) {
+        var stored = TaskScheduling.addFailure(scheduledRunFailuresConfig.value, day)
+        scheduledRunFailuresConfig.value = stored
+        var n = TaskScheduling.failuresOn(stored, day)
+        DebugLogger.logNormal("Scheduler", "Background run of task '" + task.name + "' failed (" + why + "); failed runs today: " + n
+                              + (n >= TaskScheduling.MAX_FAILURES_PER_DAY ? ", no further background start today" : ""))
+        _noticeWhenInFront(qsTr("“%1” could not run in the background. Run it by hand from the Assistant tab.").arg(task.name))
+    }
+
+    // Safety net: a run whose page is gone or that never started generating is ended here
+    // (notifyAnswerFinished covers the normal end). Claude Generated
+    Timer {
+        id: scheduledRunWatch
+        interval: 30000
+        repeat: true
+        onTriggered: {
+            var r = app._scheduledRun
+            if (!r) { stop(); return }
+            if (!r.page) app._endScheduledRun(r.page, "page gone")
+            else if (!r.page.isGenerating) app._endScheduledRun(r.page, "not generating")
+        }
+    }
+
     function runDueAssistantTasks() {
         var now = new Date()
         var day = Qt.formatDate(now, "yyyy-MM-dd")
@@ -84,41 +167,86 @@ ApplicationWindow
         if (due.length === 0) return
         var task = due[0]
         var front = _assistantFront()
-        if (front === "") {
-            DebugLogger.logInfo("Scheduler", "Task '" + task.name + "' is due; waiting until the Assistant tab or today's assistant chat is in front ("
-                                + due.length + " due)")
-            _dueNoticeOnce(day, task, qsTr("Task “%1” is due. Open the Assistant tab to run it.").arg(task.name))
-            _dueNotificationOnce(task)
-            return
-        }
-        if (front === "chat" && task.dest !== "own") {
-            // Today's chat is open: run the task right there, with the chat's model and read tools only
-            var chat = pageStack.currentPage
-            if (chat.isGenerating || chat.textInputBusy()) {
+        var chat = front === "chat" ? pageStack.currentPage : null
+        var d = TaskScheduling.decide({
+            task: task,
+            day: day,
+            front: front,
+            appActive: app.applicationActive,
+            providerOk: LLMApi.getProviderAliases().indexOf(task.provider_alias) !== -1,
+            modelOk: !!task.model_name,
+            chatBusy: chat ? (chat.isGenerating || chat.textInputBusy()) : false,
+            dayBusy: front === "" ? _todayAssistantPageLive() : false,
+            runBusy: _scheduledRunBusy(),
+            failuresToday: TaskScheduling.failuresOn(scheduledRunFailuresConfig.value, day)
+        })
+        if (d.action === "wait") {
+            if (d.reason === "chat-busy") {
                 DebugLogger.logInfo("Scheduler", "Task '" + task.name + "' is due; today's chat is busy, trying again at the next tick")
                 _dueNoticeOnce(day, task, qsTr("Task “%1” is due. It starts when this chat is free.").arg(task.name))
-                return
+            } else if (d.reason === "run-busy" || d.reason === "day-busy") {
+                DebugLogger.logInfo("Scheduler", "Task '" + task.name + "' is due; background start waits ("
+                                    + (d.reason === "run-busy" ? "another scheduled run is still going" : "today's assistant chat is open or answering") + ")")
+            } else {
+                // not-in-front (switch off) or failed-today: the old rule
+                DebugLogger.logInfo("Scheduler", "Task '" + task.name + "' is due; waiting until the Assistant tab or today's assistant chat is in front ("
+                                    + due.length + " due" + (d.reason === "failed-today" ? ", background starts stopped after failed runs today" : "") + ")")
+                _dueNoticeOnce(day, task, qsTr("Task “%1” is due. Open the Assistant tab to run it.").arg(task.name))
+                _dueNotificationOnce(task)
             }
-            simpleDb.markTaskAutoRun(task.id, day)
-            dueTaskIds = dueTaskIds.filter(function(id) { return id !== task.id })
-            DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' in the open chat (due " + task.schedule + ")")
-            chat.runTaskInChat(task, task.prompt, false, true)
-            _rememberScheduledRun(chat, task.name)
             return
         }
         simpleDb.markTaskAutoRun(task.id, day)
         dueTaskIds = dueTaskIds.filter(function(id) { return id !== task.id })
-        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
-            DebugLogger.logNormal("Scheduler", "Task '" + task.name + "' skipped: its provider is no longer configured")
-            Notices.show(qsTr("Task “%1” was skipped: its model is no longer configured.").arg(task.name))
+        if (d.action === "skip") {
+            DebugLogger.logNormal("Scheduler", "Task '" + task.name + "' skipped (" + d.reason + "): its provider or model is no longer configured")
+            var skipText = qsTr("Task “%1” was skipped: its model is no longer configured.").arg(task.name)
+            if (front === "") _noticeWhenInFront(skipText)
+            else Notices.show(skipText)
+            return
+        }
+        if (d.action === "inChat") {
+            // Today's chat is open: run the task right there, with the chat's model and read tools only
+            DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' in the open chat (due " + task.schedule + ")")
+            chat.runTaskInChat(task, task.prompt, false, true)
+            _rememberScheduledRun(chat, task.name)
+            _trackScheduledRun(chat, task, day, false)
+            return
+        }
+        if (d.action === "background") {
+            _startBackgroundRun(task, day)
             return
         }
         DebugLogger.logNormal("Scheduler", "Starting assistant task '" + task.name + "' (due " + task.schedule + ", front " + front + ")")
         // runTask returns the chat page (app.openChat); a reused live page of the assistant day
         // is not an unattended run page and is not remembered. Claude Generated
         var runPage = TaskRunner.runTask(app, simpleDb, task, true)
-        if (runPage && runPage.unattended === true)
+        if (runPage && runPage.unattended === true) {
             _rememberScheduledRun(runPage, task.name)
+            _trackScheduledRun(runPage, task, day, false)
+        }
+    }
+
+    // Claude Generated (decision "A", Dec 22, 2026): start a due task unattended without touching
+    // the page stack. The page is made by the chat-page registry off the stack (keep generating),
+    // writes into today's assistant chat or the task's own conversation (task.dest) and is
+    // destroyed by the registry's sweep once the answer has ended. The task is marked as run
+    // before (once per day, also when it fails).
+    function _startBackgroundRun(task, day) {
+        DebugLogger.logInfo("Scheduler", "Background run of task '" + task.name + "' starts (due " + task.schedule + ", result in "
+                            + (task.dest === "own" ? "its own conversation" : "today's assistant chat") + ", app "
+                            + (app.applicationActive ? "in front" : "in the background") + ")")
+        var page = TaskRunner.runTask(app, simpleDb, task, true, { background: true })
+        if (!page) {
+            DebugLogger.logError("Scheduler", "Background run of task '" + task.name + "': no chat page")
+            _backgroundRunFailed(task, day, "no chat page")
+            return
+        }
+        _rememberScheduledRun(page, task.name)
+        _trackScheduledRun(page, task, day, true)
+        // Ended already inside its creation (e.g. no API key): answerEndTimer reports it; the
+        // watch ends a run that never started at its next tick
+        if (!page.isGenerating) DebugLogger.logInfo("Scheduler", "Background run of task '" + task.name + "' is not generating after its start")
     }
 
     // ------------------------------------------------------------------------------------------
@@ -159,6 +287,11 @@ ApplicationWindow
     // then). An answer the user stopped (Stop button, cover Stop, "Cancel answer") gives neither.
     function notifyAnswerFinished(page) {
         if (!page) return
+        _notifyAnswerFinished(page)
+        // The scheduler's run ended (after its notification, so a held wake ends last). Claude Generated
+        if (_scheduledRun && _scheduledRun.page === page) _endScheduledRun(page, "answer ended")
+    }
+    function _notifyAnswerFinished(page) {
         var run = null
         var rest = []
         for (var i = 0; i < _scheduledRuns.length; i++) {
@@ -172,12 +305,20 @@ ApplicationWindow
         var offStack = !_chatPageOnStack(page)
         var name = page.displayConversationName ? page.displayConversationName(page.conversationName) : (page.conversationName || "")
         if (app.applicationActive) {
-            if (offStack) Notices.show(qsTr("Answer ready: %1").arg(name))
+            // A failed scheduled run gets the scheduler's own notice instead (_backgroundRunFailed). Claude Generated
+            if (offStack && !(run && page.lastAnswerFailed && page.lastAnswerFailed())) Notices.show(qsTr("Answer ready: %1").arg(name))
             return
         }
         if (!notifier) return
         var target = offStack ? (page.assistantMode ? "assistant" : "chats") : "current"
         if (run) {
+            // A run that ended without an answer (error) says so instead of "is ready". Claude Generated
+            if (page.lastAnswerFailed && page.lastAnswerFailed()) {
+                notifier.notify("run", qsTr("“%1” did not finish").arg(run.name), qsTr("The scheduled task ended without an answer."),
+                                { slot: "run", page: target,
+                                  genericSummary: qsTr("Scheduled task failed"), genericBody: qsTr("Open SailorAI to see why.") })
+                return
+            }
             notifier.notify("run", qsTr("“%1” is ready").arg(run.name), qsTr("The scheduled task has finished."),
                             { slot: "run", page: target,
                               genericSummary: qsTr("Scheduled task finished"), genericBody: qsTr("Open SailorAI to read the result.") })
@@ -379,8 +520,33 @@ ApplicationWindow
             return
         }
         runChecks("wake", function() {
-            if (app._wake) { try { app._wake.finished() } catch (e) { } }
+            // A scheduled run is going on (started by this check or before): the wake ends only when
+            // it is done, at most wakeHoldTimer.interval later, so the device can sleep again.
+            // Claude Generated (decision "A", Dec 22, 2026)
+            if (app._scheduledRunBusy()) {
+                app._wakeHeld = true
+                if (!wakeHoldTimer.running) wakeHoldTimer.start()
+                DebugLogger.logInfo("Notify", "background wake held: scheduled run of '" + app._scheduledRun.task.name
+                                    + "' still going (at most " + Math.round(wakeHoldTimer.interval / 60000) + " min)")
+                return
+            }
+            app._finishWake("checks done")
         })
+    }
+    property bool _wakeHeld: false
+    function _finishWake(why) {
+        wakeHoldTimer.stop()
+        var held = _wakeHeld
+        _wakeHeld = false
+        if (held) DebugLogger.logInfo("Notify", "background wake finished: " + why)
+        if (app._wake) { try { app._wake.finished() } catch (e) { } }
+    }
+    // Hard cap of a held wake: the run goes on (the process lives), but the device may sleep
+    Timer {
+        id: wakeHoldTimer
+        interval: 300000
+        repeat: false
+        onTriggered: app._finishWake("5 min cap reached, the scheduled run goes on")
     }
     Connections {
         target: app.notifier
@@ -392,8 +558,14 @@ ApplicationWindow
     onNotifierChanged: { updateWake(); todoReminderRearm.restart() }
 
     // Notifications about the app's own events are obsolete once the app is in front
+    // Claude Generated: notices kept while the app was in the background (background runs) come now
     onApplicationActiveChanged: {
         if (applicationActive && notifier) notifier.closeKinds(["due", "run", "answer"])
+        if (applicationActive && _laterNotices.length > 0) {
+            var texts = _laterNotices
+            _laterNotices = []
+            for (var i = 0; i < texts.length; i++) Notices.show(texts[i])
+        }
     }
 
     // Notification tap (D-Bus openPage): show a tab of the tab host, or just raise the window

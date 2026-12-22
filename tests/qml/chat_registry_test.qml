@@ -89,6 +89,17 @@ Item {
         check(reg.stopAll() === 2 && !pa.isGenerating && !pb.isGenerating, "stopAll stops both")
         reg.sweep()
         check(reg.pages.length === 1 && reg.pages[0] === pb, "after stopAll only the on-stack page stays")
+        // background option (Claude Generated): made, not pushed, kept while generating, swept when idle
+        var depthBefore = stack.arr.length
+        var bg = reg.openChat({ conversationId: 21, autoGen: true }, { background: true })
+        check(bg && stack.arr.length === depthBefore && !reg.onStack(bg) && reg.livePage(21) === bg, "background page made but not pushed")
+        check(reg.sweep() === 0 && reg.livePage(21) === bg, "generating background page kept by the sweep")
+        check(reg.openChat({ conversationId: 21, autoGen: true }, { background: true }) === null && stack.arr.length === depthBefore,
+              "background open refused while the conversation has a live page")
+        bg.isGenerating = false
+        check(reg.sweep() === 1 && reg.livePage(21) === null, "idle background page destroyed")
+        var bgIdle = reg.openChat({ conversationId: 0 }, { background: true })
+        check(bgIdle && reg.sweep() === 1, "background page that never generated is destroyed")
         // 10 busy stack defers
         stack.pop()
         stack.busy = true

@@ -61,12 +61,20 @@ Item {
 
     // props: the ChatPage properties, applied before its Component.onCompleted (as the old
     // pageStack.push(url, props) did). options.replaceAbove: replace the pages above that page.
+    // options.background (Claude Generated, scheduled background run, decision "A" of Dec 22,
+    // 2026): the page is made but NOT pushed; it lives off the stack while it generates and the
+    // sweep destroys it when it is idle. With a live page of that conversation nothing is made
+    // (null): a background run never touches a page the user may see or type in.
     // Returns the page (new or reused) or null.
     function openChat(props, options) {
         props = props || {}
         options = options || {}
         var cid = props.conversationId > 0 ? props.conversationId : 0
         var live = cid > 0 ? livePage(cid) : null
+        if (options.background === true && live) {
+            DebugLogger.logNormal("ChatPages", "Conversation " + cid + " has a live page: no background page made")
+            return null
+        }
         if (live && !live.isGenerating && !onStack(live)) {
             // Idle and already popped, only waiting for the sweep: a fresh page applies the new
             // properties (task overrides, assistant mode) cleanly.
@@ -103,6 +111,12 @@ Item {
         }
         pages.push(page)
         revision++
+        if (options.background === true) {
+            DebugLogger.logInfo("ChatPages", "Background chat page created for conversation " + cid + " (not on the stack, generating "
+                                + page.isGenerating + ", " + pages.length + " live)")
+            scheduleSweep()
+            return page
+        }
         var pushed = options.replaceAbove ? stack.replaceAbove(options.replaceAbove, page) : stack.push(page)
         if (!pushed) DebugLogger.logError("ChatPages", "Push refused (page stack busy?): the page is swept unless it generates")
         DebugLogger.logInfo("ChatPages", "Chat page created for conversation " + cid + " (" + pages.length + " live)")
