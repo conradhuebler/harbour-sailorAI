@@ -10,7 +10,6 @@ import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
-import "../js/TaskRunner.js" as TaskRunner
 
 Page {
     id: tasksPage
@@ -105,20 +104,10 @@ Page {
 
     // A due scheduled task run by hand counts as today's scheduled run (decision Q4), so the
     // scheduler does not start it a second time (as before in the Assistant tab). Claude Generated
+    // One function for every "Run now" of a task (app.runTaskNow: provider check, a due task
+    // counts as today's scheduled run). Claude Generated
     function runTask(task) {
-        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
-            pageStack.push(Qt.resolvedUrl("../dialogs/InfoDialog.qml"), {
-                "title": qsTr("Provider unavailable"),
-                "message": qsTr("This task's provider is no longer configured. Edit the task and pick a model.")
-            })
-            return
-        }
-        if (app.dueTaskIds.indexOf(task.id) !== -1) {
-            app.database.markTaskAutoRun(task.id, Qt.formatDate(new Date(), "yyyy-MM-dd"))
-            app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id })
-            DebugLogger.logInfo("TasksPage", "Due task '" + task.name + "' run by hand")
-        }
-        TaskRunner.runTask(app, app.database, task, false)
+        app.runTaskNow(task)
     }
 
     // Refresh when returning from a run, an edit or the run history. Claude Generated

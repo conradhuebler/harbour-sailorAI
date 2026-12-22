@@ -146,7 +146,10 @@ QtObject {
                     // NULL, only meaningful with a due date; reminded_at = ms when the reminder for the
                     // current due date+time was sent, reset to NULL when date/time change or the item
                     // is opened again. Claude Generated
-                    var todoCols = [['due_time', 'TEXT'], ['reminded_at', 'INTEGER']];
+                    // conversation_id: the chat whose todo_add made the item; done_conversation_id:
+                    // the chat whose todo_done suggested "done" (both NULL = unknown; the action
+                    // dashboard shows them as the row's origin). Claude Generated
+                    var todoCols = [['due_time', 'TEXT'], ['reminded_at', 'INTEGER'], ['conversation_id', 'INTEGER'], ['done_conversation_id', 'INTEGER']];
                     for (var tdc = 0; tdc < todoCols.length; tdc++) {
                         try {
                             tx.executeSql('ALTER TABLE todos ADD COLUMN ' + todoCols[tdc][0] + ' ' + todoCols[tdc][1]);
@@ -303,6 +306,29 @@ QtObject {
         }
     }
     
+    // Claude Generated: what the action dashboard needs to name and open the chat a row came
+    // from: { id, name, kind ('' = normal chat | 'task' | 'assistant'), day, task_id, task_name }
+    // or null when the conversation does not exist (any more).
+    function conversationInfo(conversationId) {
+        var out = null;
+        if (!(conversationId > 0)) return out;
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT c.id, c.name, c.kind, c.day, c.task_id, "
+                                       + "(SELECT t.name FROM tasks t WHERE t.id = c.task_id) AS task_name "
+                                       + "FROM conversations c WHERE c.id = ?", [conversationId]);
+                if (rs.rows.length > 0) {
+                    var r = rs.rows.item(0);
+                    out = { id: r.id, name: r.name || "", kind: r.kind || "", day: r.day || "",
+                            task_id: r.task_id || 0, task_name: r.task_name || "" };
+                }
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "conversationInfo failed: " + e.toString());
+        }
+        return out;
+    }
+
     function deleteConversation(conversationId) {
         try {
             var db = getDatabase();
@@ -856,6 +882,9 @@ QtObject {
         setDoneProposed: "UPDATE todos SET done_proposed = ?, updated_at = ? WHERE id = ? AND status = 'open'",
         acceptDoneProposal: "UPDATE todos SET status = 'done', done_by = 'assistant', done_at = ?, done_proposed = 0, updated_at = ? WHERE id = ? AND status = 'open' AND done_proposed = 1",
         remove: "DELETE FROM todos WHERE id = ?",
+        setOrigin: "UPDATE todos SET conversation_id = ? WHERE id = ?",
+        setDoneOrigin: "UPDATE todos SET done_conversation_id = ? WHERE id = ? AND status = 'open' AND done_proposed = 1",
+        listDoneAcceptedSince: "SELECT * FROM todos WHERE status = 'done' AND done_by = 'assistant' AND done_at >= ? ORDER BY done_at DESC, id DESC LIMIT ?",
         markReminded: "UPDATE todos SET reminded_at = ? WHERE id = ? AND status = 'open' AND reminded_at IS NULL",
         listReminders: "SELECT * FROM todos WHERE status = 'open' AND due IS NOT NULL AND due <> '' AND due_time IS NOT NULL AND due_time <> '' AND reminded_at IS NULL ORDER BY due, due_time, id",
         listOpen: "SELECT * FROM todos WHERE status = 'open' ORDER BY CASE WHEN due IS NULL OR due = '' THEN 1 ELSE 0 END, due, CASE WHEN due_time IS NULL OR due_time = '' THEN 1 ELSE 0 END, due_time, created_at, id LIMIT ?",
@@ -894,13 +923,15 @@ QtObject {
                  due_time: r.due_time || "", reminded_at: r.reminded_at || 0,
                  status: r.status || "open", origin: r.origin || "user", done_by: r.done_by || "",
                  done_proposed: r.done_proposed === 1 ? 1 : 0, created_at: r.created_at || 0,
-                 updated_at: r.updated_at || 0, done_at: r.done_at || 0, source: r.source || "" };
+                 updated_at: r.updated_at || 0, done_at: r.done_at || 0, source: r.source || "",
+                 conversation_id: r.conversation_id || 0, done_conversation_id: r.done_conversation_id || 0 };
     }
 
     // status: 'open' (by hand, or the assistant in an attended chat) | 'proposed' (the assistant
     // in an unattended run). dueTime: optional 'HH:MM', kept only with a valid due date.
-    // Returns the new id, 0 on failure or an empty title. Claude Generated
-    function createTodo(title, notes, due, origin, status, source, dueTime) {
+    // conversationId: optional, the chat whose tool call made the item (origin on the action
+    // dashboard). Returns the new id, 0 on failure or an empty title. Claude Generated
+    function createTodo(title, notes, due, origin, status, source, dueTime, conversationId) {
         var t = todoCleanTitle(title);
         if (!t) return 0;
         try {
@@ -912,6 +943,8 @@ QtObject {
                      status === "proposed" ? "proposed" : "open", origin === "assistant" ? "assistant" : "user",
                      now, now, String(source || "").replace(/^\s+|\s+$/g, "").substring(0, todoSourceMax) || null]);
                 id = parseInt(rs.insertId, 10) || 0;
+                var cid = parseInt(conversationId, 10) || 0;
+                if (id > 0 && cid > 0) tx.executeSql(todoSql.setOrigin, [cid, id]);
             });
             DebugLogger.logInfo("SimpleDatabase", "Created to-do " + id + " (" + (status === "proposed" ? "proposed" : "open")
                                 + ", " + (origin === "assistant" ? "assistant" : "user") + ", " + t.length + " characters"
@@ -974,9 +1007,20 @@ QtObject {
 
     // The assistant's todo_done sets the flag (never the status); the user's Reject clears it.
     // Claude Generated
-    function setTodoDoneProposed(id, flag) {
-        return _todoWrite(flag ? "done suggested" : "done suggestion cleared", todoSql.setDoneProposed,
-                          [flag ? 1 : 0, Date.now(), id], id);
+    // conversationId: optional, the chat whose todo_done suggested it (origin on the action
+    // dashboard; unknown = NULL, so an older suggestion's chat is not kept for a new one).
+    function setTodoDoneProposed(id, flag, conversationId) {
+        var ok = _todoWrite(flag ? "done suggested" : "done suggestion cleared", todoSql.setDoneProposed,
+                            [flag ? 1 : 0, Date.now(), id], id);
+        if (ok && flag) {
+            var cid = parseInt(conversationId, 10) || 0;
+            try {
+                getDatabase().transaction(function(tx) { tx.executeSql(todoSql.setDoneOrigin, [cid > 0 ? cid : null, id]); });
+            } catch (e) {
+                DebugLogger.logError("SimpleDatabase", "To-do " + id + ": origin of the done suggestion not stored: " + e.toString());
+            }
+        }
+        return ok;
     }
 
     // The user accepts the assistant's "done": done_by = 'assistant'. Claude Generated
@@ -1042,6 +1086,21 @@ QtObject {
             });
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "loadTodos(" + which + ") failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // "Done today" of the action dashboard: "done" suggestions the user accepted since sinceMs
+    // (status 'done', done_by 'assistant'), newest first. Claude Generated
+    function loadTodosDoneAcceptedSince(sinceMs, limit) {
+        var out = [];
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql(todoSql.listDoneAcceptedSince, [sinceMs || 0, limit > 0 ? limit : -1]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(_todoRow(rs.rows.item(i)));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "loadTodosDoneAcceptedSince failed: " + e.toString());
         }
         return out;
     }
@@ -1120,6 +1179,22 @@ QtObject {
             });
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "loadProposals failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // "Done today" of the action dashboard: proposals the user accepted or dismissed since
+    // sinceMs (decided_at), newest first. 'failed' is still open and not listed. Claude Generated
+    function loadDecidedProposals(sinceMs, limit) {
+        var out = [];
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT * FROM proposals WHERE status IN ('accepted', 'dismissed') AND decided_at >= ? ORDER BY decided_at DESC, id DESC LIMIT ?",
+                                       [sinceMs || 0, limit > 0 ? limit : -1]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(_proposalRow(rs.rows.item(i)));
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "loadDecidedProposals failed: " + e.toString());
         }
         return out;
     }

@@ -709,6 +709,10 @@
         <translation>voi kirjoittaa tiedostoja</translation>
     </message>
     <message>
+        <source>To review</source>
+        <translation>Tarkistettavaa</translation>
+    </message>
+    <message>
         <source>Sources: what the assistant may read</source>
         <translation>Lähteet: mitä avustaja saa lukea</translation>
     </message>
@@ -3088,24 +3092,102 @@ Esikatselu</translation>
         <translation>Määräpäivä %1</translation>
     </message>
     <message>
+        <source>Done today</source>
+        <translation>Tänään tehty</translation>
+    </message>
+    <message>
         <source>Event proposals</source>
         <translation>Tapahtumaehdotukset</translation>
     </message>
     <message>
         <source>daily at %1</source>
-        <translation>päivittäin klo %1</translation>
+        <translation type="vanished">päivittäin klo %1</translation>
     </message>
     <message>
         <source>Provider unavailable</source>
-        <translation>Palveluntarjoaja ei käytettävissä</translation>
+        <translation type="vanished">Palveluntarjoaja ei käytettävissä</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+        <translation type="vanished">Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation>Lähde: %1</translation>
+    </message>
+    <message>
+        <source>From task: %1</source>
+        <translation>Tehtävästä: %1</translation>
+    </message>
+    <message>
+        <source>From chat: %1</source>
+        <translation>Keskustelusta: %1</translation>
+    </message>
+    <message>
+        <source>Scheduled task, daily at %1</source>
+        <translation>Ajastettu tehtävä, päivittäin klo %1</translation>
+    </message>
+    <message>
+        <source>Scheduled task</source>
+        <translation>Ajastettu tehtävä</translation>
+    </message>
+    <message>
+        <source>No chat</source>
+        <translation>Ei keskustelua</translation>
+    </message>
+    <message>
+        <source>To-do marked done: %1</source>
+        <translation>To-do merkitty tehdyksi: %1</translation>
+    </message>
+    <message>
+        <source>Proposal dismissed: %1</source>
+        <translation>Ehdotus hylätty: %1</translation>
+    </message>
+    <message>
+        <source>Sent, not confirmed: %1</source>
+        <translation>Lähetetty, ei vahvistettu: %1</translation>
+    </message>
+    <message>
+        <source>Event changed: %1</source>
+        <translation>Tapahtuma muutettu: %1</translation>
+    </message>
+    <message>
+        <source>Event deleted: %1</source>
+        <translation>Tapahtuma poistettu: %1</translation>
+    </message>
+    <message>
+        <source>Event added: %1</source>
+        <translation>Tapahtuma lisätty: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n event proposal(s)</source>
+        <translation>
+            <numerusform>Hylätään %n tapahtumaehdotus</numerusform>
+            <numerusform>Hylätään %n tapahtumaehdotusta</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n suggested to-do(s)</source>
+        <translation>
+            <numerusform>Hylätään %n ehdotettu to-do</numerusform>
+            <numerusform>Hylätään %n ehdotettua to-dota</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Dismiss all suggested to-dos</source>
+        <translation>Hylkää kaikki ehdotetut to-dot</translation>
+    </message>
+    <message>
+        <source>Dismiss all event proposals</source>
+        <translation>Hylkää kaikki tapahtumaehdotukset</translation>
     </message>
     <message>
         <source>To review</source>
         <translation>Tarkistettavaa</translation>
+    </message>
+    <message>
+        <source>Nothing waits for you</source>
+        <translation>Mikään ei odota sinua</translation>
     </message>
     <message>
         <source>Run now</source>
@@ -3128,12 +3210,16 @@ Esikatselu</translation>
         <translation>Myöhemmin</translation>
     </message>
     <message>
+        <source>Dismissing suggestion</source>
+        <translation>Hylätään ehdotus</translation>
+    </message>
+    <message>
         <source>Deleting to-do</source>
-        <translation>Poistetaan to-do</translation>
+        <translation type="vanished">Poistetaan to-do</translation>
     </message>
     <message>
         <source>Nothing to review</source>
-        <translation>Ei tarkistettavaa</translation>
+        <translation type="vanished">Ei tarkistettavaa</translation>
     </message>
     <message>
         <source>Suggestions and proposals of the assistant and due tasks appear here.</source>
@@ -3919,11 +4005,11 @@ Esikatselu</translation>
     <name>TaskRunsPage</name>
     <message>
         <source>Provider unavailable</source>
-        <translation>Palveluntarjoaja ei käytettävissä</translation>
+        <translation type="vanished">Palveluntarjoaja ei käytettävissä</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+        <translation type="vanished">Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
     </message>
     <message>
         <source>Edit task</source>
@@ -3958,11 +4044,11 @@ Esikatselu</translation>
     <name>TasksPage</name>
     <message>
         <source>Provider unavailable</source>
-        <translation>Palveluntarjoaja ei käytettävissä</translation>
+        <translation type="vanished">Palveluntarjoaja ei käytettävissä</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+        <translation type="vanished">Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
     </message>
     <message>
         <source>New assistant task</source>
@@ -4232,6 +4318,10 @@ Esikatselu</translation>
     <message>
         <source>Deleting to-do</source>
         <translation>Poistetaan to-do</translation>
+    </message>
+    <message>
+        <source>Dismissing suggestion</source>
+        <translation>Hylätään ehdotus</translation>
     </message>
     <message>
         <source>Accept</source>
@@ -4574,6 +4664,14 @@ Esikatselu</translation>
             <numerusform>%n muu tehtävä erääntyy nyt.</numerusform>
             <numerusform>%n muuta tehtävää erääntyy nyt.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Palveluntarjoaja ei käytettävissä</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>

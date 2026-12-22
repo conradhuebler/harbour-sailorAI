@@ -107,6 +107,17 @@ CoverBackground {
     // An answer can add to-dos: read again when it ends while the cover is shown
     onGeneratingChanged: if (!generating && status === Cover.Active) refresh()
     onDueTaskCountChanged: if (status === Cover.Active) refresh()
+    // A proposal or to-do suggestion arrived or was decided while the cover is shown (a
+    // background run): only the count is read again, no calendar query. Claude Generated
+    Connections {
+        target: app.database
+        onProposalDataChanged: if (coverBackground.status === Cover.Active) coverBackground.actionsRequired = app.pendingActions().length
+        onTodoDataChanged: if (coverBackground.status === Cover.Active) {
+            coverBackground.actionsRequired = app.pendingActions().length
+            if (coverBackground.todosOn)
+                coverBackground.openTodoCount = app.database.todoCounts(Qt.formatDate(new Date(), "yyyy-MM-dd")).open
+        }
+    }
     onTodosOnChanged: if (status === Cover.Active) refresh()
     onCalendarOnChanged: if (!calendarOn) { nextEventText = ""; _events = []; _eventsDay = "" }
 

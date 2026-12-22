@@ -140,7 +140,9 @@ on the Tasks page instead of a tab). Filled and checked off by hand and by the a
 (`YYYY-MM-DD` or NULL), `status` (`open` | `proposed` | `done`), `origin` (`user` | `assistant`), `done_by` (NULL | `user` |
 `assistant`), `done_proposed` (0/1), `created_at`, `updated_at`, `done_at` (ms), `source` (mail or conversation id as text),
 `due_time` (`HH:MM` 24 h or NULL; kept only with a due date) and `reminded_at` (ms or NULL; both added Dec 21, 2026 with a
-try/catch `ALTER TABLE` each, see "Due time and reminder" below).
+try/catch `ALTER TABLE` each, see "Due time and reminder" below), `conversation_id` (the chat whose `todo_add` made the item) and
+`done_conversation_id` (the chat whose `todo_done` suggested "done"; both added Dec 22, 2026 the same way, NULL = unknown, shown as
+the row's origin on the action dashboard).
 
 **Trust model (maintainer's decision, Dec 21, 2026):**
 
@@ -213,7 +215,98 @@ reminded_at reset) and of the SQL texts against Python sqlite3; nothing ran on t
   where the phone is), the DST change night (a time that does not exist, e.g. 02:30 on the spring change, is shifted by `Date`), quiet
   hours (the reminder then goes to Events without a pop-up, like every notification), whether a model passes `due_time` correctly.
 
-**To review** (Dec 21, 2026): `app.pendingActions()` in `harbour-sailorAI.qml` is the one list of what waits for the user (suggested to-dos, "done" suggestions, due assistant tasks that could not open a chat); the page "To review" (`ReviewPage.qml`, from the cover action Review or the "%n to review" row in the Assistant tab) shows it with each row's actions, and the cover's "%n action(s) required" is its length. Calendar proposals or mail drafts would be a new kind there.
+**To review:** see the next section.
+
+## To review: the action dashboard
+
+Status: 🤖 AI-generated, ⚙️ machine-tested on the desktop only (Dec 22, 2026, headless qml6: the rules and the database queries). The
+page itself is Silica and was not run; nothing ran on the device (checklist in `TODO.md`).
+
+Decision of the maintainer (Dec 22, 2026, "A"): the page **"To review"** (`pages/ReviewPage.qml`, no new tab) is the one place where
+everything that waits for the user's decision is summarised. Many of these actions start in a chat and can be decided there too, so the
+rules below are written for two places at once.
+
+**Kinds** (rows of `app.pendingActions()` in `harbour-sailorAI.qml`; sections in this order, each header with its count):
+
+| Section (row kind) | Where it comes from | Where it can be decided | Decision functions (the only ones) |
+|---|---|---|---|
+| Event proposals (`proposal-event`; table `proposals`, kinds `event`, `event_update`, `event_delete`, status `pending` or `failed`) | `calendar_create` / `calendar_update` / `calendar_delete` in ask mode or in an unattended run | the card under the bot message in the chat, the same card on the dashboard | `app.acceptProposal(id)`, `app.editProposal(id)`, `app.dismissProposal(id)` (called by `ProposalView.qml`, which both places use) |
+| Suggested to-dos (`todo-proposed`; `todos.status = 'proposed'`) | `todo_add` in an unattended run | To-dos tab ("Suggested"), dashboard | `app.acceptTodoSuggestion(id)`, `app.dismissTodoSuggestion(id)` (deletes the suggestion) |
+| Suggested as done (`todo-done`; `todos.done_proposed = 1`) | `todo_done` in any assistant chat | To-dos tab, dashboard | `app.acceptTodoDone(id)`, `app.rejectTodoDone(id)` |
+| Due assistant tasks (`task-due`; `app.dueTaskIds`, not a table) | the scheduler, when a due task may not start | Tasks page (play button, "Due now"), a task's run history, dashboard ("Run now" / "Later") | `app.runTaskNow(task)` (a due task run by hand counts as today's scheduled run) |
+
+Event proposals are ordered by the start of the event, earliest first (an all-day event before the timed ones of its day, then by the time
+of the proposal); the other kinds keep the order of their lists. To-dos count only with the "To-do list" switch on; proposals and due
+tasks always.
+
+**Not a row: note proposals.** `memory_propose` opens a dialog in the chat; when that chat is not in front the proposal is declined and
+the model is told so. Nothing is stored, so there is nothing to list. Whether it becomes a row is not decided.
+
+**Consistency rules** (one source of truth, no second state):
+1. The state is only in the database (`proposals`, `todos`) and in `app.dueTaskIds`. The dashboard, the chat card, the To-dos tab, the
+   Assistant tab and the cover keep no copy beyond what they show.
+2. One function per decision, in `harbour-sailorAI.qml` (table above). No page calls a decision accessor of `SimpleDatabase.qml` or
+   `Proposals.js` itself; `scripts/run-tests.sh` ("decisions only via the app") fails if one does.
+3. Every transition is conditional in SQL (a proposal only from `pending`/`failed`, a suggested to-do only while `proposed`, a "done"
+   suggestion only while the flag is set). A second tap, or a tap in the other place a moment later, changes nothing and gives no error.
+4. Every write emits `proposalDataChanged` or `todoDataChanged`. Who listens:
+
+| Shows | Proposals | To-dos | Due tasks |
+|---|---|---|---|
+| Dashboard (in front) | `proposalDataChanged` | `todoDataChanged` | `app.dueTaskIds` |
+| Dashboard under a chat opened from it | reloads when it comes back to the front | same | same |
+| Open chat (also one off the stack that still answers) | `proposalDataChanged` → the cards under its messages | no state in the chat (only the tool line) | – |
+| Assistant tab "%n to review" | `proposalDataChanged` | `todoDataChanged` (new Dec 22) | `app.dueTaskIds` |
+| Cover "%n action(s) required" | on activation; while shown also `proposalDataChanged` (new) | on activation; while shown also `todoDataChanged` (new) | `dueTaskCount` |
+| To-dos tab | – | its own actions; reloads on a tab change and when the tab host comes back to the front (it is never in front while the dashboard is) | – |
+
+5. The counts in all three places are `app.pendingActions().length`, nothing else.
+6. The dashboard updates its list in place (rows that stay keep their delegate, so a running remorse timer survives a change elsewhere).
+
+**Origin.** Under every row a line says where it came from and when: "From: <assistant day>", "From task: <task name>" (a task run),
+"From chat: <name>", "Scheduled task, daily at HH:MM" (a due task) or "No chat"; the time is `HH:MM` for today, else the short date and
+time. A tap on the line opens that conversation with `app.openConversation(conversationId, messageId)`, which goes through `app.openChat`:
+a page that is still answering there is shown again, never a second one. For a proposal card the chat scrolls to the bot message the
+card sits under (`ChatPage.showMessage`, 400 ms after opening; the end of the message at the bottom of the view). Where the chat is known:
+- proposals: `proposals.conversation_id` / `message_id` (as before; `message_id` is 0 until the bot message is saved);
+- suggested to-dos: new column `todos.conversation_id`, written when `todo_add` runs in a chat;
+- "done" suggestions: new column `todos.done_conversation_id`, written when `todo_done` runs; the time shown is the item's last change
+  (`updated_at`; the suggestion has no timestamp of its own).
+"No chat" appears for: a proposal that was never linked (answer ended without a saved message before the chat existed), to-dos suggested
+before Dec 22, 2026 (no column then), a to-do whose chat was deleted, and due tasks. Deleting a chat deletes its proposals (pending and
+decided), so those rows disappear with it.
+
+**Bulk.** The pulley has "Dismiss all event proposals" and "Dismiss all suggested to-dos" (each only while its section has rows), each
+with the remorse countdown. It dismisses the rows that were listed at the moment of the tap; a row that arrives during the countdown is
+not touched. There is **no** bulk accept, and no bulk action for "done" suggestions or due tasks. Dismissing writes nothing outside the
+app: a proposal gets status `dismissed` (the card stays in its chat as "Dismissed"), a suggested to-do is deleted. After the countdown
+neither can be brought back from the UI.
+
+**Done today.** At the bottom, the last 5 decisions of today (since local midnight), newest first, each with its origin line: accepted
+proposals ("Event added / changed / deleted: …", or "Sent, not confirmed: …"), dismissed proposals ("Proposal dismissed: …"), and
+accepted "done" suggestions ("To-do marked done: …"). Read from the tables (`proposals.decided_at` with status `accepted`/`dismissed`;
+`todos.done_at` with `done_by = 'assistant'`), so a decision made in a chat shows up here as well. **Not listed, because the tables keep
+no trace of the decision:** an accepted to-do suggestion (it becomes an ordinary open item), a dismissed one (the row is deleted), a
+rejected "done" suggestion (the flag is cleared), and a due task that was run or left for later. A proposal still being written
+("Adding…") is in neither list for that moment; a failed one stays in its section.
+
+**Empty state and entry points.** With nothing pending and nothing decided today: "Nothing waits for you"; with only decisions of today
+the same sentence stands above "Done today". The page is opened from the Assistant tab (the row "%n to review", shown only while
+something waits, and the pulley entry "To review", always) and from the cover action Review (shown while actions are required). **No
+notification opens it:** taps open a tab (`openPage` knows `assistant`, `todos`, `tasks`, `chats`, `current`); "Task due" opens the
+Assistant tab, whose top row leads here.
+
+**Not built:** note proposals as rows; mail drafts; replies to invitations; an undo after the remorse countdown; a record of to-do
+suggestions that were accepted or dismissed; a notification target for the dashboard; a jump to the tool line of a suggested to-do (the
+to-do stores the chat, not the message). **Not verified** (Silica, device): the page layout in portrait and landscape, the pulley with
+entries that appear and disappear, the remorse popup, the origin tap with a chat that is still answering, the scroll to the message
+(timing after the push; a very long answer), the in-place list update under a running row remorse.
+
+Tests: `tests/qml/review_test.qml` (`js/ReviewLogic.js`: order, section counts, bulk ids, origin for every conversation kind, "Done
+today" selection; the real `SimpleDatabase.qml`: migration of an old `todos` table, origin stored by `createTodo` /
+`setTodoDoneProposed`, `conversationInfo`, `loadDecidedProposals`, `loadTodosDoneAcceptedSince`, decisions through the shared accessors
+move a row from pending to "Done today", a second decision changes nothing and gives no signal), `tests/todo_sql_check.py` (the new SQL
+texts), and the static check "decisions only via the app".
 
 ## Notifications
 
@@ -534,7 +627,7 @@ They count regardless of the switches (they exist only because the assistant pro
 (JSON: `title`, `start`, `end` as `YYYY-MM-DD[THH:MM]` local time, `allDay`, `location`, `notes`, `calendarUid`, `calendarName` at proposal
 time), `status` (`pending` | `accepted` | `dismissed` | `failed`), `conversation_id`, `message_id` (0 until linked), `created_at`,
 `decided_at`, `result` (accepted: the calendar name; failed: the reason in English, as the tool texts; `""` while the write runs).
-Signal `proposalDataChanged` refreshes chat cards, the review page and the counter. Deleting a chat deletes its proposals.
+Signal `proposalDataChanged` refreshes chat cards, the review page and the counters (see "To review: the action dashboard"). Deleting a chat deletes its proposals.
 
 **Not built:** mail drafts (B); replies to invitations (C, may need C++ for `respondToCalendarInvitation`); proposal kinds other than
 events; a per-capability "execute without asking" switch for other tools (folder writes, to-dos and notes keep their own rules); choosing

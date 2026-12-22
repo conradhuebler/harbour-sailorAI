@@ -7,7 +7,6 @@ import Sailfish.Silica 1.0
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/DateUtils.js" as DateUtils
-import "../js/TaskRunner.js" as TaskRunner
 
 Page {
     id: page
@@ -41,23 +40,10 @@ Page {
 
     function runNow() {
         if (!task) return;
-        // Guard: a task pinned to a since-deleted provider would silently fall through to
-        // the global default. Refuse instead of running on a surprise model. Claude Generated
-        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
-            pageStack.push(Qt.resolvedUrl("../dialogs/InfoDialog.qml"), {
-                "title": qsTr("Provider unavailable"),
-                "message": qsTr("This task's provider is no longer configured. Edit the task and pick a model.")
-            });
-            return;
-        }
-        // A due scheduled task run by hand counts as today's scheduled run (as on the Tasks
-        // page), so the scheduler does not start it a second time. Claude Generated
-        if (app.dueTaskIds.indexOf(task.id) !== -1) {
-            app.database.markTaskAutoRun(task.id, Qt.formatDate(new Date(), "yyyy-MM-dd"));
-            app.dueTaskIds = app.dueTaskIds.filter(function(id) { return id !== task.id });
-            DebugLogger.logInfo("TaskRunsPage", "Due task '" + task.name + "' run by hand");
-        }
-        TaskRunner.runTask(app, app.database, task, false);
+        // app.runTaskNow (one function for every "Run now"): refuses a task pinned to a
+        // since-deleted provider instead of running on a surprise model; a due scheduled task run
+        // by hand counts as today's scheduled run. Claude Generated
+        app.runTaskNow(task);
     }
 
     onStatusChanged: {

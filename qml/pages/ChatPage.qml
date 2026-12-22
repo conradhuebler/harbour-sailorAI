@@ -802,13 +802,14 @@ Page {
                 list: function(which, limit) { return app.database.loadTodos(which, limit); },
                 get: function(id) { return app.database.getTodo(id); },
                 add: function(item) {
+                    // the chat is stored with the item: its origin on the action dashboard. Claude Generated
                     return app.database.createTodo(item.title, item.notes, item.due, "assistant", item.status, item.source,
-                                                   item.due_time);
+                                                   item.due_time, page.currentConversationId);
                 },
                 // The "To-dos" notification switch, so the tool result can say whether a due
                 // time gives a notification. Claude Generated
                 remindersOn: !!(app.notifier && app.notifier.kindOn("todo")),
-                markDone: function(id) { return app.database.setTodoDoneProposed(id, true); },
+                markDone: function(id) { return app.database.setTodoDoneProposed(id, true, page.currentConversationId); },
                 reopen: function(id) { return app.database.reopenTodo(id); }
             }
         };
@@ -2041,6 +2042,36 @@ Page {
     // Database operations now handled by DatabaseManager singleton
 
     // Conversation management is now handled by ConversationListPage
+
+    // Claude Generated: scroll to one message (the origin tap of an action-dashboard row:
+    // app.openConversation). The bottom of the message is put at the bottom of the view, where its
+    // proposal cards are. Deferred: a fresh page first loads and jumps to the end, and a reused
+    // page is still being pushed. An id that is not in this chat leaves the view where it is.
+    property int showMessageId: 0
+    function showMessage(messageId) {
+        showMessageId = parseInt(messageId, 10) || 0
+        if (showMessageId > 0) showMessageTimer.restart()
+    }
+    function _showMessageNow() {
+        var wanted = showMessageId
+        showMessageId = 0
+        if (!(wanted > 0)) return
+        for (var i = 0; i < chatModel.count; i++) {
+            if (parseInt(chatModel.get(i).id, 10) === wanted) {
+                chatView.manuallyScrolledToBottom = (i === chatModel.count - 1)
+                chatView.positionViewAtIndex(i, ListView.End)
+                DebugLogger.logInfo("ChatPage", "Scrolled to message " + wanted + " (row " + i + " of " + chatModel.count + ")")
+                return
+            }
+        }
+        DebugLogger.logInfo("ChatPage", "Message " + wanted + " is not in this chat: view left as it is")
+    }
+    Timer {
+        id: showMessageTimer
+        interval: 400
+        repeat: false
+        onTriggered: page._showMessageNow()
+    }
 
     function loadChat(conversationId) {
         DebugLogger.logInfo("ChatPage", "Loading chat for conversation: " + conversationId);

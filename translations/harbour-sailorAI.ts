@@ -606,6 +606,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>To review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Tasks (%1)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2844,23 +2848,89 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Done today</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Event proposals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>daily at %1</source>
+        <source>From: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Provider unavailable</source>
+        <source>From task: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <source>From chat: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scheduled task, daily at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scheduled task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-do marked done: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Proposal dismissed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sent, not confirmed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Event changed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Event deleted: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Event added: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n event proposal(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n suggested to-do(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Dismiss all suggested to-dos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismiss all event proposals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>To review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing waits for you</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2884,11 +2954,7 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Deleting to-do</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Nothing to review</source>
+        <source>Dismissing suggestion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3534,14 +3600,6 @@ Preview</translation>
 <context>
     <name>TaskRunsPage</name>
     <message>
-        <source>Provider unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Edit task</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3572,14 +3630,6 @@ Preview</translation>
 </context>
 <context>
     <name>TasksPage</name>
-    <message>
-        <source>Provider unavailable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message>
         <source>New assistant task</source>
         <translation type="unfinished"></translation>
@@ -3787,6 +3837,10 @@ Preview</translation>
     </message>
     <message>
         <source>Deleting to-do</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismissing suggestion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4130,6 +4184,14 @@ Preview</translation>
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>

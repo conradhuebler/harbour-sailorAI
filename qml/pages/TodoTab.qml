@@ -127,6 +127,15 @@ Item {
         reloadTimer.restart()
     }
 
+    // Claude Generated: the four decisions on the assistant's suggestions go through the app
+    // (acceptTodoSuggestion, dismissTodoSuggestion, acceptTodoDone, rejectTodoDone), the same
+    // functions the action dashboard (ReviewPage) calls: one function per decision.
+    function decide(appFunction, id) {
+        app[appFunction](id)
+        keepPosition = true
+        reloadTimer.restart()
+    }
+
     property bool keepPosition: false
 
     Timer {
@@ -197,6 +206,11 @@ Item {
                 var rowId = model.id
                 row.remorseAction(qsTr("Deleting to-do"), function() { todoTab.act("deleteTodo", rowId) })
             }
+            // Dismiss of a suggested item: as on the action dashboard. Claude Generated
+            function dismissSuggestion() {
+                var rowId = model.id
+                row.remorseAction(qsTr("Dismissing suggestion"), function() { todoTab.decide("dismissTodoSuggestion", rowId) })
+            }
 
             onClicked: todoTab.editTodo(model)
 
@@ -205,17 +219,17 @@ Item {
                     visible: row.isProposed
                     text: qsTr("Accept")
                     // delayedClick: after the menu has closed, since the row is rebuilt
-                    onDelayedClick: todoTab.act("acceptProposedTodo", model.id)
+                    onDelayedClick: todoTab.decide("acceptTodoSuggestion", model.id)
                 }
                 MenuItem {
                     visible: row.donePending
                     text: qsTr("Accept: mark done")
-                    onDelayedClick: todoTab.act("acceptTodoDoneProposal", model.id)
+                    onDelayedClick: todoTab.decide("acceptTodoDone", model.id)
                 }
                 MenuItem {
                     visible: row.donePending
                     text: qsTr("Reject: keep open")
-                    onDelayedClick: todoTab.act("rejectTodoDoneProposal", model.id)
+                    onDelayedClick: todoTab.decide("rejectTodoDone", model.id)
                 }
                 MenuItem {
                     text: qsTr("Edit")
@@ -223,7 +237,7 @@ Item {
                 }
                 MenuItem {
                     text: row.isProposed ? qsTr("Dismiss") : qsTr("Delete")
-                    onClicked: row.remove()
+                    onClicked: row.isProposed ? row.dismissSuggestion() : row.remove()
                 }
             }
 
@@ -329,15 +343,15 @@ Item {
                         // capped: not half a landscape screen wide (CLAUDE.md "Orientation")
                         width: Math.min((content.width - Theme.paddingMedium) / 2, Theme.buttonWidthLarge)
                         text: qsTr("Accept")
-                        onClicked: todoTab.act(row.isProposed ? "acceptProposedTodo" : "acceptTodoDoneProposal", model.id)
+                        onClicked: todoTab.decide(row.isProposed ? "acceptTodoSuggestion" : "acceptTodoDone", model.id)
                     }
                     Button {
                         // capped: not half a landscape screen wide (CLAUDE.md "Orientation")
                         width: Math.min((content.width - Theme.paddingMedium) / 2, Theme.buttonWidthLarge)
                         text: row.isProposed ? qsTr("Dismiss") : qsTr("Reject")
                         onClicked: {
-                            if (row.isProposed) row.remove()
-                            else todoTab.act("rejectTodoDoneProposal", model.id)
+                            if (row.isProposed) row.dismissSuggestion()
+                            else todoTab.decide("rejectTodoDone", model.id)
                         }
                     }
                 }

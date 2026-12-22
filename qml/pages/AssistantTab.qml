@@ -226,6 +226,12 @@ Item {
     Connections {
         target: app.database
         onProposalDataChanged: assistantTab.reviewCount = app.pendingActions().length
+        // A to-do was suggested, accepted or dismissed (in a chat's run, the To-dos tab or the
+        // dashboard); also keeps "To-dos (N open)" of the Sources row current. Claude Generated
+        onTodoDataChanged: {
+            assistantTab.reviewCount = app.pendingActions().length
+            assistantTab.openTodoCount = app.database.todoCounts(Qt.formatDate(new Date(), "yyyy-MM-dd")).open
+        }
     }
 
     ListModel { id: daysModel }
@@ -251,6 +257,12 @@ Item {
             MenuItem {
                 text: qsTr("Tasks")
                 onClicked: if (assistantTab.hostPage) assistantTab.hostPage.openTasks()
+            }
+            // The action dashboard is also reachable with nothing waiting ("Done today"); the
+            // row on top appears only while something waits. Claude Generated
+            MenuItem {
+                text: qsTr("To review")
+                onClicked: if (assistantTab.hostPage) assistantTab.hostPage.openReview()
             }
             MenuItem {
                 text: qsTr("New assistant task")

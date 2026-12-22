@@ -130,6 +130,15 @@ check_static() {
   if grep -q '^Permissions=.*\bPrivileged\b' harbour-sailorAI.desktop; then
     report PASS ".desktop Permissions" "contains Privileged"
   else report FAIL ".desktop Permissions" "Privileged missing (calendar/mail/accounts read 0 items)"; fi
+  # Action dashboard: one function per decision. A page or component that decides a to-do
+  # suggestion or a proposal card calls the app (harbour-sailorAI.qml), never the database or
+  # Proposals.js itself, so the chat card, the To-dos tab and the dashboard cannot drift apart.
+  # Claude Generated
+  hits="$(grep -rnE 'acceptProposedTodo|dismissProposedTodo|acceptTodoDoneProposal|rejectTodoDoneProposal|setProposalStatus|dismissProposal\(simpleDb|LLMApi\.dismissProposal|acceptProposalAny|acceptEventProposal|acceptEventChangeProposal' \
+          qml/pages qml/components qml/dialogs qml/cover --include='*.qml' \
+          | grep -v '^qml/components/SimpleDatabase.qml:' | grep -v '^\S*:\s*//')"
+  if [ -z "$hits" ]; then report PASS "decisions only via the app" "no page decides a to-do suggestion or a proposal by itself"
+  else echo "$hits" > "$TMP/static4.log"; report FAIL "decisions only via the app" "a page calls a decision accessor directly" "$TMP/static4.log"; fi
 }
 
 # 5b. Orientation: every Page/Dialog sets allowedOrientations: Orientation.All, except the two
@@ -196,6 +205,8 @@ check_logic_tests() {
   run_qml_test "calendar_create: chosen calendar only" tests/qml/calendar_write_test.qml
   # proposal cards: real SimpleDatabase.qml (own data dir), ask mode, accept/dismiss/change (mock calendar)
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "proposal cards (ask mode, accept once)" tests/qml/proposals_test.qml
+  # action dashboard: js/ReviewLogic.js + the origin columns and "decided today" queries of the real database (Claude Generated)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "action dashboard (order, origin, done today)" tests/qml/review_test.qml
   # changing/deleting events: tools with a mock calendar, proposal kinds on the real database
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "calendar_update + calendar_delete (scope, ask, accept once)" tests/qml/calendar_modify_test.qml
   # real CalendarNotebooks/CalendarAccess against a stub org.nemomobile.calendar module

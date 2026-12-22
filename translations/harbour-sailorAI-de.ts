@@ -709,6 +709,10 @@
         <translation>darf Dateien schreiben</translation>
     </message>
     <message>
+        <source>To review</source>
+        <translation>Zu prüfen</translation>
+    </message>
+    <message>
         <source>Sources: what the assistant may read</source>
         <translation>Quellen: was der Assistent lesen darf</translation>
     </message>
@@ -3088,24 +3092,102 @@ Vorschau</translation>
         <translation>Fällig %1</translation>
     </message>
     <message>
+        <source>Done today</source>
+        <translation>Heute erledigt</translation>
+    </message>
+    <message>
         <source>Event proposals</source>
         <translation>Terminvorschläge</translation>
     </message>
     <message>
         <source>daily at %1</source>
-        <translation>täglich um %1</translation>
+        <translation type="vanished">täglich um %1</translation>
     </message>
     <message>
         <source>Provider unavailable</source>
-        <translation>Anbieter nicht verfügbar</translation>
+        <translation type="vanished">Anbieter nicht verfügbar</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+        <translation type="vanished">Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation>Aus: %1</translation>
+    </message>
+    <message>
+        <source>From task: %1</source>
+        <translation>Aus Aufgabe: %1</translation>
+    </message>
+    <message>
+        <source>From chat: %1</source>
+        <translation>Aus Chat: %1</translation>
+    </message>
+    <message>
+        <source>Scheduled task, daily at %1</source>
+        <translation>Geplante Aufgabe, täglich um %1</translation>
+    </message>
+    <message>
+        <source>Scheduled task</source>
+        <translation>Geplante Aufgabe</translation>
+    </message>
+    <message>
+        <source>No chat</source>
+        <translation>Kein Chat</translation>
+    </message>
+    <message>
+        <source>To-do marked done: %1</source>
+        <translation>To-do erledigt: %1</translation>
+    </message>
+    <message>
+        <source>Proposal dismissed: %1</source>
+        <translation>Vorschlag verworfen: %1</translation>
+    </message>
+    <message>
+        <source>Sent, not confirmed: %1</source>
+        <translation>Gesendet, nicht bestätigt: %1</translation>
+    </message>
+    <message>
+        <source>Event changed: %1</source>
+        <translation>Termin geändert: %1</translation>
+    </message>
+    <message>
+        <source>Event deleted: %1</source>
+        <translation>Termin gelöscht: %1</translation>
+    </message>
+    <message>
+        <source>Event added: %1</source>
+        <translation>Termin eingetragen: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n event proposal(s)</source>
+        <translation>
+            <numerusform>%n Terminvorschlag wird verworfen</numerusform>
+            <numerusform>%n Terminvorschläge werden verworfen</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n suggested to-do(s)</source>
+        <translation>
+            <numerusform>%n vorgeschlagenes To-do wird verworfen</numerusform>
+            <numerusform>%n vorgeschlagene To-dos werden verworfen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Dismiss all suggested to-dos</source>
+        <translation>Alle vorgeschlagenen To-dos verwerfen</translation>
+    </message>
+    <message>
+        <source>Dismiss all event proposals</source>
+        <translation>Alle Terminvorschläge verwerfen</translation>
     </message>
     <message>
         <source>To review</source>
         <translation>Zu prüfen</translation>
+    </message>
+    <message>
+        <source>Nothing waits for you</source>
+        <translation>Nichts wartet auf dich</translation>
     </message>
     <message>
         <source>Run now</source>
@@ -3128,12 +3210,16 @@ Vorschau</translation>
         <translation>Später</translation>
     </message>
     <message>
+        <source>Dismissing suggestion</source>
+        <translation>Vorschlag wird verworfen</translation>
+    </message>
+    <message>
         <source>Deleting to-do</source>
-        <translation>To-do wird gelöscht</translation>
+        <translation type="vanished">To-do wird gelöscht</translation>
     </message>
     <message>
         <source>Nothing to review</source>
-        <translation>Nichts zu prüfen</translation>
+        <translation type="vanished">Nichts zu prüfen</translation>
     </message>
     <message>
         <source>Suggestions and proposals of the assistant and due tasks appear here.</source>
@@ -3919,11 +4005,11 @@ Vorschau</translation>
     <name>TaskRunsPage</name>
     <message>
         <source>Provider unavailable</source>
-        <translation>Anbieter nicht verfügbar</translation>
+        <translation type="vanished">Anbieter nicht verfügbar</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+        <translation type="vanished">Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
         <source>Edit task</source>
@@ -3958,11 +4044,11 @@ Vorschau</translation>
     <name>TasksPage</name>
     <message>
         <source>Provider unavailable</source>
-        <translation>Anbieter nicht verfügbar</translation>
+        <translation type="vanished">Anbieter nicht verfügbar</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+        <translation type="vanished">Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
         <source>New assistant task</source>
@@ -4232,6 +4318,10 @@ Vorschau</translation>
     <message>
         <source>Deleting to-do</source>
         <translation>To-do wird gelöscht</translation>
+    </message>
+    <message>
+        <source>Dismissing suggestion</source>
+        <translation>Vorschlag wird verworfen</translation>
     </message>
     <message>
         <source>Accept</source>
@@ -4574,6 +4664,14 @@ Vorschau</translation>
             <numerusform>%n weiteres To-do ist jetzt fällig.</numerusform>
             <numerusform>%n weitere To-dos sind jetzt fällig.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Anbieter nicht verfügbar</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>

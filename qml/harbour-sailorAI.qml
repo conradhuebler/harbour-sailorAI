@@ -12,6 +12,7 @@ import "js/TaskRunner.js" as TaskRunner
 import "js/MailWatch.js" as MailWatch
 import "js/TodoReminders.js" as TodoReminders
 import "js/TaskScheduling.js" as TaskScheduling
+import "js/ReviewLogic.js" as ReviewLogic
 
 ApplicationWindow
 {
@@ -620,6 +621,8 @@ ApplicationWindow
     // Proposals (LLMApi.proposalReviewRows) count whatever the switches say: they exist only
     // because the assistant proposed them and wait until the user decides. A later kind (mail
     // reply drafts) is appended here and gets its row actions in ReviewPage.
+    // Every row also carries its origin (ReviewLogic.withOrigin: conversationId, messageId, when)
+    // and the list is in dashboard order (ReviewLogic.orderRows: events by start, to-dos, tasks).
     ConfigurationValue { id: reviewTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
 
     // 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM' or "" of a to-do row. Claude Generated
@@ -651,7 +654,80 @@ ApplicationWindow
                            detail: tasks[k].schedule || "", item: tasks[k] })
             }
         }
-        return out
+        return ReviewLogic.orderRows(out.map(ReviewLogic.withOrigin))
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Claude Generated: ONE function per decision (docs/ASSISTANT.md "To review: the action
+    // dashboard"). The To-dos tab, the dashboard (ReviewPage) and the proposal cards in a chat all
+    // end here; the state is only in the database, whose signals (todoDataChanged,
+    // proposalDataChanged) and app.dueTaskIds refresh every place that shows it. Each returns
+    // true when the row changed; a second tap, or a tap in the other place, finds the row decided
+    // and changes nothing (the SQL keeps each transition to its start state).
+    function acceptTodoSuggestion(id) { return _todoDecision("acceptProposedTodo", id) }
+    // Dismiss deletes the suggested item (only while it is still 'proposed')
+    function dismissTodoSuggestion(id) { return _todoDecision("dismissProposedTodo", id) }
+    function acceptTodoDone(id) { return _todoDecision("acceptTodoDoneProposal", id) }
+    function rejectTodoDone(id) { return _todoDecision("rejectTodoDoneProposal", id) }
+    function _todoDecision(method, id) {
+        var ok = simpleDb[method](id)
+        if (ok) DebugLogger.logInfo("Review", "To-do " + id + ": " + method)
+        else DebugLogger.logNormal("Review", "To-do " + id + ": " + method + " had no effect (already decided?)")
+        return ok
+    }
+
+    // "Dismiss all" of the dashboard: the ids taken when the user tapped the menu entry. Never a
+    // bulk accept. Returns the number of rows dismissed. Claude Generated
+    function dismissTodoSuggestions(ids) {
+        var n = 0
+        for (var i = 0; i < (ids || []).length; i++) if (dismissTodoSuggestion(ids[i])) n++
+        DebugLogger.logNormal("Review", "Dismiss all: " + n + " of " + (ids || []).length + " suggested to-do(s) dismissed")
+        return n
+    }
+    function dismissProposals(ids) {
+        var n = 0
+        for (var i = 0; i < (ids || []).length; i++) if (LLMApi.dismissProposal(simpleDb, ids[i])) n++
+        DebugLogger.logNormal("Review", "Dismiss all: " + n + " of " + (ids || []).length + " proposal(s) dismissed")
+        return n
+    }
+
+    // Claude Generated: "Run now" of a task by hand (Tasks page, a task's run history, a due row
+    // of the dashboard). A due scheduled task run by hand counts as today's scheduled run, so the
+    // scheduler does not start it a second time. Returns the chat page, or null when the task's
+    // provider is gone (a dialog says so).
+    function runTaskNow(task) {
+        if (!task) return null
+        if (LLMApi.getProviderAliases().indexOf(task.provider_alias) === -1) {
+            pageStack.push(Qt.resolvedUrl("dialogs/InfoDialog.qml"), {
+                "title": qsTr("Provider unavailable"),
+                "message": qsTr("This task's provider is no longer configured. Edit the task and pick a model.")
+            })
+            return null
+        }
+        if (dueTaskIds.indexOf(task.id) !== -1) {
+            simpleDb.markTaskAutoRun(task.id, Qt.formatDate(new Date(), "yyyy-MM-dd"))
+            dueTaskIds = dueTaskIds.filter(function(id) { return id !== task.id })
+            DebugLogger.logInfo("Review", "Due task " + task.id + " run by hand")
+        }
+        return TaskRunner.runTask(app, simpleDb, task, false)
+    }
+
+    // Claude Generated: open the conversation an action came from (the origin line of a dashboard
+    // row). Goes through openChat, so a page that is still answering there is reused. An assistant
+    // day opens in assistant mode, a task run or chat as the lists open them. messageId > 0: the
+    // chat scrolls to that message (the bot message a proposal card sits under). Returns the page,
+    // or null when the conversation is gone.
+    function openConversation(conversationId, messageId) {
+        var info = simpleDb.conversationInfo(conversationId)
+        if (!info) {
+            DebugLogger.logNormal("Review", "Conversation " + conversationId + " no longer exists")
+            return null
+        }
+        var props = { "conversationId": info.id, "conversationName": info.name }
+        if (info.kind === "assistant") props.assistantMode = true
+        var chat = openChat(props)
+        if (chat && messageId > 0 && chat.showMessage) chat.showMessage(messageId)
+        return chat
     }
 
     // ------------------------------------------------------------------------------------------

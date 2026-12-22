@@ -709,6 +709,10 @@
         <translation>peut écrire des fichiers</translation>
     </message>
     <message>
+        <source>To review</source>
+        <translation>À vérifier</translation>
+    </message>
+    <message>
         <source>Sources: what the assistant may read</source>
         <translation>Sources : ce que l&apos;assistant peut lire</translation>
     </message>
@@ -3088,24 +3092,102 @@ Aperçu</translation>
         <translation>Échéance %1</translation>
     </message>
     <message>
+        <source>Done today</source>
+        <translation>Fait aujourd’hui</translation>
+    </message>
+    <message>
         <source>Event proposals</source>
         <translation>Propositions d’événements</translation>
     </message>
     <message>
         <source>daily at %1</source>
-        <translation>chaque jour à %1</translation>
+        <translation type="vanished">chaque jour à %1</translation>
     </message>
     <message>
         <source>Provider unavailable</source>
-        <translation>Fournisseur indisponible</translation>
+        <translation type="vanished">Fournisseur indisponible</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
+        <translation type="vanished">Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation>De : %1</translation>
+    </message>
+    <message>
+        <source>From task: %1</source>
+        <translation>De la tâche : %1</translation>
+    </message>
+    <message>
+        <source>From chat: %1</source>
+        <translation>De la discussion : %1</translation>
+    </message>
+    <message>
+        <source>Scheduled task, daily at %1</source>
+        <translation>Tâche planifiée, chaque jour à %1</translation>
+    </message>
+    <message>
+        <source>Scheduled task</source>
+        <translation>Tâche planifiée</translation>
+    </message>
+    <message>
+        <source>No chat</source>
+        <translation>Aucune discussion</translation>
+    </message>
+    <message>
+        <source>To-do marked done: %1</source>
+        <translation>To-do terminé : %1</translation>
+    </message>
+    <message>
+        <source>Proposal dismissed: %1</source>
+        <translation>Proposition rejetée : %1</translation>
+    </message>
+    <message>
+        <source>Sent, not confirmed: %1</source>
+        <translation>Envoyé, non confirmé : %1</translation>
+    </message>
+    <message>
+        <source>Event changed: %1</source>
+        <translation>Événement modifié : %1</translation>
+    </message>
+    <message>
+        <source>Event deleted: %1</source>
+        <translation>Événement supprimé : %1</translation>
+    </message>
+    <message>
+        <source>Event added: %1</source>
+        <translation>Événement ajouté : %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n event proposal(s)</source>
+        <translation>
+            <numerusform>Rejet de %n proposition d’événement</numerusform>
+            <numerusform>Rejet de %n propositions d’événements</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Dismissing %n suggested to-do(s)</source>
+        <translation>
+            <numerusform>Rejet de %n to-do suggéré</numerusform>
+            <numerusform>Rejet de %n to-dos suggérés</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Dismiss all suggested to-dos</source>
+        <translation>Rejeter tous les to-dos suggérés</translation>
+    </message>
+    <message>
+        <source>Dismiss all event proposals</source>
+        <translation>Rejeter toutes les propositions d’événements</translation>
     </message>
     <message>
         <source>To review</source>
         <translation>À vérifier</translation>
+    </message>
+    <message>
+        <source>Nothing waits for you</source>
+        <translation>Rien ne vous attend</translation>
     </message>
     <message>
         <source>Run now</source>
@@ -3128,12 +3210,16 @@ Aperçu</translation>
         <translation>Plus tard</translation>
     </message>
     <message>
+        <source>Dismissing suggestion</source>
+        <translation>Rejet de la suggestion</translation>
+    </message>
+    <message>
         <source>Deleting to-do</source>
-        <translation>Suppression du to-do</translation>
+        <translation type="vanished">Suppression du to-do</translation>
     </message>
     <message>
         <source>Nothing to review</source>
-        <translation>Rien à vérifier</translation>
+        <translation type="vanished">Rien à vérifier</translation>
     </message>
     <message>
         <source>Suggestions and proposals of the assistant and due tasks appear here.</source>
@@ -3919,11 +4005,11 @@ Aperçu</translation>
     <name>TaskRunsPage</name>
     <message>
         <source>Provider unavailable</source>
-        <translation>Fournisseur indisponible</translation>
+        <translation type="vanished">Fournisseur indisponible</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
+        <translation type="vanished">Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
     </message>
     <message>
         <source>Edit task</source>
@@ -3958,11 +4044,11 @@ Aperçu</translation>
     <name>TasksPage</name>
     <message>
         <source>Provider unavailable</source>
-        <translation>Fournisseur indisponible</translation>
+        <translation type="vanished">Fournisseur indisponible</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
-        <translation>Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
+        <translation type="vanished">Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
     </message>
     <message>
         <source>New assistant task</source>
@@ -4232,6 +4318,10 @@ Aperçu</translation>
     <message>
         <source>Deleting to-do</source>
         <translation>Suppression du to-do</translation>
+    </message>
+    <message>
+        <source>Dismissing suggestion</source>
+        <translation>Rejet de la suggestion</translation>
     </message>
     <message>
         <source>Accept</source>
@@ -4574,6 +4664,14 @@ Aperçu</translation>
             <numerusform>%n autre to-do arrive à échéance maintenant.</numerusform>
             <numerusform>%n autres to-dos arrivent à échéance maintenant.</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Provider unavailable</source>
+        <translation>Fournisseur indisponible</translation>
+    </message>
+    <message>
+        <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation>Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>
