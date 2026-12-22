@@ -121,18 +121,18 @@ Page {
             ProposalView {
                 id: proposalView
                 visible: row.isProposal
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                anchors.verticalCenter: parent.verticalCenter
+                // width rule of CLAUDE.md "Orientation": cards and buttons stay readable in landscape
+                width: Math.min(parent.width - 2 * Theme.horizontalPageMargin, app.contentMaxWidth)
+                anchors.centerIn: parent
                 proposal: row.isProposal ? app.database.getProposal(model.rowId) : null
             }
 
             Column {
                 id: content
                 visible: !row.isProposal
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                anchors.verticalCenter: parent.verticalCenter
+                // width rule of CLAUDE.md "Orientation": cards and buttons stay readable in landscape
+                width: Math.min(parent.width - 2 * Theme.horizontalPageMargin, app.contentMaxWidth)
+                anchors.centerIn: parent
                 spacing: Theme.paddingSmall
 
                 Label {

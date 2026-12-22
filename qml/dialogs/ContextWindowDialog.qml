@@ -13,6 +13,9 @@ import "../components"
 Dialog {
     id: dialog
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     // --- Inputs ---
     property string aliasId: ""
     property string model: ""
@@ -65,92 +68,100 @@ Dialog {
                 cancelText: qsTr("Cancel")
             }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: dialog.model
-                color: Theme.highlightColor
-                font.pixelSize: Theme.fontSizeMedium
-                wrapMode: Text.WrapAnywhere
-            }
-
-            ContextSizeCombo {
-                width: parent.width
-                label: qsTr("Common sizes")
-                zeroLabel: qsTr("Provider default")
-                tokens: dialog.tokens
-                onPresetChosen: tokenField.text = tokens > 0 ? String(tokens) : ""
-            }
-
-            TextField {
-                id: tokenField
-                width: parent.width
-                label: qsTr("Or enter the context window of this model in tokens")
-                placeholderText: qsTr("Default")
-                inputMethodHints: Qt.ImhDigitsOnly
-                validator: RegExpValidator { regExp: /^[0-9]{0,9}$/ }
-                onTextChanged: {
-                    var n = parseInt(text, 10)
-                    dialog.tokens = isNaN(n) || n < 0 ? 0 : n
-                }
-                EnterKey.iconSource: "image://theme/icon-m-enter-accept"
-                EnterKey.onClicked: dialog.accept()
-            }
-
-            Button {
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: tokenField.text !== ""
-                text: qsTr("Use the default")
-                onClicked: tokenField.text = ""
-            }
+                spacing: Theme.paddingLarge
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: detecting
-                      ? qsTr("Detected: asking the provider…")
-                      : (detectedWindow > 0
-                         ? qsTr("Detected: %1").arg(formatTokens(detectedWindow))
-                         : qsTr("Detected: unknown"))
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.highlightColor
-                wrapMode: Text.WordWrap
-            }
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: dialog.model
+                    color: Theme.highlightColor
+                    font.pixelSize: Theme.fontSizeMedium
+                    wrapMode: Text.WrapAnywhere
+                }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: providerDefault > 0
-                      ? qsTr("Provider default: %1").arg(formatTokens(providerDefault))
-                      : qsTr("Provider default: Automatic")
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.highlightColor
-                wrapMode: Text.WordWrap
-            }
+                ContextSizeCombo {
+                    width: parent.width
+                    label: qsTr("Common sizes")
+                    zeroLabel: qsTr("Provider default")
+                    tokens: dialog.tokens
+                    onPresetChosen: tokenField.text = tokens > 0 ? String(tokens) : ""
+                }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: effectiveWindow > 0
-                      ? qsTr("Used: %1 tokens; long chats are summarised from %2 tokens.")
-                        .arg(formatTokens(effectiveWindow))
-                        .arg(formatTokens(LLMApi.compactThresholdForWindow(effectiveWindow)))
-                      : qsTr("Used: unknown; long chats are only summarised when the provider rejects a request as too long.")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
+                TextField {
+                    id: tokenField
+                    width: parent.width
+                    label: qsTr("Or enter the context window of this model in tokens")
+                    placeholderText: qsTr("Default")
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    validator: RegExpValidator { regExp: /^[0-9]{0,9}$/ }
+                    onTextChanged: {
+                        var n = parseInt(text, 10)
+                        dialog.tokens = isNaN(n) || n < 0 ? 0 : n
+                    }
+                    EnterKey.iconSource: "image://theme/icon-m-enter-accept"
+                    EnterKey.onClicked: dialog.accept()
+                }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("Leave empty to use the provider default. If both this value and the detected one are known, the smaller one is used.")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: tokenField.text !== ""
+                    text: qsTr("Use the default")
+                    onClicked: tokenField.text = ""
+                }
 
-            Item { width: 1; height: Theme.paddingLarge }
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: detecting
+                          ? qsTr("Detected: asking the provider…")
+                          : (detectedWindow > 0
+                             ? qsTr("Detected: %1").arg(formatTokens(detectedWindow))
+                             : qsTr("Detected: unknown"))
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    wrapMode: Text.WordWrap
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: providerDefault > 0
+                          ? qsTr("Provider default: %1").arg(formatTokens(providerDefault))
+                          : qsTr("Provider default: Automatic")
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    wrapMode: Text.WordWrap
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: effectiveWindow > 0
+                          ? qsTr("Used: %1 tokens; long chats are summarised from %2 tokens.")
+                            .arg(formatTokens(effectiveWindow))
+                            .arg(formatTokens(LLMApi.compactThresholdForWindow(effectiveWindow)))
+                          : qsTr("Used: unknown; long chats are only summarised when the provider rejects a request as too long.")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("Leave empty to use the provider default. If both this value and the detected one are known, the smaller one is used.")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
+
+                Item { width: 1; height: Theme.paddingLarge }
+            }
         }
     }
 

@@ -14,6 +14,9 @@ import "../js/DebugLogger.js" as DebugLogger
 Page {
     id: page
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     // Max web-tool iterations before a final answer is forced
     ConfigurationValue {
         id: maxToolIterConfig
@@ -175,121 +178,129 @@ Page {
 
             PageHeader { title: qsTr("Web tools") }
 
-            // Drag-and-drop priority/fallback list of web-tool backends (Opal.DragDrop). The
-            // first enabled backend is tried first; if a call fails, the next enabled backend
-            // is used as a fallback.
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                text: qsTr("Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.")
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingSmall
+
+                // Drag-and-drop priority/fallback list of web-tool backends (Opal.DragDrop). The
+                // first enabled backend is tried first; if a call fails, the next enabled backend
+                // is used as a fallback.
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    text: qsTr("Drag to set priority. The topmost enabled backend is used first; if it fails, the next enabled one is tried.")
+                }
+
+                SilicaListView {
+                    id: webToolOrderView
+                    width: parent.width
+                    height: contentHeight
+                    interactive: false
+                    model: webToolOrderModel
+
+                    ViewDragHandler {
+                        id: webToolDragHandler
+                        listView: webToolOrderView
+                        onItemDropped: {
+                            saveWebToolOrder();
+                            webToolOrderRevision++;
+                        }
+                    }
+
+                    delegate: ListItem {
+                        id: webToolDelegate
+                        contentHeight: Theme.itemSizeMedium
+                        width: webToolOrderView.width
+                        // Tap the row to configure this backend (search/fetch toggles + API key).
+                        onClicked: openWebToolBackend(index)
+
+                        Column {
+                            anchors {
+                                verticalCenter: parent.verticalCenter
+                                left: parent.left
+                                leftMargin: Theme.horizontalPageMargin
+                                right: dragHandle.left
+                                rightMargin: Theme.paddingMedium
+                            }
+
+                            Label {
+                                width: parent.width
+                                text: webToolBackendName(model.provider)
+                                color: webToolDelegate.highlighted ? Theme.highlightColor
+                                       : ((model.search || model.fetch) ? Theme.primaryColor : Theme.secondaryColor)
+                                truncationMode: TruncationMode.Fade
+                            }
+                            Label {
+                                width: parent.width
+                                text: webToolBackendStatus(model.provider, model.search, model.fetch)
+                                color: Theme.secondaryColor
+                                font.pixelSize: Theme.fontSizeExtraSmall
+                                truncationMode: TruncationMode.Fade
+                            }
+                        }
+
+                        DragHandle {
+                            id: dragHandle
+                            anchors {
+                                verticalCenter: parent.verticalCenter
+                                right: parent.right
+                                rightMargin: Theme.horizontalPageMargin
+                            }
+                            moveHandler: DelegateDragHandler {
+                                viewHandler: webToolDragHandler
+                                handledItem: webToolDelegate
+                                modelIndex: index
+                            }
+                        }
+                    }
+                }
+
+                // Cap for the web_search / web_fetch agent loop
+                ComboBox {
+                    id: maxToolIterComboBox
+                    label: qsTr("Max web tool iterations")
+                    description: qsTr("How many web_search / web_fetch rounds a model may run before a final answer is forced.")
+                    width: parent.width
+                    currentIndex: {
+                        var v = parseInt(maxToolIterConfig.value) || 8;
+                        if (v <= 3) return 0;
+                        if (v <= 5) return 1;
+                        if (v <= 8) return 2;
+                        if (v <= 10) return 3;
+                        return 4;
+                    }
+                    menu: ContextMenu {
+                        MenuItem {
+                            text: qsTr("3 — minimal")
+                            onClicked: maxToolIterConfig.value = 3;
+                        }
+                        MenuItem {
+                            text: qsTr("5 — low")
+                            onClicked: maxToolIterConfig.value = 5;
+                        }
+                        MenuItem {
+                            text: qsTr("8 — default")
+                            onClicked: maxToolIterConfig.value = 8;
+                        }
+                        MenuItem {
+                            text: qsTr("10 — high")
+                            onClicked: maxToolIterConfig.value = 10;
+                        }
+                        MenuItem {
+                            text: qsTr("15 — maximum")
+                            onClicked: maxToolIterConfig.value = 15;
+                        }
+                    }
+                }
+
+                Item { width: parent.width; height: Theme.paddingLarge }
             }
-
-            SilicaListView {
-                id: webToolOrderView
-                width: parent.width
-                height: contentHeight
-                interactive: false
-                model: webToolOrderModel
-
-                ViewDragHandler {
-                    id: webToolDragHandler
-                    listView: webToolOrderView
-                    onItemDropped: {
-                        saveWebToolOrder();
-                        webToolOrderRevision++;
-                    }
-                }
-
-                delegate: ListItem {
-                    id: webToolDelegate
-                    contentHeight: Theme.itemSizeMedium
-                    width: webToolOrderView.width
-                    // Tap the row to configure this backend (search/fetch toggles + API key).
-                    onClicked: openWebToolBackend(index)
-
-                    Column {
-                        anchors {
-                            verticalCenter: parent.verticalCenter
-                            left: parent.left
-                            leftMargin: Theme.horizontalPageMargin
-                            right: dragHandle.left
-                            rightMargin: Theme.paddingMedium
-                        }
-
-                        Label {
-                            width: parent.width
-                            text: webToolBackendName(model.provider)
-                            color: webToolDelegate.highlighted ? Theme.highlightColor
-                                   : ((model.search || model.fetch) ? Theme.primaryColor : Theme.secondaryColor)
-                            truncationMode: TruncationMode.Fade
-                        }
-                        Label {
-                            width: parent.width
-                            text: webToolBackendStatus(model.provider, model.search, model.fetch)
-                            color: Theme.secondaryColor
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            truncationMode: TruncationMode.Fade
-                        }
-                    }
-
-                    DragHandle {
-                        id: dragHandle
-                        anchors {
-                            verticalCenter: parent.verticalCenter
-                            right: parent.right
-                            rightMargin: Theme.horizontalPageMargin
-                        }
-                        moveHandler: DelegateDragHandler {
-                            viewHandler: webToolDragHandler
-                            handledItem: webToolDelegate
-                            modelIndex: index
-                        }
-                    }
-                }
-            }
-
-            // Cap for the web_search / web_fetch agent loop
-            ComboBox {
-                id: maxToolIterComboBox
-                label: qsTr("Max web tool iterations")
-                description: qsTr("How many web_search / web_fetch rounds a model may run before a final answer is forced.")
-                width: parent.width
-                currentIndex: {
-                    var v = parseInt(maxToolIterConfig.value) || 8;
-                    if (v <= 3) return 0;
-                    if (v <= 5) return 1;
-                    if (v <= 8) return 2;
-                    if (v <= 10) return 3;
-                    return 4;
-                }
-                menu: ContextMenu {
-                    MenuItem {
-                        text: qsTr("3 — minimal")
-                        onClicked: maxToolIterConfig.value = 3;
-                    }
-                    MenuItem {
-                        text: qsTr("5 — low")
-                        onClicked: maxToolIterConfig.value = 5;
-                    }
-                    MenuItem {
-                        text: qsTr("8 — default")
-                        onClicked: maxToolIterConfig.value = 8;
-                    }
-                    MenuItem {
-                        text: qsTr("10 — high")
-                        onClicked: maxToolIterConfig.value = 10;
-                    }
-                    MenuItem {
-                        text: qsTr("15 — maximum")
-                        onClicked: maxToolIterConfig.value = 15;
-                    }
-                }
-            }
-
-            Item { width: parent.width; height: Theme.paddingLarge }
         }
 
         VerticalScrollDecorator {}

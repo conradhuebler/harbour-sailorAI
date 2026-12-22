@@ -257,6 +257,17 @@ Decision of Dec 21, 2026 (option 2). Silica destroys a page pushed by URL on pop
 - **Dialogs from the agent loop:** `memory_propose` opens its dialog only while the chat is the front page; otherwise the tool result says the user is not in the chat (reason `absent`); a dialog closed without an answer counts as declined (`closed`), so the loop never waits forever.
 - **Not covered:** in-flight answers are not persisted; closing the app loses them. `pageStack.previousPage.loadConversations()` in ChatPage is a no-op (Silica's `previousPage` is a function), so the chat list refreshes only when the tab host becomes active.
 
+## Orientation (landscape on the phone)
+
+Status: 🤖 AI-generated, ⚙️ static check only; nothing was looked at on a device (checklist in `TODO.md`).
+
+- **Rule:** every `Page` and `Dialog` (also inline ones such as `Component { Page { … } }`, `DatePickerDialog`, `TimePickerDialog`) sets `allowedOrientations: Orientation.All`. A Silica page is portrait-only by default; the window's `allowedOrientations: defaultAllowedOrientations` only restricts. A page without the line turns the screen back to portrait when pushed from a landscape page. `tests/orientation_check.py` (in `scripts/run-tests.sh`) fails on a missing or restricting line.
+- **Two exceptions, on purpose:** `CameraCapturePage` and `NextcloudQrScanPage` stay `Orientation.Portrait` (camera preview).
+- **Width rule:** `app.contentMaxWidth` (harbour-sailorAI.qml: about 90 characters at `fontSizeSmall`, never less than the portrait screen width, so portrait is unchanged). Forms and dialogs keep their header full width and put everything below it into an inner `Column { width: Math.min(parent.width, app.contentMaxWidth); anchors.horizontalCenter: parent.horizontalCenter }`. In the chat, bubbles, proposal cards and the input row live in a centred lane (`ChatPage.laneWidth`). List rows stay full width (Silica convention); only card/button content inside a row is capped (ReviewPage, TodoTab).
+- **Layout by `isLandscape`/`isPortrait` of the page**, not `width > height` or `Screen.width` (they do not follow the rotation animation). Tabs (root `Item`) ask `hostPage`.
+- **Little height in landscape:** the chat puts attach/task and send beside the text field (portrait: below it, as before) and hides its `PageHeader` while the keyboard is open (`compactChrome`); the tab strip gets `compact` (icon beside label, `Theme.itemSizeSmall` high).
+- Not done: the tablet two-column view (list left, chat right); see `TODO.md`.
+
 ## Adding New Providers
 
 ### 1. Define Provider Type (LLMApi.js, `_apiConfig.api_endpoints`)

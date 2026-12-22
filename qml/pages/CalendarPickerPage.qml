@@ -12,6 +12,9 @@ import "../components"
 Page {
     id: page
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     ConfigurationValue { id: notebookConfig; key: "/SailorAI/assistant_calendar_write_notebook"; defaultValue: "" }
     ConfigurationValue { id: notebookNameConfig; key: "/SailorAI/assistant_calendar_write_notebook_name"; defaultValue: "" }
 

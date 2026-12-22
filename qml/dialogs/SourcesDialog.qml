@@ -31,61 +31,69 @@ Dialog {
                 cancelText: qsTr("Close")
             }
 
-            Label {
-                visible: sourceRepeater.count === 0
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("No sources available.")
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
-
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
             Column {
-                width: parent.width
-                spacing: Theme.paddingSmall
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingMedium
 
-                Repeater {
-                    id: sourceRepeater
-                    model: dialog.sources
+                Label {
+                    visible: sourceRepeater.count === 0
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("No sources available.")
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
 
-                    BackgroundItem {
-                        width: parent.width
-                        height: sourceRow.height + Theme.paddingMedium
+                Column {
+                    width: parent.width
+                    spacing: Theme.paddingSmall
 
-                        Row {
-                            id: sourceRow
-                            x: Theme.horizontalPageMargin
-                            width: parent.width - 2 * Theme.horizontalPageMargin
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theme.paddingMedium
+                    Repeater {
+                        id: sourceRepeater
+                        model: dialog.sources
 
-                            Label {
-                                id: numberLabel
-                                text: (index + 1) + "."
-                                color: Theme.secondaryColor
-                                font.pixelSize: Theme.fontSizeSmall
+                        BackgroundItem {
+                            width: parent.width
+                            height: sourceRow.height + Theme.paddingMedium
+
+                            Row {
+                                id: sourceRow
+                                x: Theme.horizontalPageMargin
+                                width: parent.width - 2 * Theme.horizontalPageMargin
                                 anchors.verticalCenter: parent.verticalCenter
-                            }
+                                spacing: Theme.paddingMedium
 
-                            Label {
-                                width: parent.width - numberLabel.width - Theme.paddingMedium
-                                text: modelData
-                                color: Theme.primaryColor
-                                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                                font.pixelSize: Theme.fontSizeSmall
-                                anchors.verticalCenter: parent.verticalCenter
-                                linkColor: Theme.highlightColor
-                                onLinkActivated: {
-                                    if (link.indexOf("http://") === 0 || link.indexOf("https://") === 0)
-                                        Qt.openUrlExternally(link)
+                                Label {
+                                    id: numberLabel
+                                    text: (index + 1) + "."
+                                    color: Theme.secondaryColor
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Label {
+                                    width: parent.width - numberLabel.width - Theme.paddingMedium
+                                    text: modelData
+                                    color: Theme.primaryColor
+                                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    linkColor: Theme.highlightColor
+                                    onLinkActivated: {
+                                        if (link.indexOf("http://") === 0 || link.indexOf("https://") === 0)
+                                            Qt.openUrlExternally(link)
+                                    }
                                 }
                             }
-                        }
 
-                        onClicked: {
-                            var url = String(modelData).replace(/^.* — /, "")
-                            if (url.indexOf("http://") === 0 || url.indexOf("https://") === 0)
-                                Qt.openUrlExternally(url)
+                            onClicked: {
+                                var url = String(modelData).replace(/^.* — /, "")
+                                if (url.indexOf("http://") === 0 || url.indexOf("https://") === 0)
+                                    Qt.openUrlExternally(url)
+                            }
                         }
                     }
                 }

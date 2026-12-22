@@ -13,6 +13,9 @@ import "../js/LLMApi.js" as LLMApi
 Page {
     id: page
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     ConfigurationValue { id: foldersConfig; key: "/SailorAI/assistant_folders"; defaultValue: "" }
     // Fallback: the single-Nextcloud settings of the first version (migrated on first save)
     ConfigurationValue { id: legacyEnabled; key: "/SailorAI/nextcloud_enabled"; defaultValue: false }

@@ -10,6 +10,9 @@ import "../js/DebugLogger.js" as DebugLogger
 Dialog {
     id: exportDialog
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     property int conversationId: -1
     property string conversationName: ""
     property string format: "markdown"
@@ -112,46 +115,54 @@ Dialog {
                 acceptText: qsTr("Save")
             }
 
-            ComboBox {
-                id: formatBox
-                label: qsTr("Format")
-                currentIndex: format === "markdown" ? 0 : 1
-                menu: ContextMenu {
-                    MenuItem { text: qsTr("Markdown"); onClicked: format = "markdown" }
-                    MenuItem { text: qsTr("Plain text"); onClicked: format = "text" }
-                }
-            }
-
-            TextField {
-                id: dirField
-                width: parent.width
-                label: qsTr("Save to")
-                text: exportDialog.targetDir
-                readOnly: true
-            }
-
-            Button {
-                text: qsTr("Change folder...")
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
                 anchors.horizontalCenter: parent.horizontalCenter
-                onClicked: {
-                    var picker = pageStack.push("Sailfish.Pickers.FolderPickerDialog", {
-                        "title": qsTr("Select export folder"),
-                        "path": exportDialog.targetDir || StandardPaths.documents
-                    })
-                    picker.selectedPathChanged.connect(function() {
-                        if (picker.selectedPath && picker.selectedPath.length > 0) {
-                            exportDialog.targetDir = picker.selectedPath
-                        }
-                    })
-                }
-            }
+                spacing: Theme.paddingMedium
 
-            TextArea {
-                width: parent.width
-                readOnly: true
-                text: exportDialog.exportText
-                wrapMode: TextEdit.WrapAnywhere
-                label: qsTr("Preview")
+                ComboBox {
+                    id: formatBox
+                    label: qsTr("Format")
+                    currentIndex: format === "markdown" ? 0 : 1
+                    menu: ContextMenu {
+                        MenuItem { text: qsTr("Markdown"); onClicked: format = "markdown" }
+                        MenuItem { text: qsTr("Plain text"); onClicked: format = "text" }
+                    }
+                }
+
+                TextField {
+                    id: dirField
+                    width: parent.width
+                    label: qsTr("Save to")
+                    text: exportDialog.targetDir
+                    readOnly: true
+                }
+
+                Button {
+                    text: qsTr("Change folder...")
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    onClicked: {
+                        var picker = pageStack.push("Sailfish.Pickers.FolderPickerDialog", {
+                            "title": qsTr("Select export folder"),
+                            "path": exportDialog.targetDir || StandardPaths.documents
+                        })
+                        picker.selectedPathChanged.connect(function() {
+                            if (picker.selectedPath && picker.selectedPath.length > 0) {
+                                exportDialog.targetDir = picker.selectedPath
+                            }
+                        })
+                    }
+                }
+
+                TextArea {
+                    width: parent.width
+                    readOnly: true
+                    text: exportDialog.exportText
+                    wrapMode: TextEdit.WrapAnywhere
+                    label: qsTr("Preview")
+                }
             }
         }
     }

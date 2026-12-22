@@ -44,18 +44,25 @@ Dialog {
                 acceptText: qsTr("Run")
             }
 
-            TextArea {
-                id: promptField
-                width: parent.width
-                label: dialog.edited ? qsTr("Prompt (changed)") : qsTr("Prompt")
-            }
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
 
-            TextSwitch {
-                id: saveSwitch
-                checked: dialog.savePermanently
-                onCheckedChanged: dialog.savePermanently = checked
-                text: qsTr("Save the change to the task")
-                description: qsTr("Off: the change applies to this run only.")
+                TextArea {
+                    id: promptField
+                    width: parent.width
+                    label: dialog.edited ? qsTr("Prompt (changed)") : qsTr("Prompt")
+                }
+
+                TextSwitch {
+                    id: saveSwitch
+                    checked: dialog.savePermanently
+                    onCheckedChanged: dialog.savePermanently = checked
+                    text: qsTr("Save the change to the task")
+                    description: qsTr("Off: the change applies to this run only.")
+                }
             }
         }
     }

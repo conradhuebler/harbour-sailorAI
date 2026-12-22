@@ -31,6 +31,7 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 - **Role alternation** ensuring proper conversation flow
 - **Retry functionality** for failed messages
 - **Answers keep running when you leave a chat** (saved when done; stop them from the chat, the chat list or the cover)
+- **Landscape** on the phone: every page rotates (camera and QR scan stay portrait); forms, bubbles and cards keep a readable width (🤖 AI-generated, device check pending)
 
 ### Personal Assistant (private builds)
 - Optional tools for the chat: folders on the device or in Nextcloud, the Sailfish calendar (incl. Exchange; new events only into one calendar you choose) and mail (read only), each switched on in Settings → Assistant. Normal chats can use the folders too: Chat options → "Folder access" (per chat, off by default). Needs the `Privileged` sandbox permission, so this is meant for private installation, not the Harbour store.

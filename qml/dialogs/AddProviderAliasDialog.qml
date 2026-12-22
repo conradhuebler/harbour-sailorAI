@@ -10,6 +10,9 @@ import "../js/LLMApi.js" as LLMApi
 Dialog {
     id: dialog
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     property string aliasName: ""
     property string providerType: "openai"
     property string apiUrl: ""
@@ -61,286 +64,294 @@ Dialog {
                 cancelText: qsTr("Cancel")
             }
 
-            // Section 1: Basic Information
-            SectionHeader {
-                text: qsTr("Basic information")
-            }
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingLarge * 1.5
 
-            TextField {
-                id: aliasNameField
-                label: qsTr("Provider name")
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                placeholderText: qsTr("My Gemini account")
-                text: aliasName
-                onTextChanged: aliasName = text
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("Display name. Generated ID: %1").arg(aliasId || "provider_name")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
-
-            Item { height: Theme.paddingMedium }
-
-            ComboBox {
-                id: providerTypeComboBox
-                label: qsTr("Provider type")
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                currentIndex: providerTypeIds.indexOf(providerType)
-                menu: ContextMenu {
-                    Repeater {
-                        model: providerTypeIds
-                        MenuItem {
-                            text: providerTypes[modelData] ? providerTypes[modelData].name : modelData
-                            onClicked: {
-                                providerType = modelData;
-                                apiUrl = providerTypes[modelData] ? providerTypes[modelData].base_url : "";
-                                serverPreset = "";
-                                loadModelsForType(modelData);
-                                // Claude Generated: auto-fill description suggestion for this provider type
-                                applySuggestedDescription();
-                            }
-                        }
-                    }
+                // Section 1: Basic Information
+                SectionHeader {
+                    text: qsTr("Basic information")
                 }
-            }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: providerTypeHint(providerType)
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
-
-            Item { height: Theme.paddingMedium }
-
-            ComboBox {
-                id: serverPresetComboBox
-                label: qsTr("Server / endpoint")
-                visible: providerType === "openai" || providerType === "anthropic"
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                currentIndex: {
-                    if (serverPreset === "official") return 0;
-                    if (serverPreset === "ollama") return 1;
-                    if (serverPreset === "custom") return 2;
-                    return -1;
+                TextField {
+                    id: aliasNameField
+                    label: qsTr("Provider name")
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    x: Theme.horizontalPageMargin
+                    placeholderText: qsTr("My Gemini account")
+                    text: aliasName
+                    onTextChanged: aliasName = text
                 }
-                menu: ContextMenu {
-                    MenuItem {
-                        text: qsTr("Official API")
-                        onClicked: {
-                            serverPreset = "official";
-                            if (providerType === "openai") apiUrl = "https://api.openai.com/v1";
-                            else if (providerType === "anthropic") apiUrl = "https://api.anthropic.com/v1";
-                        }
-                    }
-                    MenuItem {
-                        text: qsTr("Ollama compatible")
-                        onClicked: {
-                            serverPreset = "ollama";
-                            if (providerType === "openai") apiUrl = "https://ollama.com/v1";
-                            else if (providerType === "anthropic") apiUrl = "https://ollama.com/v1";
-                        }
-                    }
-                    MenuItem {
-                        text: qsTr("Custom")
-                        onClicked: {
-                            serverPreset = "custom";
-                            apiUrl = "";
-                        }
-                    }
-                }
-            }
-
-            Label {
-                visible: serverPresetComboBox.visible
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("Select the API server to use")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
-
-            Item { height: Theme.paddingLarge }
-
-            // Section 2: API Configuration
-            SectionHeader {
-                text: qsTr("API configuration")
-            }
-
-            TextField {
-                id: apiUrlField
-                label: qsTr("API URL")
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                text: apiUrl
-                onTextChanged: apiUrl = text
-                placeholderText: qsTr("https://api.example.com/v1")
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("Base URL (auto-filled from provider type)")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
-
-            Item { height: Theme.paddingMedium }
-
-            TextField {
-                id: apiKeyField
-                label: qsTr("API key")
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                text: apiKey
-                onTextChanged: apiKey = text
-                echoMode: TextInput.Password
-                placeholderText: apiUrl.indexOf("localhost:11434") !== -1 ? qsTr("API key (optional for local Ollama)") : qsTr("Enter your API key…")
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: apiUrl.indexOf("localhost:11434") !== -1 ? qsTr("Ollama doesn't require an API key for local use") : qsTr("Your API key for authentication")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
-
-            // Claude Generated: link to provider signup / API key page
-            BackgroundItem {
-                visible: providerSignupUrl !== ""
-                width: parent.width
-                height: Theme.itemSizeMedium
-                onClicked: Qt.openUrlExternally(providerSignupUrl)
 
                 Label {
-                    anchors.verticalCenter: parent.verticalCenter
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
-                    text: qsTr("Sign up or get API key")
-                    color: Theme.highlightColor
-                    font.pixelSize: Theme.fontSizeSmall
+                    text: qsTr("Display name. Generated ID: %1").arg(aliasId || "provider_name")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
                 }
-            }
 
-            Label {
-                visible: providerSignupUrl !== ""
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: providerSignupUrl
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
+                Item { height: Theme.paddingMedium }
 
-            // Claude Generated: verify Ollama.com account (remote endpoints only)
-            Button {
-                id: verifyAccountButton
-                visible: providerType === "ollama" && apiUrl.indexOf("localhost") === -1 && apiUrl.indexOf("127.0.0.1") === -1
-                text: checkingOllamaAccount ? qsTr("Checking account…") : qsTr("Verify account")
-                enabled: !checkingOllamaAccount && apiUrl.trim() !== "" && apiKey.trim() !== ""
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                anchors.horizontalCenter: parent.horizontalCenter
-                onClicked: verifyOllamaAccount()
-            }
-
-            Item { height: Theme.paddingSmall }
-
-            Button {
-                id: fetchModelsButton
-                text: fetchingModels ? qsTr("Fetching models…") : qsTr("Fetch available models")
-                enabled: !fetchingModels && apiUrl.trim() !== ""
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                anchors.horizontalCenter: parent.horizontalCenter
-                onClicked: fetchModelsFromProvider()
-            }
-
-            Label {
-                visible: fetchingModels
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("Fetching models from provider, please wait…")
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.highlightColor
-                wrapMode: Text.WordWrap
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            Item { height: Theme.paddingLarge }
-
-            // Section 3: Model Selection
-            SectionHeader {
-                text: qsTr("Model selection")
-            }
-
-            ComboBox {
-                id: favoriteModelComboBox
-                label: qsTr("Favorite model")
-                description: availableModels.length > 0 ?
-                    qsTr("Select from %1 available models").arg(availableModels.length) :
-                    qsTr("Optional — fetch models to choose, or set it later")
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                currentIndex: availableModels.indexOf(favoriteModel)
-                enabled: availableModels.length > 0 && !fetchingModels
-                menu: ContextMenu {
-                    Repeater {
-                        model: availableModels
-                        MenuItem {
-                            text: modelData
-                            onClicked: {
-                                favoriteModel = modelData;
+                ComboBox {
+                    id: providerTypeComboBox
+                    label: qsTr("Provider type")
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    x: Theme.horizontalPageMargin
+                    currentIndex: providerTypeIds.indexOf(providerType)
+                    menu: ContextMenu {
+                        Repeater {
+                            model: providerTypeIds
+                            MenuItem {
+                                text: providerTypes[modelData] ? providerTypes[modelData].name : modelData
+                                onClicked: {
+                                    providerType = modelData;
+                                    apiUrl = providerTypes[modelData] ? providerTypes[modelData].base_url : "";
+                                    serverPreset = "";
+                                    loadModelsForType(modelData);
+                                    // Claude Generated: auto-fill description suggestion for this provider type
+                                    applySuggestedDescription();
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            Item { height: Theme.paddingLarge }
-
-            // Section 4: Additional Settings
-            SectionHeader {
-                text: qsTr("Additional settings")
-            }
-
-            TextField {
-                id: descriptionField
-                label: qsTr("Description (optional)")
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                x: Theme.horizontalPageMargin
-                text: description
-                onTextChanged: {
-                    if (!autoFillingDescription) {
-                        descriptionEdited = true;
-                    }
-                    description = text;
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: providerTypeHint(providerType)
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
                 }
-                placeholderText: qsTr("Personal account, company proxy, etc.")
-            }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("Optional description to help identify this provider configuration")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
+                Item { height: Theme.paddingMedium }
 
-            Item { height: Theme.paddingLarge }
+                ComboBox {
+                    id: serverPresetComboBox
+                    label: qsTr("Server / endpoint")
+                    visible: providerType === "openai" || providerType === "anthropic"
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    x: Theme.horizontalPageMargin
+                    currentIndex: {
+                        if (serverPreset === "official") return 0;
+                        if (serverPreset === "ollama") return 1;
+                        if (serverPreset === "custom") return 2;
+                        return -1;
+                    }
+                    menu: ContextMenu {
+                        MenuItem {
+                            text: qsTr("Official API")
+                            onClicked: {
+                                serverPreset = "official";
+                                if (providerType === "openai") apiUrl = "https://api.openai.com/v1";
+                                else if (providerType === "anthropic") apiUrl = "https://api.anthropic.com/v1";
+                            }
+                        }
+                        MenuItem {
+                            text: qsTr("Ollama compatible")
+                            onClicked: {
+                                serverPreset = "ollama";
+                                if (providerType === "openai") apiUrl = "https://ollama.com/v1";
+                                else if (providerType === "anthropic") apiUrl = "https://ollama.com/v1";
+                            }
+                        }
+                        MenuItem {
+                            text: qsTr("Custom")
+                            onClicked: {
+                                serverPreset = "custom";
+                                apiUrl = "";
+                            }
+                        }
+                    }
+                }
+
+                Label {
+                    visible: serverPresetComboBox.visible
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("Select the API server to use")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
+
+                Item { height: Theme.paddingLarge }
+
+                // Section 2: API Configuration
+                SectionHeader {
+                    text: qsTr("API configuration")
+                }
+
+                TextField {
+                    id: apiUrlField
+                    label: qsTr("API URL")
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    x: Theme.horizontalPageMargin
+                    text: apiUrl
+                    onTextChanged: apiUrl = text
+                    placeholderText: qsTr("https://api.example.com/v1")
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("Base URL (auto-filled from provider type)")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
+
+                Item { height: Theme.paddingMedium }
+
+                TextField {
+                    id: apiKeyField
+                    label: qsTr("API key")
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    x: Theme.horizontalPageMargin
+                    text: apiKey
+                    onTextChanged: apiKey = text
+                    echoMode: TextInput.Password
+                    placeholderText: apiUrl.indexOf("localhost:11434") !== -1 ? qsTr("API key (optional for local Ollama)") : qsTr("Enter your API key…")
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: apiUrl.indexOf("localhost:11434") !== -1 ? qsTr("Ollama doesn't require an API key for local use") : qsTr("Your API key for authentication")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
+
+                // Claude Generated: link to provider signup / API key page
+                BackgroundItem {
+                    visible: providerSignupUrl !== ""
+                    width: parent.width
+                    height: Theme.itemSizeMedium
+                    onClicked: Qt.openUrlExternally(providerSignupUrl)
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2 * Theme.horizontalPageMargin
+                        text: qsTr("Sign up or get API key")
+                        color: Theme.highlightColor
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                }
+
+                Label {
+                    visible: providerSignupUrl !== ""
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: providerSignupUrl
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
+
+                // Claude Generated: verify Ollama.com account (remote endpoints only)
+                Button {
+                    id: verifyAccountButton
+                    visible: providerType === "ollama" && apiUrl.indexOf("localhost") === -1 && apiUrl.indexOf("127.0.0.1") === -1
+                    text: checkingOllamaAccount ? qsTr("Checking account…") : qsTr("Verify account")
+                    enabled: !checkingOllamaAccount && apiUrl.trim() !== "" && apiKey.trim() !== ""
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    onClicked: verifyOllamaAccount()
+                }
+
+                Item { height: Theme.paddingSmall }
+
+                Button {
+                    id: fetchModelsButton
+                    text: fetchingModels ? qsTr("Fetching models…") : qsTr("Fetch available models")
+                    enabled: !fetchingModels && apiUrl.trim() !== ""
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    onClicked: fetchModelsFromProvider()
+                }
+
+                Label {
+                    visible: fetchingModels
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("Fetching models from provider, please wait…")
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
+                }
+
+                Item { height: Theme.paddingLarge }
+
+                // Section 3: Model Selection
+                SectionHeader {
+                    text: qsTr("Model selection")
+                }
+
+                ComboBox {
+                    id: favoriteModelComboBox
+                    label: qsTr("Favorite model")
+                    description: availableModels.length > 0 ?
+                        qsTr("Select from %1 available models").arg(availableModels.length) :
+                        qsTr("Optional — fetch models to choose, or set it later")
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    x: Theme.horizontalPageMargin
+                    currentIndex: availableModels.indexOf(favoriteModel)
+                    enabled: availableModels.length > 0 && !fetchingModels
+                    menu: ContextMenu {
+                        Repeater {
+                            model: availableModels
+                            MenuItem {
+                                text: modelData
+                                onClicked: {
+                                    favoriteModel = modelData;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Item { height: Theme.paddingLarge }
+
+                // Section 4: Additional Settings
+                SectionHeader {
+                    text: qsTr("Additional settings")
+                }
+
+                TextField {
+                    id: descriptionField
+                    label: qsTr("Description (optional)")
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    x: Theme.horizontalPageMargin
+                    text: description
+                    onTextChanged: {
+                        if (!autoFillingDescription) {
+                            descriptionEdited = true;
+                        }
+                        description = text;
+                    }
+                    placeholderText: qsTr("Personal account, company proxy, etc.")
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("Optional description to help identify this provider configuration")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
+
+                Item { height: Theme.paddingLarge }
+            }
         }
     }
 

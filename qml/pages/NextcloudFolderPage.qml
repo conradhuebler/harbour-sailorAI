@@ -9,6 +9,9 @@ import "../js/LLMApi.js" as LLMApi
 Page {
     id: page
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     // Login data from the settings page (server, user, password)
     property var cfg: ({})
     // Folder currently shown, e.g. "Obsidan/Wissen"; empty = top of the user's files

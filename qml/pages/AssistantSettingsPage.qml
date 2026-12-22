@@ -14,6 +14,9 @@ import "../components"
 Page {
     id: page
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     ConfigurationValue { id: assistantChatsConfig; key: "/SailorAI/assistant_chats_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantMailConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
     ConfigurationValue { id: assistantCalendarConfig; key: "/SailorAI/assistant_calendar_enabled"; defaultValue: false }
@@ -72,131 +75,139 @@ Page {
 
             PageHeader { title: qsTr("Assistant") }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryHighlightColor
-                text: qsTr("Everything the assistant reads is sent to the AI provider of the chat. It is used only in the Assistant tab.")
-            }
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingSmall
 
-            SectionHeader { text: qsTr("What the assistant may read") }
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("Everything the assistant reads is sent to the AI provider of the chat. It is used only in the Assistant tab.")
+                }
 
-            TextSwitch {
-                id: assistantCalendarSwitch
-                text: qsTr("Calendar access")
-                description: qsTr("The assistant may look up events in your Sailfish calendar, including synced accounts.")
-                checked: isOn(assistantCalendarConfig.value)
-                onClicked: assistantCalendarConfig.value = checked
-            }
+                SectionHeader { text: qsTr("What the assistant may read") }
 
-            TextSwitch {
-                id: calendarWriteSwitch
-                text: qsTr("Allow creating events")
-                description: qsTr("Off by default. When on, the assistant may add new events, only to the calendar chosen below.")
-                enabled: assistantCalendarSwitch.checked
-                checked: isOn(assistantCalendarWriteConfig.value)
-                onClicked: assistantCalendarWriteConfig.value = checked
-            }
+                TextSwitch {
+                    id: assistantCalendarSwitch
+                    text: qsTr("Calendar access")
+                    description: qsTr("The assistant may look up events in your Sailfish calendar, including synced accounts.")
+                    checked: isOn(assistantCalendarConfig.value)
+                    onClicked: assistantCalendarConfig.value = checked
+                }
 
-            // Claude Generated
-            TextSwitch {
-                id: calendarModifySwitch
-                text: qsTr("Allow changing and deleting events")
-                description: qsTr("Off by default. When on, the assistant may move, change or delete single events, only in the calendar chosen below and only when you ask for it. Recurring events are never changed. Deleting cannot be undone.")
-                enabled: assistantCalendarSwitch.checked
-                checked: isOn(calendarModifyConfig.value)
-                onClicked: calendarModifyConfig.value = checked
-            }
+                TextSwitch {
+                    id: calendarWriteSwitch
+                    text: qsTr("Allow creating events")
+                    description: qsTr("Off by default. When on, the assistant may add new events, only to the calendar chosen below.")
+                    enabled: assistantCalendarSwitch.checked
+                    checked: isOn(assistantCalendarWriteConfig.value)
+                    onClicked: assistantCalendarWriteConfig.value = checked
+                }
 
-            // Claude Generated
-            TextSwitch {
-                text: qsTr("Ask before changing the calendar")
-                description: qsTr("When on, the assistant only proposes adding, moving or deleting an event: it appears as a card in the chat and you decide. Scheduled runs always only propose.")
-                enabled: assistantCalendarSwitch.checked && (calendarWriteSwitch.checked || calendarModifySwitch.checked)
-                checked: isOn(calendarAskConfig.value)
-                onClicked: calendarAskConfig.value = checked
-            }
+                // Claude Generated
+                TextSwitch {
+                    id: calendarModifySwitch
+                    text: qsTr("Allow changing and deleting events")
+                    description: qsTr("Off by default. When on, the assistant may move, change or delete single events, only in the calendar chosen below and only when you ask for it. Recurring events are never changed. Deleting cannot be undone.")
+                    enabled: assistantCalendarSwitch.checked
+                    checked: isOn(calendarModifyConfig.value)
+                    onClicked: calendarModifyConfig.value = checked
+                }
 
-            // Claude Generated
-            ValueButton {
-                label: qsTr("Calendar for new events")
-                value: page.writeCalendarText()
-                description: qsTr("The assistant never writes to any other calendar, and changes or deletes events only in this one.")
-                enabled: assistantCalendarSwitch.checked
-                onClicked: pageStack.push(Qt.resolvedUrl("CalendarPickerPage.qml"))
-            }
+                // Claude Generated
+                TextSwitch {
+                    text: qsTr("Ask before changing the calendar")
+                    description: qsTr("When on, the assistant only proposes adding, moving or deleting an event: it appears as a card in the chat and you decide. Scheduled runs always only propose.")
+                    enabled: assistantCalendarSwitch.checked && (calendarWriteSwitch.checked || calendarModifySwitch.checked)
+                    checked: isOn(calendarAskConfig.value)
+                    onClicked: calendarAskConfig.value = checked
+                }
 
-            TextSwitch {
-                text: qsTr("Mail access")
-                description: qsTr("All accounts in the Sailfish mail app. Read only.")
-                checked: isOn(assistantMailConfig.value)
-                onClicked: assistantMailConfig.value = checked
-            }
+                // Claude Generated
+                ValueButton {
+                    label: qsTr("Calendar for new events")
+                    value: page.writeCalendarText()
+                    description: qsTr("The assistant never writes to any other calendar, and changes or deletes events only in this one.")
+                    enabled: assistantCalendarSwitch.checked
+                    onClicked: pageStack.push(Qt.resolvedUrl("CalendarPickerPage.qml"))
+                }
 
-            TextSwitch {
-                text: qsTr("Chat history access")
-                description: qsTr("Earlier chats in this app (assistant days and normal chats, not task runs). Read only.")
-                checked: isOn(assistantChatsConfig.value)
-                onClicked: assistantChatsConfig.value = checked
-            }
+                TextSwitch {
+                    text: qsTr("Mail access")
+                    description: qsTr("All accounts in the Sailfish mail app. Read only.")
+                    checked: isOn(assistantMailConfig.value)
+                    onClicked: assistantMailConfig.value = checked
+                }
 
-            // Claude Generated
-            TextSwitch {
-                text: qsTr("To-do list")
-                description: qsTr("The assistant can read your to-dos and add new ones. It can only suggest that something is done.")
-                checked: isOn(assistantTodosConfig.value)
-                onClicked: assistantTodosConfig.value = checked
-            }
+                TextSwitch {
+                    text: qsTr("Chat history access")
+                    description: qsTr("Earlier chats in this app (assistant days and normal chats, not task runs). Read only.")
+                    checked: isOn(assistantChatsConfig.value)
+                    onClicked: assistantChatsConfig.value = checked
+                }
 
-            SectionHeader { text: qsTr("What it remembers") }
+                // Claude Generated
+                TextSwitch {
+                    text: qsTr("To-do list")
+                    description: qsTr("The assistant can read your to-dos and add new ones. It can only suggest that something is done.")
+                    checked: isOn(assistantTodosConfig.value)
+                    onClicked: assistantTodosConfig.value = checked
+                }
 
-            BackgroundItem {
-                id: notesRow
-                width: parent.width
-                height: Theme.itemSizeMedium
-                onClicked: pageStack.push(Qt.resolvedUrl("AssistantMemoryPage.qml"))
+                SectionHeader { text: qsTr("What it remembers") }
 
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theme.horizontalPageMargin
-                    anchors.right: notesArrow.left
-                    anchors.rightMargin: Theme.paddingMedium
+                BackgroundItem {
+                    id: notesRow
+                    width: parent.width
+                    height: Theme.itemSizeMedium
+                    onClicked: pageStack.push(Qt.resolvedUrl("AssistantMemoryPage.qml"))
 
-                    Label {
-                        width: parent.width
-                        truncationMode: TruncationMode.Fade
-                        color: notesRow.highlighted ? Theme.highlightColor : Theme.primaryColor
-                        text: qsTr("Notes")
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: Theme.horizontalPageMargin
+                        anchors.right: notesArrow.left
+                        anchors.rightMargin: Theme.paddingMedium
+
+                        Label {
+                            width: parent.width
+                            truncationMode: TruncationMode.Fade
+                            color: notesRow.highlighted ? Theme.highlightColor : Theme.primaryColor
+                            text: qsTr("Notes")
+                        }
+                        Label {
+                            width: parent.width
+                            truncationMode: TruncationMode.Fade
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            color: Theme.secondaryColor
+                            text: qsTr("%n note(s)", "", page.notes.length) + " · "
+                                  + qsTr("%1 of %2 characters").arg(LLMApi.memoryTotalChars(page.notes)).arg(LLMApi.MEMORY_MAX_TOTAL)
+                        }
                     }
-                    Label {
-                        width: parent.width
-                        truncationMode: TruncationMode.Fade
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: Theme.secondaryColor
-                        text: qsTr("%n note(s)", "", page.notes.length) + " · "
-                              + qsTr("%1 of %2 characters").arg(LLMApi.memoryTotalChars(page.notes)).arg(LLMApi.MEMORY_MAX_TOTAL)
+                    Image {
+                        id: notesArrow
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.horizontalPageMargin
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: "image://theme/icon-m-right?" + (notesRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
                     }
                 }
-                Image {
-                    id: notesArrow
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.horizontalPageMargin
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: "image://theme/icon-m-right?" + (notesRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
+
+                TextSwitch {
+                    text: qsTr("Summary of the previous day")
+                    description: qsTr("Today's assistant chat starts with a short summary of the last earlier day, made once by the chat's model.")
+                    checked: isOn(assistantCarryOverConfig.value)
+                    onClicked: assistantCarryOverConfig.value = checked
                 }
-            }
 
-            TextSwitch {
-                text: qsTr("Summary of the previous day")
-                description: qsTr("Today's assistant chat starts with a short summary of the last earlier day, made once by the chat's model.")
-                checked: isOn(assistantCarryOverConfig.value)
-                onClicked: assistantCarryOverConfig.value = checked
+                Item { width: parent.width; height: Theme.paddingLarge }
             }
-
-            Item { width: parent.width; height: Theme.paddingLarge }
         }
 
         VerticalScrollDecorator {}

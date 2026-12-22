@@ -7,6 +7,10 @@ import "../js/DebugLogger.js" as DebugLogger
 
 Page {
     id: page
+
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     objectName: "conversationListPage"
 
     // Tab content Items, wired up by the SlideshowView Loaders' onLoaded. The list itself
@@ -509,6 +513,7 @@ Page {
         id: tabHeader
         width: parent.width
         y: -page.tabYOffset
+        compact: page.isLandscape
         visible: y > -height
         listView: swipeView
         iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-person", "image://theme/icon-m-acknowledge"]

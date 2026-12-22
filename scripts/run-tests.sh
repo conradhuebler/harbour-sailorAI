@@ -6,7 +6,8 @@
 # Usage: scripts/run-tests.sh [-v] [--selftest]
 #   -v          print the full output of every check, not only of failing ones
 #   --selftest  feed the checks deliberately broken input (a planted duplicate handler in a temp copy
-#               of qml/, the planted-duplicate fixture, a black JPEG) and verify that each is caught
+#               of qml/, the planted-duplicate fixture, a page without or with a portrait-only
+#               orientation setting, a black JPEG) and verify that each is caught
 # Needs: python3 (+ Pillow for the photo test), qml6, qmllint-qt5, lupdate6, cmp.
 # Exit status: 0 when nothing failed; 1 otherwise. One summary line per check: PASS/FAIL/WARN/SKIP.
 # What is NOT covered (anything that needs Sailfish Silica or the device): see tests/README.md.
@@ -131,6 +132,15 @@ check_static() {
   else report FAIL ".desktop Permissions" "Privileged missing (calendar/mail/accounts read 0 items)"; fi
 }
 
+# 5b. Orientation: every Page/Dialog sets allowedOrientations: Orientation.All, except the two
+#     portrait-only camera pages (a Silica page is portrait-only by default). Claude Generated
+check_orientation() {  # [qml dir]
+  local dir="${1:-qml}" log="$TMP/orientation.log"
+  if python3 tests/orientation_check.py "$dir" > "$log" 2>&1; then
+    report PASS "page orientation" "$(grep -o '[0-9]* files' "$log"): all orientations, 2 camera pages portrait" "$log"
+  else report FAIL "page orientation" "$(grep -c '^'"$dir"'/' "$log") finding(s)" "$log"; fi
+}
+
 # 6a. Compile check of QML files that need no device module; the rest is listed as not covered
 check_load() {
   if ! have qml6; then report SKIP "QML compile (qml6)" "qml6 not installed"; return; fi
@@ -244,6 +254,12 @@ s = s.replace('\n    onIsGeneratingChanged: {', '\n    onIsGeneratingChanged: co
 open(p, 'w', encoding='utf-8').write(s)
 EOF
   selftest_case "duplicate handler in ChatPage copy" check_duplicates "$TMP/qml-planted"
+  # a2) orientation: a page that lost its allowedOrientations line, and a page set to portrait
+  mkdir -p "$TMP/qml-orient1/pages" "$TMP/qml-orient2/pages"
+  grep -v 'allowedOrientations' qml/pages/SettingsPage.qml > "$TMP/qml-orient1/pages/SettingsPage.qml"
+  selftest_case "page without allowedOrientations" check_orientation "$TMP/qml-orient1"
+  sed 's/allowedOrientations: Orientation.All/allowedOrientations: Orientation.Portrait/' qml/pages/TasksPage.qml > "$TMP/qml-orient2/pages/TasksPage.qml"
+  selftest_case "page restricted to portrait" check_orientation "$TMP/qml-orient2"
   # b) the planted fixture: exactly the 3 planted duplicates (function, handler, id)
   local out; out="$(python3 tests/dupscan.py tests/fixtures/dup_planted.qml)"
   echo "$out" | sed 's/^/     /'
@@ -278,6 +294,7 @@ else
   check_translations
   check_js_copies
   check_static
+  check_orientation
   check_load
   check_logic_tests
   check_resize

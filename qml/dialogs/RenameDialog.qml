@@ -3,6 +3,9 @@ import Sailfish.Silica 1.0
 
 Dialog {
     id: dialog
+
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
     
     property string originalName: ""
     property alias newName: textField.text
@@ -23,16 +26,24 @@ Dialog {
                 title: headerTitle
             }
 
-            TextField {
-                id: textField
-                width: parent.width
-                label: qsTr("Conversation name")
-                text: originalName
-                placeholderText: qsTr("Enter new name")
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingLarge
+
+                TextField {
+                    id: textField
+                    width: parent.width
+                    label: qsTr("Conversation name")
+                    text: originalName
+                    placeholderText: qsTr("Enter new name")
                 
-                Component.onCompleted: {
-                    selectAll()
-                    forceActiveFocus()
+                    Component.onCompleted: {
+                        selectAll()
+                        forceActiveFocus()
+                    }
                 }
             }
         }

@@ -32,59 +32,67 @@ Dialog {
                 cancelText: qsTr("Close")
             }
 
-            Label {
-                visible: toolRepeater.count === 0
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("No web-tool calls recorded.")
-                color: Theme.secondaryColor
-                wrapMode: Text.WordWrap
-            }
-
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
             Column {
-                width: parent.width
-                spacing: Theme.paddingSmall
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingMedium
 
-                Repeater {
-                    id: toolRepeater
-                    model: dialog.toolCalls
+                Label {
+                    visible: toolRepeater.count === 0
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: qsTr("No web-tool calls recorded.")
+                    color: Theme.secondaryColor
+                    wrapMode: Text.WordWrap
+                }
 
-                    BackgroundItem {
-                        width: parent.width
-                        height: toolRow.height + Theme.paddingMedium
+                Column {
+                    width: parent.width
+                    spacing: Theme.paddingSmall
 
-                        Row {
-                            id: toolRow
-                            x: Theme.horizontalPageMargin
-                            width: parent.width - 2 * Theme.horizontalPageMargin
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: Theme.paddingMedium
+                    Repeater {
+                        id: toolRepeater
+                        model: dialog.toolCalls
 
-                            Label {
-                                id: iconLabel
-                                text: modelData.type === "search" ? "🔍" : "📄"
-                                font.pixelSize: Theme.fontSizeMedium
+                        BackgroundItem {
+                            width: parent.width
+                            height: toolRow.height + Theme.paddingMedium
+
+                            Row {
+                                id: toolRow
+                                x: Theme.horizontalPageMargin
+                                width: parent.width - 2 * Theme.horizontalPageMargin
                                 anchors.verticalCenter: parent.verticalCenter
-                            }
+                                spacing: Theme.paddingMedium
 
-                            Label {
-                                width: parent.width - iconLabel.width - Theme.paddingMedium
-                                text: modelData.value
-                                color: Theme.primaryColor
-                                wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                                font.pixelSize: Theme.fontSizeSmall
-                                anchors.verticalCenter: parent.verticalCenter
-                                linkColor: Theme.highlightColor
-                                onLinkActivated: {
-                                    if (link.indexOf("http://") === 0 || link.indexOf("https://") === 0)
-                                        Qt.openUrlExternally(link)
+                                Label {
+                                    id: iconLabel
+                                    text: modelData.type === "search" ? "🔍" : "📄"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Label {
+                                    width: parent.width - iconLabel.width - Theme.paddingMedium
+                                    text: modelData.value
+                                    color: Theme.primaryColor
+                                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    linkColor: Theme.highlightColor
+                                    onLinkActivated: {
+                                        if (link.indexOf("http://") === 0 || link.indexOf("https://") === 0)
+                                            Qt.openUrlExternally(link)
+                                    }
                                 }
                             }
-                        }
 
-                        onClicked: {
-                            if (modelData.value.indexOf("http://") === 0 || modelData.value.indexOf("https://") === 0)
-                                Qt.openUrlExternally(modelData.value)
+                            onClicked: {
+                                if (modelData.value.indexOf("http://") === 0 || modelData.value.indexOf("https://") === 0)
+                                    Qt.openUrlExternally(modelData.value)
+                            }
                         }
                     }
                 }

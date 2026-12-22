@@ -15,6 +15,10 @@ import "../js/DebugLogger.js" as DebugLogger
 
 Page {
     id: page
+
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     objectName: "modelPickerPage"
 
     // --- Inputs (set by the caller) ---

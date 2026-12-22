@@ -10,6 +10,9 @@ import "../js/LLMApi.js" as LLMApi
 Dialog {
     id: dialog
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     // Inputs / outputs (read back by the caller on accepted). taskId 0 = create.
     property int taskId: 0
     property alias taskName: nameField.text
@@ -34,7 +37,7 @@ Dialog {
     // Same pattern as Sailfish.Calendar's TimeRangeSelector (Component + push)
     Component {
         id: timePickerComponent
-        TimePickerDialog {}
+        TimePickerDialog { allowedOrientations: Orientation.All }
     }
 
     function _pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -76,106 +79,114 @@ Dialog {
                 acceptText: qsTr("Save")
             }
 
-            TextField {
-                id: nameField
-                width: parent.width
-                label: qsTr("Task name")
-                placeholderText: qsTr("e.g. Weekly news digest")
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: promptField.forceActiveFocus()
-            }
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingMedium
 
-            TextArea {
-                id: promptField
-                width: parent.width
-                label: qsTr("Prompt")
-                placeholderText: qsTr("The instruction sent every time this task runs")
-            }
-
-            ValueButton {
-                width: parent.width
-                label: qsTr("Model")
-                value: providerLabel()
-                onClicked: {
-                    // No 1 ms Timer needed here (unlike ConversationListPage): this handler
-                    // only assigns local properties, it does not push another page while the
-                    // picker is popping. Claude Generated
-                    var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
-                        "headerTitle": qsTr("Model for this task"),
-                        "selectedAliasId": taskAliasId,
-                        "selectedModel": taskModel
-                    })
-                    picker.modelSelected.connect(function(aliasId, model) {
-                        taskAliasId = aliasId
-                        taskModel = model
-                    })
+                TextField {
+                    id: nameField
+                    width: parent.width
+                    label: qsTr("Task name")
+                    placeholderText: qsTr("e.g. Weekly news digest")
+                    EnterKey.iconSource: "image://theme/icon-m-enter-next"
+                    EnterKey.onClicked: promptField.forceActiveFocus()
                 }
-            }
 
-            TextSwitch {
-                id: assistantSwitch
-                text: qsTr("Assistant task")
-                description: qsTr("Uses the assistant's tools (folders, calendar, mail, chats) and shows the result in the assistant chat chosen below.")
-                checked: taskAssistant
-                onClicked: taskAssistant = checked
-            }
-
-            TextSwitch {
-                id: dailySwitch
-                visible: taskAssistant
-                text: qsTr("Run every day")
-                description: qsTr("Only while the app is running.")
-                checked: taskSchedule.length > 0
-                automaticCheck: false
-                onClicked: taskSchedule = checked ? "" : defaultSchedule
-            }
-
-            ValueButton {
-                visible: taskAssistant && taskSchedule.length > 0
-                width: parent.width
-                label: qsTr("Time")
-                value: taskSchedule
-                valueColor: scheduleValid ? Theme.highlightColor : Theme.errorColor
-                onClicked: chooseScheduleTime()
-            }
-
-            ComboBox {
-                id: destCombo
-                visible: taskAssistant
-                width: parent.width
-                label: qsTr("Show result in")
-                currentIndex: taskDest === "own" ? 1 : 0
-                menu: ContextMenu {
-                    MenuItem { text: qsTr("Today's assistant chat") }
-                    MenuItem { text: qsTr("A separate chat") }
+                TextArea {
+                    id: promptField
+                    width: parent.width
+                    label: qsTr("Prompt")
+                    placeholderText: qsTr("The instruction sent every time this task runs")
                 }
-                onCurrentIndexChanged: taskDest = currentIndex === 1 ? "own" : "day"
-            }
 
-            ComboBox {
-                id: webSearchCombo
-                width: parent.width
-                label: qsTr("Web search")
-                currentIndex: _triStateToIndex(taskWebSearch)
-                menu: ContextMenu {
-                    MenuItem { text: qsTr("As in Settings") }
-                    MenuItem { text: qsTr("On") }
-                    MenuItem { text: qsTr("Off") }
+                ValueButton {
+                    width: parent.width
+                    label: qsTr("Model")
+                    value: providerLabel()
+                    onClicked: {
+                        // No 1 ms Timer needed here (unlike ConversationListPage): this handler
+                        // only assigns local properties, it does not push another page while the
+                        // picker is popping. Claude Generated
+                        var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
+                            "headerTitle": qsTr("Model for this task"),
+                            "selectedAliasId": taskAliasId,
+                            "selectedModel": taskModel
+                        })
+                        picker.modelSelected.connect(function(aliasId, model) {
+                            taskAliasId = aliasId
+                            taskModel = model
+                        })
+                    }
                 }
-                onCurrentIndexChanged: taskWebSearch = _indexToTriState(currentIndex)
-            }
 
-            ComboBox {
-                id: autoFetchCombo
-                width: parent.width
-                label: qsTr("Auto-fetch URLs")
-                currentIndex: _triStateToIndex(taskAutoWebFetch)
-                menu: ContextMenu {
-                    MenuItem { text: qsTr("As in Settings") }
-                    MenuItem { text: qsTr("On") }
-                    MenuItem { text: qsTr("Off") }
+                TextSwitch {
+                    id: assistantSwitch
+                    text: qsTr("Assistant task")
+                    description: qsTr("Uses the assistant's tools (folders, calendar, mail, chats) and shows the result in the assistant chat chosen below.")
+                    checked: taskAssistant
+                    onClicked: taskAssistant = checked
                 }
-                onCurrentIndexChanged: taskAutoWebFetch = _indexToTriState(currentIndex)
+
+                TextSwitch {
+                    id: dailySwitch
+                    visible: taskAssistant
+                    text: qsTr("Run every day")
+                    description: qsTr("Only while the app is running.")
+                    checked: taskSchedule.length > 0
+                    automaticCheck: false
+                    onClicked: taskSchedule = checked ? "" : defaultSchedule
+                }
+
+                ValueButton {
+                    visible: taskAssistant && taskSchedule.length > 0
+                    width: parent.width
+                    label: qsTr("Time")
+                    value: taskSchedule
+                    valueColor: scheduleValid ? Theme.highlightColor : Theme.errorColor
+                    onClicked: chooseScheduleTime()
+                }
+
+                ComboBox {
+                    id: destCombo
+                    visible: taskAssistant
+                    width: parent.width
+                    label: qsTr("Show result in")
+                    currentIndex: taskDest === "own" ? 1 : 0
+                    menu: ContextMenu {
+                        MenuItem { text: qsTr("Today's assistant chat") }
+                        MenuItem { text: qsTr("A separate chat") }
+                    }
+                    onCurrentIndexChanged: taskDest = currentIndex === 1 ? "own" : "day"
+                }
+
+                ComboBox {
+                    id: webSearchCombo
+                    width: parent.width
+                    label: qsTr("Web search")
+                    currentIndex: _triStateToIndex(taskWebSearch)
+                    menu: ContextMenu {
+                        MenuItem { text: qsTr("As in Settings") }
+                        MenuItem { text: qsTr("On") }
+                        MenuItem { text: qsTr("Off") }
+                    }
+                    onCurrentIndexChanged: taskWebSearch = _indexToTriState(currentIndex)
+                }
+
+                ComboBox {
+                    id: autoFetchCombo
+                    width: parent.width
+                    label: qsTr("Auto-fetch URLs")
+                    currentIndex: _triStateToIndex(taskAutoWebFetch)
+                    menu: ContextMenu {
+                        MenuItem { text: qsTr("As in Settings") }
+                        MenuItem { text: qsTr("On") }
+                        MenuItem { text: qsTr("Off") }
+                    }
+                    onCurrentIndexChanged: taskAutoWebFetch = _indexToTriState(currentIndex)
+                }
             }
         }
 

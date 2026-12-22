@@ -72,117 +72,124 @@ Page {
                 title: qsTr("Chat options")
             }
 
-            SectionHeader {
-                visible: webSearchSwitch.visible || autoFetchSwitch.visible
-                text: qsTr("Web")
-            }
-
-            TextSwitch {
-                id: webSearchSwitch
-                visible: !!chatPage && chatPage.currentAliasSupportsWebTools
-                automaticCheck: false
-                checked: !!chatPage && chatPage.webSearchEnabled
-                text: qsTr("Web search")
-                description: chatPage && chatPage.webSearchIsLocal
-                             ? qsTr("The model may search the web. Applies to this task run only.")
-                             : qsTr("The model may search the web. Applies to all chats.")
-                onClicked: chatPage.setWebSearch(!checked)
-            }
-
-            TextSwitch {
-                id: autoFetchSwitch
-                visible: !!chatPage && chatPage.currentAliasSupportsWebFetch
-                automaticCheck: false
-                checked: !!chatPage && chatPage.autoWebFetch
-                text: qsTr("Read linked pages automatically")
-                description: chatPage && chatPage.autoFetchIsLocal
-                             ? qsTr("Links in your message and the top search results are read in full before the answer. Applies to this task run only.")
-                             : qsTr("Links in your message and the top search results are read in full before the answer. Applies to all chats.")
-                onClicked: chatPage.setAutoWebFetch(!checked)
-            }
-
-            // Folder access (normal chats; the assistant has its own sources). Claude Generated
-            SectionHeader {
-                visible: !!chatPage && !chatPage.assistantMode
-                text: qsTr("Files")
-            }
-
-            TextSwitch {
-                id: folderAccessSwitch
-                visible: !!chatPage && !chatPage.assistantMode
-                automaticCheck: false
-                enabled: optionsPage.folders.length > 0 || optionsPage.folderAccessOn
-                checked: optionsPage.folderAccessOn
-                text: qsTr("Folder access")
-                description: optionsPage.folders.length > 0
-                             ? qsTr("The model may list, read and search the chosen folders, and create files in Nextcloud folders that allow writing, when you ask for it. Each access is shown in the chat. Applies to this chat only; new chats start without it.")
-                             : qsTr("No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.")
-                onClicked: chatPage.setFolderAccess(checked ? null : { all: true, ids: [] })
-            }
-
-            Button {
-                visible: !!chatPage && !chatPage.assistantMode && optionsPage.folders.length === 0
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Set up folders")
-                onClicked: pageStack.push(Qt.resolvedUrl("AssistantFoldersPage.qml"))
-            }
 
-            ComboBox {
-                id: folderModeBox
-                visible: optionsPage.folderAccessOn && optionsPage.folders.length > 0
-                label: qsTr("Folders")
-                currentIndex: optionsPage.folderSelectionMode ? 1 : 0
-                menu: ContextMenu {
-                    MenuItem {
-                        text: qsTr("All folders")
-                        onClicked: optionsPage.setFolderMode(true)
-                    }
-                    MenuItem {
-                        text: qsTr("Selected folders")
-                        onClicked: optionsPage.setFolderMode(false)
-                    }
+                SectionHeader {
+                    visible: webSearchSwitch.visible || autoFetchSwitch.visible
+                    text: qsTr("Web")
                 }
-            }
 
-            Repeater {
-                model: optionsPage.folderSelectionMode ? optionsPage.folders : []
-                delegate: TextSwitch {
-                    readonly property string folderKey: LLMApi.chatFolderKey(modelData)
+                TextSwitch {
+                    id: webSearchSwitch
+                    visible: !!chatPage && chatPage.currentAliasSupportsWebTools
                     automaticCheck: false
-                    checked: !!chatPage && !!chatPage.chatFolderAccess && !!chatPage.chatFolderAccess.ids
-                             && chatPage.chatFolderAccess.ids.indexOf(folderKey) >= 0
-                    text: modelData.name
-                    description: modelData.type === "nextcloud"
-                                 ? (modelData.writeAllowed === true ? qsTr("Nextcloud, may create files") : qsTr("Nextcloud, read only"))
-                                 : qsTr("Device, read only")
-                    onClicked: optionsPage.setFolderChosen(folderKey, !checked)
+                    checked: !!chatPage && chatPage.webSearchEnabled
+                    text: qsTr("Web search")
+                    description: chatPage && chatPage.webSearchIsLocal
+                                 ? qsTr("The model may search the web. Applies to this task run only.")
+                                 : qsTr("The model may search the web. Applies to all chats.")
+                    onClicked: chatPage.setWebSearch(!checked)
                 }
-            }
 
-            SectionHeader {
-                text: qsTr("Display and context")
-            }
+                TextSwitch {
+                    id: autoFetchSwitch
+                    visible: !!chatPage && chatPage.currentAliasSupportsWebFetch
+                    automaticCheck: false
+                    checked: !!chatPage && chatPage.autoWebFetch
+                    text: qsTr("Read linked pages automatically")
+                    description: chatPage && chatPage.autoFetchIsLocal
+                                 ? qsTr("Links in your message and the top search results are read in full before the answer. Applies to this task run only.")
+                                 : qsTr("Links in your message and the top search results are read in full before the answer. Applies to all chats.")
+                    onClicked: chatPage.setAutoWebFetch(!checked)
+                }
 
-            TextSwitch {
-                id: markdownSwitch
-                automaticCheck: false
-                checked: !!chatPage && chatPage.markdownRenderingEnabled
-                text: qsTr("Formatted text (Markdown)")
-                description: qsTr("Shows headings, lists, tables and code formatted. Applies to this chat only, until you leave it.")
-                onClicked: chatPage.setMarkdownRendering(!checked)
-            }
+                // Folder access (normal chats; the assistant has its own sources). Claude Generated
+                SectionHeader {
+                    visible: !!chatPage && !chatPage.assistantMode
+                    text: qsTr("Files")
+                }
 
-            TextSwitch {
-                id: dateTimeSwitch
-                automaticCheck: false
-                // The assistant always gets the date and time; the switch has no effect there
-                enabled: !!chatPage && !chatPage.assistantMode
-                checked: !!chatPage && (chatPage.assistantMode || chatPage.includeDateTimeInSystemPrompt)
-                text: qsTr("Tell the model the date and time")
-                description: chatPage && chatPage.assistantMode
-                             ? qsTr("The assistant always gets the current date and time.")
-                             : qsTr("Adds the current date and time to every request. Applies to all chats.")
-                onClicked: chatPage.setIncludeDateTime(!checked)
+                TextSwitch {
+                    id: folderAccessSwitch
+                    visible: !!chatPage && !chatPage.assistantMode
+                    automaticCheck: false
+                    enabled: optionsPage.folders.length > 0 || optionsPage.folderAccessOn
+                    checked: optionsPage.folderAccessOn
+                    text: qsTr("Folder access")
+                    description: optionsPage.folders.length > 0
+                                 ? qsTr("The model may list, read and search the chosen folders, and create files in Nextcloud folders that allow writing, when you ask for it. Each access is shown in the chat. Applies to this chat only; new chats start without it.")
+                                 : qsTr("No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.")
+                    onClicked: chatPage.setFolderAccess(checked ? null : { all: true, ids: [] })
+                }
+
+                Button {
+                    visible: !!chatPage && !chatPage.assistantMode && optionsPage.folders.length === 0
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Set up folders")
+                    onClicked: pageStack.push(Qt.resolvedUrl("AssistantFoldersPage.qml"))
+                }
+
+                ComboBox {
+                    id: folderModeBox
+                    visible: optionsPage.folderAccessOn && optionsPage.folders.length > 0
+                    label: qsTr("Folders")
+                    currentIndex: optionsPage.folderSelectionMode ? 1 : 0
+                    menu: ContextMenu {
+                        MenuItem {
+                            text: qsTr("All folders")
+                            onClicked: optionsPage.setFolderMode(true)
+                        }
+                        MenuItem {
+                            text: qsTr("Selected folders")
+                            onClicked: optionsPage.setFolderMode(false)
+                        }
+                    }
+                }
+
+                Repeater {
+                    model: optionsPage.folderSelectionMode ? optionsPage.folders : []
+                    delegate: TextSwitch {
+                        readonly property string folderKey: LLMApi.chatFolderKey(modelData)
+                        automaticCheck: false
+                        checked: !!chatPage && !!chatPage.chatFolderAccess && !!chatPage.chatFolderAccess.ids
+                                 && chatPage.chatFolderAccess.ids.indexOf(folderKey) >= 0
+                        text: modelData.name
+                        description: modelData.type === "nextcloud"
+                                     ? (modelData.writeAllowed === true ? qsTr("Nextcloud, may create files") : qsTr("Nextcloud, read only"))
+                                     : qsTr("Device, read only")
+                        onClicked: optionsPage.setFolderChosen(folderKey, !checked)
+                    }
+                }
+
+                SectionHeader {
+                    text: qsTr("Display and context")
+                }
+
+                TextSwitch {
+                    id: markdownSwitch
+                    automaticCheck: false
+                    checked: !!chatPage && chatPage.markdownRenderingEnabled
+                    text: qsTr("Formatted text (Markdown)")
+                    description: qsTr("Shows headings, lists, tables and code formatted. Applies to this chat only, until you leave it.")
+                    onClicked: chatPage.setMarkdownRendering(!checked)
+                }
+
+                TextSwitch {
+                    id: dateTimeSwitch
+                    automaticCheck: false
+                    // The assistant always gets the date and time; the switch has no effect there
+                    enabled: !!chatPage && !chatPage.assistantMode
+                    checked: !!chatPage && (chatPage.assistantMode || chatPage.includeDateTimeInSystemPrompt)
+                    text: qsTr("Tell the model the date and time")
+                    description: chatPage && chatPage.assistantMode
+                                 ? qsTr("The assistant always gets the current date and time.")
+                                 : qsTr("Adds the current date and time to every request. Applies to all chats.")
+                    onClicked: chatPage.setIncludeDateTime(!checked)
+                }
             }
         }
     }

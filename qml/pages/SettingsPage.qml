@@ -12,6 +12,9 @@ import "../js/DebugLogger.js" as DebugLogger
 Page {
     id: settingsPage
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     property string currentAliasId: ""
     property var availableAliases: []
     property var currentAlias: null
@@ -326,248 +329,257 @@ Page {
                 title: qsTr("Settings")
             }
 
-            // --- Providers (most important, on top) ---
-            SectionHeader {
-                text: qsTr("Providers")
-            }
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                id: formColumn
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingSmall
 
-            Label {
-                visible: availableAliases.length === 0
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.secondaryColor
-                text: qsTr("No providers yet. Add one and choose its type.")
-            }
+                // --- Providers (most important, on top) ---
+                SectionHeader {
+                    text: qsTr("Providers")
+                }
 
-            Repeater {
-                model: availableAliases
+                Label {
+                    visible: availableAliases.length === 0
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryColor
+                    text: qsTr("No providers yet. Add one and choose its type.")
+                }
 
-                delegate: ListItem {
-                    id: providerItem
-                    width: parent.width
-                    contentHeight: Theme.itemSizeMedium
+                Repeater {
+                    model: availableAliases
 
-                    // The row shows plumbing (type, API key, availability), so it opens
-                    // plumbing. Favorites moved to the model picker. Claude Generated
-                    onClicked: {
-                        currentAliasId = modelData;
-                        loadCurrentAlias();
-                        editAlias(modelData);
-                    }
+                    delegate: ListItem {
+                        id: providerItem
+                        width: parent.width
+                        contentHeight: Theme.itemSizeMedium
 
-                    Row {
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.horizontalPageMargin
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.paddingMedium
+                        // The row shows plumbing (type, API key, availability), so it opens
+                        // plumbing. Favorites moved to the model picker. Claude Generated
+                        onClicked: {
+                            currentAliasId = modelData;
+                            loadCurrentAlias();
+                            editAlias(modelData);
+                        }
 
-                        Label {
-                            id: statusIcon
+                        Row {
+                            anchors.left: parent.left
+                            anchors.leftMargin: Theme.horizontalPageMargin
+                            anchors.right: parent.right
+                            anchors.rightMargin: Theme.horizontalPageMargin
                             anchors.verticalCenter: parent.verticalCenter
-                            width: Theme.iconSizeSmall
-                            horizontalAlignment: Text.AlignHCenter
-                            font.pixelSize: Theme.fontSizeMedium
-                            text: {
-                                var status = LLMApi.getAliasAvailability(modelData);
-                                switch (status) {
-                                    case "available": return "✓";
-                                    case "checking": return "⚠";
-                                    case "no_key": return "⚷";
-                                    case "error":
-                                    case "timeout": return "✗";
-                                    default: return "○";
+                            spacing: Theme.paddingMedium
+
+                            Label {
+                                id: statusIcon
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Theme.iconSizeSmall
+                                horizontalAlignment: Text.AlignHCenter
+                                font.pixelSize: Theme.fontSizeMedium
+                                text: {
+                                    var status = LLMApi.getAliasAvailability(modelData);
+                                    switch (status) {
+                                        case "available": return "✓";
+                                        case "checking": return "⚠";
+                                        case "no_key": return "⚷";
+                                        case "error":
+                                        case "timeout": return "✗";
+                                        default: return "○";
+                                    }
+                                }
+                                color: {
+                                    var status = LLMApi.getAliasAvailability(modelData);
+                                    switch (status) {
+                                        case "available": return Theme.primaryColor;
+                                        case "checking": return Theme.highlightColor;
+                                        case "error":
+                                        case "timeout": return Theme.errorColor;
+                                        default: return Theme.secondaryColor;
+                                    }
                                 }
                             }
-                            color: {
-                                var status = LLMApi.getAliasAvailability(modelData);
-                                switch (status) {
-                                    case "available": return Theme.primaryColor;
-                                    case "checking": return Theme.highlightColor;
-                                    case "error":
-                                    case "timeout": return Theme.errorColor;
-                                    default: return Theme.secondaryColor;
+
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - Theme.iconSizeSmall - Theme.paddingMedium
+
+                                Label {
+                                    text: {
+                                        var alias = LLMApi.getProviderAlias(modelData);
+                                        return alias ? alias.name : modelData;
+                                    }
+                                    color: providerItem.highlighted ? Theme.highlightColor : Theme.primaryColor
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    width: parent.width
+                                    truncationMode: TruncationMode.Fade
+                                }
+
+                                Label {
+                                    text: {
+                                        var alias = LLMApi.getProviderAlias(modelData);
+                                        if (!alias) return "";
+                                        var parts = [];
+                                        parts.push(qsTr("Type: %1").arg(alias.type));
+                                        var favorites = LLMApi.getAliasFavoriteModels(modelData);
+                                        if (favorites && favorites.length > 0) {
+                                            if (favorites.length === 1) {
+                                                parts.push(qsTr("Favorite: ★ %1").arg(favorites[0]));
+                                            } else {
+                                                parts.push(qsTr("Favorites: ★ %1").arg(favorites.length));
+                                            }
+                                        }
+                                        if (alias.api_key) {
+                                            parts.push(qsTr("API key set"));
+                                        }
+                                        return parts.join("  ·  ");
+                                    }
+                                    color: Theme.secondaryColor
+                                    font.pixelSize: Theme.fontSizeExtraSmall
+                                    width: parent.width
+                                    truncationMode: TruncationMode.Fade
                                 }
                             }
                         }
+
+                        menu: ContextMenu {
+                            MenuItem {
+                                text: qsTr("Manage favorites")
+                                onClicked: manageFavorites(modelData)
+                            }
+                            MenuItem {
+                                text: qsTr("Edit")
+                                onClicked: editAlias(modelData)
+                            }
+                            MenuItem {
+                                text: qsTr("Test connection")
+                                onClicked: testAliasConnection(modelData)
+                            }
+                            MenuItem {
+                                text: qsTr("Delete")
+                                onClicked: {
+                                    var alias = LLMApi.getProviderAlias(modelData);
+                                    var nm = alias ? alias.name : modelData;
+                                    providerItem.remorseAction(qsTr("Deleting %1").arg(nm), function() {
+                                        deleteAlias(modelData);
+                                    }, 5000);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // "Add provider" also as a button, not only in the pulley (UX_REVIEW F8). Claude Generated
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Add provider")
+                    onClicked: createNewAlias()
+                }
+
+                // --- Default model (general, any provider) ---
+                SectionHeader {
+                    text: qsTr("Default model")
+                }
+
+                ValueButton {
+                    id: defaultModelButton
+                    width: parent.width
+                    label: qsTr("Model for new chats")
+                    value: {
+                        var a = defaultProviderAliasConfig.value;
+                        var m = defaultModelConfig.value;
+                        if (a && m) {
+                            var alias = LLMApi.getProviderAlias(a);
+                            return (alias ? alias.name : a) + " · " + m;
+                        }
+                        return qsTr("Not set");
+                    }
+                    onClicked: {
+                        var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
+                            "headerTitle": qsTr("Model for new chats"),
+                            "selectedAliasId": defaultProviderAliasConfig.value,
+                            "selectedModel": defaultModelConfig.value
+                        });
+                        picker.modelSelected.connect(function(aliasId, model) {
+                            defaultProviderAliasConfig.value = aliasId;
+                            defaultModelConfig.value = model;
+                            DebugLogger.logInfo("SettingsPage", "Default model set: " + aliasId + " / " + model);
+                        });
+                    }
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    text: qsTr("New chats start with this model, regardless of provider.")
+                }
+
+                // --- Everything else on its own page, one line of state each (UX_REVIEW F8) ---
+                // Claude Generated
+                SectionHeader {
+                    text: qsTr("More settings")
+                }
+
+                Repeater {
+                    model: [
+                        { key: "chat", title: qsTr("Chat"), page: "ChatSettingsPage.qml" },
+                        { key: "folders", title: qsTr("Folders"), page: "AssistantFoldersPage.qml" },
+                        { key: "web", title: qsTr("Web tools"), page: "WebToolsSettingsPage.qml" },
+                        { key: "assistant", title: qsTr("Assistant"), page: "AssistantSettingsPage.qml" },
+                        { key: "notifications", title: qsTr("Notifications"), page: "NotificationSettingsPage.qml" },
+                        { key: "diagnostics", title: qsTr("Diagnostics"), page: "DiagnosticsSettingsPage.qml" },
+                        { key: "about", title: qsTr("About SailorAI"), page: "AboutPage.qml" }
+                    ]
+
+                    delegate: BackgroundItem {
+                        id: subPageRow
+                        width: formColumn.width
+                        height: Theme.itemSizeMedium
+                        onClicked: pageStack.push(Qt.resolvedUrl(modelData.page))
 
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - Theme.iconSizeSmall - Theme.paddingMedium
+                            anchors.left: parent.left
+                            anchors.leftMargin: Theme.horizontalPageMargin
+                            anchors.right: subPageArrow.left
+                            anchors.rightMargin: Theme.paddingMedium
 
                             Label {
-                                text: {
-                                    var alias = LLMApi.getProviderAlias(modelData);
-                                    return alias ? alias.name : modelData;
-                                }
-                                color: providerItem.highlighted ? Theme.highlightColor : Theme.primaryColor
-                                font.pixelSize: Theme.fontSizeMedium
                                 width: parent.width
                                 truncationMode: TruncationMode.Fade
+                                color: subPageRow.highlighted ? Theme.highlightColor : Theme.primaryColor
+                                text: modelData.title
                             }
-
                             Label {
-                                text: {
-                                    var alias = LLMApi.getProviderAlias(modelData);
-                                    if (!alias) return "";
-                                    var parts = [];
-                                    parts.push(qsTr("Type: %1").arg(alias.type));
-                                    var favorites = LLMApi.getAliasFavoriteModels(modelData);
-                                    if (favorites && favorites.length > 0) {
-                                        if (favorites.length === 1) {
-                                            parts.push(qsTr("Favorite: ★ %1").arg(favorites[0]));
-                                        } else {
-                                            parts.push(qsTr("Favorites: ★ %1").arg(favorites.length));
-                                        }
-                                    }
-                                    if (alias.api_key) {
-                                        parts.push(qsTr("API key set"));
-                                    }
-                                    return parts.join("  ·  ");
-                                }
-                                color: Theme.secondaryColor
+                                width: parent.width
+                                truncationMode: TruncationMode.Fade
                                 font.pixelSize: Theme.fontSizeExtraSmall
-                                width: parent.width
-                                truncationMode: TruncationMode.Fade
+                                color: Theme.secondaryColor
+                                text: settingsPage.subPageState(modelData.key)
                             }
                         }
-                    }
-
-                    menu: ContextMenu {
-                        MenuItem {
-                            text: qsTr("Manage favorites")
-                            onClicked: manageFavorites(modelData)
-                        }
-                        MenuItem {
-                            text: qsTr("Edit")
-                            onClicked: editAlias(modelData)
-                        }
-                        MenuItem {
-                            text: qsTr("Test connection")
-                            onClicked: testAliasConnection(modelData)
-                        }
-                        MenuItem {
-                            text: qsTr("Delete")
-                            onClicked: {
-                                var alias = LLMApi.getProviderAlias(modelData);
-                                var nm = alias ? alias.name : modelData;
-                                providerItem.remorseAction(qsTr("Deleting %1").arg(nm), function() {
-                                    deleteAlias(modelData);
-                                }, 5000);
-                            }
+                        Image {
+                            id: subPageArrow
+                            anchors.right: parent.right
+                            anchors.rightMargin: Theme.horizontalPageMargin
+                            anchors.verticalCenter: parent.verticalCenter
+                            source: "image://theme/icon-m-right?" + (subPageRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
                         }
                     }
                 }
-            }
 
-            // "Add provider" also as a button, not only in the pulley (UX_REVIEW F8). Claude Generated
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Add provider")
-                onClicked: createNewAlias()
-            }
-
-            // --- Default model (general, any provider) ---
-            SectionHeader {
-                text: qsTr("Default model")
-            }
-
-            ValueButton {
-                id: defaultModelButton
-                width: parent.width
-                label: qsTr("Model for new chats")
-                value: {
-                    var a = defaultProviderAliasConfig.value;
-                    var m = defaultModelConfig.value;
-                    if (a && m) {
-                        var alias = LLMApi.getProviderAlias(a);
-                        return (alias ? alias.name : a) + " · " + m;
-                    }
-                    return qsTr("Not set");
+                Item {
+                    width: parent.width
+                    height: Theme.paddingLarge
                 }
-                onClicked: {
-                    var picker = pageStack.push(Qt.resolvedUrl("ModelPickerPage.qml"), {
-                        "headerTitle": qsTr("Model for new chats"),
-                        "selectedAliasId": defaultProviderAliasConfig.value,
-                        "selectedModel": defaultModelConfig.value
-                    });
-                    picker.modelSelected.connect(function(aliasId, model) {
-                        defaultProviderAliasConfig.value = aliasId;
-                        defaultModelConfig.value = model;
-                        DebugLogger.logInfo("SettingsPage", "Default model set: " + aliasId + " / " + model);
-                    });
-                }
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                text: qsTr("New chats start with this model, regardless of provider.")
-            }
-
-            // --- Everything else on its own page, one line of state each (UX_REVIEW F8) ---
-            // Claude Generated
-            SectionHeader {
-                text: qsTr("More settings")
-            }
-
-            Repeater {
-                model: [
-                    { key: "chat", title: qsTr("Chat"), page: "ChatSettingsPage.qml" },
-                    { key: "folders", title: qsTr("Folders"), page: "AssistantFoldersPage.qml" },
-                    { key: "web", title: qsTr("Web tools"), page: "WebToolsSettingsPage.qml" },
-                    { key: "assistant", title: qsTr("Assistant"), page: "AssistantSettingsPage.qml" },
-                    { key: "notifications", title: qsTr("Notifications"), page: "NotificationSettingsPage.qml" },
-                    { key: "diagnostics", title: qsTr("Diagnostics"), page: "DiagnosticsSettingsPage.qml" },
-                    { key: "about", title: qsTr("About SailorAI"), page: "AboutPage.qml" }
-                ]
-
-                delegate: BackgroundItem {
-                    id: subPageRow
-                    width: column.width
-                    height: Theme.itemSizeMedium
-                    onClicked: pageStack.push(Qt.resolvedUrl(modelData.page))
-
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                        anchors.leftMargin: Theme.horizontalPageMargin
-                        anchors.right: subPageArrow.left
-                        anchors.rightMargin: Theme.paddingMedium
-
-                        Label {
-                            width: parent.width
-                            truncationMode: TruncationMode.Fade
-                            color: subPageRow.highlighted ? Theme.highlightColor : Theme.primaryColor
-                            text: modelData.title
-                        }
-                        Label {
-                            width: parent.width
-                            truncationMode: TruncationMode.Fade
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryColor
-                            text: settingsPage.subPageState(modelData.key)
-                        }
-                    }
-                    Image {
-                        id: subPageArrow
-                        anchors.right: parent.right
-                        anchors.rightMargin: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        source: "image://theme/icon-m-right?" + (subPageRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                    }
-                }
-            }
-
-            Item {
-                width: parent.width
-                height: Theme.paddingLarge
             }
         }
 

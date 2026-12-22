@@ -11,6 +11,10 @@ import "../js/TaskRunner.js" as TaskRunner
 
 Page {
     id: page
+
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     objectName: "taskRunsPage"
 
     property int taskId: 0

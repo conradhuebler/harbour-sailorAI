@@ -30,8 +30,11 @@ Item {
     property variant iconArray: []
     property variant textArray: []
     property bool indicatorOnTop: true
+    // Claude Generated: landscape (set by the host page from its isLandscape): icon and label side
+    // by side in a lower strip, so the tabs do not eat the little height there is.
+    property bool compact: false
 
-    height: Theme.itemSizeLarge
+    height: compact ? Theme.itemSizeSmall : Theme.itemSizeLarge
 
     SilicaFlickable {
         id: flickable
@@ -56,20 +59,26 @@ Item {
                     // to fit instead of running into the next tab (four tabs since the To-dos
                     // tab). Before, its width was bound to the column's, i.e. the icon's.
                     // Claude Generated
-                    Column {
+                    // A Grid: one column (icon above label) or, compact, two (icon beside label)
+                    Grid {
+                        id: tabContent
                         anchors.centerIn: parent
-                        width: parent.width - 2 * Theme.paddingSmall
+                        readonly property real available: parent.width - 2 * Theme.paddingSmall
+                        columns: tabPageHeader.compact ? 2 : 1
                         spacing: Theme.paddingSmall
+                        horizontalItemAlignment: Grid.AlignHCenter
+                        verticalItemAlignment: Grid.AlignVCenter
                         Image {
                             id: icon
-                            anchors.horizontalCenter: parent.horizontalCenter
                             height: Theme.iconSizeSmall * 1.4
                             width: Theme.iconSizeSmall * 1.4
                             source: iconArray[index]
                         }
 
                         Label {
-                            width: parent.width
+                            width: tabPageHeader.compact
+                                   ? Math.min(implicitWidth, Math.max(0, tabContent.available - icon.width - Theme.paddingSmall))
+                                   : tabContent.available
                             horizontalAlignment: Text.AlignHCenter
                             visible: true
                             font.pixelSize: Theme.fontSizeSmall

@@ -688,6 +688,12 @@ ApplicationWindow
 
     allowedOrientations: defaultAllowedOrientations
 
+    // Claude Generated: the width rule for landscape (CLAUDE.md "Orientation"). Forms, dialogs,
+    // chat bubbles and cards are at most this wide and centred, so lines stay readable on a wide
+    // screen (about 90 characters at fontSizeSmall). Never narrower than the portrait screen
+    // (Screen.width is the short edge), so portrait is unchanged.
+    readonly property real contentMaxWidth: Math.max(Screen.width, Math.round(Theme.fontSizeSmall * 45))
+
     // Qt.callLater is not available in Qt 5.6 (Sailfish) — use zero-interval Timers instead
 
     // Claude Generated: cover actions. The app is raised, the page stack is taken back to the tab

@@ -11,6 +11,9 @@ import Sailfish.Silica 1.0
 Dialog {
     id: dialog
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     property alias eventTitle: titleField.text
     property alias eventLocation: locationField.text
     property string startDay: ""     // YYYY-MM-DD
@@ -57,8 +60,8 @@ Dialog {
     }
     canAccept: titleField.text.trim().length > 0 && rangeOk
 
-    Component { id: datePickerComponent; DatePickerDialog {} }
-    Component { id: timePickerComponent; TimePickerDialog {} }
+    Component { id: datePickerComponent; DatePickerDialog { allowedOrientations: Orientation.All } }
+    Component { id: timePickerComponent; TimePickerDialog { allowedOrientations: Orientation.All } }
 
     function chooseDate(which) {
         var picker = pageStack.push(datePickerComponent, { date: _date(which === "start" ? startDay : endDay, "00:00") || new Date() })
@@ -97,83 +100,90 @@ Dialog {
                 acceptText: qsTr("Save")
             }
 
-            TextField {
-                id: titleField
-                width: parent.width
-                label: qsTr("Title")
-                placeholderText: qsTr("Title")
-                EnterKey.iconSource: "image://theme/icon-m-enter-close"
-                EnterKey.onClicked: focus = false
-            }
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
 
-            TextSwitch {
-                text: qsTr("All day")
-                checked: dialog.allDay
-                onClicked: dialog.allDay = checked
-            }
-
-            Row {
-                width: parent.width
-                ValueButton {
-                    width: dialog.allDay ? parent.width : parent.width * 0.6
-                    label: qsTr("Start")
-                    value: dialog.startDay ? Qt.formatDate(dialog._date(dialog.startDay, "00:00"), "ddd dd.MM.yyyy") : qsTr("None")
-                    onClicked: dialog.chooseDate("start")
+                TextField {
+                    id: titleField
+                    width: parent.width
+                    label: qsTr("Title")
+                    placeholderText: qsTr("Title")
+                    EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                    EnterKey.onClicked: focus = false
                 }
-                ValueButton {
-                    visible: !dialog.allDay
-                    width: visible ? parent.width * 0.4 : 0
-                    label: qsTr("Time")
-                    value: dialog.startTime
-                    onClicked: dialog.chooseTime("start")
+
+                TextSwitch {
+                    text: qsTr("All day")
+                    checked: dialog.allDay
+                    onClicked: dialog.allDay = checked
                 }
-            }
 
-            Row {
-                width: parent.width
-                ValueButton {
-                    width: dialog.allDay ? parent.width : parent.width * 0.6
-                    label: qsTr("End")
-                    value: dialog.endDay ? Qt.formatDate(dialog._date(dialog.endDay, "00:00"), "ddd dd.MM.yyyy") : qsTr("None")
-                    onClicked: dialog.chooseDate("end")
+                Row {
+                    width: parent.width
+                    ValueButton {
+                        width: dialog.allDay ? parent.width : parent.width * 0.6
+                        label: qsTr("Start")
+                        value: dialog.startDay ? Qt.formatDate(dialog._date(dialog.startDay, "00:00"), "ddd dd.MM.yyyy") : qsTr("None")
+                        onClicked: dialog.chooseDate("start")
+                    }
+                    ValueButton {
+                        visible: !dialog.allDay
+                        width: visible ? parent.width * 0.4 : 0
+                        label: qsTr("Time")
+                        value: dialog.startTime
+                        onClicked: dialog.chooseTime("start")
+                    }
                 }
-                ValueButton {
-                    visible: !dialog.allDay
-                    width: visible ? parent.width * 0.4 : 0
-                    label: qsTr("Time")
-                    value: dialog.endTime
-                    onClicked: dialog.chooseTime("end")
+
+                Row {
+                    width: parent.width
+                    ValueButton {
+                        width: dialog.allDay ? parent.width : parent.width * 0.6
+                        label: qsTr("End")
+                        value: dialog.endDay ? Qt.formatDate(dialog._date(dialog.endDay, "00:00"), "ddd dd.MM.yyyy") : qsTr("None")
+                        onClicked: dialog.chooseDate("end")
+                    }
+                    ValueButton {
+                        visible: !dialog.allDay
+                        width: visible ? parent.width * 0.4 : 0
+                        label: qsTr("Time")
+                        value: dialog.endTime
+                        onClicked: dialog.chooseTime("end")
+                    }
                 }
-            }
 
-            Label {
-                visible: !dialog.rangeOk
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.errorColor
-                text: qsTr("The end is before the start.")
-            }
+                Label {
+                    visible: !dialog.rangeOk
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.errorColor
+                    text: qsTr("The end is before the start.")
+                }
 
-            TextField {
-                id: locationField
-                width: parent.width
-                label: qsTr("Location")
-                placeholderText: qsTr("Location (optional)")
-                EnterKey.iconSource: "image://theme/icon-m-enter-close"
-                EnterKey.onClicked: focus = false
-            }
+                TextField {
+                    id: locationField
+                    width: parent.width
+                    label: qsTr("Location")
+                    placeholderText: qsTr("Location (optional)")
+                    EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                    EnterKey.onClicked: focus = false
+                }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                text: dialog.note !== "" ? dialog.note
-                      : qsTr("The event goes into the calendar chosen in Settings → Assistant (now: %1).")
-                        .arg(dialog.calendarName || qsTr("none"))
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    text: dialog.note !== "" ? dialog.note
+                          : qsTr("The event goes into the calendar chosen in Settings → Assistant (now: %1).")
+                            .arg(dialog.calendarName || qsTr("none"))
+                }
             }
         }
 

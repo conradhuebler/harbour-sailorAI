@@ -51,8 +51,15 @@ Page {
     property string selectedModel: "gemini-1.5-flash"
     property bool currentModelSupportsVision: true
 
-    // Claude Generated: landscape detection for layout tweaks (e.g. wider chat bubbles).
-    property bool landscapeMode: width > height
+    // Claude Generated: landscape detection for layout tweaks (e.g. wider chat bubbles). The
+    // page's isLandscape follows the rotation animation; width > height did not.
+    property bool landscapeMode: isLandscape
+    // Claude Generated: bubbles, cards and the input row live in a centred lane of at most
+    // app.contentMaxWidth (CLAUDE.md "Orientation"); in portrait this is the page width.
+    readonly property real laneWidth: Math.min(width, app.contentMaxWidth)
+    // Claude Generated: landscape with the keyboard open leaves little height: the header is
+    // hidden then, so that messages stay visible above the input (the pulley still works).
+    readonly property bool compactChrome: isLandscape && Qt.inputMethod.visible
 
     function updateVisionCapability() {
         // Don't hide button during transient empty states while loading
@@ -249,6 +256,7 @@ Page {
         id: imageSourceChooser
         Page {
             id: chooserPage
+            allowedOrientations: Orientation.All
             Column {
                 width: parent.width
 
@@ -2451,6 +2459,7 @@ Page {
 
             PageHeader {
                 id: pageHeader
+                visible: !page.compactChrome
                 title: displayConversationName(conversationName)
                 // The " ▾" marks the header as the tap target for the model picker.
                 // A glyph, deliberately not translatable. Claude Generated
@@ -2469,7 +2478,8 @@ Page {
             SilicaListView {
                 id: chatView
                 width: parent.width
-                height: page.height - pageHeader.height - messageInputContainer.height - Theme.paddingMedium * 4
+                height: Math.max(0, page.height - (pageHeader.visible ? pageHeader.height : 0)
+                                    - messageInputContainer.height - Theme.paddingMedium * 4)
                 model: chatModel
                 clip: true
         
@@ -2497,7 +2507,9 @@ Page {
 
                     Item {
                         id: messageContent
-                        width: parent.width
+                        // the centred lane (see laneWidth); bubbles and cards size from it
+                        width: page.laneWidth
+                        anchors.horizontalCenter: parent.horizontalCenter
                         height: messageBubble.height
                                 + (proposalColumn.visible ? proposalColumn.height + Theme.paddingSmall : 0)
                         
@@ -2841,7 +2853,8 @@ Page {
 
     Column {
         id: messageInputContainer
-        width: parent.width
+        width: page.laneWidth
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.paddingMedium
         spacing: Theme.paddingSmall
@@ -2964,51 +2977,55 @@ Page {
             }
         }
         
-        // Button row above text input
-
-
-        // Text input area
-        TextArea {
-            id: textField
+        // Claude Generated: the input (docs/UX_REVIEW.md F3: attach, task in assistant chats, send/stop;
+        // the four toggles are on ChatOptionsPage). Portrait: the text field above the buttons, as
+        // before. Landscape: the buttons beside the field (attach/task left, send right), which
+        // saves one row of height where the keyboard leaves little.
+        Item {
+            id: inputArea
             width: parent.width
-            placeholderText: hasImages ? qsTr("Add a message to your images...") : qsTr("Type a message...")
+            height: page.isLandscape
+                    ? Math.max(textField.height, leftButtons.height, rightButtons.height)
+                    : textField.height + Theme.paddingSmall + Math.max(leftButtons.height, rightButtons.height)
+
+            // Text input area
+            TextArea {
+                id: textField
+                x: page.isLandscape ? leftButtons.width : 0
+                width: page.isLandscape ? parent.width - leftButtons.width - rightButtons.width : parent.width
+                placeholderText: hasImages ? qsTr("Add a message to your images...") : qsTr("Type a message...")
             
-            // Ensure the text area can receive focus and input
-            focus: true
-            enabled: true
+                // Ensure the text area can receive focus and input
+                focus: true
+                enabled: true
             
-            // Send on Enter (without Shift)
-            onFocusChanged: {
-                if (focus) {
-                    cursorPosition = text.length;
-                }
-            }
-            
-            // Handle Enter key
-            Keys.onPressed: {
-                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    if (!(event.modifiers & Qt.ShiftModifier)) {
-                        // Enter without Shift - send message
-                        if (!isGenerating && (textField.text.trim() !== "" || hasImages)) {
-                            page.submitInput();
-                        }
-                        event.accepted = true;
+                // Send on Enter (without Shift)
+                onFocusChanged: {
+                    if (focus) {
+                        cursorPosition = text.length;
                     }
-                    // Enter with Shift - new line (default behavior)
+                }
+            
+                // Handle Enter key
+                Keys.onPressed: {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (!(event.modifiers & Qt.ShiftModifier)) {
+                            // Enter without Shift - send message
+                            if (!isGenerating && (textField.text.trim() !== "" || hasImages)) {
+                                page.submitInput();
+                            }
+                            event.accepted = true;
+                        }
+                        // Enter with Shift - new line (default behavior)
+                    }
                 }
             }
-        }
-
-        // Button row (docs/UX_REVIEW.md F3): attach, task (assistant chats only) and send/stop.
-        // The four toggles (web search, auto-fetch, Markdown, date/time) are labelled switches on
-        // ChatOptionsPage, opened from the pulley. Claude Generated
-        Row {
-            id: buttonRow
-            width: parent.width
 
             // Left side buttons
             Row {
                 id: leftButtons
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
                 spacing: Theme.paddingSmall
 
                 // Image (vision models) or text document; without vision the document picker opens directly
@@ -3030,15 +3047,11 @@ Page {
                 }
             }
 
-            // Spacer to push right buttons to the right
-            Item {
-                width: Math.max(0, parent.width - leftButtons.width - rightButtons.width)
-                height: 1
-            }
-
             // Right side buttons
             Row {
                 id: rightButtons
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
                 spacing: Theme.paddingSmall
 
                 // Send, or stop while an answer (or the summary before it) is running (F4)

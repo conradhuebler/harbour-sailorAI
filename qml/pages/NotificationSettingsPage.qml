@@ -11,6 +11,9 @@ import Nemo.Configuration 1.0
 Page {
     id: page
 
+    // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
+    allowedOrientations: Orientation.All
+
     ConfigurationValue { id: dueConfig; key: "/SailorAI/notify_due_enabled"; defaultValue: false }
     ConfigurationValue { id: runConfig; key: "/SailorAI/notify_run_enabled"; defaultValue: false }
     ConfigurationValue { id: todoConfig; key: "/SailorAI/notify_todo_enabled"; defaultValue: false }
@@ -39,7 +42,7 @@ Page {
 
     Component {
         id: timePickerComponent
-        TimePickerDialog {}
+        TimePickerDialog { allowedOrientations: Orientation.All }
     }
 
     function _pad2(n) { return (n < 10 ? "0" : "") + n }
@@ -67,166 +70,174 @@ Page {
 
             PageHeader { title: qsTr("Notifications") }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryHighlightColor
-                text: qsTr("Works only while the app is running, also in the background. A closed app cannot notify.")
-            }
+            // Claude Generated: landscape: the form keeps a readable width, centred; the header
+            // stays full width (CLAUDE.md "Orientation")
+            Column {
+                width: Math.min(parent.width, app.contentMaxWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.paddingSmall
 
-            SectionHeader { text: qsTr("App events") }
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    text: qsTr("Works only while the app is running, also in the background. A closed app cannot notify.")
+                }
 
-            TextSwitch {
-                text: qsTr("Task due")
-                description: qsTr("A scheduled assistant task is due but waits until you open the Assistant tab.")
-                checked: isOn(dueConfig.value)
-                onClicked: dueConfig.value = checked
-            }
-            TextSwitch {
-                text: qsTr("Scheduled task finished")
-                description: qsTr("A scheduled task, e.g. the morning briefing, has finished while the app was in the background.")
-                checked: isOn(runConfig.value)
-                onClicked: runConfig.value = checked
-            }
-            TextSwitch {
-                text: qsTr("To-dos")
-                description: qsTr("A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.")
-                checked: isOn(todoConfig.value)
-                onClicked: todoConfig.value = checked
-            }
-            TextSwitch {
-                text: qsTr("Answer finished")
-                description: qsTr("An answer has finished while the app was minimised.")
-                checked: isOn(answerConfig.value)
-                onClicked: answerConfig.value = checked
-            }
+                SectionHeader { text: qsTr("App events") }
 
-            SectionHeader { text: qsTr("Mail") }
+                TextSwitch {
+                    text: qsTr("Task due")
+                    description: qsTr("A scheduled assistant task is due but waits until you open the Assistant tab.")
+                    checked: isOn(dueConfig.value)
+                    onClicked: dueConfig.value = checked
+                }
+                TextSwitch {
+                    text: qsTr("Scheduled task finished")
+                    description: qsTr("A scheduled task, e.g. the morning briefing, has finished while the app was in the background.")
+                    checked: isOn(runConfig.value)
+                    onClicked: runConfig.value = checked
+                }
+                TextSwitch {
+                    text: qsTr("To-dos")
+                    description: qsTr("A reminder at the due time of a to-do that has one (on the minute while the app runs, otherwise at the next background check), and once a day for each open to-do whose due date has passed.")
+                    checked: isOn(todoConfig.value)
+                    onClicked: todoConfig.value = checked
+                }
+                TextSwitch {
+                    text: qsTr("Answer finished")
+                    description: qsTr("An answer has finished while the app was minimised.")
+                    checked: isOn(answerConfig.value)
+                    onClicked: answerConfig.value = checked
+                }
 
-            BackgroundItem {
-                id: mailRow
-                width: parent.width
-                height: Theme.itemSizeMedium
-                onClicked: pageStack.push(Qt.resolvedUrl("MailWatchPage.qml"))
+                SectionHeader { text: qsTr("Mail") }
 
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theme.horizontalPageMargin
-                    anchors.right: mailArrow.left
-                    anchors.rightMargin: Theme.paddingMedium
+                BackgroundItem {
+                    id: mailRow
+                    width: parent.width
+                    height: Theme.itemSizeMedium
+                    onClicked: pageStack.push(Qt.resolvedUrl("MailWatchPage.qml"))
 
-                    Label {
-                        width: parent.width
-                        truncationMode: TruncationMode.Fade
-                        color: mailRow.highlighted ? Theme.highlightColor : Theme.primaryColor
-                        text: qsTr("Mail watch")
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: Theme.horizontalPageMargin
+                        anchors.right: mailArrow.left
+                        anchors.rightMargin: Theme.paddingMedium
+
+                        Label {
+                            width: parent.width
+                            truncationMode: TruncationMode.Fade
+                            color: mailRow.highlighted ? Theme.highlightColor : Theme.primaryColor
+                            text: qsTr("Mail watch")
+                        }
+                        Label {
+                            width: parent.width
+                            truncationMode: TruncationMode.Fade
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            color: Theme.secondaryColor
+                            text: page.mailState()
+                        }
                     }
-                    Label {
-                        width: parent.width
-                        truncationMode: TruncationMode.Fade
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: Theme.secondaryColor
-                        text: page.mailState()
+                    Image {
+                        id: mailArrow
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.horizontalPageMargin
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: "image://theme/icon-m-right?" + (mailRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
                     }
                 }
-                Image {
-                    id: mailArrow
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.horizontalPageMargin
-                    anchors.verticalCenter: parent.verticalCenter
-                    source: "image://theme/icon-m-right?" + (mailRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
-                }
-            }
 
-            SectionHeader { text: qsTr("Checks") }
+                SectionHeader { text: qsTr("Checks") }
 
-            ComboBox {
-                label: qsTr("Check every")
-                width: parent.width
-                description: qsTr("How often to-dos and mail are checked.")
-                currentIndex: {
-                    var i = page.minuteChoices.indexOf(parseInt(wakeMinutesConfig.value, 10))
-                    return i >= 0 ? i : 1
-                }
-                menu: ContextMenu {
-                    Repeater {
-                        model: page.minuteChoices
-                        MenuItem {
-                            text: qsTr("%n minute(s)", "", modelData)
-                            onClicked: wakeMinutesConfig.value = modelData
+                ComboBox {
+                    label: qsTr("Check every")
+                    width: parent.width
+                    description: qsTr("How often to-dos and mail are checked.")
+                    currentIndex: {
+                        var i = page.minuteChoices.indexOf(parseInt(wakeMinutesConfig.value, 10))
+                        return i >= 0 ? i : 1
+                    }
+                    menu: ContextMenu {
+                        Repeater {
+                            model: page.minuteChoices
+                            MenuItem {
+                                text: qsTr("%n minute(s)", "", modelData)
+                                onClicked: wakeMinutesConfig.value = modelData
+                            }
                         }
                     }
                 }
+
+                TextSwitch {
+                    text: qsTr("Check while the screen is off")
+                    description: page.anyOn
+                                 ? qsTr("Wakes the phone briefly at this interval, so notifications also come with the screen off. Uses a little battery.")
+                                 : qsTr("Switch on a notification above first.")
+                    enabled: page.anyOn
+                    checked: isOn(wakeConfig.value)
+                    onClicked: wakeConfig.value = checked
+                }
+
+                SectionHeader { text: qsTr("Presentation") }
+
+                TextSwitch {
+                    text: qsTr("Show details in notifications")
+                    description: qsTr("Sender and subject of mails, names of tasks and to-dos. When off, notifications only say what happened.")
+                    checked: isOn(detailsConfig.value)
+                    onClicked: detailsConfig.value = checked
+                }
+
+                TextSwitch {
+                    id: quietSwitch
+                    text: qsTr("Quiet hours")
+                    description: qsTr("During these hours notifications go to the Events view without a pop-up.")
+                    checked: isOn(quietConfig.value)
+                    onClicked: quietConfig.value = checked
+                }
+
+                ValueButton {
+                    width: parent.width
+                    enabled: quietSwitch.checked
+                    label: qsTr("From")
+                    value: String(quietStartConfig.value)
+                    onClicked: page.chooseTime(quietStartConfig, "22:00")
+                }
+
+                ValueButton {
+                    width: parent.width
+                    enabled: quietSwitch.checked
+                    label: qsTr("Until")
+                    value: String(quietEndConfig.value)
+                    onClicked: page.chooseTime(quietEndConfig, "07:00")
+                }
+
+                SectionHeader { text: qsTr("Test") }
+
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Send a test notification")
+                    enabled: typeof app !== "undefined" && app.notifier !== null
+                    onClicked: app.notifier.notify("test", qsTr("SailorAI test"),
+                                                   qsTr("Tap to open the Assistant tab."), { slot: "test", page: "assistant" })
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    text: (typeof app !== "undefined" && app.notifier !== null)
+                          ? qsTr("Shows a notification now, also when every switch above is off.")
+                          : qsTr("Notifications are not available on this device.")
+                }
+
+                Item { width: parent.width; height: Theme.paddingLarge }
             }
-
-            TextSwitch {
-                text: qsTr("Check while the screen is off")
-                description: page.anyOn
-                             ? qsTr("Wakes the phone briefly at this interval, so notifications also come with the screen off. Uses a little battery.")
-                             : qsTr("Switch on a notification above first.")
-                enabled: page.anyOn
-                checked: isOn(wakeConfig.value)
-                onClicked: wakeConfig.value = checked
-            }
-
-            SectionHeader { text: qsTr("Presentation") }
-
-            TextSwitch {
-                text: qsTr("Show details in notifications")
-                description: qsTr("Sender and subject of mails, names of tasks and to-dos. When off, notifications only say what happened.")
-                checked: isOn(detailsConfig.value)
-                onClicked: detailsConfig.value = checked
-            }
-
-            TextSwitch {
-                id: quietSwitch
-                text: qsTr("Quiet hours")
-                description: qsTr("During these hours notifications go to the Events view without a pop-up.")
-                checked: isOn(quietConfig.value)
-                onClicked: quietConfig.value = checked
-            }
-
-            ValueButton {
-                width: parent.width
-                enabled: quietSwitch.checked
-                label: qsTr("From")
-                value: String(quietStartConfig.value)
-                onClicked: page.chooseTime(quietStartConfig, "22:00")
-            }
-
-            ValueButton {
-                width: parent.width
-                enabled: quietSwitch.checked
-                label: qsTr("Until")
-                value: String(quietEndConfig.value)
-                onClicked: page.chooseTime(quietEndConfig, "07:00")
-            }
-
-            SectionHeader { text: qsTr("Test") }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Send a test notification")
-                enabled: typeof app !== "undefined" && app.notifier !== null
-                onClicked: app.notifier.notify("test", qsTr("SailorAI test"),
-                                               qsTr("Tap to open the Assistant tab."), { slot: "test", page: "assistant" })
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.WordWrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                text: (typeof app !== "undefined" && app.notifier !== null)
-                      ? qsTr("Shows a notification now, also when every switch above is off.")
-                      : qsTr("Notifications are not available on this device.")
-            }
-
-            Item { width: parent.width; height: Theme.paddingLarge }
         }
 
         VerticalScrollDecorator {}

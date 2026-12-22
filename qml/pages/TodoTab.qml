@@ -326,12 +326,14 @@ Item {
                     spacing: Theme.paddingMedium
 
                     Button {
-                        width: (content.width - Theme.paddingMedium) / 2
+                        // capped: not half a landscape screen wide (CLAUDE.md "Orientation")
+                        width: Math.min((content.width - Theme.paddingMedium) / 2, Theme.buttonWidthLarge)
                         text: qsTr("Accept")
                         onClicked: todoTab.act(row.isProposed ? "acceptProposedTodo" : "acceptTodoDoneProposal", model.id)
                     }
                     Button {
-                        width: (content.width - Theme.paddingMedium) / 2
+                        // capped: not half a landscape screen wide (CLAUDE.md "Orientation")
+                        width: Math.min((content.width - Theme.paddingMedium) / 2, Theme.buttonWidthLarge)
                         text: row.isProposed ? qsTr("Dismiss") : qsTr("Reject")
                         onClicked: {
                             if (row.isProposed) row.remove()
