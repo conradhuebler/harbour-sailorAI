@@ -408,6 +408,14 @@
         <translation>Ei lisätty: muistiinpanoja on jo %1. Poista ensin yksi.</translation>
     </message>
     <message>
+        <source>Not added: this note already exists.</source>
+        <translation>Ei lisätty: tämä muistiinpano on jo olemassa.</translation>
+    </message>
+    <message>
+        <source>Not added: the note is empty.</source>
+        <translation>Ei lisätty: muistiinpano on tyhjä.</translation>
+    </message>
+    <message>
         <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
         <translation>Ei lisätty: muistiinpanot ovat täynnä (%1 merkkiä). Lyhennä tai poista ensin jokin muistiinpano.</translation>
     </message>
@@ -2510,7 +2518,7 @@ Esikatselu</translation>
     <name>MemoryEditDialog</name>
     <message>
         <source>Remember this?</source>
-        <translation>Muistetaanko tämä?</translation>
+        <translation type="vanished">Muistetaanko tämä?</translation>
     </message>
     <message>
         <source>Note</source>
@@ -2518,7 +2526,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Remember</source>
-        <translation>Muista</translation>
+        <translation type="vanished">Muista</translation>
     </message>
     <message>
         <source>Save</source>
@@ -2526,7 +2534,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Don&apos;t remember</source>
-        <translation>Älä muista</translation>
+        <translation type="vanished">Älä muista</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -2534,7 +2542,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>The assistant suggests keeping this note for every future conversation. You can change it first.</source>
-        <translation>Avustaja ehdottaa tämän muistiinpanon säilyttämistä kaikkia tulevia keskusteluja varten. Voit muokata sitä ensin.</translation>
+        <translation type="vanished">Avustaja ehdottaa tämän muistiinpanon säilyttämistä kaikkia tulevia keskusteluja varten. Voit muokata sitä ensin.</translation>
     </message>
     <message>
         <source>%1 of %2 characters</source>
@@ -2901,6 +2909,34 @@ Esikatselu</translation>
         <translation>%1, koko päivän</translation>
     </message>
     <message>
+        <source>Not saved: the notes are full (%1). Delete one in Settings → Assistant → Notes.</source>
+        <translation>Ei tallennettu: muistiinpanot ovat täynnä (%1). Poista yksi kohdassa Asetukset → Avustaja → Muistiinpanot.</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes are full (%1 characters). Shorten or delete a note first.</source>
+        <translation>Ei tallennettu: muistiinpanot ovat täynnä (%1 merkkiä). Lyhennä tai poista ensin jokin muistiinpano.</translation>
+    </message>
+    <message>
+        <source>Not saved: a note can have at most %1 characters.</source>
+        <translation>Ei tallennettu: muistiinpanossa saa olla enintään %1 merkkiä.</translation>
+    </message>
+    <message>
+        <source>Not saved: the note is empty.</source>
+        <translation>Ei tallennettu: muistiinpano on tyhjä.</translation>
+    </message>
+    <message>
+        <source>Not saved: this note is already saved.</source>
+        <translation>Ei tallennettu: tämä muistiinpano on jo tallennettu.</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes could not be stored.</source>
+        <translation>Ei tallennettu: muistiinpanoja ei voitu tallentaa.</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>Ei tallennettu: %1</translation>
+    </message>
+    <message>
         <source>Event proposal</source>
         <translation>Tapahtumaehdotus</translation>
     </message>
@@ -2913,6 +2949,10 @@ Esikatselu</translation>
         <translation>Ehdotus: poista tapahtuma</translation>
     </message>
     <message>
+        <source>Note proposal</source>
+        <translation>Muistiinpanoehdotus</translation>
+    </message>
+    <message>
         <source>Move: %1</source>
         <translation>Siirrä: %1</translation>
     </message>
@@ -2923,6 +2963,10 @@ Esikatselu</translation>
     <message>
         <source>Delete: %1 (%2)</source>
         <translation>Poista: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>The assistant would keep this note for every future conversation.</source>
+        <translation>Avustaja säilyttäisi tämän muistiinpanon kaikkia tulevia keskusteluja varten.</translation>
     </message>
     <message>
         <source>From: %1</source>
@@ -2963,6 +3007,18 @@ Esikatselu</translation>
     <message>
         <source>This event is in the past.</source>
         <translation>Tämä tapahtuma on menneisyydessä.</translation>
+    </message>
+    <message>
+        <source>Not saved yet. You decide.</source>
+        <translation>Ei vielä tallennettu. Sinä päätät.</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Tallennettu</translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation>Tallennetaan…</translation>
     </message>
     <message>
         <source>Not deleted yet. You decide.</source>
@@ -3007,6 +3063,14 @@ Esikatselu</translation>
     <message>
         <source>Not added: %1</source>
         <translation>Ei lisätty: %1</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Muokkaa</translation>
     </message>
     <message>
         <source>Add</source>
@@ -3091,6 +3155,10 @@ Esikatselu</translation>
         <translation>Erääntyneet avustajan tehtävät</translation>
     </message>
     <message>
+        <source>Note proposals</source>
+        <translation>Muistiinpanoehdotukset</translation>
+    </message>
+    <message>
         <source>Source: %1</source>
         <translation>Lähde: %1</translation>
     </message>
@@ -3155,6 +3223,10 @@ Esikatselu</translation>
         <translation>Lähetetty, ei vahvistettu: %1</translation>
     </message>
     <message>
+        <source>Note saved: %1</source>
+        <translation>Muistiinpano tallennettu: %1</translation>
+    </message>
+    <message>
         <source>Event changed: %1</source>
         <translation>Tapahtuma muutettu: %1</translation>
     </message>
@@ -3174,6 +3246,13 @@ Esikatselu</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n note proposal(s)</source>
+        <translation>
+            <numerusform>Hylätään %n muistiinpanoehdotus</numerusform>
+            <numerusform>Hylätään %n muistiinpanoehdotusta</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation>
             <numerusform>Hylätään %n ehdotettu to-do</numerusform>
@@ -3187,6 +3266,10 @@ Esikatselu</translation>
     <message>
         <source>Dismiss all event proposals</source>
         <translation>Hylkää kaikki tapahtumaehdotukset</translation>
+    </message>
+    <message>
+        <source>Dismiss all note proposals</source>
+        <translation>Hylkää kaikki muistiinpanoehdotukset</translation>
     </message>
     <message>
         <source>To review</source>
@@ -4679,6 +4762,10 @@ Esikatselu</translation>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
         <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>Note proposal</source>
+        <translation>Muistiinpanoehdotus</translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>

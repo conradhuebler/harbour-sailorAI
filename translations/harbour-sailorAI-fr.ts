@@ -408,6 +408,14 @@
         <translation>Non ajoutée : il y a déjà %1 notes. Supprimez-en une d&apos;abord.</translation>
     </message>
     <message>
+        <source>Not added: this note already exists.</source>
+        <translation>Non ajoutée : cette note existe déjà.</translation>
+    </message>
+    <message>
+        <source>Not added: the note is empty.</source>
+        <translation>Non ajoutée : la note est vide.</translation>
+    </message>
+    <message>
         <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
         <translation>Non ajoutée : les notes sont pleines (%1 caractères). Raccourcissez ou supprimez d&apos;abord une note.</translation>
     </message>
@@ -2510,7 +2518,7 @@ Aperçu</translation>
     <name>MemoryEditDialog</name>
     <message>
         <source>Remember this?</source>
-        <translation>Retenir ceci ?</translation>
+        <translation type="vanished">Retenir ceci ?</translation>
     </message>
     <message>
         <source>Note</source>
@@ -2518,7 +2526,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Remember</source>
-        <translation>Retenir</translation>
+        <translation type="vanished">Retenir</translation>
     </message>
     <message>
         <source>Save</source>
@@ -2526,7 +2534,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Don&apos;t remember</source>
-        <translation>Ne pas retenir</translation>
+        <translation type="vanished">Ne pas retenir</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -2534,7 +2542,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>The assistant suggests keeping this note for every future conversation. You can change it first.</source>
-        <translation>L&apos;assistant propose de garder cette note pour toutes les conversations futures. Vous pouvez d&apos;abord la modifier.</translation>
+        <translation type="vanished">L&apos;assistant propose de garder cette note pour toutes les conversations futures. Vous pouvez d&apos;abord la modifier.</translation>
     </message>
     <message>
         <source>%1 of %2 characters</source>
@@ -2901,6 +2909,34 @@ Aperçu</translation>
         <translation>%1, toute la journée</translation>
     </message>
     <message>
+        <source>Not saved: the notes are full (%1). Delete one in Settings → Assistant → Notes.</source>
+        <translation>Non enregistrée : les notes sont pleines (%1). Supprimez-en une dans Paramètres → Assistant → Notes.</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes are full (%1 characters). Shorten or delete a note first.</source>
+        <translation>Non enregistrée : les notes sont pleines (%1 caractères). Raccourcissez ou supprimez d’abord une note.</translation>
+    </message>
+    <message>
+        <source>Not saved: a note can have at most %1 characters.</source>
+        <translation>Non enregistrée : une note peut contenir au plus %1 caractères.</translation>
+    </message>
+    <message>
+        <source>Not saved: the note is empty.</source>
+        <translation>Non enregistrée : la note est vide.</translation>
+    </message>
+    <message>
+        <source>Not saved: this note is already saved.</source>
+        <translation>Non enregistrée : cette note est déjà enregistrée.</translation>
+    </message>
+    <message>
+        <source>Not saved: the notes could not be stored.</source>
+        <translation>Non enregistrée : les notes n’ont pas pu être enregistrées.</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>Non enregistrée : %1</translation>
+    </message>
+    <message>
         <source>Event proposal</source>
         <translation>Proposition d’événement</translation>
     </message>
@@ -2913,6 +2949,10 @@ Aperçu</translation>
         <translation>Proposition : supprimer un événement</translation>
     </message>
     <message>
+        <source>Note proposal</source>
+        <translation>Proposition de note</translation>
+    </message>
+    <message>
         <source>Move: %1</source>
         <translation>Déplacer : %1</translation>
     </message>
@@ -2923,6 +2963,10 @@ Aperçu</translation>
     <message>
         <source>Delete: %1 (%2)</source>
         <translation>Supprimer : %1 (%2)</translation>
+    </message>
+    <message>
+        <source>The assistant would keep this note for every future conversation.</source>
+        <translation>L’assistant garderait cette note pour toutes les conversations à venir.</translation>
     </message>
     <message>
         <source>From: %1</source>
@@ -2963,6 +3007,18 @@ Aperçu</translation>
     <message>
         <source>This event is in the past.</source>
         <translation>Cet événement est dans le passé.</translation>
+    </message>
+    <message>
+        <source>Not saved yet. You decide.</source>
+        <translation>Pas encore enregistrée. À vous de décider.</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Enregistrée</translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation>Enregistrement…</translation>
     </message>
     <message>
         <source>Not deleted yet. You decide.</source>
@@ -3007,6 +3063,14 @@ Aperçu</translation>
     <message>
         <source>Not added: %1</source>
         <translation>Non ajouté : %1</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Modifier</translation>
     </message>
     <message>
         <source>Add</source>
@@ -3091,6 +3155,10 @@ Aperçu</translation>
         <translation>Tâches de l&apos;assistant dues</translation>
     </message>
     <message>
+        <source>Note proposals</source>
+        <translation>Propositions de notes</translation>
+    </message>
+    <message>
         <source>Source: %1</source>
         <translation>Source : %1</translation>
     </message>
@@ -3155,6 +3223,10 @@ Aperçu</translation>
         <translation>Envoyé, non confirmé : %1</translation>
     </message>
     <message>
+        <source>Note saved: %1</source>
+        <translation>Note enregistrée : %1</translation>
+    </message>
+    <message>
         <source>Event changed: %1</source>
         <translation>Événement modifié : %1</translation>
     </message>
@@ -3174,6 +3246,13 @@ Aperçu</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n note proposal(s)</source>
+        <translation>
+            <numerusform>Rejet de %n proposition de note</numerusform>
+            <numerusform>Rejet de %n propositions de notes</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation>
             <numerusform>Rejet de %n to-do suggéré</numerusform>
@@ -3187,6 +3266,10 @@ Aperçu</translation>
     <message>
         <source>Dismiss all event proposals</source>
         <translation>Rejeter toutes les propositions d’événements</translation>
+    </message>
+    <message>
+        <source>Dismiss all note proposals</source>
+        <translation>Rejeter toutes les propositions de notes</translation>
     </message>
     <message>
         <source>To review</source>
@@ -4679,6 +4762,10 @@ Aperçu</translation>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
         <translation>Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
+    </message>
+    <message>
+        <source>Note proposal</source>
+        <translation>Proposition de note</translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>

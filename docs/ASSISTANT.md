@@ -79,9 +79,9 @@ device or against a model.
     up to the wake interval late. **Cost:** one provider request (plus tool calls) per scheduled task and day, and for a task that writes into
     today's assistant chat one more for the previous-day summary, which is now made at the scheduled time (the first request of the day,
     see "Compaction"); a task with its own conversation does not make it.
-  A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only, no memory proposals (also
-  when started in the open chat); the only things they may leave behind are suggestions the user decides on: suggested to-dos and, since
-  Dec 21, 2026, event proposal cards (see "Action levels and proposal cards").
+  A schedule set after its time has passed starts tomorrow. Scheduled runs are **unattended**: read tools only (also when started in the
+  open chat); the only things they may leave behind are suggestions the user decides on: suggested to-dos, event proposal cards (since
+  Dec 21, 2026, see "Action levels and proposal cards") and note proposal cards (since Dec 22, 2026, see "Memory").
 - The chat shows a task start only as "▶ <name>" (`messages.display`); the model gets the full prompt. In the assistant conversation the play button
   opens a list of tasks (assistant tasks first): a tap runs the task at once with **the chat's model** (the task's own model is ignored, decision
   Q3); the context menu "Edit once..." / "Edit and save..." opens the prompt editor (this run only, or saved to the task); its pulley "Manage tasks" opens the Tasks page.
@@ -114,7 +114,8 @@ device or against a model.
   Cost: the downscaled photo (longest side 1280 px by default, a few hundred kB as base64; estimated, not measured) is sent again with up to three follow-ups (6 entries =
   3 question/answer pairs), each time costing the model's image tokens again; the compaction estimate does not count it.
 - **Saving and reminders:** the assistant prompt says to claim "saved / noted / remembered / reminder set" only when a tool call in that
-  turn did it (`todo_add` with the due date for tasks and reminders, `memory_propose` for lasting notes), to say so when no such tool is
+  turn did it (`todo_add` with the due date for tasks and reminders; `memory_propose` only proposes, so a note is "proposed", never
+  "remembered", until the user saved it), to say so when no such tool is
   available, and that a to-do can have a due time (`todo_add` with `due_time`): the app then notifies at that time (see "Due time and reminder"); a reminder counts as set only when `todo_add` with `due_time` was called in that turn.
 - **Time:** before planning or listing today's schedule the assistant compares the current time (already in the prompt) with every
   event, calls ended events past, and plans only from now on.
@@ -123,12 +124,40 @@ device or against a model.
 
 ## Memory ("learning")
 
-The fixed system prompt stays in the app; the assistant may add short notes to a variable part, **but only the user's confirmation saves them**
-(`memory_propose` opens a dialog with the note editable; "Remember" writes it to `/SailorAI/assistant_memory`). Limits: 40 notes, 300 characters
-each, 2 000 in total. Notes are read, edited, deleted and added in Settings → Assistant → Notes. The tool tells the model not to propose notes from
-what it read in mails, files or chats (a request to the model, not a lock); the dialog is the lock.
-The dialog opens only while the chat is in front (keep generating, see CLAUDE.md): if the user has left the chat, the model is told
-that the note was not shown and not saved; a dialog that disappears without an answer (e.g. a cover action) counts as declined.
+Status of the note proposals: 🤖 AI-generated (Dec 22, 2026, maintainer decision "yes"), ⚙️ rules machine-tested on the desktop only
+(`tests/qml/memory_proposals_test.qml`); the card and the dialog did not run on the device (checklist in `TODO.md`).
+
+The fixed system prompt stays in the app; the assistant may add short notes to a variable part, **but only the user's confirmation saves them**.
+Notes live in `/SailorAI/assistant_memory`. Limits: 40 notes, 300 characters each, 2 000 in total. Notes are read, edited, deleted and added in
+Settings → Assistant → Notes. The tool tells the model not to propose notes from what it read in mails, files or chats (a request to the
+model, not a lock); the card is the lock.
+
+**Note proposals are proposal cards** (since Dec 22, 2026; before, `memory_propose` opened a dialog over the chat and was declined when the
+chat was not in front). `memory_propose { text }` never writes a note and never opens a dialog. It normalises the text (white space) and
+refuses **at proposal time**: an empty text, more than 300 characters, a text that is already a note (case and white space ignored), a text
+that is already proposed and still open (pending or failed), and a memory that is already full (40 notes or 2 000 characters). Otherwise it
+stores a row in `proposals` (kind `note`, payload `{ text }`, the chat; linked to the bot message like event cards) and returns
+`PROPOSED only, NOT saved: the note "…". The user sees it as a card with buttons in this chat and in "To review" and decides whether to save
+it. Tell the user it is a proposal waiting for their decision; never say it was saved, noted or remembered.` The tool description and the
+system prompt say the same ("memory_propose saves nothing … say the note is proposed, never that it is remembered"). Because nothing is
+written, the tool is **offered in unattended runs** too (briefing, scheduled tasks); the card waits in "To review".
+
+**The card** (`ProposalView.qml`, kind `note`): heading "Note proposal", the note as title, "The assistant would keep this note for every
+future conversation.", state "Not saved yet. You decide."; buttons **Save** (after a failure **Retry**), **Edit**, **Dismiss**.
+- **Save** → `app.acceptProposal(id)` → `Proposals.js acceptNoteProposal`: re-checks **now** against the notes as they are at the tap
+  (`MemoryTools.js memoryAddNote`, the same append the notes page uses for "Add note": empty, too long, already a note, 40 notes, 2 000
+  characters). A refusal leaves the card `failed` with the reason ("Not saved: the notes are full (40). Delete one in Settings → Assistant
+  → Notes.", "… (2000 characters) …", "… this note is already saved."), open for Retry or Dismiss. Then the row is claimed with the same
+  conditional `UPDATE … WHERE status IN ('pending','failed')` as event cards; only the caller that changes the row writes the notes, once
+  (a double tap, the same card on the dashboard, or a tap during the write change nothing; the app's in-memory guard is a second barrier).
+  Accepted: result `saved`, the card reads "Saved". `proposals.result` of a failed note card is a code (`count`, `total`, `duplicate`,
+  `long`, `empty`, `store`), translated on the card.
+- **Edit** → `app.editProposal(id)` → `dialogs/MemoryEditDialog.qml` (title "Note proposal") on the proposed text; its Save only changes the
+  proposal (`updateNoteProposal`: empty and too long refused, pending again); the note is written by Save on the card.
+- **Dismiss**: status `dismissed`.
+Decided cards stay in the chat in their final state ("Saved", "Dismissed"), dimmed and without buttons.
+
+Open: a way to propose **changing or removing** a note (today only new notes can be proposed).
 
 ## To-dos
 
@@ -231,6 +260,7 @@ rules below are written for two places at once.
 | Section (row kind) | Where it comes from | Where it can be decided | Decision functions (the only ones) |
 |---|---|---|---|
 | Event proposals (`proposal-event`; table `proposals`, kinds `event`, `event_update`, `event_delete`, status `pending` or `failed`) | `calendar_create` / `calendar_update` / `calendar_delete` in ask mode or in an unattended run | the card under the bot message in the chat, the same card on the dashboard | `app.acceptProposal(id)`, `app.editProposal(id)`, `app.dismissProposal(id)` (called by `ProposalView.qml`, which both places use) |
+| Note proposals (`proposal-note`; table `proposals`, kind `note`, status `pending` or `failed`; since Dec 22, 2026) | `memory_propose` in any assistant chat, also unattended | the card in the chat, the same card on the dashboard | the same three app functions (Save / Edit / Dismiss) |
 | Suggested to-dos (`todo-proposed`; `todos.status = 'proposed'`) | `todo_add` in an unattended run | To-dos tab ("Suggested"), dashboard | `app.acceptTodoSuggestion(id)`, `app.dismissTodoSuggestion(id)` (deletes the suggestion) |
 | Suggested as done (`todo-done`; `todos.done_proposed = 1`) | `todo_done` in any assistant chat | To-dos tab, dashboard | `app.acceptTodoDone(id)`, `app.rejectTodoDone(id)` |
 | Due assistant tasks (`task-due`; `app.dueTaskIds`, not a table) | the scheduler, when a due task may not start | Tasks page (play button, "Due now"), a task's run history, dashboard ("Run now" / "Later") | `app.runTaskNow(task)` (a due task run by hand counts as today's scheduled run) |
@@ -239,8 +269,8 @@ Event proposals are ordered by the start of the event, earliest first (an all-da
 of the proposal); the other kinds keep the order of their lists. To-dos count only with the "To-do list" switch on; proposals and due
 tasks always.
 
-**Not a row: note proposals.** `memory_propose` opens a dialog in the chat; when that chat is not in front the proposal is declined and
-the model is told so. Nothing is stored, so there is nothing to list. Whether it becomes a row is not decided.
+**Note proposals are rows** (decision of Dec 22, 2026, "yes"; before, `memory_propose` opened a dialog and nothing was stored): their
+section comes after the events, in the order of proposal; see "Memory".
 
 **Consistency rules** (one source of truth, no second state):
 1. The state is only in the database (`proposals`, `todos`) and in `app.dueTaskIds`. The dashboard, the chat card, the To-dos tab, the
@@ -276,14 +306,14 @@ card sits under (`ChatPage.showMessage`, 400 ms after opening; the end of the me
 before Dec 22, 2026 (no column then), a to-do whose chat was deleted, and due tasks. Deleting a chat deletes its proposals (pending and
 decided), so those rows disappear with it.
 
-**Bulk.** The pulley has "Dismiss all event proposals" and "Dismiss all suggested to-dos" (each only while its section has rows), each
+**Bulk.** The pulley has "Dismiss all event proposals", "Dismiss all note proposals" and "Dismiss all suggested to-dos" (each only while its section has rows), each
 with the remorse countdown. It dismisses the rows that were listed at the moment of the tap; a row that arrives during the countdown is
 not touched. There is **no** bulk accept, and no bulk action for "done" suggestions or due tasks. Dismissing writes nothing outside the
 app: a proposal gets status `dismissed` (the card stays in its chat as "Dismissed"), a suggested to-do is deleted. After the countdown
 neither can be brought back from the UI.
 
 **Done today.** At the bottom, the last 5 decisions of today (since local midnight), newest first, each with its origin line: accepted
-proposals ("Event added / changed / deleted: …", or "Sent, not confirmed: …"), dismissed proposals ("Proposal dismissed: …"), and
+proposals ("Event added / changed / deleted: …", "Note saved: …", or "Sent, not confirmed: …"), dismissed proposals ("Proposal dismissed: …"), and
 accepted "done" suggestions ("To-do marked done: …"). Read from the tables (`proposals.decided_at` with status `accepted`/`dismissed`;
 `todos.done_at` with `done_by = 'assistant'`), so a decision made in a chat shows up here as well. **Not listed, because the tables keep
 no trace of the decision:** an accepted to-do suggestion (it becomes an ordinary open item), a dismissed one (the row is deleted), a
@@ -296,7 +326,7 @@ something waits, and the pulley entry "To review", always) and from the cover ac
 notification opens it:** taps open a tab (`openPage` knows `assistant`, `todos`, `tasks`, `chats`, `current`); "Task due" opens the
 Assistant tab, whose top row leads here.
 
-**Not built:** note proposals as rows; mail drafts; replies to invitations; an undo after the remorse countdown; a record of to-do
+**Not built:** mail drafts; replies to invitations; an undo after the remorse countdown; a record of to-do
 suggestions that were accepted or dismissed; a notification target for the dashboard; a jump to the tool line of a suggested to-do (the
 to-do stores the chat, not the message). **Not verified** (Silica, device): the page layout in portrait and landscape, the pulley with
 entries that appear and disappear, the remorse popup, the origin tap with a chat that is still answering, the scroll to the message
@@ -586,7 +616,7 @@ Decision of the maintainer (Dec 21, 2026, "A"): three levels of what the assista
 2. **Propose**: the assistant prepares an action; it appears as a **card with buttons** under its answer in the chat and the user decides.
 3. **Execute without asking**: the assistant does it and says so in its answer. An extra opt-in per capability.
 
-Today only the calendar has levels 2 and 3. Creating events directly (level 3, switch "Allow creating events") was found on the device to
+Today only the calendar has levels 2 and 3; notes have only level 2 (`memory_propose`, see "Memory"). Creating events directly (level 3, switch "Allow creating events") was found on the device to
 be a good, working form of approval and stays the **default**. The new switch Settings → Assistant → **"Ask before adding events"** (renamed Dec 22, 2026 to
 **"Ask before changing the calendar"**: the same key now also covers changing and deleting, see "Changing and deleting events")
 (`/SailorAI/assistant_calendar_ask`, default off; enabled only with calendar access and "Allow creating events" on) moves the calendar to level 2.
@@ -619,18 +649,19 @@ its conversation and shows each under the message with that id, so the cards sur
 work from any page (they call the app, not the page). If an answer ends without a saved bot message (error of a non-streaming provider,
 or a tool that finishes after Stop), the proposal stays unlinked: no card in the chat, but it is in "To review".
 
-**Overview.** Open proposals (`pending` and `failed`) are a kind `proposal-event` in `app.pendingActions()`, so they count in the cover's
+**Overview.** Open proposals (`pending` and `failed`) are a kind `proposal-event` (note cards: `proposal-note`) in `app.pendingActions()`, so they count in the cover's
 "N actions required", the Assistant tab's "n to review" row, and appear on the "To review" page as the same card with the same buttons.
 They count regardless of the switches (they exist only because the assistant proposed them).
 
-**Storage.** Table `proposals` in `components/SimpleDatabase.qml` (created with the schema bootstrap): `id`, `kind` (`'event'`), `payload`
+**Storage.** Table `proposals` in `components/SimpleDatabase.qml` (created with the schema bootstrap): `id`, `kind` (`'event'`; also
+`event_update`, `event_delete` and `note`, whose payload is `{ text }`), `payload`
 (JSON: `title`, `start`, `end` as `YYYY-MM-DD[THH:MM]` local time, `allDay`, `location`, `notes`, `calendarUid`, `calendarName` at proposal
 time), `status` (`pending` | `accepted` | `dismissed` | `failed`), `conversation_id`, `message_id` (0 until linked), `created_at`,
 `decided_at`, `result` (accepted: the calendar name; failed: the reason in English, as the tool texts; `""` while the write runs).
 Signal `proposalDataChanged` refreshes chat cards, the review page and the counters (see "To review: the action dashboard"). Deleting a chat deletes its proposals.
 
 **Not built:** mail drafts (B); replies to invitations (C, may need C++ for `respondToCalendarInvitation`); proposal kinds other than
-events; a per-capability "execute without asking" switch for other tools (folder writes, to-dos and notes keep their own rules); choosing
+events and new notes; a per-capability "execute without asking" switch for other tools (folder writes, to-dos and notes keep their own rules); choosing
 another calendar on the card. **Not verified:** nothing ran on the device: the card layout in the chat bubble list and on "To review"
 (Silica), the edit dialog and pickers, the tap → calendar path with the real `CalendarAccess` (an app-level instance, loaded while
 "Allow creating events" is on; a tap before its calendar list has loaded fails with "not available (yet)" and can be retried), whether

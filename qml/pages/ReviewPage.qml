@@ -105,6 +105,7 @@ Page {
         else if (kind === "todo-done") name = qsTr("Suggested as done")
         else if (kind === "task-due") name = qsTr("Due assistant tasks")
         else if (kind === "proposal-event") name = qsTr("Event proposals")
+        else if (kind === "proposal-note") name = qsTr("Note proposals")
         return n > 0 ? name + " (" + n + ")" : name
     }
 
@@ -153,6 +154,7 @@ Page {
         if (source === "todo") return qsTr("To-do marked done: %1").arg(title)
         if (outcome === "dismissed") return qsTr("Proposal dismissed: %1").arg(title)
         if (outcome === "unconfirmed") return qsTr("Sent, not confirmed: %1").arg(title)
+        if (proposalKind === "note") return qsTr("Note saved: %1").arg(title)
         if (proposalKind === "event_update") return qsTr("Event changed: %1").arg(title)
         if (proposalKind === "event_delete") return qsTr("Event deleted: %1").arg(title)
         return qsTr("Event added: %1").arg(title)
@@ -190,9 +192,10 @@ Page {
         var ids = ReviewLogic.bulkDismissIds(_pendingRows, kind)
         if (ids.length === 0) return
         var text = kind === "proposal-event" ? qsTr("Dismissing %n event proposal(s)", "", ids.length)
+                 : kind === "proposal-note" ? qsTr("Dismissing %n note proposal(s)", "", ids.length)
                                              : qsTr("Dismissing %n suggested to-do(s)", "", ids.length)
         bulkRemorse.execute(text, function() {
-            if (kind === "proposal-event") app.dismissProposals(ids)
+            if (kind === "proposal-event" || kind === "proposal-note") app.dismissProposals(ids)
             else app.dismissTodoSuggestions(ids)
             reloadTimer.restart()
         })
@@ -236,7 +239,8 @@ Page {
         // Bulk: only "Dismiss all", per kind, each with the remorse countdown. Claude Generated
         PullDownMenu {
             // no empty pulley when there is nothing to dismiss
-            visible: (page.counts["proposal-event"] || 0) + (page.counts["todo-proposed"] || 0) > 0
+            visible: (page.counts["proposal-event"] || 0) + (page.counts["proposal-note"] || 0)
+                     + (page.counts["todo-proposed"] || 0) > 0
             enabled: visible
             MenuItem {
                 visible: (page.counts["todo-proposed"] || 0) > 0
@@ -247,6 +251,12 @@ Page {
                 visible: (page.counts["proposal-event"] || 0) > 0
                 text: qsTr("Dismiss all event proposals")
                 onClicked: page.dismissAll("proposal-event")
+            }
+            // Claude Generated
+            MenuItem {
+                visible: (page.counts["proposal-note"] || 0) > 0
+                text: qsTr("Dismiss all note proposals")
+                onClicked: page.dismissAll("proposal-note")
             }
         }
 
@@ -275,8 +285,8 @@ Page {
             contentHeight: body.height + 2 * Theme.paddingMedium
 
             readonly property bool isTask: model.kind === "task-due"
-            // Event proposals use the chat's card with its own buttons. Claude Generated
-            readonly property bool isProposal: model.kind === "proposal-event"
+            // Event and note proposals use the chat's card with its own buttons. Claude Generated
+            readonly property bool isProposal: model.kind === "proposal-event" || model.kind === "proposal-note"
             readonly property bool isDone: model.kind === "done-today"
             readonly property bool hasChat: model.conversationId > 0
 

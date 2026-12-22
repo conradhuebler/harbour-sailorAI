@@ -388,6 +388,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not added: this note already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not added: the note is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not added: the notes are full (%1 characters). Shorten or delete a note first.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2281,15 +2289,7 @@ Preview</translation>
 <context>
     <name>MemoryEditDialog</name>
     <message>
-        <source>Remember this?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Note</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remember</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2297,16 +2297,8 @@ Preview</translation>
         <translation type="unfinished">Save</translation>
     </message>
     <message>
-        <source>Don&apos;t remember</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation type="unfinished">Cancel</translation>
-    </message>
-    <message>
-        <source>The assistant suggests keeping this note for every future conversation. You can change it first.</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 of %2 characters</source>
@@ -2665,6 +2657,34 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not saved: the notes are full (%1). Delete one in Settings → Assistant → Notes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the notes are full (%1 characters). Shorten or delete a note first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: a note can have at most %1 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the note is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: this note is already saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: the notes could not be stored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Event proposal</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2677,6 +2697,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Note proposal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Move: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2686,6 +2710,10 @@ Preview</translation>
     </message>
     <message>
         <source>Delete: %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant would keep this note for every future conversation.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2726,6 +2754,18 @@ Preview</translation>
     </message>
     <message>
         <source>This event is in the past.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved yet. You decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2771,6 +2811,14 @@ Preview</translation>
     <message>
         <source>Not added: %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished">Edit</translation>
     </message>
     <message>
         <source>Add</source>
@@ -2863,6 +2911,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Note proposals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>From: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2899,6 +2951,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Note saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Event changed: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2918,6 +2974,13 @@ Preview</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n note proposal(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -2930,6 +2993,10 @@ Preview</translation>
     </message>
     <message>
         <source>Dismiss all event proposals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismiss all note proposals</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4198,6 +4265,10 @@ Preview</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note proposal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

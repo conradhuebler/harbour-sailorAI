@@ -249,6 +249,7 @@ only the Assistant block moves to its own page (section 5, step 4).
   (`harbour-sailorAI.qml`, only `pageStack.depth === 1` is checked). Both take the screen away without a touch.
   Proposal: show the proposal as a button under the answer ("Remember this?") and announce a due task with a notice
   or a highlighted row instead of opening it.
+  (Memory part done Dec 22, 2026: note proposals are cards in the chat and in "To review", no dialog; see docs/ASSISTANT.md "Memory".)
 
 ### F11. Deleting: gaps and inconsistencies — annoying
 [code]

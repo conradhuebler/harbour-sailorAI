@@ -1,7 +1,9 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Settings → Assistant → Notes: the notes the assistant keeps (variable part of its system
 // prompt). Read, edit, delete and add by hand; the assistant itself can only propose notes
-// that the user confirms. Stored as JSON in /SailorAI/assistant_memory. Claude Generated.
+// (proposal cards in the chat and in "To review"; their Save appends through the same
+// LLMApi.memoryAddNote as "Add note" here). Stored as JSON in /SailorAI/assistant_memory.
+// Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -33,31 +35,36 @@ Page {
     function edit(index) {
         var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/MemoryEditDialog.qml"), { "note": index >= 0 ? items[index].text : "" })
         dlg.accepted.connect(function() {
-            var text = dlg.note.replace(/\s+/g, " ").trim()
+            var text = LLMApi.memoryNormalize(dlg.note)
             if (index >= 0) {
                 items[index].text = text
             } else {
-                var reason = LLMApi.memoryRoomFor(items, text)
-                if (reason) {
+                // the one append rule, shared with the note proposal cards (Proposals.js). Claude Generated
+                var add = LLMApi.memoryAddNote(items, text, Qt.formatDate(new Date(), "yyyy-MM-dd"))
+                if (!add.ok) {
                     // Say why instead of dropping the note silently (docs/UX_REVIEW.md F10). Claude Generated
-                    Notices.show(page.noRoomText(text))
+                    Notices.show(page.noRoomText(add.code))
                     DebugLogger.logNormal("AssistantMemoryPage", "Note not added (" + text.length + " characters, "
-                                          + items.length + " notes): " + reason)
+                                          + items.length + " notes): " + LLMApi.memoryProblemText(add.code))
                     return
                 }
-                items.push({ id: String(Date.now()), text: text, added: Qt.formatDate(new Date(), "yyyy-MM-dd") })
+                items = add.items
             }
             page.save()
         })
     }
 
-    // Claude Generated: translated reason for a note that does not fit (same checks and order as
-    // LLMApi.memoryRoomFor, whose text is addressed to the model)
-    function noRoomText(text) {
-        if (text.length > LLMApi.MEMORY_MAX_NOTE)
+    // Claude Generated: translated reason for a note that does not fit (code of
+    // LLMApi.memoryAddProblem, whose English text is addressed to the model)
+    function noRoomText(code) {
+        if (code === "long")
             return qsTr("Not added: a note can have at most %1 characters.").arg(LLMApi.MEMORY_MAX_NOTE)
-        if (items.length >= LLMApi.MEMORY_MAX_ITEMS)
+        if (code === "count")
             return qsTr("Not added: there are already %1 notes. Delete one first.").arg(LLMApi.MEMORY_MAX_ITEMS)
+        if (code === "duplicate")
+            return qsTr("Not added: this note already exists.")
+        if (code === "empty")
+            return qsTr("Not added: the note is empty.")
         return qsTr("Not added: the notes are full (%1 characters). Shorten or delete a note first.").arg(LLMApi.MEMORY_MAX_TOTAL)
     }
 

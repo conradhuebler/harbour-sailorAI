@@ -4,7 +4,8 @@
 // dismissProposal), never to the page: the state lives in the database, so a card works the same
 // in a reopened chat and on the "To review" page. Used under bot messages in ChatPage and on
 // ReviewPage. Kinds: 'event' (new calendar event), 'event_update' (move/change an existing event:
-// payload.before / payload.after), 'event_delete' (payload.snapshot). Claude Generated.
+// payload.before / payload.after), 'event_delete' (payload.snapshot), 'note' (a note for the
+// assistant's memory, payload.text; Save / Edit / Dismiss). Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -21,6 +22,7 @@ ProposalCard {
     readonly property string kind: proposal ? proposal.kind : ""
     readonly property bool isUpdate: kind === "event_update"
     readonly property bool isDelete: kind === "event_delete"
+    readonly property bool isNote: kind === "note"
     // the event shown: the new values of a new event, the old ones of a change or deletion
     readonly property var ev: isUpdate ? (pl.before || {}) : isDelete ? (pl.snapshot || {}) : pl
     readonly property var after: isUpdate ? (pl.after || {}) : ({})
@@ -55,12 +57,29 @@ ProposalCard {
         return day + ", " + Qt.formatTime(s, "hh:mm") + (e ? "–" + Qt.formatTime(e, "hh:mm") : "")
     }
 
-    heading: isUpdate ? qsTr("Proposal: change an event") : isDelete ? qsTr("Proposal: delete an event") : qsTr("Event proposal")
-    title: isUpdate ? (timeChanged ? qsTr("Move: %1") : qsTr("Change: %1")).arg(String(ev.title || ""))
+    // Claude Generated: the reason of a note card that could not be saved (proposals.result = a
+    // MemoryTools.js memoryAddProblem code, or "store")
+    function noteFailText(code) {
+        if (code === "count") return qsTr("Not saved: the notes are full (%1). Delete one in Settings → Assistant → Notes.").arg(LLMApi.MEMORY_MAX_ITEMS)
+        if (code === "total") return qsTr("Not saved: the notes are full (%1 characters). Shorten or delete a note first.").arg(LLMApi.MEMORY_MAX_TOTAL)
+        if (code === "long") return qsTr("Not saved: a note can have at most %1 characters.").arg(LLMApi.MEMORY_MAX_NOTE)
+        if (code === "empty") return qsTr("Not saved: the note is empty.")
+        if (code === "duplicate") return qsTr("Not saved: this note is already saved.")
+        if (code === "store") return qsTr("Not saved: the notes could not be stored.")
+        return qsTr("Not saved: %1").arg(code || qsTr("unknown reason"))
+    }
+
+    heading: isNote ? qsTr("Note proposal") : isUpdate ? qsTr("Proposal: change an event") : isDelete ? qsTr("Proposal: delete an event") : qsTr("Event proposal")
+    title: isNote ? String(pl.text || "") : isUpdate ? (timeChanged ? qsTr("Move: %1") : qsTr("Change: %1")).arg(String(ev.title || ""))
          : isDelete ? qsTr("Delete: %1 (%2)").arg(String(ev.title || "")).arg(whenText(ev))
          : String(pl.title || "")
     lines: {
         var out = []
+        if (isNote) {
+            // Claude Generated
+            if (open) out.push(qsTr("The assistant would keep this note for every future conversation."))
+            return out
+        }
         if (isUpdate) {
             // Claude Generated: before → after, only what changes
             if (timeChanged) {
@@ -88,6 +107,14 @@ ProposalCard {
     stateIsError: status === "failed"
     stateText: {
         if (!proposal) return ""
+        if (isNote) {
+            // Claude Generated
+            if (status === "pending") return qsTr("Not saved yet. You decide.")
+            if (status === "failed") return noteFailText(String(proposal.result || ""))
+            if (status === "dismissed") return qsTr("Dismissed")
+            if (status === "accepted") return proposal.result ? qsTr("Saved") : qsTr("Saving…")
+            return status
+        }
         if (isUpdate || isDelete) {
             // Claude Generated
             if (status === "pending") return isDelete ? qsTr("Not deleted yet. You decide.") : qsTr("Not changed yet. You decide.")
@@ -107,6 +134,11 @@ ProposalCard {
         return status
     }
     actions: !open ? []
+        : isNote ? [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Save") },
+            { key: "change", text: qsTr("Edit") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
         : isDelete ? [
             { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Delete") },
             { key: "dismiss", text: qsTr("Dismiss") }

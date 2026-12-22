@@ -1,6 +1,6 @@
 // Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// One assistant-memory note. Used to confirm a proposal of the assistant ("Remember this?"),
-// to edit a note and to add one by hand. The note can be changed before it is accepted.
+// One assistant-memory note: edit a note or add one by hand (Settings → Assistant → Notes), and
+// "Edit" on a note proposal card (harbour-sailorAI.qml editProposal; the card's Save writes it).
 // Claude Generated.
 
 import QtQuick 2.0
@@ -13,9 +13,7 @@ Dialog {
     allowedOrientations: Orientation.All
 
     property alias note: noteField.text
-    // true: the assistant proposed the note and waits for the answer
-    property bool proposal: false
-    property string title: proposal ? qsTr("Remember this?") : qsTr("Note")
+    property string title: qsTr("Note")
     property int maxChars: 300
 
     canAccept: noteField.text.trim().length > 0 && noteField.text.length <= maxChars
@@ -31,8 +29,8 @@ Dialog {
 
             DialogHeader {
                 title: dialog.title
-                acceptText: dialog.proposal ? qsTr("Remember") : qsTr("Save")
-                cancelText: dialog.proposal ? qsTr("Don't remember") : qsTr("Cancel")
+                acceptText: qsTr("Save")
+                cancelText: qsTr("Cancel")
             }
 
             // Claude Generated: landscape: the form keeps a readable width, centred; the header
@@ -40,17 +38,6 @@ Dialog {
             Column {
                 width: Math.min(parent.width, app.contentMaxWidth)
                 anchors.horizontalCenter: parent.horizontalCenter
-
-                Label {
-                    visible: dialog.proposal
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    wrapMode: Text.WordWrap
-                    font.pixelSize: Theme.fontSizeExtraSmall
-                    color: Theme.secondaryColor
-                    bottomPadding: Theme.paddingMedium
-                    text: qsTr("The assistant suggests keeping this note for every future conversation. You can change it first.")
-                }
 
                 TextArea {
                     id: noteField

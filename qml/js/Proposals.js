@@ -1,7 +1,8 @@
 // Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Proposal cards (docs/ASSISTANT.md "Action levels and proposal cards"): what the assistant
-// proposes instead of doing it (today calendar events: kinds 'event' = a new event,
-// 'event_update' = change an existing event, 'event_delete' = delete one). The row lives in the
+// proposes instead of doing it: calendar events (kinds 'event' = a new event,
+// 'event_update' = change an existing event, 'event_delete' = delete one) and, since Dec 22, 2026,
+// notes for the assistant's memory (kind 'note', payload { text }; MemoryTools.js has the rules). The row lives in the
 // proposals table of components/SimpleDatabase.qml; the card (components/ProposalView.qml) and the
 // "To review" page call the functions here through LLMApi (Qt.include, after CalendarTools.js,
 // whose calendarWriteTarget / calendarEventFromArgs are reused, so accepting a card goes through
@@ -31,6 +32,9 @@ function proposalReviewRows(list) {
         if (p.kind === "event") {
             out.push({ kind: "proposal-event", id: p.id, title: String(pl.title || ""),
                        detail: String(pl.calendarName || ""), due: String(pl.start || "").replace("T", " "), item: p });
+        } else if (p.kind === "note") {
+            // note proposals: own section, after the events. Claude Generated
+            out.push({ kind: "proposal-note", id: p.id, title: String(pl.text || ""), detail: "", due: "", item: p });
         } else if (p.kind === "event_update" || p.kind === "event_delete") {
             // same section and card as new events (ProposalView shows the kind). Claude Generated
             var ev = (p.kind === "event_update" ? pl.before : pl.snapshot) || {};
@@ -129,11 +133,74 @@ function _proposalCardReason(reason) {
                          .replace(/\s*Tell the user so\./, "");
 }
 
-// Claude Generated: every card's main button (app.acceptProposal) by kind
-function acceptProposalAny(db, cal, id, callback) {
+// Claude Generated: every card's main button (app.acceptProposal) by kind. mem: see acceptNoteProposal
+function acceptProposalAny(db, cal, id, callback, mem) {
     var p = db.getProposal(id);
-    if (p && (p.kind === "event_update" || p.kind === "event_delete")) acceptEventChangeProposal(db, cal, id, callback);
+    if (p && p.kind === "note") acceptNoteProposal(db, mem, id, callback);
+    else if (p && (p.kind === "event_update" || p.kind === "event_delete")) acceptEventChangeProposal(db, cal, id, callback);
     else acceptEventProposal(db, cal, id, callback);
+}
+
+// Claude Generated: "Save" on a note card. Re-checks NOW with the notes as they are at the tap
+// (MemoryTools.js memoryAddNote: empty, too long, already a note, 40 notes, 2000 characters; a
+// refusal leaves status 'failed' with the code as result, the card says why and offers Retry), then
+// claims the row (pending/failed -> accepted, conditional, so a double tap or the other page does
+// nothing), then stores the notes once through mem.save. result: "saved" when accepted, the
+// memoryAddProblem code ("count", "total", "duplicate", "long", "empty") or "store" when failed.
+// mem: { items() -> notes now, save(items) -> bool }; today: "YYYY-MM-DD". callback(ok, text, status)
+function acceptNoteProposal(db, mem, id, callback, today) {
+    var p = db.getProposal(id);
+    if (!p) { callback(false, "Proposal not found.", ""); return; }
+    if (p.kind !== "note") { callback(false, "Unknown proposal kind: " + p.kind, p.status); return; }
+    if (!proposalIsOpen(p)) { callback(false, "Already decided (" + p.status + ").", p.status); return; }
+    if (!mem || typeof mem.items !== 'function' || typeof mem.save !== 'function') {
+        db.setProposalStatus(id, "failed", "store", PROPOSAL_OPEN_STATES);
+        callback(false, "The notes are not available.", "failed");
+        return;
+    }
+    var day = today || _proposalToday();
+    var add = memoryAddNote(mem.items(), (p.payload || {}).text, day);
+    if (!add.ok) {
+        db.setProposalStatus(id, "failed", add.code, PROPOSAL_OPEN_STATES);
+        callback(false, memoryProblemText(add.code), "failed");
+        return;
+    }
+    // The claim: only one caller goes on
+    if (!db.setProposalStatus(id, "accepted", "", PROPOSAL_OPEN_STATES)) {
+        callback(false, "Already being saved or decided.", "accepted");
+        return;
+    }
+    var ok = false;
+    try { ok = mem.save(add.items) !== false; } catch (e) { ok = false; }
+    if (ok) {
+        db.setProposalStatus(id, "accepted", "saved", ["accepted"]);
+        callback(true, "Note saved (" + add.text.length + " characters).", "accepted");
+    } else {
+        db.setProposalStatus(id, "failed", "store", ["accepted"]);
+        callback(false, "The note could not be stored.", "failed");
+    }
+}
+
+// Claude Generated: "Edit" on a note card: the new text (MemoryEditDialog). Only an open note
+// proposal; empty or too long is refused (the rest is checked when it is saved); it becomes
+// 'pending' again. Returns { ok, error, code }.
+function updateNoteProposal(db, id, text) {
+    var p = db.getProposal(id);
+    if (!p || p.kind !== "note") return { ok: false, error: "Proposal not found.", code: "" };
+    if (!proposalIsOpen(p)) return { ok: false, error: "Already decided (" + p.status + ").", code: "" };
+    var t = memoryNormalize(text);
+    var code = !t ? "empty" : t.length > MEMORY_MAX_NOTE ? "long" : "";
+    if (code) return { ok: false, error: memoryProblemText(code), code: code };
+    var pl = JSON.parse(JSON.stringify(p.payload || {}));
+    pl.text = t;
+    if (!db.updateProposalPayload(id, pl)) return { ok: false, error: "Could not save the change.", code: "" };
+    return { ok: true, error: "", code: "" };
+}
+
+function _proposalToday() {
+    var d = new Date();
+    var pad = function(n) { return n < 10 ? "0" + n : String(n); };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 }
 
 // Claude Generated: the user taps "Move"/"Apply" (event_update) or "Delete" (event_delete).

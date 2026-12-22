@@ -618,11 +618,12 @@ ApplicationWindow
     // "Suggested" section (loadTodos "proposed" / "suggestedDone").
     //   "proposal-event"    calendar proposal card, pending or failed: new event (Add / Change /
     //                       Dismiss), change of an event (Move / Change / Dismiss), deletion (Delete / Dismiss)
+    //   "proposal-note"     note proposal of memory_propose, pending or failed (Save / Edit / Dismiss)
     // Proposals (LLMApi.proposalReviewRows) count whatever the switches say: they exist only
     // because the assistant proposed them and wait until the user decides. A later kind (mail
     // reply drafts) is appended here and gets its row actions in ReviewPage.
     // Every row also carries its origin (ReviewLogic.withOrigin: conversationId, messageId, when)
-    // and the list is in dashboard order (ReviewLogic.orderRows: events by start, to-dos, tasks).
+    // and the list is in dashboard order (ReviewLogic.orderRows: events by start, notes, to-dos, tasks).
     ConfigurationValue { id: reviewTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
 
     // 'YYYY-MM-DD', 'YYYY-MM-DD HH:MM' or "" of a to-do row. Claude Generated
@@ -644,7 +645,7 @@ ApplicationWindow
                 out.push({ kind: "todo-done", id: done[j].id, title: done[j].title,
                            detail: _todoDueText(done[j]), due: _todoDueText(done[j]), item: done[j] })
         }
-        // Event proposals waiting for the user (docs/ASSISTANT.md "Action levels"). Claude Generated
+        // Event and note proposals waiting for the user (docs/ASSISTANT.md "Action levels"). Claude Generated
         out = out.concat(LLMApi.proposalReviewRows(simpleDb.loadProposals("open")))
         if (dueTaskIds.length > 0) {
             var tasks = simpleDb.loadTasks()
@@ -772,14 +773,25 @@ ApplicationWindow
         }
     }
 
+    // Claude Generated: the notes for accepting a note card (kind 'note'): the same key as
+    // Settings → Assistant → Notes; the note is appended by LLMApi.memoryAddNote (Proposals.js
+    // acceptNoteProposal), the one function the notes page uses as well
+    ConfigurationValue { id: propMemoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
+    function _proposalMemory() {
+        return {
+            items: function() { return LLMApi.parseMemory(propMemoryConfig.value) },
+            save: function(items) { propMemoryConfig.value = JSON.stringify(items); return true }
+        }
+    }
+
     function acceptProposal(id) {
         if (_acceptingProposals[id]) { DebugLogger.logInfo("Proposals", "Proposal " + id + ": tap ignored, already handling it"); return }
         _acceptingProposals[id] = true
         try {
-            // by kind: new event, change or deletion (Proposals.js). Claude Generated
+            // by kind: new event, change, deletion or note (Proposals.js). Claude Generated
             LLMApi.acceptProposalAny(simpleDb, _proposalCalendar(), id, function(ok, text, status) {
                 DebugLogger.logInfo("Proposals", "Proposal " + id + ": " + (ok ? "done" : "not done") + " (" + status + "): " + text)
-            })
+            }, _proposalMemory())
         } catch (e) {
             DebugLogger.logError("Proposals", "Proposal " + id + ": accept failed: " + e)
         }
@@ -794,6 +806,7 @@ ApplicationWindow
         var p = simpleDb.getProposal(id)
         if (!p || !LLMApi.proposalIsOpen(p)) return
         if (p.kind === "event_update") { _editChangeProposal(p); return }
+        if (p.kind === "note") { _editNoteProposal(p); return }
         if (p.kind !== "event") return
         var dlg = pageStack.push(Qt.resolvedUrl("dialogs/ProposalEventDialog.qml"))
         dlg.setFromPayload(p.payload)
@@ -803,6 +816,17 @@ ApplicationWindow
             args.notes = p.payload.notes || ""
             var r = LLMApi.updateEventProposal(simpleDb, id, args)
             DebugLogger.logInfo("Proposals", "Proposal " + id + ": change " + (r.ok ? "saved" : "refused: " + r.error))
+        })
+    }
+
+    // Claude Generated: "Edit" on a note card: the notes dialog on the proposed text. Saving the
+    // dialog only changes the proposal (pending again); the note is written by "Save" on the card.
+    function _editNoteProposal(p) {
+        var dlg = pageStack.push(Qt.resolvedUrl("dialogs/MemoryEditDialog.qml"),
+                                 { "note": String((p.payload || {}).text || ""), "title": qsTr("Note proposal") })
+        dlg.accepted.connect(function() {
+            var r = LLMApi.updateNoteProposal(simpleDb, p.id, dlg.note)
+            DebugLogger.logInfo("Proposals", "Proposal " + p.id + ": note " + (r.ok ? "changed" : "change refused: " + r.error))
         })
     }
 
