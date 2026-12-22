@@ -19,6 +19,7 @@ Qt.include("MailTools.js")
 Qt.include("ChatTools.js")
 Qt.include("MemoryTools.js")
 Qt.include("MemorySelect.js")  // which notes go into a request, memory_search scoring; Claude Generated
+Qt.include("MemoryAudit.js")   // the note audit: request, chunks, cost, answer parser; Claude Generated
 Qt.include("TodoTools.js")   // to-do tools of the assistant, Claude Generated
 Qt.include("Compaction.js")
 

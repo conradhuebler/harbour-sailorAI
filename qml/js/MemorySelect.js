@@ -17,7 +17,7 @@
 //      longer ("termin" ~ "termine"). Score = matching query words; ties: most recent
 //      (updated, else created). Added while they fit the budget (a long one is skipped).
 //   c. Nothing scored (and the model picked nothing): the most recent notes, up to 25 % of the budget.
-// Each note costs its length + 3 characters ("- " and the line break in the prompt).
+// Each note costs its length + its id + 6 characters ("- [", "] " and the line break in the prompt).
 
 var MEMORY_SELECT_DEFAULT_BUDGET = 2000;
 var MEMORY_SELECT_PINNED_SHARE = 0.6;
@@ -97,8 +97,10 @@ function memoryRecency(note) {
     return (note && (note.updated || note.created)) || 0;
 }
 
+// Characters of one note line in the prompt: "- [<id>] <text>" and the line break (the id in
+// brackets since Dec 22, 2026, for memory_update / memory_remove). Claude Generated
 function memoryNoteCost(note) {
-    return String((note && note.text) || "").length + 3;
+    return String((note && note.text) || "").length + String((note && note.id !== undefined && note.id !== null) ? note.id : "").length + 6;
 }
 
 // Claude Generated: the query text for the selection: the user's message, the chat/task title and

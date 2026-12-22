@@ -40,14 +40,15 @@ Item {
         sel = S.selectNotes(notes, "nothing related", 2000)
         check("all fit: all shown, pinned first, nothing left out", sel.allFit && ids(sel) === "2,1,3" && sel.leftOut === 0 && sel.total === 3, ids(sel))
         check("needs selection only above the budget", !S.memoryNeedsSelection(notes, 2000) && S.memoryNeedsSelection(notes, 20))
-        check("cost = length + 3", S.memoryNoteCost(n(1, "abc", 0)) === 6)
+        check("cost = length + id + 6 (\"- [id] text\" and the line break)", S.memoryNoteCost(n(1, "abc", 0)) === 10
+              && S.memoryNoteCost(n("1766400000000", "abc", 0)) === 22)
         check("default budget 2000", S.selectNotes([n(1, pad("a", 1990), 1)], "", 0).allFit === true
               && S.selectNotes([n(1, pad("a", 1998), 1)], "", 0).allFit === false)
 
         // ---- pinned cap 60 %, newest first, the first that does not fit ends the pinned part
-        notes = [n("p1", pad("pinned old", 297), 1, true), n("p2", pad("pinned mid", 297), 2, true),
-                 n("p3", pad("pinned new", 297), 3, true), n("u1", pad("unrelated", 297), 4)]
-        sel = S.selectNotes(notes, "zzz", 1000)   // pinned cap 600 = two notes of 300
+        notes = [n("p1", pad("pinned old", 290), 1, true), n("p2", pad("pinned mid", 290), 2, true),
+                 n("p3", pad("pinned new", 290), 3, true), n("u1", pad("unrelated", 290), 4)]
+        sel = S.selectNotes(notes, "zzz", 1000)   // pinned cap 600 = two notes of 298 (290 + id + 6)
         check("pinned: two newest within 60 %", sel.pinnedShown === 2 && sel.notes[0].id === "p3" && sel.notes[1].id === "p2", ids(sel))
         check("pinned: the oldest left out and reported", sel.leftOutPinned === 1 && sel.notes.every(function(m) { return m.id !== "p1" }))
         check("left out counted (total - shown)", sel.leftOut === sel.total - sel.shown && sel.total === 4)
@@ -167,7 +168,7 @@ Item {
         // ---- prompt section
         var three = [n(1, "a", 1), n(2, "b", 2), n(3, "c", 3)]
         var sec = L.memoryPromptSection(three)
-        check("prompt: all shown, no count line", sec.indexOf("- a\n- b\n- c") > 0 && sec.indexOf("memory_search") < 0, sec)
+        check("prompt: all shown with their [id], no count line", sec.indexOf("- [1] a\n- [2] b\n- [3] c") > 0 && sec.indexOf("memory_search") < 0, sec)
         sec = L.memoryPromptSection(three.slice(0, 2), { shown: 2, total: 5 })
         check("prompt: 'N of M notes shown; use memory_search'", sec.indexOf("2 of 5 notes shown; use memory_search to look up the others.") > 0, sec)
         sec = L.memoryPromptSection([], { shown: 0, total: 4 })

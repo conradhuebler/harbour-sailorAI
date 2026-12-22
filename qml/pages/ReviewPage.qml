@@ -56,7 +56,7 @@ Page {
                                          since, ReviewLogic.DONE_TODAY_LIMIT)
         for (var j = 0; j < done.length; j++) {
             var d = done[j]
-            var od = ReviewLogic.originOf({ kind: "done-today", conversationId: d.conversationId, messageId: d.messageId },
+            var od = ReviewLogic.originOf({ kind: "done-today", conversationId: d.conversationId, messageId: d.messageId, fromAudit: d.fromAudit },
                                           d.conversationId > 0 ? app.database.conversationInfo(d.conversationId) : null)
             out.push({ key: "done-today:" + d.source + ":" + d.id, kind: "done-today", rowId: d.id, title: d.title,
                        detail: "", due: "", when: d.when || 0,
@@ -106,6 +106,7 @@ Page {
         else if (kind === "task-due") name = qsTr("Due assistant tasks")
         else if (kind === "proposal-event") name = qsTr("Event proposals")
         else if (kind === "proposal-note") name = qsTr("Note proposals")
+        else if (kind === "proposal-note-change") name = qsTr("Note changes")   // Claude Generated
         return n > 0 ? name + " (" + n + ")" : name
     }
 
@@ -144,6 +145,7 @@ Page {
         else if (originType === "task") text = qsTr("From task: %1").arg(originName)
         else if (originType === "chat") text = qsTr("From chat: %1").arg(chatName(originName))
         else if (originType === "schedule") text = detail !== "" ? qsTr("Scheduled task, daily at %1").arg(detail) : qsTr("Scheduled task")
+        else if (originType === "audit") text = qsTr("From the note audit")   // Claude Generated
         else text = qsTr("No chat")
         var t = whenText(when)
         return t !== "" ? text + " · " + t : text
@@ -155,6 +157,10 @@ Page {
         if (outcome === "dismissed") return qsTr("Proposal dismissed: %1").arg(title)
         if (outcome === "unconfirmed") return qsTr("Sent, not confirmed: %1").arg(title)
         if (proposalKind === "note") return qsTr("Note saved: %1").arg(title)
+        // Claude Generated (Dec 22, 2026)
+        if (proposalKind === "note_update") return qsTr("Note changed: %1").arg(title)
+        if (proposalKind === "note_remove") return qsTr("Note removed: %1").arg(title)
+        if (proposalKind === "note_merge") return qsTr("Notes merged: %1").arg(title)
         if (proposalKind === "event_update") return qsTr("Event changed: %1").arg(title)
         if (proposalKind === "event_delete") return qsTr("Event deleted: %1").arg(title)
         return qsTr("Event added: %1").arg(title)
@@ -193,9 +199,10 @@ Page {
         if (ids.length === 0) return
         var text = kind === "proposal-event" ? qsTr("Dismissing %n event proposal(s)", "", ids.length)
                  : kind === "proposal-note" ? qsTr("Dismissing %n note proposal(s)", "", ids.length)
+                 : kind === "proposal-note-change" ? qsTr("Dismissing %n note change(s)", "", ids.length)
                                              : qsTr("Dismissing %n suggested to-do(s)", "", ids.length)
         bulkRemorse.execute(text, function() {
-            if (kind === "proposal-event" || kind === "proposal-note") app.dismissProposals(ids)
+            if (kind === "proposal-event" || kind === "proposal-note" || kind === "proposal-note-change") app.dismissProposals(ids)
             else app.dismissTodoSuggestions(ids)
             reloadTimer.restart()
         })
@@ -240,7 +247,7 @@ Page {
         PullDownMenu {
             // no empty pulley when there is nothing to dismiss
             visible: (page.counts["proposal-event"] || 0) + (page.counts["proposal-note"] || 0)
-                     + (page.counts["todo-proposed"] || 0) > 0
+                     + (page.counts["proposal-note-change"] || 0) + (page.counts["todo-proposed"] || 0) > 0
             enabled: visible
             MenuItem {
                 visible: (page.counts["todo-proposed"] || 0) > 0
@@ -257,6 +264,12 @@ Page {
                 visible: (page.counts["proposal-note"] || 0) > 0
                 text: qsTr("Dismiss all note proposals")
                 onClicked: page.dismissAll("proposal-note")
+            }
+            // Claude Generated (Dec 22, 2026)
+            MenuItem {
+                visible: (page.counts["proposal-note-change"] || 0) > 0
+                text: qsTr("Dismiss all note changes")
+                onClicked: page.dismissAll("proposal-note-change")
             }
         }
 
@@ -286,7 +299,7 @@ Page {
 
             readonly property bool isTask: model.kind === "task-due"
             // Event and note proposals use the chat's card with its own buttons. Claude Generated
-            readonly property bool isProposal: model.kind === "proposal-event" || model.kind === "proposal-note"
+            readonly property bool isProposal: model.kind === "proposal-event" || model.kind === "proposal-note" || model.kind === "proposal-note-change"
             readonly property bool isDone: model.kind === "done-today"
             readonly property bool hasChat: model.conversationId > 0
 

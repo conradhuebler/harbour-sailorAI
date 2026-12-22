@@ -425,6 +425,8 @@ var COMPACT_TOOL_LINE_DEFAULTS = {
     chat_read: "Chats: read chat %1",
     memory_propose: "Notes: propose a note",
     memory_search: "Notes: search \"%1\"",   // Claude Generated
+    memory_update: "Notes: propose a change",          // Claude Generated (Dec 22, 2026)
+    memory_remove: "Notes: propose removing a note",
     other: "Tool: %1"
 };
 var COMPACT_TOOL_ARG_MAX = 80;   // characters of one argument shown in a tool line

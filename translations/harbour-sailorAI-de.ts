@@ -447,6 +447,55 @@
         <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
         <translation>Nicht gespeichert: Die Notizen haben die Speichergrenze erreicht (%1 Zeichen insgesamt). Kürze oder lösche zuerst Notizen.</translation>
     </message>
+    <message>
+        <source>No model for new chats is set. Choose one in Settings, then start the audit again.</source>
+        <translation>Es ist kein Modell für neue Chats eingestellt. Wähle eines in den Einstellungen und starte die Prüfung dann erneut.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Running: part %1 of %2, %n suggestion(s) so far. Tap to stop.</source>
+        <translation>
+            <numerusform>Läuft: Teil %1 von %2, bisher %n Vorschlag. Tippen zum Anhalten.</numerusform>
+            <numerusform>Läuft: Teil %1 von %2, bisher %n Vorschläge. Tippen zum Anhalten.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Asks the model for new chats to find duplicates, outdated and contradicting notes. You decide on every suggestion.</source>
+        <translation>Lässt das Modell für neue Chats doppelte, veraltete und widersprüchliche Notizen suchen. Über jeden Vorschlag entscheidest du.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Stopped. %n suggestion(s), tap to open To review.</source>
+        <translation>
+            <numerusform>Angehalten. %n Vorschlag, tippen öffnet „Zu prüfen“.</numerusform>
+            <numerusform>Angehalten. %n Vorschläge, tippen öffnet „Zu prüfen“.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Last audit failed: %1</source>
+        <translation>Letzte Prüfung fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>the model&apos;s answer could not be read</source>
+        <translation>Die Antwort des Modells war nicht lesbar</translation>
+    </message>
+    <message numerus="yes">
+        <source>Last audit: %n suggestion(s), tap to open To review.</source>
+        <translation>
+            <numerusform>Letzte Prüfung: %n Vorschlag, tippen öffnet „Zu prüfen“.</numerusform>
+            <numerusform>Letzte Prüfung: %n Vorschläge, tippen öffnet „Zu prüfen“.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Last audit: nothing to change.</source>
+        <translation>Letzte Prüfung: nichts zu ändern.</translation>
+    </message>
+    <message>
+        <source>Stop audit</source>
+        <translation>Prüfung anhalten</translation>
+    </message>
+    <message>
+        <source>Audit notes…</source>
+        <translation>Notizen prüfen …</translation>
+    </message>
     <message numerus="yes">
         <source>%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.</source>
         <translation>
@@ -457,6 +506,14 @@
     <message>
         <source>Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.</source>
         <translation>Angeheftete Notizen sind immer dabei, die anderen, wenn sie zum Gespräch passen; der Assistent kann alle durchsuchen. Er kann eine Notiz nur vorschlagen; ohne deine Bestätigung wird nichts gespeichert.</translation>
+    </message>
+    <message>
+        <source>Audit running</source>
+        <translation>Prüfung läuft</translation>
+    </message>
+    <message>
+        <source>Audit notes</source>
+        <translation>Notizen prüfen</translation>
     </message>
     <message>
         <source>Unpin</source>
@@ -1376,6 +1433,14 @@ Vorschau</translation>
     <message>
         <source>Notes: search “%1”</source>
         <translation>Notizen: suchen „%1“</translation>
+    </message>
+    <message>
+        <source>Notes: propose a change</source>
+        <translation>Notizen: Änderung vorschlagen</translation>
+    </message>
+    <message>
+        <source>Notes: propose removing a note</source>
+        <translation>Notizen: Entfernen vorschlagen</translation>
     </message>
     <message>
         <source>To-dos: list</source>
@@ -2754,6 +2819,40 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>NoteAuditDialog</name>
+    <message>
+        <source>Audit notes</source>
+        <translation>Notizen prüfen</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Starten</translation>
+    </message>
+    <message>
+        <source>The model reads all your notes and suggests merging duplicates, removing outdated notes and fixing notes that contradict each other or are too long.</source>
+        <translation>Das Modell liest alle deine Notizen und schlägt vor, doppelte zusammenzuführen, veraltete zu entfernen und Notizen zu korrigieren, die sich widersprechen oder zu lang sind.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Cost: %n request(s) with all %1 notes, about %2 tokens sent, to %3 (the model for new chats).</source>
+        <translation>
+            <numerusform>Kosten: %n Anfrage mit allen %1 Notizen, etwa %2 Tokens gesendet, an %3 (das Modell für neue Chats).</numerusform>
+            <numerusform>Kosten: %n Anfragen mit allen %1 Notizen, etwa %2 Tokens gesendet, an %3 (das Modell für neue Chats).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing is changed by the audit: every suggestion becomes a card in “To review” that you apply, edit or dismiss.</source>
+        <translation>Die Prüfung ändert nichts: Jeder Vorschlag wird eine Karte unter „Zu prüfen“, die du übernimmst, bearbeitest oder verwirfst.</translation>
+    </message>
+    <message>
+        <source>Pinned notes are sent as well, but the model may only suggest changing them with a reason.</source>
+        <translation>Angeheftete Notizen werden mitgesendet, das Modell darf ihre Änderung aber nur mit Begründung vorschlagen.</translation>
+    </message>
+    <message>
+        <source>It runs in the background; you can leave this page or stop it.</source>
+        <translation>Sie läuft im Hintergrund; du kannst diese Seite verlassen oder sie anhalten.</translation>
+    </message>
+</context>
+<context>
     <name>NotificationService</name>
     <message>
         <source>Open</source>
@@ -3016,6 +3115,62 @@ Vorschau</translation>
         <translation>Nicht gespeichert: %1</translation>
     </message>
     <message>
+        <source>Not removed: %1</source>
+        <translation>Nicht entfernt: %1</translation>
+    </message>
+    <message>
+        <source>Not merged: %1</source>
+        <translation>Nicht zusammengeführt: %1</translation>
+    </message>
+    <message>
+        <source>the note no longer exists. Dismiss this card.</source>
+        <translation>Die Notiz gibt es nicht mehr. Verwirf diese Karte.</translation>
+    </message>
+    <message>
+        <source>the note was changed since the proposal. Dismiss this card.</source>
+        <translation>Die Notiz wurde seit dem Vorschlag geändert. Verwirf diese Karte.</translation>
+    </message>
+    <message>
+        <source>the note already has this text.</source>
+        <translation>Die Notiz hat diesen Text schon.</translation>
+    </message>
+    <message>
+        <source>another note already has this text.</source>
+        <translation>Eine andere Notiz hat diesen Text schon.</translation>
+    </message>
+    <message>
+        <source>a note can have at most %1 characters.</source>
+        <translation>Eine Notiz darf höchstens %1 Zeichen haben.</translation>
+    </message>
+    <message>
+        <source>the new text is empty.</source>
+        <translation>Der neue Text ist leer.</translation>
+    </message>
+    <message>
+        <source>the notes have reached the storage limit (%1 characters in all).</source>
+        <translation>Die Notizen haben die Speichergrenze erreicht (%1 Zeichen insgesamt).</translation>
+    </message>
+    <message>
+        <source>the proposal is incomplete.</source>
+        <translation>Der Vorschlag ist unvollständig.</translation>
+    </message>
+    <message>
+        <source>the notes could not be stored.</source>
+        <translation>Die Notizen konnten nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>Change note</source>
+        <translation>Notiz ändern</translation>
+    </message>
+    <message>
+        <source>Remove note</source>
+        <translation>Notiz entfernen</translation>
+    </message>
+    <message>
+        <source>Merge notes</source>
+        <translation>Notizen zusammenführen</translation>
+    </message>
+    <message>
         <source>Event proposal</source>
         <translation>Terminvorschlag</translation>
     </message>
@@ -3116,6 +3271,65 @@ Vorschau</translation>
         <translation>Nicht geändert: %1</translation>
     </message>
     <message>
+        <source>Instead of: %1</source>
+        <translation>Statt: %1</translation>
+    </message>
+    <message>
+        <source>The note becomes pinned.</source>
+        <translation>Die Notiz wird angeheftet.</translation>
+    </message>
+    <message>
+        <source>The note is no longer pinned.</source>
+        <translation>Die Notiz ist nicht mehr angeheftet.</translation>
+    </message>
+    <message>
+        <source>Pinned note</source>
+        <translation>Angeheftete Notiz</translation>
+    </message>
+    <message>
+        <source>The note is deleted when you tap Remove.</source>
+        <translation>Die Notiz wird gelöscht, wenn du auf Entfernen tippst.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Replaces %n note(s):</source>
+        <translation>
+            <numerusform>Ersetzt %n Notiz:</numerusform>
+            <numerusform>Ersetzt %n Notizen:</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The merged note stays pinned.</source>
+        <translation>Die zusammengeführte Notiz bleibt angeheftet.</translation>
+    </message>
+    <message>
+        <source>Why: %1</source>
+        <translation>Warum: %1</translation>
+    </message>
+    <message>
+        <source>Suggested by the note audit.</source>
+        <translation>Vorgeschlagen von der Notizprüfung.</translation>
+    </message>
+    <message>
+        <source>Not removed yet. You decide.</source>
+        <translation>Noch nicht entfernt. Du entscheidest.</translation>
+    </message>
+    <message>
+        <source>Not merged yet. You decide.</source>
+        <translation>Noch nicht zusammengeführt. Du entscheidest.</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Entfernt</translation>
+    </message>
+    <message>
+        <source>Merged</source>
+        <translation>Zusammengeführt</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>Geändert</translation>
+    </message>
+    <message>
         <source>Deleting…</source>
         <translation>Wird gelöscht…</translation>
     </message>
@@ -3142,6 +3356,14 @@ Vorschau</translation>
     <message>
         <source>Not added: %1</source>
         <translation>Nicht eingetragen: %1</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation>Zusammenführen</translation>
     </message>
     <message>
         <source>Save</source>
@@ -3246,6 +3468,10 @@ Vorschau</translation>
         <translation>Notizvorschläge</translation>
     </message>
     <message>
+        <source>Note changes</source>
+        <translation>Notizänderungen</translation>
+    </message>
+    <message>
         <source>Source: %1</source>
         <translation>Quelle: %1</translation>
     </message>
@@ -3294,6 +3520,10 @@ Vorschau</translation>
         <translation>Geplante Aufgabe</translation>
     </message>
     <message>
+        <source>From the note audit</source>
+        <translation>Aus der Notizprüfung</translation>
+    </message>
+    <message>
         <source>No chat</source>
         <translation>Kein Chat</translation>
     </message>
@@ -3312,6 +3542,18 @@ Vorschau</translation>
     <message>
         <source>Note saved: %1</source>
         <translation>Notiz gespeichert: %1</translation>
+    </message>
+    <message>
+        <source>Note changed: %1</source>
+        <translation>Notiz geändert: %1</translation>
+    </message>
+    <message>
+        <source>Note removed: %1</source>
+        <translation>Notiz entfernt: %1</translation>
+    </message>
+    <message>
+        <source>Notes merged: %1</source>
+        <translation>Notizen zusammengeführt: %1</translation>
     </message>
     <message>
         <source>Event changed: %1</source>
@@ -3340,6 +3582,13 @@ Vorschau</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n note change(s)</source>
+        <translation>
+            <numerusform>%n Notizänderung wird verworfen</numerusform>
+            <numerusform>%n Notizänderungen werden verworfen</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation>
             <numerusform>%n vorgeschlagenes To-do wird verworfen</numerusform>
@@ -3357,6 +3606,10 @@ Vorschau</translation>
     <message>
         <source>Dismiss all note proposals</source>
         <translation>Alle Notizvorschläge verwerfen</translation>
+    </message>
+    <message>
+        <source>Dismiss all note changes</source>
+        <translation>Alle Notizänderungen verwerfen</translation>
     </message>
     <message>
         <source>To review</source>
@@ -4853,6 +5106,52 @@ Vorschau</translation>
     <message>
         <source>Note proposal</source>
         <translation>Notizvorschlag</translation>
+    </message>
+    <message>
+        <source>Change note</source>
+        <translation>Notiz ändern</translation>
+    </message>
+    <message>
+        <source>Merge notes</source>
+        <translation>Notizen zusammenführen</translation>
+    </message>
+    <message>
+        <source>Not changed: the note already has this text.</source>
+        <translation>Nicht geändert: Die Notiz hat diesen Text schon.</translation>
+    </message>
+    <message>
+        <source>No model for new chats is set. Choose one in Settings, then start the audit again.</source>
+        <translation>Es ist kein Modell für neue Chats eingestellt. Wähle eines in den Einstellungen und starte die Prüfung dann erneut.</translation>
+    </message>
+    <message>
+        <source>There are no notes to audit.</source>
+        <translation>Es gibt keine Notizen zum Prüfen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Note audit stopped. %n suggestion(s) so far, see To review.</source>
+        <translation>
+            <numerusform>Notizprüfung angehalten. Bisher %n Vorschlag, siehe „Zu prüfen“.</numerusform>
+            <numerusform>Notizprüfung angehalten. Bisher %n Vorschläge, siehe „Zu prüfen“.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Note audit failed: %1</source>
+        <translation>Notizprüfung fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>the model&apos;s answer could not be read</source>
+        <translation>Die Antwort des Modells war nicht lesbar</translation>
+    </message>
+    <message numerus="yes">
+        <source>Note audit: %n suggestion(s), see To review.</source>
+        <translation>
+            <numerusform>Notizprüfung: %n Vorschlag, siehe „Zu prüfen“.</numerusform>
+            <numerusform>Notizprüfung: %n Vorschläge, siehe „Zu prüfen“.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Note audit: nothing to change.</source>
+        <translation>Notizprüfung: nichts zu ändern.</translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>

@@ -5,7 +5,10 @@
 // in a reopened chat and on the "To review" page. Used under bot messages in ChatPage and on
 // ReviewPage. Kinds: 'event' (new calendar event), 'event_update' (move/change an existing event:
 // payload.before / payload.after), 'event_delete' (payload.snapshot), 'note' (a note for the
-// assistant's memory, payload.text; Save / Edit / Dismiss). Claude Generated.
+// assistant's memory, payload.text; Save / Edit / Dismiss) and, since Dec 22, 2026, changes of
+// existing notes: 'note_update' ("Change note": before → after; Apply / Edit / Dismiss),
+// 'note_remove' ("Remove note"; Remove / Dismiss), 'note_merge' ("Merge notes"; Merge / Edit /
+// Dismiss), from memory_update / memory_remove or the note audit. Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -23,6 +26,11 @@ ProposalCard {
     readonly property bool isUpdate: kind === "event_update"
     readonly property bool isDelete: kind === "event_delete"
     readonly property bool isNote: kind === "note"
+    // Claude Generated (Dec 22, 2026): changes of existing notes
+    readonly property bool isNoteUpdate: kind === "note_update"
+    readonly property bool isNoteRemove: kind === "note_remove"
+    readonly property bool isNoteMerge: kind === "note_merge"
+    readonly property bool isNoteChange: isNoteUpdate || isNoteRemove || isNoteMerge
     // the event shown: the new values of a new event, the old ones of a change or deletion
     readonly property var ev: isUpdate ? (pl.before || {}) : isDelete ? (pl.snapshot || {}) : pl
     readonly property var after: isUpdate ? (pl.after || {}) : ({})
@@ -69,8 +77,27 @@ ProposalCard {
         return qsTr("Not saved: %1").arg(code || qsTr("unknown reason"))
     }
 
-    heading: isNote ? qsTr("Note proposal") : isUpdate ? qsTr("Proposal: change an event") : isDelete ? qsTr("Proposal: delete an event") : qsTr("Event proposal")
-    title: isNote ? String(pl.text || "") : isUpdate ? (timeChanged ? qsTr("Move: %1") : qsTr("Change: %1")).arg(String(ev.title || ""))
+    // Claude Generated: the reason of a change card that could not be applied (proposals.result =
+    // a code of Proposals.js acceptNoteChangeProposal)
+    function noteChangeFailText(code) {
+        var what = isNoteRemove ? qsTr("Not removed: %1") : isNoteMerge ? qsTr("Not merged: %1") : qsTr("Not changed: %1")
+        var why
+        if (code === "missing") why = qsTr("the note no longer exists. Dismiss this card.")
+        else if (code === "changed") why = qsTr("the note was changed since the proposal. Dismiss this card.")
+        else if (code === "same") why = qsTr("the note already has this text.")
+        else if (code === "duplicate") why = qsTr("another note already has this text.")
+        else if (code === "long") why = qsTr("a note can have at most %1 characters.").arg(LLMApi.MEMORY_MAX_NOTE)
+        else if (code === "empty") why = qsTr("the new text is empty.")
+        else if (code === "total") why = qsTr("the notes have reached the storage limit (%1 characters in all).").arg(LLMApi.MEMORY_MAX_TOTAL)
+        else if (code === "ids") why = qsTr("the proposal is incomplete.")
+        else if (code === "store") why = qsTr("the notes could not be stored.")
+        else why = code || qsTr("unknown reason")
+        return what.arg(why)
+    }
+
+    heading: isNoteUpdate ? qsTr("Change note") : isNoteRemove ? qsTr("Remove note") : isNoteMerge ? qsTr("Merge notes")
+             : isNote ? qsTr("Note proposal") : isUpdate ? qsTr("Proposal: change an event") : isDelete ? qsTr("Proposal: delete an event") : qsTr("Event proposal")
+    title: isNoteUpdate ? String(pl.after || "") : (isNote || isNoteRemove || isNoteMerge) ? String(pl.text || "") : isUpdate ? (timeChanged ? qsTr("Move: %1") : qsTr("Change: %1")).arg(String(ev.title || ""))
          : isDelete ? qsTr("Delete: %1 (%2)").arg(String(ev.title || "")).arg(whenText(ev))
          : String(pl.title || "")
     lines: {
@@ -78,6 +105,26 @@ ProposalCard {
         if (isNote) {
             // Claude Generated
             if (open) out.push(qsTr("The assistant would keep this note and use it in future conversations where it fits."))
+            return out
+        }
+        if (isNoteChange) {
+            // Claude Generated (Dec 22, 2026): before → after, the notes of a merge, the reason
+            if (isNoteUpdate) {
+                out.push(qsTr("Instead of: %1").arg(String(pl.before || "")))
+                if (typeof pl.pinned === "boolean")
+                    out.push(pl.pinned ? qsTr("The note becomes pinned.") : qsTr("The note is no longer pinned."))
+                else if (pl.pinnedBefore) out.push(qsTr("Pinned note"))
+            } else if (isNoteRemove) {
+                if (pl.pinned) out.push(qsTr("Pinned note"))
+                if (open) out.push(qsTr("The note is deleted when you tap Remove."))
+            } else {
+                var texts = pl.texts || []
+                out.push(qsTr("Replaces %n note(s):", "", texts.length))
+                for (var i = 0; i < texts.length; i++) out.push("• " + String(texts[i]))
+                if (pl.pinned) out.push(qsTr("The merged note stays pinned."))
+            }
+            if (pl.reason) out.push(qsTr("Why: %1").arg(String(pl.reason)))
+            if (pl.source === "audit") out.push(qsTr("Suggested by the note audit."))
             return out
         }
         if (isUpdate) {
@@ -107,6 +154,18 @@ ProposalCard {
     stateIsError: status === "failed"
     stateText: {
         if (!proposal) return ""
+        if (isNoteChange) {
+            // Claude Generated (Dec 22, 2026)
+            if (status === "pending") return isNoteRemove ? qsTr("Not removed yet. You decide.")
+                                           : isNoteMerge ? qsTr("Not merged yet. You decide.") : qsTr("Not changed yet. You decide.")
+            if (status === "failed") return noteChangeFailText(String(proposal.result || ""))
+            if (status === "dismissed") return qsTr("Dismissed")
+            if (status === "accepted") {
+                if (!proposal.result) return qsTr("Saving…")
+                return isNoteRemove ? qsTr("Removed") : isNoteMerge ? qsTr("Merged") : qsTr("Changed")
+            }
+            return status
+        }
         if (isNote) {
             // Claude Generated
             if (status === "pending") return qsTr("Not saved yet. You decide.")
@@ -134,6 +193,21 @@ ProposalCard {
         return status
     }
     actions: !open ? []
+        // Claude Generated (Dec 22, 2026)
+        : isNoteUpdate ? [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Apply") },
+            { key: "change", text: qsTr("Edit") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
+        : isNoteRemove ? [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Remove") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
+        : isNoteMerge ? [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Merge") },
+            { key: "change", text: qsTr("Edit") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
         : isNote ? [
             { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Save") },
             { key: "change", text: qsTr("Edit") },

@@ -447,6 +447,55 @@
         <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
         <translation>Ei tallennettu: muistiinpanot ovat saavuttaneet tallennusrajan (yhteensä %1 merkkiä). Lyhennä tai poista ensin muistiinpanoja.</translation>
     </message>
+    <message>
+        <source>No model for new chats is set. Choose one in Settings, then start the audit again.</source>
+        <translation>Uusien keskustelujen mallia ei ole asetettu. Valitse malli asetuksista ja aloita tarkistus uudelleen.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Running: part %1 of %2, %n suggestion(s) so far. Tap to stop.</source>
+        <translation>
+            <numerusform>Käynnissä: osa %1/%2, tähän mennessä %n ehdotus. Pysäytä napauttamalla.</numerusform>
+            <numerusform>Käynnissä: osa %1/%2, tähän mennessä %n ehdotusta. Pysäytä napauttamalla.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Asks the model for new chats to find duplicates, outdated and contradicting notes. You decide on every suggestion.</source>
+        <translation>Pyytää uusien keskustelujen mallia etsimään kaksoiskappaleet sekä vanhentuneet ja ristiriitaiset muistiinpanot. Päätät jokaisesta ehdotuksesta itse.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Stopped. %n suggestion(s), tap to open To review.</source>
+        <translation>
+            <numerusform>Pysäytetty. %n ehdotus, avaa ”Tarkistettavaa” napauttamalla.</numerusform>
+            <numerusform>Pysäytetty. %n ehdotusta, avaa ”Tarkistettavaa” napauttamalla.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Last audit failed: %1</source>
+        <translation>Viimeisin tarkistus epäonnistui: %1</translation>
+    </message>
+    <message>
+        <source>the model&apos;s answer could not be read</source>
+        <translation>mallin vastausta ei voitu lukea</translation>
+    </message>
+    <message numerus="yes">
+        <source>Last audit: %n suggestion(s), tap to open To review.</source>
+        <translation>
+            <numerusform>Viimeisin tarkistus: %n ehdotus, avaa ”Tarkistettavaa” napauttamalla.</numerusform>
+            <numerusform>Viimeisin tarkistus: %n ehdotusta, avaa ”Tarkistettavaa” napauttamalla.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Last audit: nothing to change.</source>
+        <translation>Viimeisin tarkistus: ei muutettavaa.</translation>
+    </message>
+    <message>
+        <source>Stop audit</source>
+        <translation>Pysäytä tarkistus</translation>
+    </message>
+    <message>
+        <source>Audit notes…</source>
+        <translation>Tarkista muistiinpanot…</translation>
+    </message>
     <message numerus="yes">
         <source>%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.</source>
         <translation>
@@ -457,6 +506,14 @@
     <message>
         <source>Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.</source>
         <translation>Kiinnitetyt muistiinpanot ovat aina mukana, muut silloin kun ne sopivat keskusteluun; avustaja voi hakea niistä kaikista. Se voi vain ehdottaa muistiinpanoa; mitään ei tallenneta ilman vahvistustasi.</translation>
+    </message>
+    <message>
+        <source>Audit running</source>
+        <translation>Tarkistus käynnissä</translation>
+    </message>
+    <message>
+        <source>Audit notes</source>
+        <translation>Tarkista muistiinpanot</translation>
     </message>
     <message>
         <source>Unpin</source>
@@ -1376,6 +1433,14 @@ Esikatselu</translation>
     <message>
         <source>Notes: search “%1”</source>
         <translation>Muistiinpanot: hae ”%1”</translation>
+    </message>
+    <message>
+        <source>Notes: propose a change</source>
+        <translation>Muistiinpanot: ehdota muutosta</translation>
+    </message>
+    <message>
+        <source>Notes: propose removing a note</source>
+        <translation>Muistiinpanot: ehdota poistoa</translation>
     </message>
     <message>
         <source>To-dos: list</source>
@@ -2754,6 +2819,40 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>NoteAuditDialog</name>
+    <message>
+        <source>Audit notes</source>
+        <translation>Tarkista muistiinpanot</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Aloita</translation>
+    </message>
+    <message>
+        <source>The model reads all your notes and suggests merging duplicates, removing outdated notes and fixing notes that contradict each other or are too long.</source>
+        <translation>Malli lukee kaikki muistiinpanosi ja ehdottaa kaksoiskappaleiden yhdistämistä, vanhentuneiden poistamista sekä ristiriitaisten tai liian pitkien korjaamista.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Cost: %n request(s) with all %1 notes, about %2 tokens sent, to %3 (the model for new chats).</source>
+        <translation>
+            <numerusform>Kustannus: %n pyyntö kaikilla %1 muistiinpanolla, noin %2 tokenia lähetetään mallille %3 (uusien keskustelujen malli).</numerusform>
+            <numerusform>Kustannus: %n pyyntöä kaikilla %1 muistiinpanolla, noin %2 tokenia lähetetään mallille %3 (uusien keskustelujen malli).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing is changed by the audit: every suggestion becomes a card in “To review” that you apply, edit or dismiss.</source>
+        <translation>Tarkistus ei muuta mitään: jokaisesta ehdotuksesta tulee kortti kohtaan ”Tarkistettavaa”, jonka hyväksyt, muokkaat tai hylkäät.</translation>
+    </message>
+    <message>
+        <source>Pinned notes are sent as well, but the model may only suggest changing them with a reason.</source>
+        <translation>Kiinnitetyt muistiinpanot lähetetään myös, mutta malli saa ehdottaa niiden muuttamista vain perustellen.</translation>
+    </message>
+    <message>
+        <source>It runs in the background; you can leave this page or stop it.</source>
+        <translation>Se toimii taustalla; voit poistua tältä sivulta tai pysäyttää sen.</translation>
+    </message>
+</context>
+<context>
     <name>NotificationService</name>
     <message>
         <source>Open</source>
@@ -3016,6 +3115,62 @@ Esikatselu</translation>
         <translation>Ei tallennettu: %1</translation>
     </message>
     <message>
+        <source>Not removed: %1</source>
+        <translation>Ei poistettu: %1</translation>
+    </message>
+    <message>
+        <source>Not merged: %1</source>
+        <translation>Ei yhdistetty: %1</translation>
+    </message>
+    <message>
+        <source>the note no longer exists. Dismiss this card.</source>
+        <translation>muistiinpanoa ei ole enää. Hylkää tämä kortti.</translation>
+    </message>
+    <message>
+        <source>the note was changed since the proposal. Dismiss this card.</source>
+        <translation>muistiinpanoa on muutettu ehdotuksen jälkeen. Hylkää tämä kortti.</translation>
+    </message>
+    <message>
+        <source>the note already has this text.</source>
+        <translation>muistiinpanossa on jo tämä teksti.</translation>
+    </message>
+    <message>
+        <source>another note already has this text.</source>
+        <translation>toisessa muistiinpanossa on jo tämä teksti.</translation>
+    </message>
+    <message>
+        <source>a note can have at most %1 characters.</source>
+        <translation>muistiinpanossa voi olla enintään %1 merkkiä.</translation>
+    </message>
+    <message>
+        <source>the new text is empty.</source>
+        <translation>uusi teksti on tyhjä.</translation>
+    </message>
+    <message>
+        <source>the notes have reached the storage limit (%1 characters in all).</source>
+        <translation>muistiinpanot ovat saavuttaneet tallennusrajan (%1 merkkiä yhteensä).</translation>
+    </message>
+    <message>
+        <source>the proposal is incomplete.</source>
+        <translation>ehdotus on puutteellinen.</translation>
+    </message>
+    <message>
+        <source>the notes could not be stored.</source>
+        <translation>muistiinpanoja ei voitu tallentaa.</translation>
+    </message>
+    <message>
+        <source>Change note</source>
+        <translation>Muuta muistiinpanoa</translation>
+    </message>
+    <message>
+        <source>Remove note</source>
+        <translation>Poista muistiinpano</translation>
+    </message>
+    <message>
+        <source>Merge notes</source>
+        <translation>Yhdistä muistiinpanot</translation>
+    </message>
+    <message>
         <source>Event proposal</source>
         <translation>Tapahtumaehdotus</translation>
     </message>
@@ -3116,6 +3271,65 @@ Esikatselu</translation>
         <translation>Ei muutettu: %1</translation>
     </message>
     <message>
+        <source>Instead of: %1</source>
+        <translation>Aiemmin: %1</translation>
+    </message>
+    <message>
+        <source>The note becomes pinned.</source>
+        <translation>Muistiinpano kiinnitetään.</translation>
+    </message>
+    <message>
+        <source>The note is no longer pinned.</source>
+        <translation>Muistiinpano ei ole enää kiinnitetty.</translation>
+    </message>
+    <message>
+        <source>Pinned note</source>
+        <translation>Kiinnitetty muistiinpano</translation>
+    </message>
+    <message>
+        <source>The note is deleted when you tap Remove.</source>
+        <translation>Muistiinpano poistetaan, kun napautat Poista.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Replaces %n note(s):</source>
+        <translation>
+            <numerusform>Korvaa %n muistiinpanon:</numerusform>
+            <numerusform>Korvaa %n muistiinpanoa:</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The merged note stays pinned.</source>
+        <translation>Yhdistetty muistiinpano pysyy kiinnitettynä.</translation>
+    </message>
+    <message>
+        <source>Why: %1</source>
+        <translation>Syy: %1</translation>
+    </message>
+    <message>
+        <source>Suggested by the note audit.</source>
+        <translation>Muistiinpanojen tarkistuksen ehdotus.</translation>
+    </message>
+    <message>
+        <source>Not removed yet. You decide.</source>
+        <translation>Ei vielä poistettu. Sinä päätät.</translation>
+    </message>
+    <message>
+        <source>Not merged yet. You decide.</source>
+        <translation>Ei vielä yhdistetty. Sinä päätät.</translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation>Poistettu</translation>
+    </message>
+    <message>
+        <source>Merged</source>
+        <translation>Yhdistetty</translation>
+    </message>
+    <message>
+        <source>Changed</source>
+        <translation>Muutettu</translation>
+    </message>
+    <message>
         <source>Deleting…</source>
         <translation>Poistetaan…</translation>
     </message>
@@ -3142,6 +3356,14 @@ Esikatselu</translation>
     <message>
         <source>Not added: %1</source>
         <translation>Ei lisätty: %1</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Poista</translation>
+    </message>
+    <message>
+        <source>Merge</source>
+        <translation>Yhdistä</translation>
     </message>
     <message>
         <source>Save</source>
@@ -3246,6 +3468,10 @@ Esikatselu</translation>
         <translation>Muistiinpanoehdotukset</translation>
     </message>
     <message>
+        <source>Note changes</source>
+        <translation>Muistiinpanojen muutokset</translation>
+    </message>
+    <message>
         <source>Source: %1</source>
         <translation>Lähde: %1</translation>
     </message>
@@ -3294,6 +3520,10 @@ Esikatselu</translation>
         <translation>Ajastettu tehtävä</translation>
     </message>
     <message>
+        <source>From the note audit</source>
+        <translation>Muistiinpanojen tarkistuksesta</translation>
+    </message>
+    <message>
         <source>No chat</source>
         <translation>Ei keskustelua</translation>
     </message>
@@ -3312,6 +3542,18 @@ Esikatselu</translation>
     <message>
         <source>Note saved: %1</source>
         <translation>Muistiinpano tallennettu: %1</translation>
+    </message>
+    <message>
+        <source>Note changed: %1</source>
+        <translation>Muistiinpano muutettu: %1</translation>
+    </message>
+    <message>
+        <source>Note removed: %1</source>
+        <translation>Muistiinpano poistettu: %1</translation>
+    </message>
+    <message>
+        <source>Notes merged: %1</source>
+        <translation>Muistiinpanot yhdistetty: %1</translation>
     </message>
     <message>
         <source>Event changed: %1</source>
@@ -3340,6 +3582,13 @@ Esikatselu</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n note change(s)</source>
+        <translation>
+            <numerusform>Hylätään %n muistiinpanon muutos</numerusform>
+            <numerusform>Hylätään %n muistiinpanojen muutosta</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation>
             <numerusform>Hylätään %n ehdotettu to-do</numerusform>
@@ -3357,6 +3606,10 @@ Esikatselu</translation>
     <message>
         <source>Dismiss all note proposals</source>
         <translation>Hylkää kaikki muistiinpanoehdotukset</translation>
+    </message>
+    <message>
+        <source>Dismiss all note changes</source>
+        <translation>Hylkää kaikki muistiinpanojen muutokset</translation>
     </message>
     <message>
         <source>To review</source>
@@ -4853,6 +5106,52 @@ Esikatselu</translation>
     <message>
         <source>Note proposal</source>
         <translation>Muistiinpanoehdotus</translation>
+    </message>
+    <message>
+        <source>Change note</source>
+        <translation>Muuta muistiinpanoa</translation>
+    </message>
+    <message>
+        <source>Merge notes</source>
+        <translation>Yhdistä muistiinpanot</translation>
+    </message>
+    <message>
+        <source>Not changed: the note already has this text.</source>
+        <translation>Ei muutettu: muistiinpanossa on jo tämä teksti.</translation>
+    </message>
+    <message>
+        <source>No model for new chats is set. Choose one in Settings, then start the audit again.</source>
+        <translation>Uusien keskustelujen mallia ei ole asetettu. Valitse malli asetuksista ja aloita tarkistus uudelleen.</translation>
+    </message>
+    <message>
+        <source>There are no notes to audit.</source>
+        <translation>Tarkistettavia muistiinpanoja ei ole.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Note audit stopped. %n suggestion(s) so far, see To review.</source>
+        <translation>
+            <numerusform>Muistiinpanojen tarkistus pysäytetty. Tähän mennessä %n ehdotus, katso ”Tarkistettavaa”.</numerusform>
+            <numerusform>Muistiinpanojen tarkistus pysäytetty. Tähän mennessä %n ehdotusta, katso ”Tarkistettavaa”.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Note audit failed: %1</source>
+        <translation>Muistiinpanojen tarkistus epäonnistui: %1</translation>
+    </message>
+    <message>
+        <source>the model&apos;s answer could not be read</source>
+        <translation>mallin vastausta ei voitu lukea</translation>
+    </message>
+    <message numerus="yes">
+        <source>Note audit: %n suggestion(s), see To review.</source>
+        <translation>
+            <numerusform>Muistiinpanojen tarkistus: %n ehdotus, katso ”Tarkistettavaa”.</numerusform>
+            <numerusform>Muistiinpanojen tarkistus: %n ehdotusta, katso ”Tarkistettavaa”.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Note audit: nothing to change.</source>
+        <translation>Muistiinpanojen tarkistus: ei muutettavaa.</translation>
     </message>
     <message>
         <source>Changes the existing event in “%1”.</source>

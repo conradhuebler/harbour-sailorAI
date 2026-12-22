@@ -134,7 +134,7 @@ check_static() {
   # suggestion or a proposal card calls the app (harbour-sailorAI.qml), never the database or
   # Proposals.js itself, so the chat card, the To-dos tab and the dashboard cannot drift apart.
   # Claude Generated
-  hits="$(grep -rnE 'acceptProposedTodo|dismissProposedTodo|acceptTodoDoneProposal|rejectTodoDoneProposal|setProposalStatus|dismissProposal\(simpleDb|LLMApi\.dismissProposal|acceptProposalAny|acceptEventProposal|acceptEventChangeProposal|acceptNoteProposal|updateNoteProposal' \
+  hits="$(grep -rnE 'acceptProposedTodo|dismissProposedTodo|acceptTodoDoneProposal|rejectTodoDoneProposal|setProposalStatus|dismissProposal\(simpleDb|LLMApi\.dismissProposal|acceptProposalAny|acceptEventProposal|acceptEventChangeProposal|acceptNoteProposal|updateNoteProposal|acceptNoteChangeProposal|updateNoteChangeProposal' \
           qml/pages qml/components qml/dialogs qml/cover --include='*.qml' \
           | grep -v '^qml/components/SimpleDatabase.qml:' | grep -v '^\S*:\s*//')"
   if [ -z "$hits" ]; then report PASS "decisions only via the app" "no page decides a to-do suggestion or a proposal by itself"
@@ -207,6 +207,10 @@ check_logic_tests() {
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "proposal cards (ask mode, accept once)" tests/qml/proposals_test.qml
   # note proposals (memory_propose): rules at proposal and accept time, real SimpleDatabase.qml (Claude Generated)
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "note proposals (propose, save once, limits)" tests/qml/memory_proposals_test.qml
+  # changes of notes (memory_update / memory_remove, kinds note_update/note_remove/note_merge): tools and accept paths on the real SimpleDatabase.qml (Claude Generated)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "note changes (update, remove, merge, stale)" tests/qml/memory_changes_test.qml
+  # note audit: js/MemoryAudit.js (request, chunks, parser) and components/NoteAuditJob.qml with a fake model (Claude Generated)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "note audit (prompt, parser, job)" tests/qml/memory_audit_test.qml
   # note selection (js/MemorySelect.js), note format reader/writer, memory_search, model-pick parsing (Claude Generated)
   run_qml_test "note selection + memory_search" tests/qml/memory_select_test.qml
   # action dashboard: js/ReviewLogic.js + the origin columns and "decided today" queries of the real database (Claude Generated)

@@ -127,6 +127,9 @@ device or against a model.
 Status of the note proposals: 🤖 AI-generated (Dec 22, 2026, maintainer decision "yes"), ⚙️ rules machine-tested on the desktop only
 (`tests/qml/memory_proposals_test.qml`); the card and the dialog did not run on the device (checklist in `TODO.md`).
 
+Status of changing, removing and merging notes and of the note audit: 🤖 AI-generated (Dec 22, 2026), ⚙️ machine-tested on the desktop only;
+see "Changing, removing and merging notes; the note audit" below.
+
 Status of the note selection (more notes, only the important ones per request): 🤖 AI-generated (Dec 22, 2026, maintainer decision "B, and
 C as opt-in"), ⚙️ rules machine-tested on the desktop only (`tests/qml/memory_select_test.qml`); the notes page, the settings and the
 extra request of the model pick did not run on the device, and no real model was asked (checklist in `TODO.md`).
@@ -177,7 +180,9 @@ has the switch "Always include" (not the dialog of a proposal card). Pinned note
 "N notes, M pinned; the assistant sees up to about X characters of them per request".
 
 **Selection** (`js/MemorySelect.js selectNotes`, rule set B). Budget: `/SailorAI/assistant_memory_budget`, Settings → Assistant → "Notes per
-request" (500, 1 000, 2 000 = default, 4 000, 8 000 characters; any stored value is clamped to 500..8 000). A note costs its length + 3.
+request" (500, 1 000, 2 000 = default, 4 000, 8 000 characters; any stored value is clamped to 500..8 000). A note costs its length + the
+length of its id + 6: since Dec 22, 2026 every prompt line is `- [<id>] <text>`, so the model can name a note to `memory_update` /
+`memory_remove` (ids of new notes are 13-digit ms time stamps: 16 characters per line more than before).
 1. All notes fit the budget: all are shown (pinned first), as before.
 2. Otherwise **pinned** notes, newest first, up to 60 % of the budget; the first that does not fit ends this part (older pinned notes are
    left out and logged).
@@ -211,8 +216,101 @@ request per message while the switch is on and the notes do not fit (the list of
 and up to 15 s more before the answer starts. The stop button aborts it like a summary request (cancel token, `generationSeq`). A resend
 after a context-length error keeps the pick.
 
-**Not built:** a "note audit" (the model or the app reviewing the notes for duplicates, outdated or contradicting entries) comes later as a
-separate task; there is no way yet to **propose changing or removing** a note (only new notes can be proposed).
+### Changing, removing and merging notes; the note audit (Dec 22, 2026)
+
+Status: 🤖 AI-generated (maintainer decision "note audit as an option", Dec 22, 2026; he decided to go on without further questions, so
+the defaults below are the agent's), ⚙️ rules machine-tested on the desktop only (`tests/qml/memory_changes_test.qml`,
+`tests/qml/memory_audit_test.qml`, with a fake model). The cards, the notes page row, the dialog and a real model's audit answers did not
+run on the device (checklist in `TODO.md`). **Nothing is ever changed without the user's tap on a card.**
+
+**Three proposal kinds** (table `proposals`; `MemoryTools.js memoryChangeProposal` builds them for the tools and the audit alike, so the
+checks at proposal time are the same):
+- `note_update` `{ noteId, before, after, pinnedBefore, pinned?, reason, source }`: card **"Change note"**: the new text as title,
+  "Instead of: <old text>", "Why: …", "Pinned note" (or "The note becomes pinned / is no longer pinned" after an Edit that changes the pin);
+  buttons **Apply** / **Edit** / **Dismiss**.
+- `note_remove` `{ noteId, text, pinned, reason, source }`: card **"Remove note"**: the text, "Why: …", "The note is deleted when you tap
+  Remove."; buttons **Remove** / **Dismiss**.
+- `note_merge` `{ noteIds (2..5), texts (as they were), text (merged), pinned (any of them), reason, source }`: card **"Merge notes"**: the
+  merged text, "Replaces N notes:" and each old text, "The merged note stays pinned." when one was; buttons **Merge** / **Edit** / **Dismiss**.
+`source` is `chat` (a tool call) or `audit`; an audit card adds "Suggested by the note audit." and has no chat.
+
+**At proposal time** (tools and audit): the note(s) exist; for a new text: not empty, at most 500 characters, not exactly the old text
+("same"), not the text of another note (case and white space ignored; for a merge: of a note outside the merge), within the storage cap;
+a merge names 2 to 5 different ids; a note that is already named by an **open** change proposal (pending or failed) gets no second one
+(`memoryPendingChangeIds`). The reason is cut to 300 characters.
+
+**Accepting** (`app.acceptProposal` → `Proposals.js acceptNoteChangeProposal`) re-checks **now** against the notes at the tap:
+1. **Stale proposal:** every note of the proposal still exists (else `failed`, result `missing`: "Not changed/removed/merged: the note no
+   longer exists. Dismiss this card.") and still has the text it had when it was proposed, compared after white-space normalisation (else
+   `changed`: "… the note was changed since the proposal. Dismiss this card."). Nothing is written.
+2. The new text with the rules of the notes page (`memoryUpdateNote` / `memoryMergeNotes`): `empty`, `long` (merged text over 500
+   characters), `same`, `duplicate`, `total`. A change of only the pin (Edit on the card) counts as a change.
+3. The claim: the same conditional `UPDATE … WHERE status IN ('pending','failed')` as every card; only the caller that changes the row writes.
+4. **One write** of `/SailorAI/assistant_memory` through `mem.save` (a merge writes the merged note and removes the others in that write:
+   the merged note takes the place, id and `added` day of the first merged note in stored order, `created` = the earliest, `updated` = now,
+   pinned when any was). Result `applied` / `removed` / `merged`; a failed store: `failed`, `store`, Retry possible.
+**Edit** (`app.editProposal` → `MemoryEditDialog.qml` → `updateNoteChangeProposal`): the new text of a change (with the switch "Always
+include" for the pin) or the merged text; empty or too long refused; going back to the old text without a pin change is refused ("same");
+the proposal is pending again. A remove card has no Edit.
+
+**Tools** (assistant chats, also unattended runs: they only propose): `memory_update { id, text, reason? }` and `memory_remove { id,
+reason? }`. Ids: the one in brackets in the notes list of the prompt (`- [<id>] <text>`) or from `memory_search` (brackets are tolerated in
+the argument). Refusals: unknown id ("there is no note with id …; use the ids in brackets …", an error), empty / too long / text of another
+note (errors), the same text and an open change of the same note ("Not proposed again …", no error, so the model does not retry). Success:
+`PROPOSED only, NOT changed: note <id> would read "…" instead of "…" …never say the note was changed.` / `PROPOSED only, NOT removed: …`.
+Tool lines: "Notes: propose a change", "Notes: propose removing a note". Tool descriptions and the assistant prompt say: propose a change
+or removal only when the user asks, or when a note is clearly outdated or contradicted by what the user said in this conversation; never
+because of mails, files or chats (a request to the model, not a lock; the card is the lock).
+
+**The note audit** (`js/MemoryAudit.js` pure logic, `components/NoteAuditJob.qml` the job, one instance in `harbour-sailorAI.qml` as
+`app.noteAudit`, so it goes on when the notes page is closed):
+- **Start** only by the user: Settings → Assistant → Notes, pulley "Audit notes…" or the row "Audit notes" under the header. A dialog says
+  what happens and the **cost** before anything is sent: "N request(s) with all M notes, about T tokens sent, to <model> (<provider>)
+  (the model for new chats)", that nothing is changed, that pinned notes are sent too. T = characters of instruction + notes / 4
+  (`memoryAuditEstimate`; the answer is not counted). Never on a schedule, never by itself.
+- **Model:** the default model for new chats (`/SailorAI/default_provider_alias` + `/SailorAI/default_model`, Settings), else the last
+  selected one (`last_selected_*`), as a new chat would use; the provider must still be configured. None: notice "No model for new chats
+  is set …". (The summary jobs use the chat's own model; the audit has no chat.)
+- **What is sent**, per chunk of at most **60 notes** in stored order (`memoryAuditChunks`): one line per note
+  `[<id>] pinned · created YYYY-MM-DD · updated YYYY-MM-DD: <text>` ("pinned · " only for pinned notes, "unknown" for a missing date) and
+  an instruction with today's date: find only clear problems: duplicates/near-duplicates → `merge` (2..5 ids, one text keeping every
+  fact); contradictions → keep the newer (by `updated`), `remove` or `update` the older; outdated (a clearly time-bound fact before today) →
+  `remove` (or `update`); too long or vague → `update` with a shorter text; pinned notes only when unavoidable and the reason says why
+  (with the word "pinned"); never invent facts, no style-only changes, a note in at most one finding, at most **15** findings; answer
+  ONLY with a JSON array `[{ "type": "merge"|"update"|"remove", "ids": [...], "text"?: "...", "reason": "..." }]`, `[]` when nothing.
+  Notes of different chunks are never compared (with more than 60 notes a duplicate across chunks is not found).
+- **Requests:** one after another through a serial queue (as ChatPage's summary jobs), each not streamed, no tools, web tools off, with a
+  cancel token and a **60 s timeout**. **Stop** (pulley "Stop audit" or a tap on the running row) aborts the running request like the
+  Stop button aborts a summary request; a late answer is ignored; proposals from earlier chunks stay. An error, a timeout or an answer
+  without a readable array ends the audit with its reason (earlier proposals stay).
+- **Parsing** (`memoryAuditParse`, defensive): the first JSON array in the answer, also inside a code fence or after prose (a `[` in prose
+  that does not start a readable array is skipped), trailing commas tolerated. A finding is **dropped** (counted in the log by reason) when:
+  not an object; unknown type; ids not a list of strings/numbers (a single `id` is accepted), repeated, wrong count (update/remove 1,
+  merge 2..5) or **not in this chunk**; text missing, empty or over 500 characters for update/merge; an update that does not change the
+  text; no reason; a **pinned** note and the reason does not say why ("pinned", "angeheftet", "épinglé", "kiinnitetty" …); a note already
+  in an earlier finding; more than 15 kept. Each kept finding then goes through `memoryChangeProposal` against the notes **as they are at
+  that moment** (a note with an open change proposal, the same text, a duplicate etc. are skipped and logged).
+- **Result:** proposals with `source: "audit"` and no chat (conversation 0) in "To review", section "Note changes", origin line "From the
+  note audit". A notice: "Note audit: N suggestion(s), see To review." / "Note audit: nothing to change." / "Note audit stopped …" /
+  "Note audit failed: <reason>" (kept until the app is in front). The notes page row shows the progress ("Running: part k of n, N
+  suggestion(s) so far. Tap to stop.") and afterwards the last result; a tap on it opens "To review" when there were suggestions (a
+  Silica notice cannot be tapped).
+- **Cost:** about (characters of all notes + ~57 per note for id, flag and dates + ~1 400 for the instruction per chunk) / 4 tokens sent,
+  plus the answer (at most 15 findings per chunk). With 200 notes of 100 characters: 4 requests, about 9 400 tokens sent (computed with
+  `memoryAuditEstimate`).
+
+**Not built:** automatic or scheduled audits; auditing pinned notes like the others (they are sent, but a finding that touches them is
+kept only with a stated reason); comparing notes across chunks; choosing the audit's model separately; an undo after Apply/Remove/Merge
+(the old text is on the decided card); a merge proposed by the assistant in a chat (only the audit merges).
+
+Tests: `tests/qml/memory_changes_test.qml` (real `SimpleDatabase.qml`: the tools' definitions and refusals, rows and payloads, no note
+written; accept update/remove/merge: stale (changed, gone), duplicate now, merged text over 500 characters, one write on a tap during the
+write, the merge in one write with place/id/created/pin, a pin-only change, store failure; Edit; review rows, origin "audit", "Done today"),
+`tests/qml/memory_audit_test.qml` (`MemoryAudit.js` alone: chunks, request lines, instruction, estimate, parser with fences, prose, trailing
+commas, junk, unknown ids, wrong counts, pinned without reason, overlap, more than 15; `NoteAuditJob.qml` with a fake model on the real
+database: proposals of the three kinds with source "audit", notes unchanged, two chunks in order, open changes not proposed twice,
+unreadable answer, provider error, timeout, Stop, late answers ignored). Not covered: the cards, the dialog, the notes page row (Silica),
+a real model's answers, the real request path (`LLMApi.generateContent` with `systemPrompt`, as the summary requests).
 
 ## To-dos
 
@@ -316,6 +414,7 @@ rules below are written for two places at once.
 |---|---|---|---|
 | Event proposals (`proposal-event`; table `proposals`, kinds `event`, `event_update`, `event_delete`, status `pending` or `failed`) | `calendar_create` / `calendar_update` / `calendar_delete` in ask mode or in an unattended run | the card under the bot message in the chat, the same card on the dashboard | `app.acceptProposal(id)`, `app.editProposal(id)`, `app.dismissProposal(id)` (called by `ProposalView.qml`, which both places use) |
 | Note proposals (`proposal-note`; table `proposals`, kind `note`, status `pending` or `failed`; since Dec 22, 2026) | `memory_propose` in any assistant chat, also unattended | the card in the chat, the same card on the dashboard | the same three app functions (Save / Edit / Dismiss) |
+| Note changes (`proposal-note-change`; kinds `note_update`, `note_remove`, `note_merge`, status `pending` or `failed`; since Dec 22, 2026) | `memory_update` / `memory_remove` in any assistant chat (also unattended), the note audit (no chat) | the card in the chat (tool), the same card on the dashboard | the same three app functions (Apply / Edit / Dismiss, Remove / Dismiss, Merge / Edit / Dismiss) |
 | Suggested to-dos (`todo-proposed`; `todos.status = 'proposed'`) | `todo_add` in an unattended run | To-dos tab ("Suggested"), dashboard | `app.acceptTodoSuggestion(id)`, `app.dismissTodoSuggestion(id)` (deletes the suggestion) |
 | Suggested as done (`todo-done`; `todos.done_proposed = 1`) | `todo_done` in any assistant chat | To-dos tab, dashboard | `app.acceptTodoDone(id)`, `app.rejectTodoDone(id)` |
 | Due assistant tasks (`task-due`; `app.dueTaskIds`, not a table) | the scheduler, when a due task may not start | Tasks page (play button, "Due now"), a task's run history, dashboard ("Run now" / "Later") | `app.runTaskNow(task)` (a due task run by hand counts as today's scheduled run) |
@@ -325,7 +424,8 @@ of the proposal); the other kinds keep the order of their lists. To-dos count on
 tasks always.
 
 **Note proposals are rows** (decision of Dec 22, 2026, "yes"; before, `memory_propose` opened a dialog and nothing was stored): their
-section comes after the events, in the order of proposal; see "Memory".
+section comes after the events, in the order of proposal; see "Memory". **Note changes** (Dec 22, 2026) have their own section "Note
+changes" after it, in the order of proposal; rows of the note audit say "From the note audit" in their origin line (not tappable).
 
 **Consistency rules** (one source of truth, no second state):
 1. The state is only in the database (`proposals`, `todos`) and in `app.dueTaskIds`. The dashboard, the chat card, the To-dos tab, the
@@ -349,7 +449,7 @@ section comes after the events, in the order of proposal; see "Memory".
 6. The dashboard updates its list in place (rows that stay keep their delegate, so a running remorse timer survives a change elsewhere).
 
 **Origin.** Under every row a line says where it came from and when: "From: <assistant day>", "From task: <task name>" (a task run),
-"From chat: <name>", "Scheduled task, daily at HH:MM" (a due task) or "No chat"; the time is `HH:MM` for today, else the short date and
+"From chat: <name>", "Scheduled task, daily at HH:MM" (a due task), "From the note audit" (Dec 22, 2026) or "No chat"; the time is `HH:MM` for today, else the short date and
 time. A tap on the line opens that conversation with `app.openConversation(conversationId, messageId)`, which goes through `app.openChat`:
 a page that is still answering there is shown again, never a second one. For a proposal card the chat scrolls to the bot message the
 card sits under (`ChatPage.showMessage`, 400 ms after opening; the end of the message at the bottom of the view). Where the chat is known:
@@ -361,14 +461,14 @@ card sits under (`ChatPage.showMessage`, 400 ms after opening; the end of the me
 before Dec 22, 2026 (no column then), a to-do whose chat was deleted, and due tasks. Deleting a chat deletes its proposals (pending and
 decided), so those rows disappear with it.
 
-**Bulk.** The pulley has "Dismiss all event proposals", "Dismiss all note proposals" and "Dismiss all suggested to-dos" (each only while its section has rows), each
+**Bulk.** The pulley has "Dismiss all event proposals", "Dismiss all note proposals", "Dismiss all note changes" and "Dismiss all suggested to-dos" (each only while its section has rows), each
 with the remorse countdown. It dismisses the rows that were listed at the moment of the tap; a row that arrives during the countdown is
 not touched. There is **no** bulk accept, and no bulk action for "done" suggestions or due tasks. Dismissing writes nothing outside the
 app: a proposal gets status `dismissed` (the card stays in its chat as "Dismissed"), a suggested to-do is deleted. After the countdown
 neither can be brought back from the UI.
 
 **Done today.** At the bottom, the last 5 decisions of today (since local midnight), newest first, each with its origin line: accepted
-proposals ("Event added / changed / deleted: …", "Note saved: …", or "Sent, not confirmed: …"), dismissed proposals ("Proposal dismissed: …"), and
+proposals ("Event added / changed / deleted: …", "Note saved: …", "Note changed / removed: …", "Notes merged: …", or "Sent, not confirmed: …"), dismissed proposals ("Proposal dismissed: …"), and
 accepted "done" suggestions ("To-do marked done: …"). Read from the tables (`proposals.decided_at` with status `accepted`/`dismissed`;
 `todos.done_at` with `done_by = 'assistant'`), so a decision made in a chat shows up here as well. **Not listed, because the tables keep
 no trace of the decision:** an accepted to-do suggestion (it becomes an ordinary open item), a dismissed one (the row is deleted), a
@@ -672,7 +772,8 @@ Decision of the maintainer (Dec 21, 2026, "A"): three levels of what the assista
 2. **Propose**: the assistant prepares an action; it appears as a **card with buttons** under its answer in the chat and the user decides.
 3. **Execute without asking**: the assistant does it and says so in its answer. An extra opt-in per capability.
 
-Today only the calendar has levels 2 and 3; notes have only level 2 (`memory_propose`, see "Memory"). Creating events directly (level 3, switch "Allow creating events") was found on the device to
+Today only the calendar has levels 2 and 3; notes have only level 2 (`memory_propose`, and since Dec 22, 2026 `memory_update` /
+`memory_remove` and the note audit, see "Memory"). Creating events directly (level 3, switch "Allow creating events") was found on the device to
 be a good, working form of approval and stays the **default**. The new switch Settings → Assistant → **"Ask before adding events"** (renamed Dec 22, 2026 to
 **"Ask before changing the calendar"**: the same key now also covers changing and deleting, see "Changing and deleting events")
 (`/SailorAI/assistant_calendar_ask`, default off; enabled only with calendar access and "Allow creating events" on) moves the calendar to level 2.
@@ -710,14 +811,14 @@ or a tool that finishes after Stop), the proposal stays unlinked: no card in the
 They count regardless of the switches (they exist only because the assistant proposed them).
 
 **Storage.** Table `proposals` in `components/SimpleDatabase.qml` (created with the schema bootstrap): `id`, `kind` (`'event'`; also
-`event_update`, `event_delete` and `note`, whose payload is `{ text }`), `payload`
+`event_update`, `event_delete`, `note`, whose payload is `{ text }`, and `note_update` / `note_remove` / `note_merge`, see "Memory"), `payload`
 (JSON: `title`, `start`, `end` as `YYYY-MM-DD[THH:MM]` local time, `allDay`, `location`, `notes`, `calendarUid`, `calendarName` at proposal
 time), `status` (`pending` | `accepted` | `dismissed` | `failed`), `conversation_id`, `message_id` (0 until linked), `created_at`,
 `decided_at`, `result` (accepted: the calendar name; failed: the reason in English, as the tool texts; `""` while the write runs).
 Signal `proposalDataChanged` refreshes chat cards, the review page and the counters (see "To review: the action dashboard"). Deleting a chat deletes its proposals.
 
 **Not built:** mail drafts (B); replies to invitations (C, may need C++ for `respondToCalendarInvitation`); proposal kinds other than
-events and new notes; a per-capability "execute without asking" switch for other tools (folder writes, to-dos and notes keep their own rules); choosing
+events and notes; a per-capability "execute without asking" switch for other tools (folder writes, to-dos and notes keep their own rules); choosing
 another calendar on the card. **Not verified:** nothing ran on the device: the card layout in the chat bubble list and on "To review"
 (Silica), the edit dialog and pickers, the tap → calendar path with the real `CalendarAccess` (an app-level instance, loaded while
 "Allow creating events" is on; a tap before its calendar list has loaded fails with "not available (yet)" and can be retried), whether

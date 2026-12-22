@@ -2,7 +2,9 @@
 // Proposal cards (docs/ASSISTANT.md "Action levels and proposal cards"): what the assistant
 // proposes instead of doing it: calendar events (kinds 'event' = a new event,
 // 'event_update' = change an existing event, 'event_delete' = delete one) and, since Dec 22, 2026,
-// notes for the assistant's memory (kind 'note', payload { text }; MemoryTools.js has the rules). The row lives in the
+// notes for the assistant's memory (kind 'note', payload { text }; MemoryTools.js has the rules) and
+// changes of existing notes ('note_update', 'note_remove', 'note_merge'; MemoryTools.js
+// memoryChangeProposal has the payloads). The row lives in the
 // proposals table of components/SimpleDatabase.qml; the card (components/ProposalView.qml) and the
 // "To review" page call the functions here through LLMApi (Qt.include, after CalendarTools.js,
 // whose calendarWriteTarget / calendarEventFromArgs are reused, so accepting a card goes through
@@ -35,6 +37,9 @@ function proposalReviewRows(list) {
         } else if (p.kind === "note") {
             // note proposals: own section, after the events. Claude Generated
             out.push({ kind: "proposal-note", id: p.id, title: String(pl.text || ""), detail: "", due: "", item: p });
+        } else if (p.kind === "note_update" || p.kind === "note_remove" || p.kind === "note_merge") {
+            // changes of existing notes: own section after the new notes. Claude Generated (Dec 22, 2026)
+            out.push({ kind: "proposal-note-change", id: p.id, title: proposalNoteChangeTitle(p), detail: "", due: "", item: p });
         } else if (p.kind === "event_update" || p.kind === "event_delete") {
             // same section and card as new events (ProposalView shows the kind). Claude Generated
             var ev = (p.kind === "event_update" ? pl.before : pl.snapshot) || {};
@@ -137,6 +142,7 @@ function _proposalCardReason(reason) {
 function acceptProposalAny(db, cal, id, callback, mem) {
     var p = db.getProposal(id);
     if (p && p.kind === "note") acceptNoteProposal(db, mem, id, callback);
+    else if (p && (p.kind === "note_update" || p.kind === "note_remove" || p.kind === "note_merge")) acceptNoteChangeProposal(db, mem, id, callback);
     else if (p && (p.kind === "event_update" || p.kind === "event_delete")) acceptEventChangeProposal(db, cal, id, callback);
     else acceptEventProposal(db, cal, id, callback);
 }
@@ -294,4 +300,115 @@ function updateEventChangeProposal(db, id, args) {
         return { ok: false, error: "The event already has these values." };
     if (!db.updateProposalPayload(id, pl)) return { ok: false, error: "Could not save the change." };
     return { ok: true, error: "" };
+}
+
+// ------------------------------------------------------------------------------------------
+// Changes of existing notes (Dec 22, 2026, decision "note audit as an option"). Claude Generated
+
+// Claude Generated: the line a change proposal is listed with: the new text (update, merge) or the
+// text that goes (remove)
+function proposalNoteChangeTitle(p) {
+    var pl = (p && p.payload) || {};
+    if (p.kind === "note_update") return String(pl.after || "");
+    if (p.kind === "note_merge") return String(pl.text || "");
+    return String(pl.text || "");
+}
+
+// Claude Generated: "Apply" (note_update), "Remove" (note_remove) or "Merge" (note_merge) on a card.
+// Re-checks NOW against the notes as they are at the tap: every note of the proposal still exists
+// and still has the text it had when it was proposed (else failed "missing" / "changed": the
+// proposal is stale, the card says so and the user dismisses it), then the new text with the
+// rules of the notes page (empty, too long, the same text, a duplicate of another note, the storage
+// cap). Then the row is claimed (pending/failed -> accepted, conditional: a double tap or the same
+// card on the dashboard does nothing) and the notes are stored ONCE through mem.save (a merge
+// writes the merged note and removes the others in that one write). result: "applied", "removed"
+// or "merged" when accepted; the code ("missing", "changed", "empty", "long", "same", "duplicate",
+// "total", "ids", "store") when failed. mem: { items(), save(items) -> bool }. callback(ok, text, status)
+function acceptNoteChangeProposal(db, mem, id, callback, nowMs) {
+    var p = db.getProposal(id);
+    if (!p) { callback(false, "Proposal not found.", ""); return; }
+    var kind = p.kind;
+    if (kind !== "note_update" && kind !== "note_remove" && kind !== "note_merge") {
+        callback(false, "Unknown proposal kind: " + kind, p.status);
+        return;
+    }
+    if (!proposalIsOpen(p)) { callback(false, "Already decided (" + p.status + ").", p.status); return; }
+    var fail = function(code, from) {
+        db.setProposalStatus(id, "failed", code, from || PROPOSAL_OPEN_STATES);
+        callback(false, memoryProblemText(code), "failed");
+    };
+    if (!mem || typeof mem.items !== 'function' || typeof mem.save !== 'function') { fail("store"); return; }
+    var pl = p.payload || {};
+    var items = mem.items();
+    var next = null;
+    var done = "";
+    if (kind === "note_merge") {
+        var ids = memoryMergeIds(pl.noteIds);
+        if (!ids) { fail("ids"); return; }
+        var stale = memorySnapshotProblem(items, ids, pl.texts);
+        if (stale) { fail(stale); return; }
+        var m = memoryMergeNotes(items, ids, pl.text, nowMs);
+        if (!m.ok) { fail(m.code); return; }
+        next = m.items;
+        done = "merged";
+    } else {
+        var noteId = String(pl.noteId === undefined || pl.noteId === null ? "" : pl.noteId);
+        var stale1 = memorySnapshotProblem(items, [noteId], [kind === "note_update" ? pl.before : pl.text]);
+        if (stale1) { fail(stale1); return; }
+        if (kind === "note_remove") {
+            next = memoryRemoveNote(items, noteId);
+            done = "removed";
+        } else {
+            var pinned = typeof pl.pinned === 'boolean' ? pl.pinned : undefined;
+            var current = memoryFindNote(items, noteId);
+            var code = memoryUpdateProblem(items, noteId, pl.after);
+            // the same text with only the pin changed (Edit on the card) is a change
+            if (code === "same" && pinned !== undefined && pinned !== (current.pinned === true)) code = "";
+            if (code) { fail(code); return; }
+            var u = memoryUpdateNote(items, noteId, pl.after, pinned, nowMs);
+            if (!u.ok) { fail(u.code); return; }
+            next = u.items;
+            done = "applied";
+        }
+    }
+    // The claim: only one caller goes on
+    if (!db.setProposalStatus(id, "accepted", "", PROPOSAL_OPEN_STATES)) {
+        callback(false, "Already being handled or decided.", "accepted");
+        return;
+    }
+    var ok = false;
+    try { ok = mem.save(next) !== false; } catch (e) { ok = false; }
+    if (ok) {
+        db.setProposalStatus(id, "accepted", done, ["accepted"]);
+        callback(true, done === "merged" ? "Notes merged." : done === "removed" ? "Note removed." : "Note changed.", "accepted");
+    } else {
+        fail("store", ["accepted"]);
+    }
+}
+
+// Claude Generated: "Edit" on a "Change note" card (text and, optionally, the pin) or a "Merge
+// notes" card (the merged text). Only an open proposal; empty or too long refused; it becomes
+// 'pending' again (the rest is checked when it is applied). pinned: true/false sets the flag the
+// note should get (a value equal to the note's flag at proposal time removes the change),
+// undefined keeps the proposal's. Returns { ok, error, code }.
+function updateNoteChangeProposal(db, id, text, pinned) {
+    var p = db.getProposal(id);
+    if (!p || (p.kind !== "note_update" && p.kind !== "note_merge")) return { ok: false, error: "Proposal not found.", code: "" };
+    if (!proposalIsOpen(p)) return { ok: false, error: "Already decided (" + p.status + ").", code: "" };
+    var t = memoryNormalize(text);
+    var code = !t ? "empty" : t.length > MEMORY_MAX_NOTE ? "long" : "";
+    if (code) return { ok: false, error: memoryProblemText(code), code: code };
+    var pl = JSON.parse(JSON.stringify(p.payload || {}));
+    if (p.kind === "note_update") {
+        pl.after = t;
+        if (typeof pinned === 'boolean') {
+            if (pinned === (pl.pinnedBefore === true)) delete pl.pinned;
+            else pl.pinned = pinned;
+        }
+        if (t === memoryNormalize(pl.before) && typeof pl.pinned !== 'boolean') return { ok: false, error: memoryProblemText("same"), code: "same" };
+    } else {
+        pl.text = t;
+    }
+    if (!db.updateProposalPayload(id, pl)) return { ok: false, error: "Could not save the change.", code: "" };
+    return { ok: true, error: "", code: "" };
 }

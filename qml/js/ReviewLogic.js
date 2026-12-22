@@ -8,11 +8,11 @@
 .pragma library
 
 // Section order of the dashboard: events first (they have a date), then note proposals, then
-// to-dos, then tasks
-var KIND_ORDER = ["proposal-event", "proposal-note", "todo-proposed", "todo-done", "task-due"];
+// changes of existing notes ("Note changes", Dec 22, 2026), then to-dos, then tasks
+var KIND_ORDER = ["proposal-event", "proposal-note", "proposal-note-change", "todo-proposed", "todo-done", "task-due"];
 // Kinds with a "Dismiss all": dismissing only drops a suggestion, nothing is written outside the
 // app. Never a bulk accept; "done" suggestions and due tasks are decided one by one.
-var BULK_DISMISS_KINDS = ["proposal-event", "proposal-note", "todo-proposed"];
+var BULK_DISMISS_KINDS = ["proposal-event", "proposal-note", "proposal-note-change", "todo-proposed"];
 var DONE_TODAY_LIMIT = 5;
 
 // Claude Generated: position of a kind in the dashboard; unknown kinds come last
@@ -25,6 +25,8 @@ function kindRank(kind) {
 // (row.item): conversationId / messageId (0 = none) and when (ms; 0 = unknown).
 //   proposal-event  the chat and bot message of the card, time of the proposal
 //   proposal-note   the same for a note proposal (memory_propose)
+//   proposal-note-change  the same for a change of a note (memory_update / memory_remove; the note
+//                   audit has no chat: fromAudit = true)
 //   todo-proposed   the chat whose todo_add made it (todos.conversation_id), time it was made
 //   todo-done       the chat whose todo_done suggested it (todos.done_conversation_id), time of
 //                   the last change of the item (there is no own timestamp for the suggestion)
@@ -36,10 +38,12 @@ function withOrigin(row) {
     out.conversationId = 0;
     out.messageId = 0;
     out.when = 0;
-    if (row.kind === "proposal-event" || row.kind === "proposal-note") {
+    out.fromAudit = false;
+    if (row.kind === "proposal-event" || row.kind === "proposal-note" || row.kind === "proposal-note-change") {
         out.conversationId = it.conversation_id > 0 ? it.conversation_id : 0;
         out.messageId = it.message_id > 0 ? it.message_id : 0;
         out.when = it.created_at || 0;
+        out.fromAudit = !!(it.payload && it.payload.source === "audit");   // Claude Generated
     } else if (row.kind === "todo-proposed") {
         out.conversationId = it.conversation_id > 0 ? it.conversation_id : 0;
         out.when = it.created_at || 0;
@@ -96,6 +100,7 @@ function bulkDismissIds(rows, kind) {
 // Claude Generated: where a row came from. conv = SimpleDatabase.conversationInfo(id) or null.
 // { type, name, day, conversationId, messageId }
 //   type "schedule"   a due task (no chat yet)
+//        "audit"      a proposal of the note audit (row.fromAudit; no chat)
 //        "none"       no chat known, or the chat was deleted
 //        "assistant"  a day of the assistant (name = its stored title, day = ISO day)
 //        "task"       a task run (name = the task's name, else the run's)
@@ -104,6 +109,7 @@ function originOf(row, conv) {
     var out = { type: "none", name: "", day: "", conversationId: 0, messageId: 0 };
     if (!row) return out;
     if (row.kind === "task-due") { out.type = "schedule"; return out; }
+    if (row.fromAudit === true) { out.type = "audit"; return out; }   // Claude Generated
     if (!(row.conversationId > 0) || !conv || conv.id !== row.conversationId) return out;
     out.conversationId = conv.id;
     out.messageId = row.messageId > 0 ? row.messageId : 0;
@@ -131,6 +137,9 @@ function dayStart(now) {
 function _proposalTitle(p) {
     var pl = (p && p.payload) || {};
     if (p.kind === "note") return String(pl.text || "");   // Claude Generated
+    // Claude Generated: the new text of a change or merge, the text of a removed note
+    if (p.kind === "note_update") return String(pl.after || "");
+    if (p.kind === "note_remove" || p.kind === "note_merge") return String(pl.text || "");
     var ev = p.kind === "event_update" ? pl.before : p.kind === "event_delete" ? pl.snapshot : pl;
     return String((ev && ev.title) || "");
 }
@@ -148,7 +157,7 @@ function _proposalTitle(p) {
 // becomes an ordinary open item), a dismissed one (the row is deleted) and a rejected "done"
 // suggestion (the flag is cleared).
 // Returns [{ source: "proposal"|"todo", id, proposalKind, outcome: "accepted"|"unconfirmed"|"dismissed",
-//            title, when, conversationId, messageId }]
+//            title, when, conversationId, messageId, fromAudit }]
 function doneToday(proposals, todos, sinceMs, limit) {
     var out = [];
     (proposals || []).forEach(function(p) {
@@ -160,14 +169,15 @@ function doneToday(proposals, todos, sinceMs, limit) {
         out.push({ source: "proposal", id: p.id, proposalKind: String(p.kind || ""), outcome: outcome,
                    title: _proposalTitle(p), when: p.decided_at,
                    conversationId: p.conversation_id > 0 ? p.conversation_id : 0,
-                   messageId: p.message_id > 0 ? p.message_id : 0 });
+                   messageId: p.message_id > 0 ? p.message_id : 0,
+                   fromAudit: !!(p.payload && p.payload.source === "audit") });
     });
     (todos || []).forEach(function(t) {
         if (!t || t.status !== "done" || t.done_by !== "assistant") return;
         if (!(t.done_at >= sinceMs)) return;
         out.push({ source: "todo", id: t.id, proposalKind: "", outcome: "accepted",
                    title: String(t.title || ""), when: t.done_at,
-                   conversationId: t.done_conversation_id > 0 ? t.done_conversation_id : 0, messageId: 0 });
+                   conversationId: t.done_conversation_id > 0 ? t.done_conversation_id : 0, messageId: 0, fromAudit: false });
     });
     out.sort(function(a, b) {
         if (a.when !== b.when) return b.when - a.when;

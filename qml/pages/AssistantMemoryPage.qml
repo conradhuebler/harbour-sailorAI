@@ -3,6 +3,8 @@
 // prompt, js/MemorySelect.js). Read, edit, pin, delete and add by hand; the assistant itself can only propose notes
 // (proposal cards in the chat and in "To review"; their Save appends through the same
 // LLMApi.memoryAddNote as "Add note" here). Stored as JSON in /SailorAI/assistant_memory.
+// "Audit notes" (Dec 22, 2026): asks the model for new-chat to review all notes (dialog with the
+// cost first); the job runs in the app (app.noteAudit) and only creates proposals in "To review".
 // Claude Generated.
 
 import QtQuick 2.0
@@ -102,6 +104,52 @@ Page {
 
     Component.onCompleted: load()
 
+    // The notes change when a change card is applied elsewhere (To review, a chat). Claude Generated
+    Connections {
+        target: memoryConfig
+        onValueChanged: page.load()
+    }
+
+    // Claude Generated (Dec 22, 2026): the audit dialog with the cost, then app.startNoteAudit()
+    function confirmAudit() {
+        if (app.noteAudit.running) return
+        var m = app.noteAuditModel()
+        if (!m) {
+            Notices.show(qsTr("No model for new chats is set. Choose one in Settings, then start the audit again."))
+            return
+        }
+        var est = LLMApi.memoryAuditEstimate(items, Qt.formatDate(new Date(), "yyyy-MM-dd"))
+        var dlg = pageStack.push(Qt.resolvedUrl("../dialogs/NoteAuditDialog.qml"), {
+                                     "noteCount": est.notes, "pinnedCount": LLMApi.memoryPinnedCount(items),
+                                     "requestCount": est.chunks, "tokens": est.tokens,
+                                     "modelText": m.model + " (" + m.aliasName + ")" })
+        dlg.accepted.connect(function() {
+            DebugLogger.logInfo("AssistantMemoryPage", "Note audit confirmed: " + est.notes + " notes, " + est.chunks + " request(s), ~" + est.tokens + " tokens")
+            app.startNoteAudit()
+        })
+    }
+
+    // Claude Generated: the state line of the audit row
+    function auditStateText() {
+        var job = app.noteAudit
+        if (job.running) return qsTr("Running: part %1 of %2, %n suggestion(s) so far. Tap to stop.", "", job.created).arg(job.chunkIndex).arg(job.chunkCount)
+        var r = job.lastResult
+        if (!r) return qsTr("Asks the model for new chats to find duplicates, outdated and contradicting notes. You decide on every suggestion.")
+        if (r.cancelled) return qsTr("Stopped. %n suggestion(s), tap to open To review.", "", r.created)
+        if (!r.ok) return qsTr("Last audit failed: %1").arg(r.error === "unreadable answer" ? qsTr("the model's answer could not be read") : r.error)
+        if (r.created > 0) return qsTr("Last audit: %n suggestion(s), tap to open To review.", "", r.created)
+        return qsTr("Last audit: nothing to change.")
+    }
+
+    // Claude Generated: tap on the audit row: stop a running audit, open To review after one with
+    // suggestions, otherwise start one
+    function auditRowTapped() {
+        var job = app.noteAudit
+        if (job.running) { app.stopNoteAudit(); return }
+        if (job.lastResult && job.lastResult.created > 0) { pageStack.push(Qt.resolvedUrl("ReviewPage.qml")); return }
+        confirmAudit()
+    }
+
     ListModel { id: notesModel }
 
     SilicaListView {
@@ -109,6 +157,12 @@ Page {
         model: notesModel
 
         PullDownMenu {
+            // Claude Generated (Dec 22, 2026)
+            MenuItem {
+                visible: app.noteAudit.running || notesModel.count > 0
+                text: app.noteAudit.running ? qsTr("Stop audit") : qsTr("Audit notes…")
+                onClicked: app.noteAudit.running ? app.stopNoteAudit() : page.confirmAudit()
+            }
             MenuItem {
                 text: qsTr("Add note")
                 onClicked: page.edit("")
@@ -131,6 +185,42 @@ Page {
                 text: qsTr("%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.", "", page.items.length)
                       .arg(LLMApi.memoryPinnedCount(page.items)).arg(LLMApi.memoryBudgetValue(memoryBudgetConfig.value))
                       + " " + qsTr("Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.")
+            }
+
+            // Claude Generated (Dec 22, 2026): the note audit: start, progress (tap = Stop), result (tap = To review)
+            BackgroundItem {
+                visible: notesModel.count > 0 || app.noteAudit.running || app.noteAudit.lastResult !== null
+                width: parent.width
+                height: auditColumn.height + 2 * Theme.paddingMedium
+                onClicked: page.auditRowTapped()
+
+                Column {
+                    id: auditColumn
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin - (auditBusy.visible ? auditBusy.width + Theme.paddingMedium : 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    Label {
+                        width: parent.width
+                        color: Theme.highlightColor
+                        text: app.noteAudit.running ? qsTr("Audit running") : qsTr("Audit notes")
+                    }
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryHighlightColor
+                        text: page.auditStateText()
+                    }
+                }
+                BusyIndicator {
+                    id: auditBusy
+                    visible: app.noteAudit.running
+                    running: visible
+                    size: BusyIndicatorSize.Small
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                }
             }
         }
 

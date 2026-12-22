@@ -619,6 +619,8 @@ ApplicationWindow
     //   "proposal-event"    calendar proposal card, pending or failed: new event (Add / Change /
     //                       Dismiss), change of an event (Move / Change / Dismiss), deletion (Delete / Dismiss)
     //   "proposal-note"     note proposal of memory_propose, pending or failed (Save / Edit / Dismiss)
+    //   "proposal-note-change"  change of an existing note (memory_update / memory_remove / note
+    //                       audit): Apply / Edit / Dismiss, Remove / Dismiss, Merge / Edit / Dismiss
     // Proposals (LLMApi.proposalReviewRows) count whatever the switches say: they exist only
     // because the assistant proposed them and wait until the user decides. A later kind (mail
     // reply drafts) is appended here and gets its row actions in ReviewPage.
@@ -773,7 +775,8 @@ ApplicationWindow
         }
     }
 
-    // Claude Generated: the notes for accepting a note card (kind 'note'): the same key as
+    // Claude Generated: the notes for accepting a note card (kinds 'note', 'note_update',
+    // 'note_remove', 'note_merge'): the same key as
     // Settings → Assistant → Notes; the note is appended by LLMApi.memoryAddNote (Proposals.js
     // acceptNoteProposal), the one function the notes page uses as well
     ConfigurationValue { id: propMemoryConfig; key: "/SailorAI/assistant_memory"; defaultValue: "" }
@@ -807,6 +810,7 @@ ApplicationWindow
         if (!p || !LLMApi.proposalIsOpen(p)) return
         if (p.kind === "event_update") { _editChangeProposal(p); return }
         if (p.kind === "note") { _editNoteProposal(p); return }
+        if (p.kind === "note_update" || p.kind === "note_merge") { _editNoteChangeProposal(p); return }
         if (p.kind !== "event") return
         var dlg = pageStack.push(Qt.resolvedUrl("dialogs/ProposalEventDialog.qml"))
         dlg.setFromPayload(p.payload)
@@ -828,6 +832,84 @@ ApplicationWindow
             var r = LLMApi.updateNoteProposal(simpleDb, p.id, dlg.note)
             DebugLogger.logInfo("Proposals", "Proposal " + p.id + ": note " + (r.ok ? "changed" : "change refused: " + r.error))
         })
+    }
+
+    // Claude Generated (Dec 22, 2026): "Edit" on a "Change note" card (new text and the pin) or a
+    // "Merge notes" card (the merged text). Saving the dialog only changes the proposal (pending
+    // again); the notes are written by Apply / Merge on the card.
+    function _editNoteChangeProposal(p) {
+        var pl = p.payload || {}
+        var isUpdate = p.kind === "note_update"
+        var dlg = pageStack.push(Qt.resolvedUrl("dialogs/MemoryEditDialog.qml"), {
+                                     "note": String((isUpdate ? pl.after : pl.text) || ""),
+                                     "title": isUpdate ? qsTr("Change note") : qsTr("Merge notes"),
+                                     "showPinned": isUpdate,
+                                     "pinned": isUpdate ? (typeof pl.pinned === "boolean" ? pl.pinned : pl.pinnedBefore === true) : false,
+                                     "maxChars": LLMApi.MEMORY_MAX_NOTE })
+        dlg.accepted.connect(function() {
+            var r = LLMApi.updateNoteChangeProposal(simpleDb, p.id, dlg.note, isUpdate ? dlg.pinned : undefined)
+            DebugLogger.logInfo("Proposals", "Proposal " + p.id + ": " + p.kind + " " + (r.ok ? "changed" : "change refused: " + r.error))
+            if (!r.ok && r.code === "same") Notices.show(qsTr("Not changed: the note already has this text."))
+        })
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Claude Generated (Dec 22, 2026, decision "note audit as an option"): the note audit. Started
+    // only by the user from the notes page (after a dialog with the cost), never on a schedule. The
+    // job (components/NoteAuditJob.qml) lives here so it goes on when the notes page is closed; it
+    // only creates proposals ("Note changes" in To review). Model: the default model for new chats
+    // (Settings), else the last selected one, as a new chat would use.
+    ConfigurationValue { id: auditDefaultAliasConfig; key: "/SailorAI/default_provider_alias"; defaultValue: "" }
+    ConfigurationValue { id: auditDefaultModelConfig; key: "/SailorAI/default_model"; defaultValue: "" }
+    ConfigurationValue { id: auditLastAliasConfig; key: "/SailorAI/last_selected_alias"; defaultValue: "" }
+    ConfigurationValue { id: auditLastModelConfig; key: "/SailorAI/last_selected_model"; defaultValue: "" }
+    NoteAuditJob {
+        id: noteAuditJob
+        onFinished: app._noteAuditFinished(result)
+    }
+    property alias noteAudit: noteAuditJob
+
+    // { aliasId, model, aliasName } of the audit, or null when no configured model is known
+    function noteAuditModel() {
+        var aliasId = String(auditDefaultAliasConfig.value || "")
+        var model = String(auditDefaultModelConfig.value || "")
+        if (!aliasId || !model) {
+            aliasId = String(auditLastAliasConfig.value || "")
+            model = String(auditLastModelConfig.value || "")
+        }
+        var alias = aliasId ? LLMApi.getProviderAlias(aliasId) : null
+        if (!alias || !model) return null
+        return { aliasId: aliasId, model: model, aliasName: String(alias.name || aliasId) }
+    }
+
+    // Returns true when the audit started; otherwise a notice says why
+    function startNoteAudit() {
+        var m = noteAuditModel()
+        if (!m) {
+            Notices.show(qsTr("No model for new chats is set. Choose one in Settings, then start the audit again."))
+            return false
+        }
+        var r = noteAuditJob.start({ aliasId: m.aliasId, model: m.model, db: simpleDb,
+                                     items: function() { return LLMApi.parseMemory(propMemoryConfig.value) },
+                                     today: Qt.formatDate(new Date(), "yyyy-MM-dd") })
+        if (!r.ok) {
+            DebugLogger.logNormal("NoteAudit", "Audit not started: " + r.error)
+            if (r.error === "notes") Notices.show(qsTr("There are no notes to audit."))
+            return false
+        }
+        return true
+    }
+
+    function stopNoteAudit() { noteAuditJob.stop() }
+
+    function _noteAuditFinished(result) {
+        var text
+        if (result.cancelled) text = qsTr("Note audit stopped. %n suggestion(s) so far, see To review.", "", result.created)
+        else if (!result.ok) text = qsTr("Note audit failed: %1").arg(result.error === "unreadable answer"
+                                                                     ? qsTr("the model's answer could not be read") : result.error)
+        else if (result.created > 0) text = qsTr("Note audit: %n suggestion(s), see To review.", "", result.created)
+        else text = qsTr("Note audit: nothing to change.")
+        _noticeWhenInFront(text)
     }
 
     // Claude Generated: "Change" on a card that moves an existing event: the dialog shows the new

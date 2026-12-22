@@ -376,19 +376,11 @@
 <context>
     <name>AssistantMemoryPage</name>
     <message>
-        <source>Add note</source>
+        <source>Not saved: a note can have at most %1 characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Not added: there are already %1 notes. Delete one first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Notes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Not saved: a note can have at most %1 characters.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -407,6 +399,63 @@
         <source>Not saved: the notes have reached the storage limit (%1 characters in all). Shorten or delete notes first.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>No model for new chats is set. Choose one in Settings, then start the audit again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Running: part %1 of %2, %n suggestion(s) so far. Tap to stop.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Asks the model for new chats to find duplicates, outdated and contradicting notes. You decide on every suggestion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Stopped. %n suggestion(s), tap to open To review.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Last audit failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the model&apos;s answer could not be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Last audit: %n suggestion(s), tap to open To review.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Last audit: nothing to change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop audit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audit notes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>%n note(s), %1 pinned; the assistant sees up to about %2 characters of them per request.</source>
         <translation type="unfinished">
@@ -416,6 +465,14 @@
     </message>
     <message>
         <source>Pinned notes are always included, the others when they fit the conversation; the assistant can search all of them. It can only propose a note; nothing is saved without your confirmation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audit running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audit notes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1189,6 +1246,14 @@ Preview</translation>
     </message>
     <message>
         <source>Notes: search “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes: propose a change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes: propose removing a note</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2486,6 +2551,40 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>NoteAuditDialog</name>
+    <message>
+        <source>Audit notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model reads all your notes and suggests merging duplicates, removing outdated notes and fixing notes that contradict each other or are too long.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Cost: %n request(s) with all %1 notes, about %2 tokens sent, to %3 (the model for new chats).</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing is changed by the audit: every suggestion becomes a card in “To review” that you apply, edit or dismiss.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pinned notes are sent as well, but the model may only suggest changing them with a reason.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It runs in the background; you can leave this page or stop it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>NotificationService</name>
     <message>
         <source>Open</source>
@@ -2736,6 +2835,62 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not removed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not merged: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the note no longer exists. Dismiss this card.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the note was changed since the proposal. Dismiss this card.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the note already has this text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>another note already has this text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>a note can have at most %1 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the new text is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the notes have reached the storage limit (%1 characters in all).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the proposal is incomplete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the notes could not be stored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Event proposal</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2761,6 +2916,45 @@ Preview</translation>
     </message>
     <message>
         <source>Delete: %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Instead of: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The note becomes pinned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The note is no longer pinned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pinned note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The note is deleted when you tap Remove.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Replaces %n note(s):</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The merged note stays pinned.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Why: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggested by the note audit.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2801,6 +2995,26 @@ Preview</translation>
     </message>
     <message>
         <source>This event is in the past.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not removed yet. You decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not merged yet. You decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2857,6 +3071,14 @@ Preview</translation>
     </message>
     <message>
         <source>Not added: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2970,6 +3192,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Note changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>From: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2990,6 +3216,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>From the note audit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>No chat</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3007,6 +3237,18 @@ Preview</translation>
     </message>
     <message>
         <source>Note saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note changed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note removed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes merged: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3036,6 +3278,13 @@ Preview</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n note change(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -3052,6 +3301,10 @@ Preview</translation>
     </message>
     <message>
         <source>Dismiss all note proposals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismiss all note changes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4324,6 +4577,52 @@ Preview</translation>
     </message>
     <message>
         <source>Note proposal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Merge notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not changed: the note already has this text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No model for new chats is set. Choose one in Settings, then start the audit again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are no notes to audit.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Note audit stopped. %n suggestion(s) so far, see To review.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Note audit failed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the model&apos;s answer could not be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Note audit: %n suggestion(s), see To review.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Note audit: nothing to change.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
