@@ -20,6 +20,26 @@
         <translation>Version %1</translation>
     </message>
     <message>
+        <source>Help</source>
+        <translation>Aide</translation>
+    </message>
+    <message>
+        <source>Getting started</source>
+        <translation>Premiers pas</translation>
+    </message>
+    <message>
+        <source>Show hints again</source>
+        <translation>Afficher à nouveau les astuces</translation>
+    </message>
+    <message>
+        <source>Done. Each hint shows two more times.</source>
+        <translation>C&apos;est fait. Chaque astuce s&apos;affiche encore deux fois.</translation>
+    </message>
+    <message>
+        <source>The short tips on the pages show two times and then stay away.</source>
+        <translation>Les courtes astuces sur les pages s&apos;affichent deux fois, puis ne reviennent plus.</translation>
+    </message>
+    <message>
         <source>Status</source>
         <translation>État</translation>
     </message>
@@ -689,6 +709,10 @@
         <translation>peut écrire des fichiers</translation>
     </message>
     <message>
+        <source>Sources: what the assistant may read</source>
+        <translation>Sources : ce que l&apos;assistant peut lire</translation>
+    </message>
+    <message>
         <source>may write</source>
         <translation type="vanished">peut écrire</translation>
     </message>
@@ -938,6 +962,10 @@
         <translation>Aucun dossier n’est encore configuré. Ajoutez des dossiers de l’appareil ou Nextcloud dans Paramètres → Assistant → Dossiers.</translation>
     </message>
     <message>
+        <source>This chat can read your folders. It stays off until you switch it on here.</source>
+        <translation>Ce chat peut lire vos dossiers. Cela reste désactivé tant que vous ne l&apos;activez pas ici.</translation>
+    </message>
+    <message>
         <source>Set up folders</source>
         <translation>Configurer les dossiers</translation>
     </message>
@@ -1131,6 +1159,10 @@
     <message>
         <source>AI is responding...</source>
         <translation>L&apos;IA répond...</translation>
+    </message>
+    <message>
+        <source>You decide here: nothing changes until you tap</source>
+        <translation>C&apos;est vous qui décidez : rien ne change tant que vous ne touchez pas</translation>
     </message>
     <message>
         <source>📁 Folder access: %1</source>
@@ -1517,6 +1549,10 @@ Aperçu</translation>
         <translation>Appuyez sur &apos;Nouveau chat&apos; pour commencer</translation>
     </message>
     <message>
+        <source>Pull down for settings and new chat options</source>
+        <translation>Tirez vers le bas pour les paramètres et les options de nouveau chat</translation>
+    </message>
+    <message>
         <source>Deleting conversation</source>
         <translation type="vanished">Suppression de la conversation</translation>
     </message>
@@ -1727,6 +1763,10 @@ Aperçu</translation>
     <message>
         <source>To-dos</source>
         <translation>To-dos</translation>
+    </message>
+    <message>
+        <source>Swipe sideways to switch between Chats, Assistant and To-dos</source>
+        <translation>Balayez sur le côté pour passer de Discussions à Assistant et To-dos</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -2205,6 +2245,53 @@ Aperçu</translation>
     <message>
         <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
         <translation type="vanished">Un dossier dans votre Nextcloud. Connexion avec un mot de passe d&apos;application ou un code QR.</translation>
+    </message>
+</context>
+<context>
+    <name>GettingStartedPage</name>
+    <message>
+        <source>Getting started</source>
+        <translation>Premiers pas</translation>
+    </message>
+    <message>
+        <source>Add a provider</source>
+        <translation>Ajouter un fournisseur</translation>
+    </message>
+    <message>
+        <source>Settings: a provider with its API key, or an Ollama server</source>
+        <translation>Paramètres : un fournisseur avec sa clé API, ou un serveur Ollama</translation>
+    </message>
+    <message>
+        <source>Model for new chats</source>
+        <translation>Modèle pour les nouveaux chats</translation>
+    </message>
+    <message>
+        <source>Settings: the model every new chat starts with</source>
+        <translation>Paramètres : le modèle avec lequel chaque nouveau chat commence</translation>
+    </message>
+    <message>
+        <source>Assistant sources</source>
+        <translation>Sources de l&apos;assistant</translation>
+    </message>
+    <message>
+        <source>What the assistant may read: calendar, mail, chats, to-dos, folders</source>
+        <translation>Ce que l&apos;assistant peut lire : agenda, e-mails, chats, to-dos, dossiers</translation>
+    </message>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Agenda pour les nouveaux événements</translation>
+    </message>
+    <message>
+        <source>The one calendar the assistant may write to</source>
+        <translation>Le seul agenda dans lequel l&apos;assistant peut écrire</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Notifications</translation>
+    </message>
+    <message>
+        <source>Off by default: to-do reminders, new mail, finished tasks</source>
+        <translation>Désactivées par défaut : rappels de to-dos, nouveaux e-mails, tâches terminées</translation>
     </message>
 </context>
 <context>

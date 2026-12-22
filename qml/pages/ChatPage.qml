@@ -1812,7 +1812,17 @@ Page {
         }
         proposalsByMessage = map;
         proposalRevision++;
+        // for the hint "proposal_card": is a card shown that still waits for the user?
+        var open = false;
+        for (var k in map) {
+            for (var j = 0; j < map[k].length; j++) {
+                if (map[k][j].status === "pending") open = true;
+            }
+        }
+        hasOpenProposalCard = open;
     }
+    // Claude Generated: true while this chat shows at least one undecided proposal card
+    property bool hasOpenProposalCard: false
 
     // Cards of one chat row: by its message id, or the live ones under the streaming bubble
     function proposalsFor(messageId, rowIndex, revision) {
@@ -2849,6 +2859,23 @@ Page {
             NumberAnimation { to: 0.3; duration: 800 }
             NumberAnimation { to: 0.8; duration: 800 }
         }
+    }
+
+    // Hint "proposal_card" (CLAUDE.md "Hints"): the first two times a chat shows an undecided
+    // proposal card, one line at the top of the page says that nothing happens without a tap. The
+    // hint's area ends above the input (messageInputContainer) and its label is clipped to it, so
+    // the input row is never covered; not shown in landscape with the keyboard open (too little
+    // height). The card itself is at the end of the chat, away from the label. Claude Generated
+    AppHint {
+        id: proposalHint
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: messageInputContainer.top
+        hintName: "proposal_card"
+        atTop: true
+        when: page.status === PageStatus.Active && page.hasOpenProposalCard && !page.compactChrome
+        text: qsTr("You decide here: nothing changes until you tap")
     }
 
     Column {

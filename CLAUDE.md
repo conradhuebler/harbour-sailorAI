@@ -60,6 +60,7 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **components/NotificationService.qml**, **MailWatcher.qml**, **js/MailWatch.js**, **pages/NotificationSettingsPage.qml**, **pages/MailWatchPage.qml**: system notifications (own events, mail rules, optional model rating of new mail), background wake via `Nemo.KeepAlive` created with `Qt.createQmlObject` in `harbour-sailorAI.qml` (a missing module must not stop the app), D-Bus `openPage(name)` for notification taps; all off by default. See `docs/ASSISTANT.md` "Notifications"
 - **components/ChatPageRegistry.qml**: "keep generating" registry behind `app.openChat` / `liveChatPage` / `isChatGenerating` / `cancelChat` / `stopAllGenerations` / `chatPagesRevision` (see "Keep generating" below)
 - **components/LogFile.qml**: diagnostic log (Settings → Diagnostics → Write log file) in a `LocalStorage` database; read with `scripts/read-device-log.sh`
+- **components/AppHint.qml**, **js/Hints.js**, **pages/GettingStartedPage.qml**: first-use hints and the "Getting started" list (see "Hints" below)
 - **dialogs/AddProviderAliasDialog.qml**: Create new provider configurations
 - **dialogs/ExportDialog.qml**: Export conversation as Markdown or plain text (copy / share via Sailfish.Pickers.SharePage)
 - **cover/CoverPage.qml**: App cover. Shows the icon; while any ChatPage generates (`app.generating`, a counter each ChatPage keeps via `_syncAppGenerating`) a busy indicator + "Answer running"; otherwise a highlighted "%n action(s) required" line (`app.pendingActions().length`, same rows as ReviewPage), then open to-dos (`todoCounts`, hidden when 0 or the to-do switch is off), chats, and today's next timed event (own `CalendarAccess` via Loader, only with `/SailorAI/assistant_calendar_enabled`, cached 5 min). Reads data only on `status === Cover.Active` (and when an answer ends while shown); no timers, no network. Actions New chat / Assistant / New to-do (replaced by Review → `openReview()` = ReviewPage over the Assistant tab while actions are required) go through `app.runCoverAction()` → pop to the tab host → `newConversation()` / `openTodayAssistant()` / `startNewTodo()`. While an answer runs, the third action is Stop (`app.stopAllGenerations()`, app stays in the background)
@@ -267,6 +268,18 @@ Status: 🤖 AI-generated, ⚙️ static check only; nothing was looked at on a 
 - **Layout by `isLandscape`/`isPortrait` of the page**, not `width > height` or `Screen.width` (they do not follow the rotation animation). Tabs (root `Item`) ask `hostPage`.
 - **Little height in landscape:** the chat puts attach/task and send beside the text field (portrait: below it, as before) and hides its `PageHeader` while the keyboard is open (`compactChrome`); the tab strip gets `compact` (icon beside label, `Theme.itemSizeSmall` high).
 - Not done: the tablet two-column view (list left, chat right); see `TODO.md`.
+
+## Hints (first-use tips on the real pages)
+
+Status: 🤖 AI-generated, ⚙️ key list and reset tested headless; no hint was seen on a device (checklist in `TODO.md`).
+
+- **Blocks:** public Silica only: `FirstTimeUseCounter`, `InteractionHintLabel`, `TouchInteractionHint`, `TapInteractionHint`, `PulleyAnimationHint` (BSD; read on the phone under `/usr/lib64/qt5/qml/Sailfish/Silica`). The private module `Sailfish.Tutorial` is not used.
+- **components/AppHint.qml** wraps counter + label + optional `gesture` component. A hint shows when its counter allows it, the page's `when` holds and `Qt.application.active`; after 0.6 s, for 6 s, once per page instance; it is counted when it shows and hidden when `when` ends. No MouseArea: a hint never takes input. Pages anchor it to the area the label may cover.
+- **js/Hints.js** is the one list: `NAMES`, key = `/SailorAI/hints/<name>` (a plain dconf key, as `FirstTimeUseCounter` is a `ConfigurationValue`), `LIMIT` 2, `START` 1 (shown while 1 ≤ count ≤ 2, so twice; Silica's own `reset()` writes 0 and would give three).
+- **The five:** `chats_pulley` (ChatsTab: the menu peeks out + line; waits for `tab_swipe`), `tab_swipe` (ConversationListPage: swipe gesture + line), `assistant_sources` (AssistantTab in front: line + tap mark on the Sources row), `proposal_card` (ChatPage with an undecided card, `hasOpenProposalCard`: line at the top, area ends above the input, not with `compactChrome`), `chat_folder_access` (ChatOptionsPage in a normal chat: a `Label` under the switch, part of the form).
+- **Reset:** Settings → About → "Show hints again" (`AboutPage.resetHints` → `Hints.resetAll`) writes `START` into every key; open pages follow (`AppHint` listens to its counter). The system switch `/desktop/sailfish/silica/hints_enabled` turns all hints off (Silica).
+- **A new hint:** add the name to `Hints.NAMES`, one `AppHint { hintName: "…" }` on the page, and the file to the list in `tests/qml/hints_test.qml` (it fails on a name that is not listed or used twice).
+- **pages/GettingStartedPage.qml** (About → "Getting started"): five links to existing settings pages, no state.
 
 ## Adding New Providers
 

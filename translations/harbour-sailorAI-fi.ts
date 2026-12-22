@@ -20,6 +20,26 @@
         <translation>Versio %1</translation>
     </message>
     <message>
+        <source>Help</source>
+        <translation>Ohje</translation>
+    </message>
+    <message>
+        <source>Getting started</source>
+        <translation>Alkuun pääseminen</translation>
+    </message>
+    <message>
+        <source>Show hints again</source>
+        <translation>Näytä vihjeet uudelleen</translation>
+    </message>
+    <message>
+        <source>Done. Each hint shows two more times.</source>
+        <translation>Valmis. Jokainen vihje näkyy vielä kaksi kertaa.</translation>
+    </message>
+    <message>
+        <source>The short tips on the pages show two times and then stay away.</source>
+        <translation>Sivujen lyhyet vihjeet näkyvät kaksi kertaa ja jäävät sitten pois.</translation>
+    </message>
+    <message>
         <source>Status</source>
         <translation>Tila</translation>
     </message>
@@ -689,6 +709,10 @@
         <translation>voi kirjoittaa tiedostoja</translation>
     </message>
     <message>
+        <source>Sources: what the assistant may read</source>
+        <translation>Lähteet: mitä avustaja saa lukea</translation>
+    </message>
+    <message>
         <source>may write</source>
         <translation type="vanished">saa kirjoittaa</translation>
     </message>
@@ -938,6 +962,10 @@
         <translation>Kansioita ei ole vielä määritetty. Lisää laitteen tai Nextcloudin kansioita kohdassa Asetukset → Avustaja → Kansiot.</translation>
     </message>
     <message>
+        <source>This chat can read your folders. It stays off until you switch it on here.</source>
+        <translation>Tämä keskustelu voi lukea kansioitasi. Se pysyy pois päältä, kunnes kytket sen tästä päälle.</translation>
+    </message>
+    <message>
         <source>Set up folders</source>
         <translation>Määritä kansiot</translation>
     </message>
@@ -1131,6 +1159,10 @@
     <message>
         <source>AI is responding...</source>
         <translation>Tekoäly vastaa...</translation>
+    </message>
+    <message>
+        <source>You decide here: nothing changes until you tap</source>
+        <translation>Sinä päätät tässä: mikään ei muutu ennen kuin napautat</translation>
     </message>
     <message>
         <source>📁 Folder access: %1</source>
@@ -1517,6 +1549,10 @@ Esikatselu</translation>
         <translation>Aloita napauttamalla &apos;Uusi keskustelu&apos;</translation>
     </message>
     <message>
+        <source>Pull down for settings and new chat options</source>
+        <translation>Vedä alas, niin saat asetukset ja uuden keskustelun valinnat</translation>
+    </message>
+    <message>
         <source>Deleting conversation</source>
         <translation type="vanished">Poistetaan keskustelua</translation>
     </message>
@@ -1727,6 +1763,10 @@ Esikatselu</translation>
     <message>
         <source>To-dos</source>
         <translation>To-dos</translation>
+    </message>
+    <message>
+        <source>Swipe sideways to switch between Chats, Assistant and To-dos</source>
+        <translation>Pyyhkäise sivulle vaihtaaksesi Keskustelujen, Avustajan ja To-dos-välilehden välillä</translation>
     </message>
     <message>
         <source>Chat</source>
@@ -2205,6 +2245,53 @@ Esikatselu</translation>
     <message>
         <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
         <translation type="vanished">Kansio Nextcloudissasi. Kirjautuminen sovellussalasanalla tai QR-koodilla.</translation>
+    </message>
+</context>
+<context>
+    <name>GettingStartedPage</name>
+    <message>
+        <source>Getting started</source>
+        <translation>Alkuun pääseminen</translation>
+    </message>
+    <message>
+        <source>Add a provider</source>
+        <translation>Lisää palveluntarjoaja</translation>
+    </message>
+    <message>
+        <source>Settings: a provider with its API key, or an Ollama server</source>
+        <translation>Asetukset: palveluntarjoaja API-avaimineen tai Ollama-palvelin</translation>
+    </message>
+    <message>
+        <source>Model for new chats</source>
+        <translation>Uusien keskustelujen malli</translation>
+    </message>
+    <message>
+        <source>Settings: the model every new chat starts with</source>
+        <translation>Asetukset: malli, jolla jokainen uusi keskustelu alkaa</translation>
+    </message>
+    <message>
+        <source>Assistant sources</source>
+        <translation>Avustajan lähteet</translation>
+    </message>
+    <message>
+        <source>What the assistant may read: calendar, mail, chats, to-dos, folders</source>
+        <translation>Mitä avustaja saa lukea: kalenteri, sähköposti, keskustelut, to-dos, kansiot</translation>
+    </message>
+    <message>
+        <source>Calendar for new events</source>
+        <translation>Kalenteri uusille tapahtumille</translation>
+    </message>
+    <message>
+        <source>The one calendar the assistant may write to</source>
+        <translation>Ainoa kalenteri, johon avustaja saa kirjoittaa</translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Ilmoitukset</translation>
+    </message>
+    <message>
+        <source>Off by default: to-do reminders, new mail, finished tasks</source>
+        <translation>Oletuksena pois: to-do-muistutukset, uudet sähköpostit, valmistuneet tehtävät</translation>
     </message>
 </context>
 <context>

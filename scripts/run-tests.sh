@@ -188,6 +188,8 @@ check_logic_tests() {
   run_qml_test "mail watch rules" tests/qml/mailwatch_test.qml
   run_qml_test "chat folder access" tests/qml/chatfolders_test.qml
   run_qml_test "chat page registry" tests/qml/chat_registry_test.qml
+  # interaction hints: the key list against the pages and the reset (Claude Generated)
+  run_qml_test "hints: keys, pages, reset" tests/qml/hints_test.qml
   run_qml_test "photos in follow-ups (history)" tests/qml/history_images_test.qml
   run_qml_test "calendar_create: chosen calendar only" tests/qml/calendar_write_test.qml
   # proposal cards: real SimpleDatabase.qml (own data dir), ask mode, accept/dismiss/change (mock calendar)

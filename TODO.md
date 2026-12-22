@@ -27,6 +27,19 @@ Device checklist, each in landscape (rotate on the page, and also open the page 
 - Decide after the check: header hidden with the keyboard open (or only its description line), the lane width (`app.contentMaxWidth`, about 90 characters), whether list pages should also be capped, a height limit for the text field in landscape.
 - Open: tablet two-column view (list left, chat right; plan Step 5), not started. Inverted portrait is not allowed on phones by `defaultAllowedOrientations` (unchanged).
 
+## Hints, implemented Dec 22, 2026 (CLAUDE.md "Hints"); no hint was seen on a device
+Device checklist (start from Settings → About → "Show hints again"; each hint must come twice, then never; check portrait and landscape; while a hint shows, every tap, swipe and pulley must still work):
+- Chats tab after app start: first the swipe mark and the line "Swipe sideways…" (about 6 s), then the pull-down menu peeks out once with the line "Pull down…". Does the peek happen at all (it is started by emitting `PulleyAnimationHint.clicked(null)`; if not, the line alone shows), does the tab strip move with it, does a real pull during the peek work, nothing with the list scrolled down.
+- Assistant tab: line "Sources: what the assistant may read" at the bottom, tap mark on the Sources row; swiping to another tab removes it.
+- Chat with an undecided proposal card ("Ask before changing the calendar" on, ask for an event): line at the top, card and input row free; landscape with the keyboard open: no hint; reopening the chat with the card still open: second time; a card that arrives while the chat is not in front: no hint, and none is counted.
+- Chat options in a normal chat: the line under "Folder access" (first and second opening); not in an assistant chat.
+- "Show hints again": the row's second line changes to "Done…"; back on the Chats tab (still open) the hints come again without restarting the app.
+- App in the background (cover) during start: no hint counted. System setting hints off (`dconf write /desktop/sailfish/silica/hints_enabled false`): no hint.
+- Getting started (About): five rows; "Add a provider" and "Model for new chats" go back to the Settings page below instead of opening a second one.
+- Texts: length of the lines in de/fr/fi at the label's large font (German and Finnish are the longest).
+- Decide after the check: order and timing (0.6 s delay, 6 s), whether the pulley hint should wait for the next app start instead of following the swipe hint directly.
+- Not done: hints from the plan beyond the five (pulley in the chat, tap on the model chip and attach button, To-dos date and time); the "Getting started" rows show no state ("done"); no hint on first start without a provider beyond the existing "No AI provider set up yet" text; a hint is counted when it starts, not when it was readable to the end.
+
 ## Assistant roadmap (decisions of Dec 21, 2026; see the Obsidian note "SailorAI Personal Assistant")
 - Done, observed working on the device: Assistant tab, one conversation per day, assistant-only tools, chat history tools, briefing task with a daily timer while the app runs, memory notes confirmed by dialog, task start with short display text.
 - Compaction of long conversations (now every chat, not only the assistant) and a summary of the previous day: implemented in the working tree (see `docs/ASSISTANT.md` "Compaction"), not run against a model or on the device yet.

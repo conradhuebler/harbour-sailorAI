@@ -1,5 +1,8 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Nemo.Configuration 1.0
+import "../js/Hints.js" as Hints
+import "../js/DebugLogger.js" as DebugLogger
 
 // Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Claude Generated. About page with app status, credits and contact links.
@@ -9,6 +12,40 @@ Page {
 
     // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
     allowedOrientations: Orientation.All
+
+    // "Show hints again" (CLAUDE.md "Hints"): one ConfigurationValue per hint counter, built from
+    // the list in js/Hints.js; the reset writes the start value into each. Open pages follow the
+    // change (AppHint listens to its counter). Claude Generated
+    property bool hintsReset: false
+    Repeater {
+        id: hintCounters
+        model: Hints.keys()
+        delegate: Item {
+            visible: false
+            property alias counter: counterValue
+            ConfigurationValue {
+                id: counterValue
+                key: modelData
+                defaultValue: Hints.START
+            }
+        }
+    }
+
+    // Claude Generated
+    function resetHints() {
+        var written = Hints.resetAll(function(key, value) {
+            for (var i = 0; i < hintCounters.count; i++) {
+                var item = hintCounters.itemAt(i)
+                if (item && item.counter.key === key) {
+                    item.counter.value = value
+                    return true
+                }
+            }
+            return false
+        })
+        DebugLogger.logNormal("AboutPage", "Show hints again: " + written + " of " + Hints.NAMES.length + " counters reset")
+        hintsReset = written === Hints.NAMES.length
+    }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -48,9 +85,59 @@ Page {
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
-                    text: qsTr("Version %1").arg("0.1")
+                    text: qsTr("Version %1").arg("0.2.0")
                     color: Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeExtraSmall
+                }
+
+                // Claude Generated: help (CLAUDE.md "Hints")
+                SectionHeader {
+                    text: qsTr("Help")
+                }
+
+                BackgroundItem {
+                    width: parent.width
+                    height: Theme.itemSizeMedium
+                    onClicked: pageStack.push(Qt.resolvedUrl("GettingStartedPage.qml"))
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2 * Theme.horizontalPageMargin
+                        text: qsTr("Getting started")
+                        color: Theme.highlightColor
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                }
+
+                BackgroundItem {
+                    id: showHintsRow
+                    width: parent.width
+                    height: Math.max(Theme.itemSizeMedium, showHintsColumn.height + 2 * Theme.paddingSmall)
+                    onClicked: page.resetHints()
+
+                    Column {
+                        id: showHintsColumn
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Theme.horizontalPageMargin
+                        width: parent.width - 2 * Theme.horizontalPageMargin
+
+                        Label {
+                            width: parent.width
+                            text: qsTr("Show hints again")
+                            color: Theme.highlightColor
+                            font.pixelSize: Theme.fontSizeSmall
+                        }
+                        Label {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            font.pixelSize: Theme.fontSizeExtraSmall
+                            color: Theme.secondaryColor
+                            text: page.hintsReset
+                                  ? qsTr("Done. Each hint shows two more times.")
+                                  : qsTr("The short tips on the pages show two times and then stay away.")
+                        }
+                    }
                 }
 
                 SectionHeader {

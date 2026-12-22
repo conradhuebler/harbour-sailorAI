@@ -15,6 +15,8 @@ Page {
     // Claude Generated: every page follows the device orientation (CLAUDE.md "Orientation")
     allowedOrientations: Orientation.All
 
+    // Lets GettingStartedPage return to this page instead of stacking a second one. Claude Generated
+    readonly property bool isSettingsPage: true
     property string currentAliasId: ""
     property var availableAliases: []
     property var currentAlias: null

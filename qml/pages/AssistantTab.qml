@@ -6,6 +6,7 @@
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 import Nemo.Configuration 1.0
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/LLMApi.js" as LLMApi
@@ -351,6 +352,12 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     source: "image://theme/icon-m-right?" + (sourcesRow.highlighted ? Theme.highlightColor : Theme.primaryColor)
                 }
+                // Hint "assistant_sources": a tap mark on this row while the hint line shows. Claude Generated
+                Loader {
+                    anchors.centerIn: parent
+                    active: sourcesHint.showing
+                    sourceComponent: TapInteractionHint { loops: 3 }
+                }
             }
 
             BackgroundItem {
@@ -474,5 +481,16 @@ Item {
         }
 
         VerticalScrollDecorator {}
+    }
+
+    // Hint "assistant_sources" (CLAUDE.md "Hints"): one line about the Sources row, which decides
+    // what the assistant may read. Shown when this tab is in front. Claude Generated
+    AppHint {
+        id: sourcesHint
+        anchors.fill: parent
+        hintName: "assistant_sources"
+        when: !!assistantTab.hostPage && assistantTab.hostPage.status === PageStatus.Active
+              && assistantTab.hostPage.currentTab === assistantTab
+        text: qsTr("Sources: what the assistant may read")
     }
 }

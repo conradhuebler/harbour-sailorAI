@@ -6,6 +6,7 @@
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/DateUtils.js" as DateUtils
@@ -379,4 +380,28 @@ Item {
     }
 
     Component.onCompleted: loadConversations()
+
+    // Hint "chats_pulley" (CLAUDE.md "Hints"): the pull-down menu peeks out once and a line says
+    // what is in it. Comes after the host's tab swipe hint. PulleyAnimationHint is a MouseArea that
+    // peeks the menu when tapped; here it has no size (it must not take taps) and is "tapped" by
+    // emitting its signal. Only when the list is at its top (the hint checks that itself).
+    // Claude Generated
+    AppHint {
+        id: pulleyHint
+        anchors.fill: parent
+        hintName: "chats_pulley"
+        when: !!chatsTab.hostPage && chatsTab.hostPage.status === PageStatus.Active
+              && chatsTab.hostPage.currentTab === chatsTab && !chatsTab.hostPage.tabSwipeHintBusy
+        text: qsTr("Pull down for settings and new chat options")
+        gesture: Component {
+            Item {
+                PulleyAnimationHint {
+                    width: 0
+                    height: 0
+                    flickable: listView
+                    Component.onCompleted: if (menu && menu.enabled && menu.visible) clicked(null)
+                }
+            }
+        }
+    }
 }

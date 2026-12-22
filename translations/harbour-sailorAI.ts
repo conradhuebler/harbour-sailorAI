@@ -20,6 +20,26 @@
         <translation>Version %1</translation>
     </message>
     <message>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Getting started</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show hints again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done. Each hint shows two more times.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The short tips on the pages show two times and then stay away.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Status</source>
         <translation>Status</translation>
     </message>
@@ -601,6 +621,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Sources: what the assistant may read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Morning briefing</source>
         <translation type="unfinished"></translation>
     </message>
@@ -781,6 +805,10 @@
     </message>
     <message>
         <source>No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This chat can read your folders. It stays off until you switch it on here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -969,6 +997,10 @@
     <message>
         <source>AI is responding...</source>
         <translation>AI is responding...</translation>
+    </message>
+    <message>
+        <source>You decide here: nothing changes until you tap</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>📁 Folder access: %1</source>
@@ -1347,6 +1379,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Pull down for settings and new chat options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Deleting conversation</source>
         <translation type="obsolete">Deleting conversation</translation>
     </message>
@@ -1552,6 +1588,10 @@ Preview</translation>
     </message>
     <message>
         <source>To-dos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swipe sideways to switch between Chats, Assistant and To-dos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1987,6 +2027,53 @@ Preview</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may create new text files in the folder; it replaces an existing file only when it explicitly says so.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GettingStartedPage</name>
+    <message>
+        <source>Getting started</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a provider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings: a provider with its API key, or an Ollama server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model for new chats</source>
+        <translation type="unfinished">Model for new chats</translation>
+    </message>
+    <message>
+        <source>Settings: the model every new chat starts with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assistant sources</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the assistant may read: calendar, mail, chats, to-dos, folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendar for new events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The one calendar the assistant may write to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off by default: to-do reminders, new mail, finished tasks</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

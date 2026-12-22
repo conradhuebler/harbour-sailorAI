@@ -10,6 +10,7 @@
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/LLMApi.js" as LLMApi
 
@@ -56,6 +57,16 @@ Page {
                                  + ", dateTime=" + chatPage.includeDateTimeInSystemPrompt
                                  + ", folderAccess=" + chatPage.folderAccessOn)
         reloadFolders()
+    }
+
+    // Counter and timing of the hint under "Folder access" (CLAUDE.md "Hints"); the text is a
+    // Label in the form below. Stays while the page is in front. Claude Generated
+    AppHint {
+        id: folderAccessHint
+        hintName: "chat_folder_access"
+        overlay: false
+        duration: 0
+        when: optionsPage.status === PageStatus.Active && !!optionsPage.chatPage && !optionsPage.chatPage.assistantMode
     }
 
     SilicaFlickable {
@@ -124,6 +135,19 @@ Page {
                                  ? qsTr("The model may list, read and search the chosen folders, and create files in Nextcloud folders that allow writing, when you ask for it. Each access is shown in the chat. Applies to this chat only; new chats start without it.")
                                  : qsTr("No folders are set up yet. Add device or Nextcloud folders in Settings → Assistant → Folders.")
                     onClicked: chatPage.setFolderAccess(checked ? null : { all: true, ids: [] })
+                }
+
+                // Hint "chat_folder_access": one line under the switch, the first two times this
+                // page opens in a normal chat; part of the form, so it covers nothing. Claude Generated
+                Label {
+                    visible: folderAccessHint.showing && folderAccessSwitch.visible
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    height: visible ? implicitHeight + Theme.paddingMedium : 0
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    text: qsTr("This chat can read your folders. It stays off until you switch it on here.")
                 }
 
                 Button {

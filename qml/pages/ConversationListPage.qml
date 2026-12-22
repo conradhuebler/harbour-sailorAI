@@ -519,4 +519,25 @@ Page {
         iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-person", "image://theme/icon-m-acknowledge"]
         textArray: [qsTr("Chats"), qsTr("Assistant"), qsTr("To-dos")]
     }
+
+    // Hint "tab_swipe" (CLAUDE.md "Hints"): the three tabs are reached by a sideways swipe.
+    // Declared last, so it is drawn above the lists and the strip; it takes no input. The Chats
+    // tab's pulley hint waits for this one (tabSwipeHintBusy). Claude Generated
+    readonly property bool tabSwipeHintBusy: tabSwipeHint.waiting || tabSwipeHint.showing
+    AppHint {
+        id: tabSwipeHint
+        anchors.fill: parent
+        hintName: "tab_swipe"
+        when: page.status === PageStatus.Active
+        text: qsTr("Swipe sideways to switch between Chats, Assistant and To-dos")
+        gesture: Component {
+            Item {
+                TouchInteractionHint {
+                    direction: TouchInteraction.Left
+                    loops: 2
+                    Component.onCompleted: start()
+                }
+            }
+        }
+    }
 }
