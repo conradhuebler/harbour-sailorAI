@@ -441,6 +441,7 @@ Page {
         }
         if (status === PageStatus.Active) {
             consumePendingPhotoAction()
+            refreshReviewCount()
         }
     }
 
@@ -467,7 +468,21 @@ Page {
     // < 0 while a pulley is pulled, > 0 when the list is scrolled down. Claude Generated
     readonly property real tabYOffset: currentTab && currentTab.flickable
                                        ? currentTab.flickable.contentY - currentTab.flickable.originY : 0
-    readonly property real tabBarHeight: tabHeader.height
+    // Claude Generated: a highlighted line under the strip while something waits for the user's
+    // decision (the dashboard "To review"); it belongs to the strip, so the lists' spacers grow
+    // with it. The count is app.pendingActions().length, as everywhere else.
+    property int reviewCount: 0
+    function refreshReviewCount() { reviewCount = app.pendingActions().length }
+    readonly property real tabBarHeight: tabHeader.height + reviewBanner.height
+    Connections {
+        target: app
+        onDueTaskIdsChanged: page.refreshReviewCount()
+    }
+    Connections {
+        target: app.database
+        onProposalDataChanged: page.refreshReviewCount()
+        onTodoDataChanged: page.refreshReviewCount()
+    }
 
     // Refresh the Assistant and To-dos tabs when the user switches tab, so a change made in
     // one place (e.g. a to-do added by the assistant) shows up. Claude Generated
@@ -518,6 +533,43 @@ Page {
         listView: swipeView
         iconArray: ["image://theme/icon-m-chat", "image://theme/icon-m-person", "image://theme/icon-m-acknowledge"]
         textArray: [qsTr("Chats"), qsTr("Assistant"), qsTr("To-dos")]
+    }
+
+    // The banner under the strip: shown on every tab while the count is above 0, scrolls away with
+    // the strip (same y rule). Tap = the dashboard. Claude Generated
+    Rectangle {
+        id: reviewBanner
+        width: parent.width
+        height: page.reviewCount > 0 ? Theme.itemSizeExtraSmall : 0
+        y: tabHeader.y + tabHeader.height
+        visible: page.reviewCount > 0 && y > -height
+        color: Theme.rgba(Theme.highlightBackgroundColor, 0.35)
+
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.horizontalPageMargin
+            anchors.right: bannerArrow.left
+            anchors.rightMargin: Theme.paddingMedium
+            truncationMode: TruncationMode.Fade
+            color: Theme.highlightColor
+            font.pixelSize: Theme.fontSizeSmall
+            text: qsTr("%n to review", "", page.reviewCount)
+        }
+        Image {
+            id: bannerArrow
+            anchors.right: parent.right
+            anchors.rightMargin: Theme.horizontalPageMargin
+            anchors.verticalCenter: parent.verticalCenter
+            width: Theme.iconSizeSmall
+            height: width
+            fillMode: Image.PreserveAspectFit
+            source: "image://theme/icon-m-right?" + Theme.highlightColor
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: page.openReview()
+        }
     }
 
     // Hint "tab_swipe" (CLAUDE.md "Hints"): the three tabs are reached by a sideways swipe.

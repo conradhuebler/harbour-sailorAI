@@ -1768,6 +1768,13 @@ Vorschau</translation>
         <source>To-dos</source>
         <translation>To-dos</translation>
     </message>
+    <message numerus="yes">
+        <source>%n to review</source>
+        <translation>
+            <numerusform>%n zu prüfen</numerusform>
+            <numerusform>%n zu prüfen</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Swipe sideways to switch between Chats, Assistant and To-dos</source>
         <translation>Seitlich wischen, um zwischen Chats, Assistent und To-dos zu wechseln</translation>

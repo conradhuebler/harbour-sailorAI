@@ -1594,6 +1594,13 @@ Preview</translation>
         <source>To-dos</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <source>%n to review</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
     <message>
         <source>Swipe sideways to switch between Chats, Assistant and To-dos</source>
         <translation type="unfinished"></translation>

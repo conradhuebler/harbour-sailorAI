@@ -1768,6 +1768,13 @@ Esikatselu</translation>
         <source>To-dos</source>
         <translation>To-dos</translation>
     </message>
+    <message numerus="yes">
+        <source>%n to review</source>
+        <translation>
+            <numerusform>%n tarkistettava</numerusform>
+            <numerusform>%n tarkistettavaa</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Swipe sideways to switch between Chats, Assistant and To-dos</source>
         <translation>Pyyhkäise sivulle vaihtaaksesi Keskustelujen, Avustajan ja To-dos-välilehden välillä</translation>
