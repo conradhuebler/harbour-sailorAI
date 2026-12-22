@@ -423,19 +423,27 @@ var COMPACT_TOOL_LINE_DEFAULTS = {
     chat_list: "Chats: list",
     chat_search: "Chats: search \"%1\"",
     chat_read: "Chats: read chat %1",
-    memory_propose: "Notes: propose a note",
+    memory_propose: "Notes: propose \"%1\"",          // Claude Generated (Dec 23, 2026: with the text)
     memory_search: "Notes: search \"%1\"",   // Claude Generated
-    memory_update: "Notes: propose a change",          // Claude Generated (Dec 22, 2026)
-    memory_remove: "Notes: propose removing a note",
+    memory_update: "Notes: propose a change to \"%1\"", // Claude Generated (Dec 22, 2026; text Dec 23)
+    memory_remove: "Notes: propose removing a note",   // only an opaque id: no argument shown
+    // To-do tools (Claude Generated, Dec 23, 2026): the title, or the item id
+    todo_list: "To-dos: list",
+    todo_add: "To-dos: add \"%1\"",
+    todo_done: "To-dos: suggest item %1 as done",
+    todo_reopen: "To-dos: reopen item %1",
     other: "Tool: %1"
 };
 var COMPACT_TOOL_ARG_MAX = 80;   // characters of one argument shown in a tool line
+var COMPACT_TOOL_TEXT_MAX = 40;  // a to-do title or a note text: shorter, it is prose (Claude Generated)
 
-// One argument as a short single line ("" when missing). Claude Generated
-function _compactToolArg(v) {
+// One argument as a short single line ("" when missing); max: optional length (default
+// COMPACT_TOOL_ARG_MAX). Claude Generated
+function _compactToolArg(v, max) {
     if (v === undefined || v === null) return "";
+    var limit = (typeof max === "number" && max > 0) ? max : COMPACT_TOOL_ARG_MAX;
     var s = String(v).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
-    return s.length > COMPACT_TOOL_ARG_MAX ? s.substring(0, COMPACT_TOOL_ARG_MAX) + "…" : s;
+    return s.length > limit ? s.substring(0, limit).replace(/\s+$/, "") + "…" : s;
 }
 
 // The display line for one assistant tool call: marker + space + filled template, one line.
@@ -456,8 +464,12 @@ function compactToolLine(templates, name, args) {
         a1 = from + (to && to !== from ? " – " + to : "");
     } else if (name === "calendar_create") {
         a1 = _compactToolArg(args.title);
-    } else if (name === "mail_read" || name === "chat_read") {
+    } else if (name === "mail_read" || name === "chat_read" || name === "todo_done" || name === "todo_reopen") {
         a1 = _compactToolArg(args.id);
+    } else if (name === "todo_add") {
+        a1 = _compactToolArg(args.title, COMPACT_TOOL_TEXT_MAX);    // Claude Generated
+    } else if (name === "memory_propose" || name === "memory_update") {
+        a1 = _compactToolArg(args.text, COMPACT_TOOL_TEXT_MAX);     // Claude Generated
     } else {
         a1 = _compactToolArg(args.query);
     }
@@ -498,4 +510,26 @@ function historyImagePick(history, pathsById, window, cap) {
         }
     }
     return null;
+}
+
+// --- Which chat entries are the history of a request ------------------------------------------
+// entries: the chat's rows in order ({ role: "user"|"bot"|"error"|..., message, id }); promptIndex:
+// the row of the user message being sent. A normal send appends the prompt as the last row
+// (promptIndex < 0 means exactly that); Retry under an error bubble resends an EARLIER user row,
+// followed by the error bubble (and a partial answer, if one streamed). The history is the
+// user/bot rows BEFORE the prompt row: never the prompt itself (it goes as the prompt) and never
+// a failed answer after it. Before Dec 23, 2026 only the last row was left out, so a retry sent
+// the user message twice (in the history and as the prompt). Claude Generated
+function apiHistoryBefore(entries, promptIndex) {
+    var history = [];
+    if (!entries || !entries.length) return history;
+    var end = (typeof promptIndex === "number" && promptIndex >= 0 && promptIndex < entries.length)
+              ? promptIndex : entries.length - 1;
+    for (var i = 0; i < end; i++) {
+        var msg = entries[i];
+        if (msg && (msg.role === "user" || msg.role === "bot")) {
+            history.push({ role: msg.role, message: msg.message, id: msg.id > 0 ? msg.id : 0 });
+        }
+    }
+    return history;
 }

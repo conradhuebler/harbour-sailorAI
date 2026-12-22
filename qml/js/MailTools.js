@@ -78,7 +78,7 @@ function executeMailTool(mail, name, args, callback) {
             callback("Could not read the mail accounts: " + e, true);
             return;
         }
-        callback(list.length ? list.map(function(a) { return "#" + a.id + "  " + a.name + "  <" + a.address + ">  [" + a.state + "]"; }).join("\n") : "No mail accounts.", false);
+        callback(list.length ? list.map(function(a) { return "#" + a.id + "  " + a.name + "  <" + a.address + ">"; }).join("\n") : "No mail accounts.", false);
     } else if (name === "mail_list") {
         mail.list(account, _mailLimit(args.limit), args.unread_only === true, function(messages, err) {
             if (err) callback(err, true);

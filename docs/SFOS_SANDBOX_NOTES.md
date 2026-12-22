@@ -28,7 +28,8 @@ device behaviour, not documented Jolla behaviour.
 - `Qt.labs.folderlistmodel` here has **no `status`** (rows are collected after a timer).
 - `Nemo.Email`: the combined inbox lists **unread mails only**; `FolderListModel.standardFolderIndex()` cannot be called
   from QML ("Unknown method parameter type: EmailFolder::FolderType"); its `count` is undefined (use a `ListView` count);
-  account-wide search with "@" returns the newest mails of all folders (used as the inbox fallback).
+  account-wide search with "@" returns the newest mails of all folders (was the inbox fallback until Dec 23, 2026; removed:
+  the inbox is found through the `folderType` role, log `inbox index=0` for every account since Dec 20, 2026).
 - A `Repeater` over a whole mail model may freeze the UI (suspected, not proven): rows are read through
   `ListView`s limited to 30 delegates, and the mail models exist only while mail access is on.
 - QML cannot write files; `QML_XHR_ALLOW_FILE_WRITE` is an environment switch. The diagnostic log therefore uses a

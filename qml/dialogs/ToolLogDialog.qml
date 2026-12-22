@@ -2,8 +2,8 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 
 // Copyright (C) 2024-2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-// Claude Generated. Popup dialog that lists the web-tool calls (search / read)
-// that were collapsed in a chat bubble.
+// Claude Generated. Popup dialog that lists the tool calls (web search / read and the
+// assistant's 🔧 tools) that were collapsed in a chat bubble.
 
 Dialog {
     id: dialog
@@ -69,7 +69,9 @@ Dialog {
 
                                 Label {
                                     id: iconLabel
-                                    text: modelData.type === "search" ? "🔍" : "📄"
+                                    // Assistant tool calls (type "tool", "🔧 …" lines) keep their
+                                    // own marker, not the web "read" icon. Claude Generated
+                                    text: modelData.type === "search" ? "🔍" : (modelData.type === "tool" ? "🔧" : "📄")
                                     font.pixelSize: Theme.fontSizeMedium
                                     anchors.verticalCenter: parent.verticalCenter
                                 }

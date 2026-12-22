@@ -14,18 +14,13 @@ Item {
     property string accountName: ""
     property string accountAddress: ""
 
-    // The newest `limit` inbox messages (all, or only unread ones)
+    // The newest `limit` inbox messages (all, or only unread ones); [] while the inbox folder is
+    // not attached (MailAccess then reports "inbox not found" for this account). The account-wide
+    // search for "@" that stood in for a missing inbox was removed on Dec 23, 2026: the folderType
+    // lookup found the inbox of every account on the device since Dec 20 (log "inbox index=0").
+    // Claude Generated
     function inboxRows(limit, unreadOnly) {
-        if (fallback) {
-            // Inbox folder not found: the account-wide search for "@" lists the newest mails
-            // (of all folders) instead
-            if (!fallbackStarted) {
-                fallbackStarted = true
-                DebugLogger.logNormal("AccountMail", "account " + accountId + ": using search fallback for the inbox")
-                search("@")
-            }
-            return _rows(searchRepeater, limit, unreadOnly)
-        }
+        if (!inboxAttached) return []
         return _rows(inboxRepeater, limit, unreadOnly)
     }
     // Matches of the last search() over all folders of the account
@@ -38,9 +33,9 @@ Item {
         searcher.setSearch(text)
     }
     property bool searchAttached: false
-    // For mail_accounts: how far this account's models have loaded
+    // For the log (MailAccess.accountList): how far this account's models have loaded
     function diagnostics() {
-        return "folders=" + folderRows.count + " inbox=" + (inboxAttached ? "attached" : (fallback ? "search fallback" : "not found"))
+        return "folders=" + folderRows.count + " inbox=" + (inboxAttached ? "attached" : (inboxMissing ? "not found" : "not found yet"))
                + " inboxMessages=" + inbox.count + " searchMessages=" + searcher.count
     }
     // EmailFolder.InboxFolder (the enum is not reachable by name from here: that gave an
@@ -70,9 +65,14 @@ Item {
     }
 
     property bool inboxAttached: false
-    property bool fallback: attachTries >= 6 && !inboxAttached
-    property bool fallbackStarted: false
+    // The folder list had about 3 s and no folder has the inbox type. Claude Generated
+    property bool inboxMissing: attachTries >= 6 && !inboxAttached
     property int attachTries: 0
+    onInboxMissingChanged: {
+        if (inboxMissing)
+            DebugLogger.logNormal("AccountMail", "account " + accountId + ": inbox NOT found (folders=" + folderRows.count
+                                  + "; no folder with folderType " + inboxFolderType + "); mail_list reports it, no search fallback")
+    }
 
     // The folder list loads asynchronously and countChanged is not reliable here, so this is
     // also retried by a timer until the inbox folder is found

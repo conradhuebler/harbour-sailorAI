@@ -24,8 +24,7 @@ Item {
             var helper = accountRepeater.itemAt(i)
             DebugLogger.logInfo("MailAccess", "account " + id + " " + accounts.displayName(i) + ": "
                                 + (helper ? helper.diagnostics() : "helper not loaded"))
-            out.push({ id: id, name: accounts.displayName(i), address: accounts.emailAddress(i),
-                       state: helper ? helper.diagnostics() : "not loaded" })
+            out.push({ id: id, name: accounts.displayName(i), address: accounts.emailAddress(i) })
         }
         return out
     }
@@ -100,6 +99,17 @@ Item {
         return all.slice(0, limit)
     }
 
+    // Names ("Name (#id)") of the wanted accounts whose inbox folder is not attached. Claude Generated
+    function _accountsWithoutInbox(accountId) {
+        var out = []
+        for (var i = 0; i < accountRepeater.count; i++) {
+            var a = accountRepeater.itemAt(i)
+            if (!a || (accountId >= 0 && a.accountId !== accountId)) continue
+            if (!a.inboxAttached) out.push(a.accountName + " (#" + a.accountId + ")")
+        }
+        return out
+    }
+
     function _stripHtml(html) {
         return String(html).replace(/<(style|script)[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>/gi, "\n")
                            .replace(/<\/(p|div|tr|li|h[1-6])>/gi, "\n").replace(/<[^>]*>/g, " ")
@@ -124,6 +134,17 @@ Item {
             })
             // The per-account models load asynchronously: an empty first answer is retried briefly
             if (found.length === 0 && emptyRetries < 4) { emptyRetries++; collectTimer.interval = 600; collectTimer.restart(); return }
+            // Nothing found and an account's inbox folder is missing: say so instead of "No mails"
+            // (there is no search fallback any more). Claude Generated
+            if (found.length === 0) {
+                var missing = _accountsWithoutInbox(_current.account)
+                if (missing.length > 0) {
+                    DebugLogger.logNormal("MailAccess", "list: inbox not found for " + missing.join(", "))
+                    _finish(null, "Inbox not found for mail account " + missing.join(", ")
+                                  + " (the mail store has no inbox folder for it yet). Try again later or use mail_search.")
+                    return
+                }
+            }
             _finish(found, null)
         } else if (_current.kind === "search") {
             var hits = _gather(_current.account, _current.limit, function(a) { return a.searchRows(30) })

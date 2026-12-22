@@ -255,16 +255,22 @@ Page {
     property var selectedImages: []
     property bool hasImages: selectedImages.length > 0
 
-    // Safety timeout for image/multimodal requests
+    // Safety timeout for image/multimodal requests: 60 s without an answer or a streamed chunk
+    // (each chunk restarts it). Claude Generated (Dec 23, 2026): it aborts the request through the
+    // Stop button's path (stopGeneration: cancel token, generationSeq), so a late answer can no
+    // longer arrive under the error bubble; text streamed so far is kept, as with Stop.
     Timer {
         id: imageRequestTimer
         interval: 60000
         repeat: false
         onTriggered: {
             if (isGenerating) {
-                DebugLogger.logError("ChatPage", "Image request timed out after " + interval + " ms");
+                DebugLogger.logError("ChatPage", "Image request timed out after " + interval + " ms: aborting it");
+                stopGeneration();
+                // A timeout is a failure, not the user's Stop: the "answer ended" handling
+                // (deferred) and a scheduled run's failure rule must see it as before
+                endedByStop = false;
                 chatModel.append({role: "error", message: "Error: Request timed out", timestamp: Date.now()});
-                isGenerating = false;
             }
         }
     }
@@ -912,6 +918,7 @@ Page {
 
                             // Generate response with multimodal support
                             // (compaction first when the history is long; assistant: previous-day summary)
+                            apiPromptIndex = -1;   // the prompt is the row just added. Claude Generated
                             generateWithPreparation(message, images);
 
                             // Clear input
@@ -1148,17 +1155,19 @@ Page {
         return Qt.formatDate(new Date(), "yyyy-MM-dd");
     }
 
-    // Claude Generated: the history sent to the model, from chatModel without the last entry
-    // (the prompt just added). Plain copies of user/bot entries; shared by both generate paths.
+    // Claude Generated: the history sent to the model: the user/bot rows of chatModel before the
+    // prompt row (LLMApi.apiHistoryBefore). The prompt row is the last row after a normal send
+    // (apiPromptIndex -1, set by submitInput) or the user row a Retry button resends (set there),
+    // so a retry no longer sends that message twice. Shared by both generate paths.
+    property int apiPromptIndex: -1
+
     function buildApiHistory() {
-        var history = [];
-        for (var i = 0; i < chatModel.count - 1; i++) {
+        var rows = [];
+        for (var i = 0; i < chatModel.count; i++) {
             var msg = chatModel.get(i);
-            if (msg.role === "user" || msg.role === "bot") {
-                history.push({ role: msg.role, message: msg.message, id: msg.id > 0 ? msg.id : 0 });
-            }
+            rows.push({ role: msg.role, message: msg.message, id: msg.id });
         }
-        return history;
+        return LLMApi.apiHistoryBefore(rows, apiPromptIndex);
     }
 
     // Claude Generated: a follow-up must still see the photo of a recent user message, not only the
@@ -1229,6 +1238,64 @@ Page {
                 done(resized, resized ? "" : "resize failed");
             });
         });
+    }
+
+    // Claude Generated (Dec 23, 2026): true when every image of a new message can be scaled
+    // straight from its file: a real size limit is set (not "original") and all are JPEG (a PNG
+    // keeps the old path: grabToImage saves as JPEG and would lose its transparency).
+    function canScaleDirectly(paths) {
+        if (!(imageMaxDimension.value > 0 && imageMaxDimension.value < 99999)) return false;
+        if (!paths || paths.length === 0) return false;
+        for (var i = 0; i < paths.length; i++) {
+            if (!/\.jpe?g$/i.test(String(paths[i]))) return false;
+        }
+        return true;
+    }
+
+    // Claude Generated (Dec 23, 2026): the images of a new message, scaled to the size limit
+    // straight from the file (resizeImageFile), one after another, in their order. The scaled copy
+    // goes into _historyImageCache (key path|limit), so the next follow-up re-sends it at once and a
+    // photo sent twice is scaled once. A failed resize sends the original, as the old path did
+    // ("Resize failed, sending original"); an unreadable file is left out. cb(images) once; not at
+    // all after the stop button (seq).
+    function scaleJpegsForSend(paths, seq, cb) {
+        var out = [];
+        var dim = imageMaxDimension.value;
+        var step = function(i) {
+            if (seq !== generationSeq) {
+                DebugLogger.logInfo("ChatPage", "Stopped while resizing images: nothing sent");
+                return;
+            }
+            if (i >= paths.length) {
+                DebugLogger.logInfo("ChatPage", "Scaled " + out.length + " of " + paths.length + " image(s) without encoding the originals");
+                cb(out);
+                return;
+            }
+            var path = String(paths[i]);
+            var key = path + "|" + dim;
+            if (_historyImageCache[key]) {
+                DebugLogger.logInfo("ChatPage", "Image " + (i + 1) + ": scaled copy from the cache");
+                out.push(_historyImageCache[key]);
+                step(i + 1);
+                return;
+            }
+            var url = path.indexOf("file://") === 0 ? path : "file://" + path;
+            resizeImageFile(url, dim, dim, function(resized) {
+                if (resized) {
+                    _historyImageCache[key] = resized;
+                    out.push(resized);
+                    step(i + 1);
+                    return;
+                }
+                DebugLogger.logError("ChatPage", "Resize failed, sending original");
+                LLMApi.encodeImages([path], function(enc) {
+                    if (enc && enc.length > 0) out.push({ data: enc[0].data, mimeType: enc[0].mimeType });
+                    else DebugLogger.logError("ChatPage", "Image " + (i + 1) + " unreadable: left out");
+                    step(i + 1);
+                });
+            });
+        };
+        step(0);
     }
 
     // Claude Generated: run summary jobs one after another. job(done) must call done() once.
@@ -1742,17 +1809,18 @@ Page {
                 chat_list: qsTr("Chats: list"),
                 chat_search: qsTr("Chats: search “%1”"),
                 chat_read: qsTr("Chats: read chat %1"),
-                memory_propose: qsTr("Notes: propose a note"),
+                // %1: the proposed note text, shortened (Claude Generated, Dec 23, 2026)
+                memory_propose: qsTr("Notes: propose “%1”"),
                 // Claude Generated
                 memory_search: qsTr("Notes: search “%1”"),
-                // Claude Generated (Dec 22, 2026)
-                memory_update: qsTr("Notes: propose a change"),
+                // Claude Generated (Dec 22, 2026); %1: the new text, shortened (Dec 23, 2026)
+                memory_update: qsTr("Notes: propose a change to “%1”"),
                 memory_remove: qsTr("Notes: propose removing a note"),
-                // To-do tools: compactToolLine fills no argument for them. Claude Generated
+                // To-do tools: %1 = the title (shortened) or the item id. Claude Generated
                 todo_list: qsTr("To-dos: list"),
-                todo_add: qsTr("To-dos: add an item"),
-                todo_done: qsTr("To-dos: suggest done"),
-                todo_reopen: qsTr("To-dos: reopen an item"),
+                todo_add: qsTr("To-dos: add “%1”"),
+                todo_done: qsTr("To-dos: suggest item %1 as done"),
+                todo_reopen: qsTr("To-dos: reopen item %1"),
                 other: qsTr("Tool: %1")
             }
         };
@@ -2401,9 +2469,105 @@ Page {
                 DebugLogger.logInfo("ChatPage", "Starting multimodal streaming response");
             }
 
+            // Send images to API (called directly or after resize)
+            var sendImages = function(imgs) {
+                if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while resizing images: nothing sent"); return; }
+                DebugLogger.logInfo("ChatPage", "Sending " + imgs.length + " images");
+                for (var fi2 = 0; fi2 < imgs.length; fi2++) {
+                    DebugLogger.logVerbose("ChatPage", "Final image " + fi2 + ": " + imgs[fi2].mimeType + ", data length=" + imgs[fi2].data.length);
+                }
+                // Web tools are global now: always apply the per-session web-search toggle
+                // for any provider (not just Ollama). Claude Generated
+                var canOverrideImgs = !!alias;
+                var doCallImgs = function() {
+                LLMApi.generateContentWithImages(
+                    selectedAliasId,
+                    selectedModel,
+                    prompt,
+                    history,
+                    imgs,
+                    function(response) {
+                        if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
+                        activeCancelToken = null;
+                        imageRequestTimer.stop();
+                        if (!supportsStreaming) {
+                            var botTimestamp2 = Date.now();
+                            var botIndex2 = chatModel.count;
+                            chatModel.append({
+                                role: "bot",
+                                message: response,
+                                timestamp: botTimestamp2,
+                                conversation_id: currentConversationId,
+                                provider_alias: selectedAliasId,
+                                model_name: selectedModel
+                            });
+                            var botMsgId2 = saveMessage("bot", response, selectedAliasId, selectedModel);
+                            if (botMsgId2 > 0) {
+                                chatModel.setProperty(botIndex2, "id", botMsgId2);
+                            }
+                        } else {
+                            finalizeStreamingMessage();
+                        }
+                        isGenerating = false;
+                    },
+                    function(error) {
+                        if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late error ignored (stopped)"); return; }
+                        // A context-length error compacts and resends once (any chat). Claude Generated
+                        if (prepared && prepared.retryOnContextError && prepared.retryOnContextError(error)) return;
+                        activeCancelToken = null;
+                        imageRequestTimer.stop();
+                        finalizeStreamingMessage();
+                        chatModel.append({role: "error", message: error, timestamp: Date.now()});
+                        isGenerating = false;
+                        DebugLogger.logError("ChatPage", "Multimodal generation error: " + error);
+                    },
+                    function(chunk) {
+                        if (seq !== generationSeq) return;
+                        // A live stream is not a timeout: restart the safety timer. Claude Generated
+                        if (imageRequestTimer.running) imageRequestTimer.restart();
+                        if (streamingMessageIndex >= 0) {
+                            streamingContent += chunk;
+                            chatModel.setProperty(streamingMessageIndex, "message", streamingContent);
+                            DebugLogger.logVerbose("ChatPage", "Multimodal streaming chunk added, total length: " + streamingContent.length);
+                        }
+                    },
+                    // System-language instruction and global web-tool backend for multimodal chats too. Claude Generated
+                    { systemPrompt: systemPrompt,
+                      webToolOrder: parseWebToolOrder(),
+                      ollamaWebApiKey: ollamaWebApiKeyConfig.value,
+                      jinaApiKey: jinaApiKeyConfig.value,
+                      assistant: takeAssistantOptions(),
+                      cancelToken: cancelToken }
+                );
+                };
+                if (canOverrideImgs) {
+                    LLMApi.withTemporaryWebToolOverride(selectedAliasId, webSearchEnabled, webSearchEnabled, doCallImgs);
+                } else {
+                    doCallImgs();
+                }
+            };
+
             // Asynchronously encode images to base64 before sending; the photo of a recent
             // earlier user message is prepared first (attachHistoryImages). Claude Generated
             attachHistoryImages(history, seq, function() {
+            // Claude Generated (Dec 23, 2026): JPEG photos with a real size limit are scaled
+            // straight from the file (scaleJpegsForSend), without base64-encoding the multi-MB
+            // original first (~5 s UI freeze on the first send). Size "original" and other
+            // formats: the encode-then-resize path below, as before.
+            if (canScaleDirectly(images)) {
+                scaleJpegsForSend(images, seq, function(scaled) {
+                    if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while resizing images: nothing sent"); return; }
+                    if (scaled.length === 0) {
+                        imageRequestTimer.stop();
+                        chatModel.append({role: "error", message: "Error: Failed to process images", timestamp: Date.now()});
+                        isGenerating = false;
+                        DebugLogger.logError("ChatPage", "Image scaling and encoding failed for all " + images.length + " images");
+                        return;
+                    }
+                    sendImages(scaled);
+                });
+                return;
+            }
             LLMApi.encodeImages(images, function(encodedImages) {
                 if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while encoding images: nothing sent"); return; }
                 if (encodedImages.length === 0 && images.length > 0) {
@@ -2418,82 +2582,6 @@ Page {
                 for (var ei = 0; ei < encodedImages.length; ei++) {
                     DebugLogger.logVerbose("ChatPage", "Image " + ei + ": " + encodedImages[ei].mimeType + ", data length=" + encodedImages[ei].data.length);
                 }
-
-                // Send images to API (called directly or after resize)
-                var sendImages = function(imgs) {
-                    if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while resizing images: nothing sent"); return; }
-                    DebugLogger.logInfo("ChatPage", "Sending " + imgs.length + " images");
-                    for (var fi2 = 0; fi2 < imgs.length; fi2++) {
-                        DebugLogger.logVerbose("ChatPage", "Final image " + fi2 + ": " + imgs[fi2].mimeType + ", data length=" + imgs[fi2].data.length);
-                    }
-                    // Web tools are global now: always apply the per-session web-search toggle
-                    // for any provider (not just Ollama). Claude Generated
-                    var canOverrideImgs = !!alias;
-                    var doCallImgs = function() {
-                    LLMApi.generateContentWithImages(
-                        selectedAliasId,
-                        selectedModel,
-                        prompt,
-                        history,
-                        imgs,
-                        function(response) {
-                            if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
-                            activeCancelToken = null;
-                            imageRequestTimer.stop();
-                            if (!supportsStreaming) {
-                                var botTimestamp2 = Date.now();
-                                var botIndex2 = chatModel.count;
-                                chatModel.append({
-                                    role: "bot",
-                                    message: response,
-                                    timestamp: botTimestamp2,
-                                    conversation_id: currentConversationId,
-                                    provider_alias: selectedAliasId,
-                                    model_name: selectedModel
-                                });
-                                var botMsgId2 = saveMessage("bot", response, selectedAliasId, selectedModel);
-                                if (botMsgId2 > 0) {
-                                    chatModel.setProperty(botIndex2, "id", botMsgId2);
-                                }
-                            } else {
-                                finalizeStreamingMessage();
-                            }
-                            isGenerating = false;
-                        },
-                        function(error) {
-                            if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late error ignored (stopped)"); return; }
-                            // A context-length error compacts and resends once (any chat). Claude Generated
-                            if (prepared && prepared.retryOnContextError && prepared.retryOnContextError(error)) return;
-                            activeCancelToken = null;
-                            imageRequestTimer.stop();
-                            finalizeStreamingMessage();
-                            chatModel.append({role: "error", message: error, timestamp: Date.now()});
-                            isGenerating = false;
-                            DebugLogger.logError("ChatPage", "Multimodal generation error: " + error);
-                        },
-                        function(chunk) {
-                            if (seq !== generationSeq) return;
-                            if (streamingMessageIndex >= 0) {
-                                streamingContent += chunk;
-                                chatModel.setProperty(streamingMessageIndex, "message", streamingContent);
-                                DebugLogger.logVerbose("ChatPage", "Multimodal streaming chunk added, total length: " + streamingContent.length);
-                            }
-                        },
-                        // System-language instruction and global web-tool backend for multimodal chats too. Claude Generated
-                        { systemPrompt: systemPrompt,
-                          webToolOrder: parseWebToolOrder(),
-                          ollamaWebApiKey: ollamaWebApiKeyConfig.value,
-                          jinaApiKey: jinaApiKeyConfig.value,
-                          assistant: takeAssistantOptions(),
-                          cancelToken: cancelToken }
-                    );
-                    };
-                    if (canOverrideImgs) {
-                        LLMApi.withTemporaryWebToolOverride(selectedAliasId, webSearchEnabled, webSearchEnabled, doCallImgs);
-                    } else {
-                        doCallImgs();
-                    }
-                };
 
                 // Resize images that exceed the size limit
                 var imagesToResize = 0;
@@ -2801,15 +2889,18 @@ Page {
                                     width: parent.width
                                     text: {
                                         if (!model) return "";
+                                        // Translatable (Claude Generated, Dec 23, 2026)
                                         if (model.provider_alias && model.model_name) {
                                             var alias = LLMApi.getProviderAlias(model.provider_alias);
                                             var providerName = alias ? alias.name : model.provider_alias;
-                                            return "via " + model.model_name + " (" + providerName + ")";
+                                            //: Under a bot message: %1 = model, %2 = provider name
+                                            return qsTr("via %1 (%2)").arg(model.model_name).arg(providerName);
                                         } else if (model.model_name) {
-                                            return "via " + model.model_name;
+                                            //: Under a bot message: %1 = model or provider name
+                                            return qsTr("via %1").arg(model.model_name);
                                         } else if (model.provider_alias) {
                                             var alias = LLMApi.getProviderAlias(model.provider_alias);
-                                            return "via " + (alias ? alias.name : model.provider_alias);
+                                            return qsTr("via %1").arg(alias ? alias.name : model.provider_alias);
                                         }
                                         return "";
                                     }
@@ -2905,6 +2996,9 @@ Page {
                                         // Through the compaction preparation like a normal send (it
                                         // was generateResponse(), which skipped it); still without
                                         // the images of that message, as before. Claude Generated
+                                        // The history ends before this row (not with it): no
+                                        // duplicate user message. Claude Generated
+                                        apiPromptIndex = i;
                                         generateWithPreparation(prevMessage.message, []);
                                         break
                                     }

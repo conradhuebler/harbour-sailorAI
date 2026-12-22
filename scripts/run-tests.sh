@@ -107,14 +107,12 @@ check_translations() {
 # 4. Shared JS copies (qml/js and api-abstraction-layer/src/js) must stay identical
 check_js_copies() {
   local f bad=""
-  for f in ApiAbstraction AliasManager EndpointBuilder ConfigLoader; do
+  # DebugLogger.js included since Dec 23, 2026 (the sink hook is optional in both). Claude Generated
+  for f in ApiAbstraction AliasManager EndpointBuilder ConfigLoader DebugLogger; do
     cmp -s "qml/js/$f.js" "api-abstraction-layer/src/js/$f.js" || bad="$bad $f.js"
   done
-  if [ -z "$bad" ]; then report PASS "shared JS copies identical" "ApiAbstraction, AliasManager, EndpointBuilder, ConfigLoader"
+  if [ -z "$bad" ]; then report PASS "shared JS copies identical" "ApiAbstraction, AliasManager, EndpointBuilder, ConfigLoader, DebugLogger"
   else report FAIL "shared JS copies identical" "differ:$bad"; fi
-  if cmp -s qml/js/DebugLogger.js api-abstraction-layer/src/js/DebugLogger.js; then
-    report PASS "DebugLogger.js copies" "identical"
-  else report WARN "DebugLogger.js copies" "differ (known, see TODO.md)"; fi
 }
 
 # 5. Static checks for regressions seen on the device
@@ -187,6 +185,8 @@ check_logic_tests() {
   if ! have qml6; then report SKIP "JS/logic tests" "qml6 not installed"; return; fi
   run_qml_test "compaction" tests/qml/compaction_test.qml
   run_qml_test "todo tools" tests/qml/todo_test.qml
+  # debug level 0 stays 0, sink keeps level 2, abstraction-layer copy (Claude Generated)
+  run_qml_test "debug level + DebugLogger copies" tests/qml/debuglogger_test.qml
   local log="$TMP/todo_sql.log"
   if python3 tests/todo_sql_check.py > "$log" 2>&1; then report PASS "todo SQL (sqlite3)" "$(grep -o 'RESULT:.*' "$log")" "$log"
   else report FAIL "todo SQL (sqlite3)" "$(grep -o 'RESULT:.*' "$log")" "$log"; fi
@@ -250,6 +250,13 @@ check_resize() {
     else report SKIP "photo resize: Canvas control" "$(grep -o 'SKIP negative control: .*' "$log" | cut -c1-90)"; fi
   elif [ $rc -eq 77 ]; then report SKIP "photo resize (ChatPage code)" "$(head -1 "$log")"
   else report FAIL "photo resize (ChatPage code)" "see below" "$log"; fi
+  # first send of a photo: JPEG scaled from the file, cached for follow-ups (Claude Generated)
+  log="$TMP/photo_send.log"
+  python3 tests/photo_send_test.py > "$log" 2>&1
+  rc=$?
+  if [ $rc -eq 0 ]; then report PASS "photo send: scale from file, cache" "JPEG scaled from the file; cache hit; PNG/original keep old path" "$log"
+  elif [ $rc -eq 77 ]; then report SKIP "photo send: scale from file, cache" "$(grep -m1 SKIP "$log")"
+  else report FAIL "photo send: scale from file, cache" "see below" "$log"; fi
 }
 
 # ---------------------------------------------------------------- self-test

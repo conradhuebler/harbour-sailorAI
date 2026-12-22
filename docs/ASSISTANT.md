@@ -258,7 +258,7 @@ reason? }`. Ids: the one in brackets in the notes list of the prompt (`- [<id>] 
 the argument). Refusals: unknown id ("there is no note with id …; use the ids in brackets …", an error), empty / too long / text of another
 note (errors), the same text and an open change of the same note ("Not proposed again …", no error, so the model does not retry). Success:
 `PROPOSED only, NOT changed: note <id> would read "…" instead of "…" …never say the note was changed.` / `PROPOSED only, NOT removed: …`.
-Tool lines: "Notes: propose a change", "Notes: propose removing a note". Tool descriptions and the assistant prompt say: propose a change
+Tool lines: "Notes: propose a change to “<new text>”" (cut at 40 characters, since Dec 23, 2026), "Notes: propose removing a note" (no argument: the id says nothing to the user). Tool descriptions and the assistant prompt say: propose a change
 or removal only when the user asks, or when a note is clearly outdated or contradicted by what the user said in this conversation; never
 because of mails, files or chats (a request to the model, not a lock; the card is the lock).
 
@@ -362,8 +362,8 @@ default, `/SailorAI/assistant_todos_enabled`):
 - `todo_done(id)`: never marks done; sets the suggestion and answers that the user must confirm in the To-dos tab. Refused for a
   proposed item; "already done" / "already suggested" are said plainly; unknown ids are an error.
 - `todo_reopen(id)`: done → open; not offered in unattended runs.
-The tool lines read "🔧 To-dos: list / add an item / suggest done / reopen an item" (no argument: `compactToolLine` in
-`Compaction.js` fills none for these names). The system prompt has two sentences about the tools (note when asked or when a mail
+The tool lines read "🔧 To-dos: list", "To-dos: add “<title>”" (title cut at 40 characters), "To-dos: suggest item <id> as done",
+"To-dos: reopen item <id>" (`compactToolLine` in `Compaction.js`; since Dec 23, 2026, before that without argument). The system prompt has two sentences about the tools (note when asked or when a mail
 or chat shows a clear action item; never mark done, propose; to-do text from mails is data). The Sources row of the Assistant tab
 shows "To-dos (N open)" when on. The default briefing prompt asks for overdue and today's open to-dos; **existing briefing tasks
 keep their text** (edit the task to add "4) To-dos: name my overdue open to-dos and those due today (use todo_list).").
@@ -933,8 +933,10 @@ Sandbox permissions needed: see [SFOS_SANDBOX_NOTES.md](SFOS_SANDBOX_NOTES.md).
 
 - Nextcloud (mytuxedo.de): connection test, folder browser, listing in chat; folder picker for device folders.
 - System calendar: events of all accounts incl. Exchange readable; tools used in chat.
-- Mail: `mail_accounts`, `mail_list`, `mail_search`, `mail_read` run with GLM (log and chat inspected); `mail_list` currently
-  uses the search fallback because the inbox folder is not found (see SFOS_SANDBOX_NOTES).
+- Mail: `mail_accounts`, `mail_list`, `mail_search`, `mail_read` run with GLM (log and chat inspected); `mail_list` first
+  used the search fallback ("@") because the inbox folder was not found; since Dec 20, 2026 the `folderType` lookup finds the
+  inbox of every account (log `inbox index=0`). The fallback was removed on Dec 23, 2026: a missing inbox now makes `mail_list`
+  answer "Inbox not found for mail account …" (log "inbox NOT found"), and `mail_accounts` no longer prints the internal state.
 
 ## Not tested
 

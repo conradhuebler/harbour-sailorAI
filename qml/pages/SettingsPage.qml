@@ -39,7 +39,7 @@ Page {
         key: "/SailorAI/debug_level"
         defaultValue: "1"
         onValueChanged: {
-            DebugLogger.setDebugLevel(parseInt(value) || 1);
+            DebugLogger.setDebugLevel(DebugLogger.parseDebugLevel(value));   // 0 stays 0 (Claude Generated)
             DebugLogger.logInfo("SettingsPage", "Debug level changed to " + value);
         }
     }
@@ -305,7 +305,7 @@ Page {
     }
 
     Component.onCompleted: {
-        DebugLogger.setDebugLevel(parseInt(debugLevelConfig.value) || 1);
+        DebugLogger.setDebugLevel(DebugLogger.parseDebugLevel(debugLevelConfig.value));   // 0 stays 0 (Claude Generated)
         DebugLogger.logNormal("SettingsPage", "Settings page loaded");
         loadAvailableAliases();
         ensureWebToolOrder();

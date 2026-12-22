@@ -18,7 +18,7 @@ Page {
         key: "/SailorAI/debug_level"
         defaultValue: "1"
         onValueChanged: {
-            DebugLogger.setDebugLevel(parseInt(value) || 1);
+            DebugLogger.setDebugLevel(DebugLogger.parseDebugLevel(value));   // 0 stays 0 (Claude Generated)
             DebugLogger.logInfo("DiagnosticsSettingsPage", "Debug level changed to " + value);
         }
     }

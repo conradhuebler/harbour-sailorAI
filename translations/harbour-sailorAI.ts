@@ -1095,6 +1095,36 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Notes: propose “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes: propose a change to “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos: add “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos: suggest item %1 as done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To-dos: reopen item %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>via %1 (%2)</source>
+        <extracomment>Under a bot message: %1 = model, %2 = provider name</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>via %1</source>
+        <extracomment>Under a bot message: %1 = model or provider name</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>Retry</translation>
     </message>
@@ -1241,15 +1271,7 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Notes: propose a note</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Notes: search “%1”</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Notes: propose a change</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1258,18 +1280,6 @@ Preview</translation>
     </message>
     <message>
         <source>To-dos: list</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>To-dos: add an item</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>To-dos: suggest done</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>To-dos: reopen an item</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -29,7 +29,7 @@ Page {
         key: "/SailorAI/debug_level"
         defaultValue: "1"
         onValueChanged: {
-            DebugLogger.setDebugLevel(parseInt(value) || 1);
+            DebugLogger.setDebugLevel(DebugLogger.parseDebugLevel(value));   // 0 stays 0 (Claude Generated)
         }
     }
 
@@ -196,7 +196,7 @@ Page {
 
     function loadAllConfigs() {
         // Initialize debug level first
-        DebugLogger.setDebugLevel(parseInt(debugLevelConfig.value) || 1);
+        DebugLogger.setDebugLevel(DebugLogger.parseDebugLevel(debugLevelConfig.value));   // 0 stays 0 (Claude Generated)
         DebugLogger.logNormal("ConversationListPage", "Debug level set to " + DebugLogger.getDebugLevel());
         
         // Load provider aliases if configured

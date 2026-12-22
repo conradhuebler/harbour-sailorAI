@@ -1185,6 +1185,26 @@
         <translation>tiedosto katkaistu 32000 merkin kohdalla</translation>
     </message>
     <message>
+        <source>Notes: propose “%1”</source>
+        <translation>Muistiinpanot: ehdota ”%1”</translation>
+    </message>
+    <message>
+        <source>Notes: propose a change to “%1”</source>
+        <translation>Muistiinpanot: ehdota muutosta ”%1”</translation>
+    </message>
+    <message>
+        <source>To-dos: add “%1”</source>
+        <translation>To-dos: lisää ”%1”</translation>
+    </message>
+    <message>
+        <source>To-dos: suggest item %1 as done</source>
+        <translation>To-dos: ehdota kohdetta %1 tehdyksi</translation>
+    </message>
+    <message>
+        <source>To-dos: reopen item %1</source>
+        <translation>To-dos: avaa kohde %1 uudelleen</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Asetukset</translation>
     </message>
@@ -1428,7 +1448,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Notes: propose a note</source>
-        <translation>Muistiinpanot: ehdota muistiinpanoa</translation>
+        <translation type="vanished">Muistiinpanot: ehdota muistiinpanoa</translation>
     </message>
     <message>
         <source>Notes: search “%1”</source>
@@ -1436,7 +1456,7 @@ Esikatselu</translation>
     </message>
     <message>
         <source>Notes: propose a change</source>
-        <translation>Muistiinpanot: ehdota muutosta</translation>
+        <translation type="vanished">Muistiinpanot: ehdota muutosta</translation>
     </message>
     <message>
         <source>Notes: propose removing a note</source>
@@ -1448,15 +1468,15 @@ Esikatselu</translation>
     </message>
     <message>
         <source>To-dos: add an item</source>
-        <translation>To-dos: lisää kohde</translation>
+        <translation type="vanished">To-dos: lisää kohde</translation>
     </message>
     <message>
         <source>To-dos: suggest done</source>
-        <translation>To-dos: ehdota tehdyksi</translation>
+        <translation type="vanished">To-dos: ehdota tehdyksi</translation>
     </message>
     <message>
         <source>To-dos: reopen an item</source>
-        <translation>To-dos: avaa kohde uudelleen</translation>
+        <translation type="vanished">To-dos: avaa kohde uudelleen</translation>
     </message>
     <message>
         <source>Tool: %1</source>
@@ -1465,6 +1485,16 @@ Esikatselu</translation>
     <message>
         <source>Chat options</source>
         <translation>Keskustelun asetukset</translation>
+    </message>
+    <message>
+        <source>via %1 (%2)</source>
+        <extracomment>Under a bot message: %1 = model, %2 = provider name</extracomment>
+        <translation>%1 (%2) kautta</translation>
+    </message>
+    <message>
+        <source>via %1</source>
+        <extracomment>Under a bot message: %1 = model or provider name</extracomment>
+        <translation>%1 kautta</translation>
     </message>
     <message>
         <source>Share</source>

@@ -1185,6 +1185,26 @@
         <translation>fichier tronqué à 32000 caractères</translation>
     </message>
     <message>
+        <source>Notes: propose “%1”</source>
+        <translation>Notes : proposer « %1 »</translation>
+    </message>
+    <message>
+        <source>Notes: propose a change to “%1”</source>
+        <translation>Notes : proposer une modification en « %1 »</translation>
+    </message>
+    <message>
+        <source>To-dos: add “%1”</source>
+        <translation>To-dos : ajouter « %1 »</translation>
+    </message>
+    <message>
+        <source>To-dos: suggest item %1 as done</source>
+        <translation>To-dos : proposer l’élément %1 comme fait</translation>
+    </message>
+    <message>
+        <source>To-dos: reopen item %1</source>
+        <translation>To-dos : rouvrir l’élément %1</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
@@ -1428,7 +1448,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Notes: propose a note</source>
-        <translation>Notes : proposer une note</translation>
+        <translation type="vanished">Notes : proposer une note</translation>
     </message>
     <message>
         <source>Notes: search “%1”</source>
@@ -1436,7 +1456,7 @@ Aperçu</translation>
     </message>
     <message>
         <source>Notes: propose a change</source>
-        <translation>Notes : proposer une modification</translation>
+        <translation type="vanished">Notes : proposer une modification</translation>
     </message>
     <message>
         <source>Notes: propose removing a note</source>
@@ -1448,15 +1468,15 @@ Aperçu</translation>
     </message>
     <message>
         <source>To-dos: add an item</source>
-        <translation>To-dos : ajouter un élément</translation>
+        <translation type="vanished">To-dos : ajouter un élément</translation>
     </message>
     <message>
         <source>To-dos: suggest done</source>
-        <translation>To-dos : proposer comme fait</translation>
+        <translation type="vanished">To-dos : proposer comme fait</translation>
     </message>
     <message>
         <source>To-dos: reopen an item</source>
-        <translation>To-dos : rouvrir un élément</translation>
+        <translation type="vanished">To-dos : rouvrir un élément</translation>
     </message>
     <message>
         <source>Tool: %1</source>
@@ -1465,6 +1485,16 @@ Aperçu</translation>
     <message>
         <source>Chat options</source>
         <translation>Options du chat</translation>
+    </message>
+    <message>
+        <source>via %1 (%2)</source>
+        <extracomment>Under a bot message: %1 = model, %2 = provider name</extracomment>
+        <translation>via %1 (%2)</translation>
+    </message>
+    <message>
+        <source>via %1</source>
+        <extracomment>Under a bot message: %1 = model or provider name</extracomment>
+        <translation>via %1</translation>
     </message>
     <message>
         <source>Share</source>

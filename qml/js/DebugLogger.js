@@ -1,4 +1,9 @@
-// Debug logging system for SailorAI
+// Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
+// Debug logging system for SailorAI and its API abstraction layer.
+// Two identical copies: qml/js/DebugLogger.js (the app) and api-abstraction-layer/src/js/DebugLogger.js
+// (Qt.include'd by ApiAbstraction/AliasManager/EndpointBuilder/ConfigLoader); scripts/run-tests.sh
+// fails when they differ. The sink below is optional (null = console only), so the abstraction
+// layer works without it. Unified Dec 23, 2026 (Claude Generated).
 .pragma library
 
 // Debug levels:
@@ -28,6 +33,15 @@ function _sink(level, component, message) {
 function setDebugLevel(level) {
     // While the diagnostic log file is on, keep at least "Informative"
     currentDebugLevel = Math.max(logSink ? 2 : 0, Math.min(3, level));
+}
+
+// The stored setting ("/SailorAI/debug_level", a string or number) as a level 0-3. 0 (None) is a
+// valid level; only a missing or invalid value gives the default 1. (The settings pages used
+// "parseInt(value) || 1", which turned 0 into 1.) Claude Generated
+function parseDebugLevel(value) {
+    var level = parseInt(value, 10);
+    if (isNaN(level) || level < 0 || level > 3) return 1;
+    return level;
 }
 
 function getDebugLevel() {

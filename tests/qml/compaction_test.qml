@@ -112,6 +112,31 @@ Item {
         var ml = C.compactToolLine({}, "chat_search", { query: "a\nb " + rep("q", 200) })
         check("toolLine single line, capped", ml.indexOf("\n") < 0 && ml.length < 120, ml.length)
         check("toolLine %2 in argument not expanded", C.compactToolLine({}, "calendar_search", { query: "%2" }) === '🔧 Calendar: search "%2"')
+        // history of a request: normal send vs Retry under an error bubble (Claude Generated, Dec 23, 2026)
+        var rows = [ { role: "user", message: "hi", id: 1 }, { role: "bot", message: "hello", id: 2 },
+                     { role: "user", message: "Q", id: 3 }, { role: "error", message: "HTTP 500" } ]
+        var oldWay = C.apiHistoryBefore(rows, -1)   // what the old code did on Retry: only the last row left out
+        check("retry bug reproduced: old rule keeps the prompt in the history", oldWay.length === 3 && oldWay[2].message === "Q", JSON.stringify(oldWay))
+        var retryH = C.apiHistoryBefore(rows, 2)
+        check("retry: history ends before the resent user row", retryH.length === 2 && retryH[1].role === "bot" && retryH[1].message === "hello", JSON.stringify(retryH))
+        var partial = [ { role: "user", message: "hi", id: 1 }, { role: "bot", message: "half an answ", id: 2 }, { role: "error", message: "x" } ]
+        check("retry: a partial answer after the prompt is not history", C.apiHistoryBefore(partial, 0).length === 0)
+        var normal = [ { role: "user", message: "hi", id: 1 }, { role: "error", message: "e" }, { role: "bot", message: "b" }, { role: "user", message: "new" } ]
+        var nh = C.apiHistoryBefore(normal, -1)
+        check("normal send: all user/bot rows but the last, errors dropped", nh.length === 2 && nh[0].id === 1 && nh[1].id === 0 && nh[1].message === "b", JSON.stringify(nh))
+        check("prompt index out of range = last row", C.apiHistoryBefore(normal, 99).length === 2 && C.apiHistoryBefore([], 0).length === 0)
+        // to-do and note tools show their argument (Claude Generated, Dec 23, 2026)
+        check("toolLine todo_add title", C.compactToolLine({}, "todo_add", { title: "Call Bob" }) === '🔧 To-dos: add "Call Bob"')
+        var longTitle = C.compactToolLine({}, "todo_add", { title: "Reply to Anna about the budget for the next quarter and the trip" })
+        check("toolLine todo_add title cut at 40", longTitle === '🔧 To-dos: add "Reply to Anna about the budget for the n…"', longTitle)
+        check("toolLine todo_add translated", C.compactToolLine({ todo_add: "Aufgaben: „%1“ hinzufügen" }, "todo_add", { title: "Bob anrufen" }) === "🔧 Aufgaben: „Bob anrufen“ hinzufügen")
+        check("toolLine todo_done id", C.compactToolLine({}, "todo_done", { id: 7 }) === "🔧 To-dos: suggest item 7 as done")
+        check("toolLine todo_reopen id", C.compactToolLine({}, "todo_reopen", { id: 7 }) === "🔧 To-dos: reopen item 7")
+        check("toolLine todo_list", C.compactToolLine({}, "todo_list", { status: "open" }) === "🔧 To-dos: list")
+        check("toolLine memory_propose text", C.compactToolLine({}, "memory_propose", { text: "Briefing at 7" }) === '🔧 Notes: propose "Briefing at 7"')
+        check("toolLine memory_update text", C.compactToolLine({}, "memory_update", { id: "1734000000000", text: "Briefing at 6:30" }) === '🔧 Notes: propose a change to "Briefing at 6:30"')
+        check("toolLine memory_remove no id", C.compactToolLine({}, "memory_remove", { id: "1734000000000" }) === "🔧 Notes: propose removing a note")
+        check("toolLine todo line is stripped by compaction", C.compactStripToolMarkers('🔧 To-dos: add "Call Bob"\nAdded.') === "Added.")
         // compaction strips new and old lines, keeps answer
         var mixed = "🔧 Kalender: Termine 2026-12-21\n📁 events 2026-12-20\n🔍 Suche: \"x\"\nHeute zwei Termine.\n📅 09:00 Meeting"
         check("strip new + old markers, keep other emoji lines", C.compactStripToolMarkers(mixed) === "Heute zwei Termine.\n📅 09:00 Meeting", JSON.stringify(C.compactStripToolMarkers(mixed)))
