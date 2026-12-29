@@ -5,6 +5,7 @@ import Sailfish.Share 1.0
 import Nemo.Configuration 1.0
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
+import "../js/DateUtils.js" as DateUtils
 import "../js/MarkdownRenderer.js" as Markdown
 import "../components"
 
@@ -866,11 +867,31 @@ Page {
                  .arg(Qt.locale().nativeLanguageName);
     }
 
-    // Claude Generated: factual date/time notice so the model knows when the request is made.
-    // Kept in English for unambiguous parsing by all providers. "" when disabled.
+    // Claude Generated: the model learns the time from a stamp on each user message (stampMessage in
+    // DateUtils.js). The system prompt only explains it and never changes, so providers and local
+    // engines can reuse the processed start of the conversation. The assistant always needs the date:
+    // relative dates ("tomorrow") depend on it.
+    readonly property bool sendsMessageTimes: assistantMode || includeDateTimeInSystemPrompt
+
     function dateTimeSystemPrompt() {
-        if (!includeDateTimeInSystemPrompt) return "";
-        return "The current date and time is " + Qt.formatDateTime(new Date(), "yyyy-MM-dd hh:mm:ss t") + ".";
+        if (!sendsMessageTimes) return "";
+        return "Each user message begins with the date and time it was sent, in square brackets. "
+             + "The one on the latest message is the current date and time. Do not start your answers with such a stamp.";
+    }
+
+    // Claude Generated: the text of a user message as the model gets it
+    function messageForModel(text, timestamp) {
+        return sendsMessageTimes ? DateUtils.stampMessage(text, timestamp) : text;
+    }
+
+    // Claude Generated: the message being answered: the row at apiPromptIndex (retry of an older
+    // message), otherwise the latest user row
+    function promptForModel(prompt) {
+        var i = apiPromptIndex;
+        if (i < 0 || i >= chatModel.count) {
+            for (i = chatModel.count - 1; i >= 0 && chatModel.get(i).role !== "user"; i--) {}
+        }
+        return messageForModel(prompt, i >= 0 ? chatModel.get(i).timestamp : Date.now());
     }
 
     // Claude Generated: formatting rules that the model must follow so that the
@@ -1171,7 +1192,8 @@ Page {
         var rows = [];
         for (var i = 0; i < chatModel.count; i++) {
             var msg = chatModel.get(i);
-            rows.push({ role: msg.role, message: msg.message, id: msg.id });
+            rows.push({ role: msg.role, id: msg.id,
+                        message: msg.role === "user" ? messageForModel(msg.message, msg.timestamp) : msg.message });
         }
         return LLMApi.apiHistoryBefore(rows, apiPromptIndex);
     }
@@ -1759,10 +1781,7 @@ Page {
         var parts = [];
         var lang = languageSystemPrompt();
         if (lang) parts.push(lang);
-        // The assistant always needs the date: relative dates ("tomorrow") depend on it
-        var dt = assistantMode
-                 ? "The current date and time is " + Qt.formatDateTime(new Date(), "dddd yyyy-MM-dd hh:mm:ss t") + "."
-                 : dateTimeSystemPrompt();
+        var dt = dateTimeSystemPrompt();
         if (dt) parts.push(dt);
         if (!assistantMode) {
             // Folder access of a normal chat: which folders, touched only on request. Claude Generated
@@ -2359,7 +2378,7 @@ Page {
         LLMApi.generateContent(
             selectedAliasId,
             selectedModel,
-            prompt,
+            promptForModel(prompt),
             history,
             function(response) {
                 if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
@@ -2497,7 +2516,7 @@ Page {
                 LLMApi.generateContentWithImages(
                     selectedAliasId,
                     selectedModel,
-                    prompt,
+                    promptForModel(prompt),
                     history,
                     imgs,
                     function(response) {
