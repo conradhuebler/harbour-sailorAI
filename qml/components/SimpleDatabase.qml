@@ -393,21 +393,35 @@ QtObject {
     // summary goes along when everything it covers is in the branch. Returns the new chat's id, 0 on
     // failure (also for an answer that is still being written)
     function forkConversation(conversationId, messageId, name) {
+        return _fork(conversationId, messageId, name, false);
+    }
+
+    // "Continue from this variant": a branch that ends with this variant of an answer, also one that
+    // is not active. In the branch it is the active and only one at its position; the messages before
+    // it are the active ones. The origin stays as it is. Returns as forkConversation. Claude Generated
+    function branchWithVariant(conversationId, messageId, name) {
+        return _fork(conversationId, messageId, name, true);
+    }
+
+    function _fork(conversationId, messageId, name, anyVariant) {
         _healChat(conversationId);
         var forkId = 0;
         try {
             _atomic(function(tx) {
-                var at = tx.executeSql("SELECT l.position FROM chat_messages l JOIN messages m ON m.id = l.message_id WHERE l.conversation_id = ? "
-                                       + "AND l.message_id = ? AND l.active = 1 AND COALESCE(m.partial, 0) <> 1", [conversationId, messageId]);
-                if (at.rows.length === 0) return;
+                var at = tx.executeSql("SELECT l.position, l.active FROM chat_messages l JOIN messages m ON m.id = l.message_id WHERE l.conversation_id = ? "
+                                       + "AND l.message_id = ? AND COALESCE(m.partial, 0) <> 1", [conversationId, messageId]);
+                if (at.rows.length === 0 || (at.rows.item(0).active !== 1 && !anyVariant)) return;
                 var position = at.rows.item(0).position;
                 var id = parseInt(tx.executeSql("INSERT INTO conversations (name, fork_of_conversation, fork_at_message) VALUES (?, ?, ?)",
                                                 [name, conversationId, messageId]).insertId, 10);
                 tx.executeSql("INSERT INTO chat_messages (conversation_id, position, message_id, active) SELECT ?, position, message_id, 1 "
-                              + "FROM chat_messages WHERE conversation_id = ? AND active = 1 AND position <= ?", [id, conversationId, position]);
+                              + "FROM chat_messages WHERE conversation_id = ? AND active = 1 AND position < ?", [id, conversationId, position]);
+                _addLink(tx, id, position, messageId, 1);
                 var c = tx.executeSql("SELECT summary, summary_upto FROM conversations WHERE id = ?", [conversationId]);
                 var upto = c.rows.length > 0 && c.rows.item(0).summary ? c.rows.item(0).summary_upto : 0;
-                if (upto > 0 && _positionOf(tx, conversationId, upto) <= position)
+                // A summary that covers the answer was made from the active variant, not from another one
+                var covered = at.rows.item(0).active === 1 ? position : position - 1;
+                if (upto > 0 && _positionOf(tx, conversationId, upto) <= covered)
                     tx.executeSql("UPDATE conversations SET summary = ?, summary_upto = ? WHERE id = ?", [c.rows.item(0).summary, upto, id]);
                 forkId = id;
             });

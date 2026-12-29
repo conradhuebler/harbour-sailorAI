@@ -11,6 +11,15 @@ Restored Dec 21, 2026: this file had been overwritten by a copy of AIChangelog.m
 - Tests (`tests/README.md`): not coverable on the desktop and still device-only: all Silica pages/dialogs/cover (51 of 56 QML files), page navigation, camera/share/pickers, calendar/mail/accounts, notifications and `Nemo.KeepAlive`, D-Bus activation, sandbox permissions, Qt 5 rendering of the photo resize (the test runs ChatPage's code in Qt 6), real providers. Possible next steps: stub Silica modules to compile pages in qml6; a check that every `qsTr` string fits is not planned.
 - Contacts as a source; mail body search; attachments (not started).
 
+## Variants of older answers and the message menu, Dec 30, 2026 (docs/CHAT_MODEL.md); nothing was seen on the device
+- An answer with 3 variants, then write on: page through them in the older bubble. Text, "🧠 Thinking", "via …", time and proposal cards change; the dimmed line "Viewing variant 2 of 3 — the chat continues with variant 1" appears and goes at the active one. Do the arrows stay near the finger when the text gets longer or shorter?
+- Next question while a variant is viewed: the answer follows the active one. Leave the chat and open it: active variant.
+- "Continue from this variant": new chat "<name> (branch)" that ends with it; the old chat is unchanged.
+- Long press on a user message, an answer, an error bubble, the "🧠 Thinking" line and a very long answer, portrait and landscape, light and dark ambience: the menu opens below the message on its own background, first line right (long model names), border around the bubble, Delete in the error colour below a separator, German entries fit.
+- Long press on the last message at the end of the list: the whole menu is in view; after closing the list is where it was. The same while an answer is written.
+- Each entry works; Delete shows the countdown on the row and can be cancelled. Regenerate starts after the menu has closed and the list follows the answer.
+- Retry under an error bubble has not moved and does not overlap the next row, also with the menu open.
+
 ## Chats as lists of messages, implemented Dec 30, 2026 (decision "C"; docs/CHAT_MODEL.md); nothing ran on the device
 Before the update: copy the database from the phone (`~/.local/share/harbour/harbour-sailorAI/QML/OfflineStorage/Databases/`), app closed.
 Device checklist (log level Normal):
@@ -18,13 +27,13 @@ Device checklist (log level Normal):
 - Branch from a user message: new chat "<name> (branch)" up to it, "Branch of <name>" under the header, a tap opens the origin there. "Generate answer" in the menu of its last message. Branch from a bot message, write on in both chats: neither shows the other's new messages.
 - Regenerate the last answer (streaming, with a tool, with Gemini, a question with a photo; another model chosen before): same bubble, "‹ 2/2 ›", its own "via …" line. Stop before the first word: the old answer is back.
 - Regenerate an older answer: notice "Regenerated in a new chat", the answer runs there, the old chat is unchanged.
-- Switch variants, leave the chat, open it again; write on: the arrows are off. Is the switcher large enough and does the bubble keep its width?
+- Switch variants, leave the chat, open it again; write on: the arrows then only change the view (next section). Is the switcher large enough and does the bubble keep its width?
 - Delete the branch, the origin, a shared message in one of them: the other chat keeps everything.
 - Close (swipe) or kill the app 10 s into an answer, start it: the text up to about 3 s before, with "Interrupted: …"; Regenerate on it.
 - `chat_search` in the assistant for a word of a shared message: one hit. Export of a branch and of a chat with variants.
 - Assistant day: Regenerate only at the last answer; a proposal card under a regenerated answer is hidden in the chat and still in "To review", its origin line opens the bubble. A branch of the day is in the Chats tab, without assistant tools.
 - Cover counts and "To review" as before; streaming of a long answer does not stutter every 3 s (write on the phone's storage, not measured).
-- Landscape, de/fr/fi: the long-press menu with up to 6 entries, "Interrupted: …" and "Branch of …" fit.
+- Landscape, de/fr/fi: "Interrupted: …" and "Branch of …" fit.
 
 Risks: this is the path of every message. The conversion changes nothing in `messages`, a failed chat is read the old way. An older app version after this one deletes shared messages with their first chat.
 

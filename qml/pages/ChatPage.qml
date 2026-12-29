@@ -9,6 +9,7 @@ import "../js/DebugLogger.js" as DebugLogger
 import "../js/DateUtils.js" as DateUtils
 import "../js/MarkdownRenderer.js" as Markdown
 import "../js/ThinkingText.js" as ThinkingText
+import "../js/VariantView.js" as VariantView
 import "../components"
 
 Page {
@@ -319,7 +320,7 @@ Page {
     Timer {
         id: thinkingCollapsed
         interval: 50
-        onTriggered: if (chatView.manuallyScrolledToBottom) chatView.positionViewAtEnd()
+        onTriggered: if (chatView.manuallyScrolledToBottom) chatView.followEnd()
     }
 
     property var availableAliases: []
@@ -675,6 +676,9 @@ Page {
         // decides (deferred) whether it is destroyed. Claude Generated
         if (status === PageStatus.Inactive && typeof app !== "undefined" && app && app.chatPageStateChanged)
             app.chatPageStateChanged(page)
+        // The chat was left (not only covered by another page): the views of variants end, also on a
+        // page that is kept because it still generates. Claude Generated
+        if (status === PageStatus.Inactive && !pageStack.find(function(p) { return p === page })) viewedVariants = ({})
         if (status === PageStatus.Active) {
             forkOrigin = currentConversationId > 0 ? app.database.forkOrigin(currentConversationId) : null   // may be renamed or deleted
             if (providerAliasesConfig.value) {
@@ -2210,7 +2214,7 @@ Page {
         // for the hint "proposal_card": is a card shown that still waits for the user? Not those of a
         // variant that is not shown
         var shown = { live: true };
-        for (var c = 0; c < chatModel.count; c++) shown[String(chatModel.get(c).id)] = true;
+        for (var c = 0; c < chatModel.count; c++) shown[String((viewedAt(c) || chatModel.get(c)).id)] = true;
         var open = false;
         for (var k in map) {
             if (!shown[k]) continue;
@@ -2280,6 +2284,13 @@ Page {
         return -1
     }
 
+    // Variants looked at in older answers: only on this page, never stored (docs/CHAT_MODEL.md
+    // "Viewing a variant"). chatModel keeps the active ones: it is the chat that goes to the model
+    property var viewedVariants: ({})
+    function viewedAt(row) {
+        return VariantView.viewed(viewedVariants, chatModel.get(row).id, row === lastMessageRow)
+    }
+
     // One chat row as it is stored now
     function refreshRow(row, messageId) {
         var items = app.database.loadMessages(currentConversationId, messageId)
@@ -2344,6 +2355,8 @@ Page {
             return
         }
         chatModel.remove(row)
+        // An answer that is the last one now shows its active variant again
+        if (lastMessageRow >= 0) viewedVariants = VariantView.withView(viewedVariants, chatModel.get(lastMessageRow).id, null)
         // The rows behind it move up, also those of a running answer
         if (streamingMessageIndex > row) streamingMessageIndex--
         if (regenerateRow > row) regenerateRow--
@@ -2383,15 +2396,16 @@ Page {
 
     // Branch from here: a new normal chat with the messages up to and including this one. It keeps the
     // chat's model; assistant tools and folder access are not carried over. answer: its last message
-    // is answered at once
-    function branchFrom(row, answer) {
+    // is answered at once. variantId: the branch ends with this variant of the row's answer
+    function branchFrom(row, answer, variantId) {
         if (isAnswerRow(row)) return
         //: Name of a chat that was branched off another one; %1 = name of that chat
         var pattern = qsTr("%1 (branch)")
         var name = displayConversationName(conversationName)
         var ending = pattern.arg("")
         if (name.indexOf(ending) < 0 || name.indexOf(ending) !== name.length - ending.length) name = pattern.arg(name)
-        var id = app.database.forkConversation(currentConversationId, chatModel.get(row).id, name)
+        var id = variantId > 0 ? app.database.branchWithVariant(currentConversationId, variantId, name)
+                               : app.database.forkConversation(currentConversationId, chatModel.get(row).id, name)
         if (!(id > 0)) {
             Notices.show(qsTr("The chat could not be branched"))
             return
@@ -2401,15 +2415,27 @@ Page {
         if (answer) Notices.show(qsTr("Regenerated in a new chat"))
     }
 
-    // Shows the variant before (-1) or after (1) the current one; only at the end of the chat
+    // Shows the variant before (-1) or after (1) the one shown. At the end of the chat it becomes the
+    // active one; in an older answer it is only shown, because the later messages belong to the active one
     function switchVariant(row, step) {
-        if (isGenerating || row !== lastMessageRow) return
+        var last = row === lastMessageRow
+        if (isAnswerRow(row) || (last && isGenerating)) return
         var current = chatModel.get(row).id
-        var ids = app.database.variantsOf(currentConversationId, current)
-        var wanted = ids[ids.indexOf(current) + step]
-        if (!wanted || !app.database.setActiveVariant(currentConversationId, wanted)) return
-        refreshRow(row, wanted)
+        var wanted = VariantView.neighbour(app.database.variantsOf(currentConversationId, current), (viewedAt(row) || { id: current }).id, step)
+        if (!wanted) return
+        if (last) {
+            if (!app.database.setActiveVariant(currentConversationId, wanted)) return
+            refreshRow(row, wanted)
+        } else {
+            viewedVariants = VariantView.withView(viewedVariants, current, app.database.loadMessages(currentConversationId, wanted)[0])
+        }
         reloadProposals()
+    }
+
+    // "Continue from this variant": a branch with the variant looked at as its last answer
+    function continueFromVariant(row) {
+        var seen = viewedAt(row)
+        if (seen) branchFrom(row, false, seen.id)
     }
 
     // Claude Generated: the stop button (docs/UX_REVIEW.md F4). Aborts the HTTP requests of the
@@ -2615,6 +2641,7 @@ Page {
         DebugLogger.logInfo("ChatPage", "Loading chat for conversation: " + conversationId);
 
         chatModel.clear();
+        viewedVariants = ({});
         currentConversationId = conversationId;
         // An answer still marked as being written, but not by a page that generates now. Claude Generated
         if (!app.isChatGenerating(conversationId)) app.database.markInterrupted(conversationId);
@@ -2685,7 +2712,8 @@ Page {
             return Qt.formatDateTime(date, "hh:mm")
         } else if (messageDate.getTime() === today.getTime() - 86400000) {
             // Yesterday
-            return "Yesterday " + Qt.formatDateTime(date, "hh:mm")
+            //: Time of a message; %1 = time, e.g. 22:10
+            return qsTr("Yesterday %1").arg(Qt.formatDateTime(date, "hh:mm"))
         } else {
             // Older: show date and time
             return Qt.formatDateTime(date, "dd.MM hh:mm")
@@ -3084,6 +3112,10 @@ Page {
                 clip: true
         
         property bool manuallyScrolledToBottom: true
+        // The row whose menu is open. An answer that grows meanwhile does not move the list: the menu
+        // would slip away under the finger. Claude Generated
+        property Item menuRow: null
+        function followEnd() { if (!menuRow) positionViewAtEnd() }
         
         verticalLayoutDirection: ListView.TopToBottom
         
@@ -3091,7 +3123,10 @@ Page {
                     id: messageItem
                     width: chatView.width
                     contentHeight: messageContent.height + Theme.paddingMedium
-                    onPressAndHold: messageContextMenu.open(messageItem)
+                    onMenuOpenChanged: {
+                        if (menuOpen) chatView.menuRow = messageItem
+                        else if (chatView.menuRow === messageItem) chatView.menuRow = null
+                    }
 
                     property bool isOwnMessage: model ? model.role === "user" : false
                     property bool isErrorMessage: model ? model.role === "error" : false
@@ -3101,22 +3136,114 @@ Page {
                         try { return JSON.parse(model.images_json) } catch(e) { return [] }
                     }
                     
+                    // Another variant of this older answer that is looked at, null = none
+                    // (docs/CHAT_MODEL.md "Viewing a variant"). Everything the bubble shows, copies and
+                    // shares comes from shownRow; the chat itself is model. Claude Generated
+                    property var viewedVariant: model && model.role === "bot"
+                                                ? VariantView.viewed(page.viewedVariants, model.id, index === page.lastMessageRow) : null
+                    property var shownRow: viewedVariant || model
+                    property string shownMessage: (shownRow && shownRow.message) || ""
+
                     // The model's thinking above the answer: live (open block, or one line once the
                     // answer goes on) or stored. Claude Generated
                     property bool isStreamed: index === page.streamingMessageIndex
                     property string thinkingText: isStreamed ? page.streamingThinking
-                                                             : ((model && model.role === "bot" && model.thinking) || "")
+                                                             : ((shownRow && shownRow.role === "bot" && shownRow.thinking) || "")
                     property bool hasThinking: /\S/.test(thinkingText)
                     property bool thinkingOpen: isStreamed && page.thinkingLive
-                    property bool noAnswer: hasThinking && !isStreamed && !!model && !model.message
+                    property bool noAnswer: hasThinking && !isStreamed && !!model && !shownMessage
                     // docs/CHAT_MODEL.md: the app ended while this answer was written; its variants. Claude Generated
-                    property bool interrupted: !isStreamed && !!model && model.partial === 2
+                    property bool interrupted: !isStreamed && !!shownRow && shownRow.partial === 2
                     property bool stored: !!model && model.id > 0 && !page.isAnswerRow(index)
                     property int variantCount: !isStreamed && model && model.role === "bot" ? (model.variant_count || 1) : 1
 
+                    // First line of the menu: what it is about. Claude Generated
+                    function menuTitle() {
+                        if (isErrorMessage) return qsTr("Error message")
+                        var time = shownRow ? formatTimestamp(shownRow.timestamp) : ""
+                        //: First line of the menu of a message; %1 = time
+                        if (isOwnMessage) return qsTr("Your message · %1").arg(time)
+                        //: First line of the menu of a message; %1 = model, %2 = time
+                        if (shownRow && shownRow.model_name) return qsTr("Answer · %1 · %2").arg(shownRow.model_name).arg(time)
+                        //: First line of the menu of a message; %1 = time
+                        return qsTr("Answer · %1").arg(time)
+                    }
+                    // Here and not in the menu, which is destroyed when it closes, before the countdown
+                    // ends. Claude Generated
+                    function deleteWithRemorse() {
+                        var msgId = model ? model.id : -1
+                        if (msgId <= 0) return
+                        remorseAction(qsTr("Deleting message"), function() { page.deleteRow(index, msgId) })
+                    }
+
                     // Proposal cards of this bot message (ProposalView; see proposalsFor). Claude Generated
                     property var itemProposals: (model && model.role === "bot")
-                                                ? page.proposalsFor(model.id || 0, index, page.proposalRevision) : []
+                                                ? page.proposalsFor((shownRow && shownRow.id) || 0, index, page.proposalRevision) : []
+
+                    // Long press: the menu opens below the message, the row grows by its height and the
+                    // list keeps it in view (all Silica's ListItem). It was opened with
+                    // ContextMenu.open() from inside the bubble's item, so the row did not grow and
+                    // the menu lay on the text. A Component: made when it opens. Claude Generated
+                    menu: Component {
+                        ContextMenu {
+                            MenuLabel { text: messageItem.menuTitle() }
+                            MenuItem {
+                                text: qsTr("Copy")
+                                onClicked: {
+                                    Clipboard.text = messageItem.shownMessage
+                                    DebugLogger.logInfo("ChatPage", "Message copied to clipboard")
+                                }
+                            }
+                            MenuItem {
+                                text: qsTr("Share")
+                                onClicked: {
+                                    shareAction.resources = [{
+                                        "data": messageItem.shownMessage,
+                                        "name": conversationName || "SailorAI message",
+                                        "type": "text/plain"
+                                    }]
+                                    shareAction.trigger()
+                                }
+                            }
+                            // docs/CHAT_MODEL.md. delayedClick: after the menu has closed, because the
+                            // closing menu puts the list back where it was. Claude Generated
+                            MenuItem {
+                                visible: messageItem.stored && model.role === "bot" && !page.isGenerating
+                                         && (index === page.lastMessageRow || !page.assistantMode)
+                                text: qsTr("Regenerate")
+                                onDelayedClick: page.regenerateAnswer(index)
+                            }
+                            // A user message without an answer, e.g. after a branch at it
+                            MenuItem {
+                                visible: messageItem.stored && model.role === "user" && !page.isGenerating && index === page.lastMessageRow
+                                text: qsTr("Generate answer")
+                                onDelayedClick: if (!page.isGenerating) page.answerMessage(index, -1)
+                            }
+                            // Only while another variant of an older answer is looked at
+                            MenuItem {
+                                visible: messageItem.stored && !!messageItem.viewedVariant
+                                text: qsTr("Continue from this variant")
+                                onClicked: page.continueFromVariant(index)
+                            }
+                            MenuItem {
+                                visible: messageItem.stored
+                                text: qsTr("Branch from here")
+                                onClicked: page.branchFrom(index, false)
+                            }
+                            Separator {
+                                visible: messageItem.stored
+                                x: Theme.horizontalPageMargin
+                                width: parent ? parent.width - 2 * x : 0
+                                color: Theme.primaryColor
+                            }
+                            MenuItem {
+                                visible: messageItem.stored
+                                text: qsTr("Delete")
+                                color: down ? Theme.highlightColor : Theme.errorColor
+                                onClicked: messageItem.deleteWithRemorse()
+                            }
+                        }
+                    }
 
                     Item {
                         id: messageContent
@@ -3139,7 +3266,7 @@ Page {
                                 var maxRatio = page.landscapeMode ? 0.95 : 0.85
                                 // Full width with thinking: the bubble does not change its width when
                                 // the block closes. Claude Generated
-                                if (messageItem.hasThinking || messageItem.interrupted) return parent.width * maxRatio
+                                if (messageItem.hasThinking || messageItem.interrupted || messageItem.viewedVariant) return parent.width * maxRatio
                                 if (messageItem.variantCount > 1) textW = Math.max(textW, variantRow.width + 2 * Theme.paddingSmall)
                                 return Math.min(Math.max(textW, imgW), parent.width * maxRatio)
                             }
@@ -3156,6 +3283,9 @@ Page {
                                 if (messageItem.isErrorMessage) return Theme.errorColor
                                 return Theme.rgba(Theme.secondaryHighlightColor, 0.4)
                             }
+                            // The message the open menu belongs to. Claude Generated
+                            border.width: messageItem.menuOpen ? 2 : 0
+                            border.color: Theme.highlightColor
                             
                             Column {
                                 id: messageColumn
@@ -3166,11 +3296,10 @@ Page {
                                 // Claude Generated: detect tables so they can be collapsed in the
                                 // chat bubble and opened in a dedicated dialog instead.
                                 // A short display text (task start) replaces the full message in the bubble
-                                property string shown: (model && model.display) ? model.display : (model ? model.message : "")
+                                property string shown: (model && model.display) ? model.display : messageItem.shownMessage
                                 property bool hasTables: {
                                     if (model && model.display) return false
-                                    var msg = model ? model.message : ""
-                                    return msg ? Markdown.hasTable(msg) : false
+                                    return messageItem.shownMessage ? Markdown.hasTable(messageItem.shownMessage) : false
                                 }
 
                                 // The thinking while it is written: its last lines, not touchable.
@@ -3206,7 +3335,7 @@ Page {
                                     height: shown ? Theme.itemSizeExtraSmall : 0
                                     onClicked: pageStack.push(Qt.resolvedUrl("../dialogs/ThinkingDialog.qml"),
                                                               { "thinking": messageItem.thinkingText })
-                                    onPressAndHold: messageContextMenu.open(messageItem)
+                                    onPressAndHold: messageItem.openMenu()
 
                                     Label {
                                         width: parent.width
@@ -3253,16 +3382,16 @@ Page {
                                             Qt.openUrlExternally(link)
                                         } else if (link.indexOf("sailorai:table:") === 0) {
                                             var idx = parseInt(link.substring("sailorai:table:".length), 10)
-                                            var tables = Markdown.extractTables(model ? model.message : "")
+                                            var tables = Markdown.extractTables(messageItem.shownMessage)
                                             if (idx >= 0 && idx < tables.length) {
                                                 pageStack.push(Qt.resolvedUrl("../dialogs/TableViewDialog.qml"), {
                                                     "tableHtml": tables[idx],
-                                                    "originalMessage": model ? model.message : "",
+                                                    "originalMessage": messageItem.shownMessage,
                                                     "tableIndex": idx
                                                 })
                                             }
                                         } else if (link.indexOf("sailorai:toollog:") === 0) {
-                                            var toolCalls = Markdown.extractToolLog(model ? model.message : "", webToolLabels())
+                                            var toolCalls = Markdown.extractToolLog(messageItem.shownMessage, webToolLabels())
                                             if (toolCalls.length > 0) {
                                                 pageStack.push(Qt.resolvedUrl("../dialogs/ToolLogDialog.qml"), {
                                                     "toolCalls": toolCalls,
@@ -3270,7 +3399,7 @@ Page {
                                                 })
                                             }
                                         } else if (link.indexOf("sailorai:sources:") === 0) {
-                                            var srcList = Markdown.extractSources(model ? model.message : "", webToolLabels())
+                                            var srcList = Markdown.extractSources(messageItem.shownMessage, webToolLabels())
                                             if (srcList && srcList.length > 0) {
                                                 pageStack.push(Qt.resolvedUrl("../dialogs/SourcesDialog.qml"), {
                                                     "sources": srcList,
@@ -3352,22 +3481,23 @@ Page {
 
                                 // Provider/Model info for bot messages
                                 Label {
-                                    visible: model && model.role === "bot" && (!!model.provider_alias || !!model.model_name)
+                                    property var source: messageItem.shownRow
+                                    visible: !!source && source.role === "bot" && (!!source.provider_alias || !!source.model_name)
                                     width: parent.width
                                     text: {
-                                        if (!model) return "";
+                                        if (!source) return "";
                                         // Translatable (Claude Generated, Dec 23, 2026)
-                                        if (model.provider_alias && model.model_name) {
-                                            var alias = LLMApi.getProviderAlias(model.provider_alias);
-                                            var providerName = alias ? alias.name : model.provider_alias;
+                                        if (source.provider_alias && source.model_name) {
+                                            var alias = LLMApi.getProviderAlias(source.provider_alias);
+                                            var providerName = alias ? alias.name : source.provider_alias;
                                             //: Under a bot message: %1 = model, %2 = provider name
-                                            return qsTr("via %1 (%2)").arg(model.model_name).arg(providerName);
-                                        } else if (model.model_name) {
+                                            return qsTr("via %1 (%2)").arg(source.model_name).arg(providerName);
+                                        } else if (source.model_name) {
                                             //: Under a bot message: %1 = model or provider name
-                                            return qsTr("via %1").arg(model.model_name);
-                                        } else if (model.provider_alias) {
-                                            var alias = LLMApi.getProviderAlias(model.provider_alias);
-                                            return qsTr("via %1").arg(alias ? alias.name : model.provider_alias);
+                                            return qsTr("via %1").arg(source.model_name);
+                                        } else if (source.provider_alias) {
+                                            var alias = LLMApi.getProviderAlias(source.provider_alias);
+                                            return qsTr("via %1").arg(alias ? alias.name : source.provider_alias);
                                         }
                                         return "";
                                     }
@@ -3377,31 +3507,47 @@ Page {
                                     color: messageItem.isErrorMessage ? "white" : Theme.secondaryColor
                                 }
                                 
-                                // The variants of a regenerated answer: "‹ 2/3 ›". Switching only at the end of the
-                                // chat, later messages belong to the variant shown. Claude Generated
+                                // An older answer: the variant shown is not the one the chat goes on with.
+                                // Claude Generated
+                                Label {
+                                    visible: !!messageItem.viewedVariant
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
+                                    //: Under an older answer while another variant of it is looked at; %1 = its number, %2 = number of variants, %3 = number of the variant the chat goes on with
+                                    text: messageItem.viewedVariant
+                                          ? qsTr("Viewing variant %1 of %2 — the chat continues with variant %3")
+                                            .arg(variantRow.shownIndex).arg(messageItem.variantCount).arg(model.variant_index) : ""
+                                    font.pixelSize: Theme.fontSizeExtraSmall
+                                    color: Theme.secondaryColor
+                                }
+
+                                // The variants of a regenerated answer: "‹ 2/3 ›". At the end of the chat the
+                                // arrows change the active one, in an older answer only the view (see
+                                // switchVariant). Claude Generated
                                 Row {
                                     id: variantRow
-                                    property bool switchable: index === page.lastMessageRow && !page.isGenerating
+                                    property bool switchable: index !== page.lastMessageRow || !page.isGenerating
+                                    property int shownIndex: (messageItem.shownRow && messageItem.shownRow.variant_index) || 1
                                     visible: messageItem.variantCount > 1
 
                                     BackgroundItem {
                                         width: Theme.itemSizeSmall
                                         height: Theme.itemSizeExtraSmall
-                                        enabled: variantRow.switchable && model.variant_index > 1
+                                        enabled: variantRow.switchable && variantRow.shownIndex > 1
                                         onClicked: page.switchVariant(index, -1)
                                         Label { anchors.centerIn: parent; text: "‹"; font.pixelSize: Theme.fontSizeLarge; opacity: parent.enabled ? 1 : 0.3 }
                                     }
                                     Label {
                                         height: Theme.itemSizeExtraSmall
                                         verticalAlignment: Text.AlignVCenter
-                                        text: messageItem.variantCount > 1 ? model.variant_index + "/" + messageItem.variantCount : ""
+                                        text: messageItem.variantCount > 1 ? variantRow.shownIndex + "/" + messageItem.variantCount : ""
                                         font.pixelSize: Theme.fontSizeExtraSmall
                                         color: Theme.secondaryColor
                                     }
                                     BackgroundItem {
                                         width: Theme.itemSizeSmall
                                         height: Theme.itemSizeExtraSmall
-                                        enabled: variantRow.switchable && model.variant_index < messageItem.variantCount
+                                        enabled: variantRow.switchable && variantRow.shownIndex < messageItem.variantCount
                                         onClicked: page.switchVariant(index, 1)
                                         Label { anchors.centerIn: parent; text: "›"; font.pixelSize: Theme.fontSizeLarge; opacity: parent.enabled ? 1 : 0.3 }
                                     }
@@ -3412,7 +3558,7 @@ Page {
                                     
                                     Label {
                                         id: timestampLabel
-                                        text: model ? formatTimestamp(model.timestamp) : ""
+                                        text: messageItem.shownRow ? formatTimestamp(messageItem.shownRow.timestamp) : ""
                                         font.pixelSize: Theme.fontSizeExtraSmall
                                         color: messageItem.isOwnMessage ? Theme.secondaryHighlightColor : Theme.secondaryColor
                                         anchors.bottom: parent.bottom
@@ -3438,57 +3584,6 @@ Page {
                             }
                         }
 
-                        // Claude Generated: long-press context menu for individual messages.
-                        ContextMenu {
-                            id: messageContextMenu
-                            MenuItem {
-                                text: qsTr("Copy")
-                                onClicked: {
-                                    Clipboard.text = model ? model.message : ""
-                                    DebugLogger.logInfo("ChatPage", "Message copied to clipboard")
-                                }
-                            }
-                            MenuItem {
-                                text: qsTr("Share")
-                                onClicked: {
-                                    var text = model ? model.message : ""
-                                    shareAction.resources = [{
-                                        "data": text,
-                                        "name": conversationName || "SailorAI message",
-                                        "type": "text/plain"
-                                    }]
-                                    shareAction.trigger()
-                                }
-                            }
-                            // docs/CHAT_MODEL.md. Claude Generated
-                            MenuItem {
-                                visible: messageItem.stored && model.role === "bot" && !page.isGenerating
-                                         && (index === page.lastMessageRow || !page.assistantMode)
-                                text: qsTr("Regenerate")
-                                onClicked: page.regenerateAnswer(index)
-                            }
-                            // A user message without an answer, e.g. after a branch at it
-                            MenuItem {
-                                visible: messageItem.stored && model.role === "user" && !page.isGenerating && index === page.lastMessageRow
-                                text: qsTr("Generate answer")
-                                onClicked: page.answerMessage(index, -1)
-                            }
-                            MenuItem {
-                                visible: messageItem.stored
-                                text: qsTr("Branch from here")
-                                onClicked: page.branchFrom(index, false)
-                            }
-                            MenuItem {
-                                visible: messageItem.stored
-                                text: qsTr("Delete")
-                                onClicked: {
-                                    var msgId = model ? model.id : -1
-                                    if (msgId <= 0) return
-                                    remorseAction(qsTr("Deleting message"), function() { page.deleteRow(index, msgId) })
-                                }
-                            }
-                        }
-                        
                         // Retry button for error messages
                         Button {
                             id: retryButton
@@ -3536,7 +3631,7 @@ Page {
                     if (count > 0 && chatModel.get(count - 1) && chatModel.get(count - 1).role === "user")
                         manuallyScrolledToBottom = true;
                     DebugLogger.logVerbose("ChatPage", "ListView count changed to " + count + (manuallyScrolledToBottom ? ", scrolling to bottom" : ", staying where the user is"));
-                    if (manuallyScrolledToBottom) positionViewAtEnd();
+                    if (manuallyScrolledToBottom) followEnd();
                 }
                 
                 // Auto-scroll during streaming when content changes
@@ -3545,7 +3640,7 @@ Page {
                     function onDataChanged() {
                         if (streamingMessageIndex >= 0 && manuallyScrolledToBottom) {
                             // Only auto-scroll if user hasn't manually scrolled away
-                            chatView.positionViewAtEnd();
+                            chatView.followEnd();
                         }
                     }
                 }
@@ -3572,13 +3667,13 @@ Page {
                 // The status line and its "slow model" line take height from the list: keep the end
                 // in view while an answer runs. Claude Generated
                 onHeightChanged: {
-                    if (isGenerating && manuallyScrolledToBottom) positionViewAtEnd();
+                    if (isGenerating && manuallyScrolledToBottom) followEnd();
                 }
 
                 // Ensure we scroll to bottom when content height changes during streaming
                 onContentHeightChanged: {
                     if (streamingMessageIndex >= 0 && manuallyScrolledToBottom) {
-                        positionViewAtEnd();
+                        followEnd();
                     }
                 }
             }

@@ -63,9 +63,29 @@ at that message (hidden when the origin is deleted).
 - **An older answer:** the chat is branched off at the question and answered there ("Regenerated in a new chat"); this chat is unchanged. Not
   offered in an assistant day, because the branch would lack the assistant's tools.
 - **Retry** under an error whose attempt left some text (or after a failed Regenerate) adds a variant instead of a second answer.
-- **Switching** with "‹ 2/3 ›" works only at the end of the chat, because later messages belong to the variant they followed. After
-  that the count is shown, without a function. Export, search, history and counts use the active variant.
+- **Switching** with "‹ 2/3 ›" at the end of the chat changes the active variant. In an older answer the arrows only change the view, because
+  the later messages belong to the variant they followed. Export, search, history and counts use the active variant.
 - Tools run again: in the assistant a regenerated answer may add a to-do or, without "Ask before changing the calendar", an event a second time.
+
+## Viewing a variant of an older answer
+
+Maintainer decision "A" of Dec 30, 2026.
+
+- The arrows of an answer that is not the last message show another variant in its bubble: text, thinking, "via …", time and the proposal cards of
+  that variant. Below it: "Viewing variant 2 of 3 — the chat continues with variant 1".
+- Nothing is stored and `active` does not change. The view belongs to the open page (`ChatPage.viewedVariants`, rules in `js/VariantView.js`) and ends when the
+  chat is left or loaded again, or when the answer becomes the last message. `chatModel` keeps the active variants, so the next request is unaffected.
+- Copy and Share take the variant shown. "Regenerate", "Branch from here" and "Delete" act as without a view: on the active variant, Delete on all.
+- **"Continue from this variant"** (menu, only while another variant is viewed) makes a branch: the active messages before the answer, then this variant as the
+  active and only one at its position (`branchWithVariant`). The origin keeps its active variant and its later messages. A compaction
+  summary that already covers the answer is not taken along, because it was made from the active variant.
+- A tap on "Branch of …" or on an origin line in "To review" scrolls to the bubble, which shows the active variant.
+
+## Menu of a message
+
+Long press opens Silica's `ListItem` menu below the message (`menu:` in the delegate of `ChatPage.qml`): a line that says what it belongs to, Copy, Share,
+Regenerate / Generate answer, Continue from this variant, Branch from here, a separator, Delete. The bubble gets a border while it is open, and an answer that
+grows meanwhile does not move the list. Retry stays a button under the error bubble.
 
 ## Deleting
 
@@ -98,5 +118,5 @@ ids. If that message was deleted, the last one written before it counts.
 
 ## Not built
 
-Merging branches, a tree view or an overview of the branches of a chat, undo of a delete, switching variants in the middle of a chat,
+Merging branches, a tree view or an overview of the branches of a chat, undo of a delete, changing the active variant in the middle of a chat,
 editing a question, a branch as an assistant day.

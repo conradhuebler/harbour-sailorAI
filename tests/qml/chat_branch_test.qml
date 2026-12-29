@@ -4,11 +4,12 @@
 // ChatPage.qml and run with a real ListModel, the real components/PartialSaver.qml and the real
 // SimpleDatabase.qml (own XDG_DATA_HOME); only the request itself (generateWithPreparation) is a
 // stand-in that the test answers. The menus, the switcher and the lines in the bubble need Silica:
-// device only.
+// device only. Also js/VariantView.js (variants looked at in older answers).
 import QtQuick
 import QtQuick.LocalStorage
 import "../../qml/components"
 import "../../qml/js/LLMApi.js" as L
+import "../../qml/js/VariantView.js" as VariantView
 
 Item {
     id: root
@@ -54,7 +55,7 @@ Item {
         return src.substring(at, src.indexOf("\n", at + 1) + 1)
     }
     function makePage(cid) {
-        var body = 'import QtQuick 2.0\nimport "../components"\nimport "../js/LLMApi.js" as LLMApi\nimport "../js/DebugLogger.js" as DebugLogger\nimport "../js/ThinkingText.js" as ThinkingText\n'
+        var body = 'import QtQuick 2.0\nimport "../components"\nimport "../js/LLMApi.js" as LLMApi\nimport "../js/DebugLogger.js" as DebugLogger\nimport "../js/ThinkingText.js" as ThinkingText\nimport "../js/VariantView.js" as VariantView\n'
             + 'Item { id: page\n ListModel { id: chatModel }\n property alias rows: chatModel\n property alias saver: partialSaver\n'
             + ' property int currentConversationId: 0\n property string conversationName: "Trip"\n property bool isGenerating: false\n property bool assistantMode: false\n'
             + ' property string selectedAliasId: "al"\n property string selectedModel: "new-model"\n property var localOptions: ({ local: false })\n'
@@ -64,10 +65,10 @@ Item {
             + ' function generateWithPreparation(prompt, images) { requests.push({ prompt: prompt, images: images, history: buildApiHistory() }); isGenerating = true }\n'
             + line("property string streamingContent:") + line("property int streamingMessageIndex:") + line("property string streamingThinking:")
             + line("property bool thinkingLive:") + line("property int apiPromptIndex:") + line("property var forkOrigin:") + line("property int regenerateRow:")
-            + line("property int regenerateOldId:") + cut("readonly property int lastMessageRow:") + cut("PartialSaver {")
+            + line("property int regenerateOldId:") + line("property var viewedVariants:") + cut("readonly property int lastMessageRow:") + cut("PartialSaver {")
         var names = ["generationEvent", "appendStreamed", "appendThinking", "resetThinking", "buildApiHistory", "retryOnContextError", "storeProposal", "linkLiveProposals",
                      "reloadProposals", "proposalsFor", "finalizeStreamingMessage", "refreshRow", "beginAnswerRow", "dropAnswerRow", "addWholeAnswer", "isAnswerRow",
-                     "deleteRow", "rowImages", "promptRowOf", "answerMessage", "regenerateAnswer", "branchFrom", "switchVariant", "loadChat", "saveMessage"]
+                     "deleteRow", "rowImages", "promptRowOf", "answerMessage", "regenerateAnswer", "branchFrom", "viewedAt", "switchVariant", "continueFromVariant", "loadChat", "saveMessage"]
         for (var i = 0; i < names.length; i++) body += cut("function " + names[i] + "(")
         var p = Qt.createQmlObject(body.replace(/pageStack\.previousPage/g, "false") + "\n property int taskId: 0\n property var chatFolderAccess: null\n}", root, Qt.resolvedUrl("../../qml/pages/Cut.qml"))
         p.loadChat(cid)
@@ -161,6 +162,105 @@ Item {
         next()
     }
 
+    // js/VariantView.js alone
+    function testViewRules() {
+        var a = VariantView.withView({}, 5, { id: 7 }), b = VariantView.withView(a, 9, { id: 11 })
+        check("view: kept per answer, in a new object", Object.keys(a).join() === "5" && Object.keys(b).sort().join() === "5,9" && VariantView.viewed(b, 5, false).id === 7)
+        check("view: never at the end of the chat, not for rows without an id", VariantView.viewed(b, 5, true) === null && VariantView.viewed(b, 0, false) === null
+              && VariantView.viewed(b, undefined, false) === null && VariantView.viewed(b, 6, false) === null)
+        check("view: the active answer or nothing ends it", Object.keys(VariantView.withView(b, 5, { id: 5 })).join() === "9" && Object.keys(VariantView.withView(b, 9, null)).join() === "5")
+        check("neighbour", VariantView.neighbour([5, 7, 9], 7, 1) === 9 && VariantView.neighbour([5, 7, 9], "7", -1) === 5 && VariantView.neighbour([5, 7, 9], 9, 1) === 0
+              && VariantView.neighbour([5, 7, 9], 5, -1) === 0 && VariantView.neighbour([5, 7, 9], 6, 1) === 0 && VariantView.neighbour([], 5, 1) === 0)
+        next()
+    }
+
+    // Variants of an answer the chat has gone on from: looked at, continued in a branch
+    function testViewing() {
+        var c = parseInt(db.createConversation("Trip"), 10)
+        db.saveMessage(c, "user", "u1")
+        var v1 = db.saveMessage(c, "bot", "one", "al", "m1"), at = db.positionOf(c, v1)
+        var v2 = db.saveMessage(c, "bot", "two", "al", "m2", null, "", "thought", { position: at })
+        var v3 = db.saveMessage(c, "bot", "three", "al", "m3", null, "", "", { position: at })
+        db.setActiveVariant(c, v1)
+        db.saveMessage(c, "user", "u2"); db.saveMessage(c, "bot", "b2")
+        var card = db.createProposal("event", {}, c, v2)
+        var p = makePage(c), all = "u1|one|u2|b2", rows = count()
+        check("older answer: starts with the active variant, no view", p.viewedAt(1) === null && shown(p) === all && !p.hasOpenProposalCard)
+        p.switchVariant(1, -1)
+        check("... nothing before the first", p.viewedAt(1) === null)
+        p.switchVariant(1, 1)
+        var seen = p.viewedAt(1)
+        check("... an arrow shows the next one with its own model, thinking and number", seen.id === v2 && seen.message === "two" && seen.model_name === "m2" && seen.thinking === "thought"
+              && seen.variant_index === 2 && seen.variant_count === 3 && seen.timestamp > 0)
+        check("... its cards are the ones of the bubble", p.proposalsFor(seen.id, 1, 0).length === 1 && p.proposalsFor(v1, 1, 0).length === 0 && p.hasOpenProposalCard)
+        check("... the chat stays as it is: rows, database, what is sent to the model", shown(p) === all && p.rows.get(1).id === v1 && stored(c) === all
+              && p.buildApiHistory().map(function(h) { return h.message }).join("|").indexOf("two") < 0)
+        p.switchVariant(1, 1); p.switchVariant(1, 1)
+        check("... to the last one and not further", p.viewedAt(1).id === v3 && !p.hasOpenProposalCard)
+        p.isGenerating = true; p.switchVariant(1, -1); p.switchVariant(3, 1); p.isGenerating = false
+        check("... also while an answer is written", p.viewedAt(1).id === v2 && p.viewedAt(3) === null)
+
+        p.branchFrom(1, false)
+        check("Branch from here takes the active variant, not the one looked at", stored(opened.conversationId) === "u1|one")
+        opened = null
+        p.continueFromVariant(3)
+        check("continue: only for a variant that is looked at", opened === null)
+        p.continueFromVariant(1)
+        var f = opened.conversationId, m = db.loadMessages(f)
+        check("continue: a branch that ends with it", opened.conversationName === "Trip (branch)" && opened.answerOnOpen === false && stored(f) === "u1|two" && m[1].id === v2
+              && m[1].variant_count === 1 && m[1].position === at && db.variantsOf(f, v2).join() === String(v2))
+        check("... the messages are shared, the origin is known", count() === rows && db.loadMessages(c)[0].id === m[0].id && db.forkOrigin(f).id === c && db.forkOrigin(f).messageId === v2)
+        check("... the origin is unchanged", stored(c) === all && db.loadMessages(c)[1].id === v1 && db.variantsOf(c, v1).join() === [v1, v2, v3].join() && shown(p) === all)
+        check("... the card is under it in the branch too", db.loadConversationProposals(f).length === 1)
+        db.saveMessage(f, "user", "new")
+        check("... writing on there stays there", stored(f) === "u1|two|new" && stored(c) === all)
+        db.deleteConversation(f)
+        check("branch deleted: the origin keeps everything", stored(c) === all && db.variantsOf(c, v1).length === 3 && db.loadMessages(c, v2)[0].message === "two"
+              && count() === rows && db.loadConversationProposals(c).length === 1)
+
+        check("database: the active variant works too, unknown or half written ones do not", stored(db.branchWithVariant(c, v1, "x")) === "u1|one" && db.branchWithVariant(c, 99999, "x") === 0)
+        check("database: a plain branch still refuses a variant that is not active", db.forkConversation(c, v2, "x") === 0)
+        db.updateMessage(v3, "three", "", 1)
+        check("... also one that is still written", db.branchWithVariant(c, v3, "x") === 0)
+        db.updateMessage(v3, "three", "", 0)
+        db.saveCompactionSummary(c, "about one", v1)
+        check("summary of the active variant is not taken along with another one", db.compactionState(db.branchWithVariant(c, v2, "x")).summary === "" && db.compactionState(db.branchWithVariant(c, v1, "x")).summary === "about one")
+        db.saveCompactionSummary(c, "about u1", m[0].id)
+        check("... one of the messages before it is", db.compactionState(db.branchWithVariant(c, v2, "x")).summary === "about u1")
+
+        check("loading the chat again ends the view", !!p.viewedAt(1) && (p.loadChat(c), p.viewedAt(1) === null))
+        p.switchVariant(1, 1)
+        p.deleteRow(3, p.rows.get(3).id); p.deleteRow(2, p.rows.get(2).id)
+        check("the answer is the last one again: active variant, view gone", p.viewedAt(1) === null && Object.keys(p.viewedVariants).length === 0 && stored(c) === "u1|one")
+        p.switchVariant(1, 1)
+        check("... and the arrows change the active one", stored(c) === "u1|two" && shown(p) === "u1|two" && p.viewedAt(1) === null)
+        db.setProposalStatus(card, "dismissed", "", ["pending"])
+        next()
+    }
+
+    // The way the bubble reads its row: model, or the variant looked at instead. A stand-in with the
+    // property lines cut out of the delegate; the row must follow the ListModel and the view
+    function testBubbleRow() {
+        var c = parseInt(db.createConversation("t"), 10)
+        db.saveMessage(c, "user", "q"); var v1 = db.saveMessage(c, "bot", "one"), at = db.positionOf(c, v1)
+        db.saveMessage(c, "bot", "two", "", "", null, "", "", { position: at }); db.setActiveVariant(c, v1)
+        db.saveMessage(c, "user", "q2")
+        var from = src.indexOf("property var viewedVariant:"), lines = src.substring(from, src.indexOf("\n", src.indexOf("property string shownMessage:", from)))
+        var p = makePage(c)
+        var view = Qt.createQmlObject('import QtQuick 2.0\nimport "../js/VariantView.js" as VariantView\nItem { id: outer; property var page; Repeater { id: rep; model: outer.page ? outer.page.rows : null\n'
+            + 'Item { ' + lines + ' } }\n function text(i) { return rep.itemAt(i).shownMessage } }', root, Qt.resolvedUrl("../../qml/pages/CutRow.qml"))
+        view.page = p
+        check("bubble: the active one", view.text(1) === "one" && view.text(0) === "q")
+        p.rows.setProperty(1, "message", "one more")
+        check("bubble: follows the text while it grows", view.text(1) === "one more")
+        p.switchVariant(1, 1)
+        check("bubble: the variant looked at", view.text(1) === "two" && view.text(2) === "q2")
+        p.switchVariant(1, -1)
+        check("bubble: back, and follows again", view.text(1) === "one more" && (p.rows.setProperty(1, "message", "x"), view.text(1) === "x"))
+        view.destroy()
+        next()
+    }
+
     // Partial answers: rhythm, one row, cards
     function testSaving() {
         var c = parseInt(db.createConversation("t"), 10)
@@ -232,5 +332,5 @@ Item {
         })
     }
 
-    Component.onCompleted: { steps = [testRegenerate, testSaving, testRounds]; next() }
+    Component.onCompleted: { steps = [testRegenerate, testViewRules, testViewing, testBubbleRow, testSaving, testRounds]; next() }
 }

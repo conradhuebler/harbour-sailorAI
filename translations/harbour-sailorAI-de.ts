@@ -1507,6 +1507,11 @@ Vorschau</translation>
         <translation>Chats: lese Chat %1</translation>
     </message>
     <message>
+        <source>Viewing variant %1 of %2 — the chat continues with variant %3</source>
+        <extracomment>Under an older answer while another variant of it is looked at; %1 = its number, %2 = number of variants, %3 = number of the variant the chat goes on with</extracomment>
+        <translation>Variante %1 von %2 wird angezeigt – der Chat geht mit Variante %3 weiter</translation>
+    </message>
+    <message>
         <source>Notes: propose a note</source>
         <translation type="vanished">Notizen: schlage eine Notiz vor</translation>
     </message>
@@ -1556,6 +1561,11 @@ Vorschau</translation>
         <translation>In einem neuen Chat neu generiert</translation>
     </message>
     <message>
+        <source>Yesterday %1</source>
+        <extracomment>Time of a message; %1 = time, e.g. 22:10</extracomment>
+        <translation>Gestern %1</translation>
+    </message>
+    <message>
         <source>Chat options</source>
         <translation>Chat-Optionen</translation>
     </message>
@@ -1563,6 +1573,29 @@ Vorschau</translation>
         <source>Branch of %1</source>
         <extracomment>Under the header of a chat; %1 = name of the chat it was branched off</extracomment>
         <translation>Abzweig von %1</translation>
+    </message>
+    <message>
+        <source>Error message</source>
+        <translation>Fehlermeldung</translation>
+    </message>
+    <message>
+        <source>Your message · %1</source>
+        <extracomment>First line of the menu of a message; %1 = time</extracomment>
+        <translation>Deine Nachricht · %1</translation>
+    </message>
+    <message>
+        <source>Answer · %1 · %2</source>
+        <extracomment>First line of the menu of a message; %1 = model, %2 = time</extracomment>
+        <translation>Antwort · %1 · %2</translation>
+    </message>
+    <message>
+        <source>Answer · %1</source>
+        <extracomment>First line of the menu of a message; %1 = time</extracomment>
+        <translation>Antwort · %1</translation>
+    </message>
+    <message>
+        <source>Continue from this variant</source>
+        <translation>Mit dieser Variante weitermachen</translation>
     </message>
     <message numerus="yes">
         <source>🧠 Thinking (%n word(s))</source>
