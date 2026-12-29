@@ -33,3 +33,12 @@ function getDateSectionKey(timestamp) {
     var pad = function(n) { return n < 10 ? "0" + n : String(n) }
     return "month:" + d.getFullYear() + "-" + pad(d.getMonth() + 1)
 }
+
+// Claude Generated: the time a user message was sent, as sent to the model in front of its text.
+// It depends only on the stored timestamp, so an old message reads the same in every later request
+// and the already processed start of the conversation stays reusable (prompt cache).
+function stampMessage(text, timestamp) {
+    var d = new Date(timestamp)
+    if (!timestamp || timestamp <= 0 || isNaN(d.getTime())) return text
+    return "[" + Qt.formatDateTime(d, "dddd yyyy-MM-dd hh:mm t") + "] " + text
+}

@@ -6,6 +6,7 @@
 //     qml6 -platform offscreen tst_history_images.qml
 import QtQuick 2.0
 import "../../qml/js/LLMApi.js" as LLMApi
+import "../../qml/js/DateUtils.js" as DateUtils
 
 Item {
     id: root
@@ -154,8 +155,18 @@ Item {
         });
     }
 
+    // Claude Generated: the stamp of a user message depends only on its stored timestamp
+    function testStamp() {
+        var ts = new Date(2026, 11, 29, 18, 25, 41).getTime();
+        var a = DateUtils.stampMessage("Hallo", ts);
+        ok(/^\[\S+ 2026-12-29 18:25 [^\]]+\] Hallo$/.test(a), "stamp: form, got " + a);
+        ok(a === DateUtils.stampMessage("Hallo", ts + 10000), "stamp: same text within the minute");
+        ok(DateUtils.stampMessage("Hallo", 0) === "Hallo", "stamp: no timestamp -> unchanged");
+    }
+
     Component.onCompleted: {
         try {
+            testStamp();
             testPick();
             testNativeHistory();
             testRequestData();
