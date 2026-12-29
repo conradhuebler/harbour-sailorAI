@@ -128,6 +128,14 @@ check_static() {
   if grep -q '^Permissions=.*\bPrivileged\b' harbour-sailorAI.desktop; then
     report PASS ".desktop Permissions" "contains Privileged"
   else report FAIL ".desktop Permissions" "Privileged missing (calendar/mail/accounts read 0 items)"; fi
+  # one version in the spec, the yaml, the About page and a section of CHANGELOG.md (the release workflow needs the tag to match)
+  local v_spec v_yaml v_about
+  v_spec="$(awk '/^Version:/{print $2}' rpm/harbour-sailorAI.spec)"
+  v_yaml="$(awk '/^Version:/{print $2}' rpm/harbour-sailorAI.yaml)"
+  v_about="$(grep -o 'arg("[0-9.]*")' qml/pages/AboutPage.qml | head -1 | sed 's/arg("\(.*\)")/\1/')"
+  if [ -n "$v_spec" ] && [ "$v_spec" = "$v_yaml" ] && [ "$v_spec" = "$v_about" ] && awk -v v="$v_spec" '/^## /{if ($2==v) f=1} END{exit !f}' CHANGELOG.md; then
+    report PASS "version consistency" "spec = yaml = About = $v_spec, CHANGELOG.md has its section"
+  else report FAIL "version consistency" "spec=$v_spec yaml=$v_yaml about=$v_about, or CHANGELOG.md lacks a section for the spec version"; fi
   if grep -q '^Permissions=.*\bAppLaunch\b' harbour-sailorAI.desktop; then
     report PASS ".desktop AppLaunch" "the app may start/stop user services (on-device server)"
   else report FAIL ".desktop AppLaunch" "AppLaunch missing (start/stop of bmoe-server.service)"; fi

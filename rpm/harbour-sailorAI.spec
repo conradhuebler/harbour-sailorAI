@@ -9,7 +9,7 @@ Name:       harbour-sailorAI
 # << macros
 
 Summary:    AI chat interface for Sailfish OS
-Version:    0.2.0
+Version:    0.3.0
 Release:    1
 Group:      Qt/Qt
 License:    GPL-3.0-or-later

@@ -99,6 +99,10 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **Web Tools**: Optional `web_search` / `web_fetch` tools backed by **Ollama Cloud** or **Jina AI**, configured **globally** (Settings → Web tools) and usable with any chat provider — no Ollama provider alias required
 - **UI Features**: Live streaming responses, persistent provider/model selection, conversation history, message timestamps, copy functionality, retry mechanism, comprehensive error handling
 
+## Releases and versions
+
+A release is made by pushing a tag `X.Y.Z` (`.github/workflows/release.yml`, no build on a normal push). The tag, `Version:` in `rpm/harbour-sailorAI.spec` and `.yaml` and the version in `qml/pages/AboutPage.qml` must be the same, and `CHANGELOG.md` (for users; the long AI record is `AIChangelog.md`) needs a section `## X.Y.Z – date`, which becomes the text of the release; `scripts/run-tests.sh` checks all of it ("version consistency"). A change of the database structure raises the minor version (0.3.0).
+
 ## Building without the SDK
 
 `scripts/build-rpm.sh` builds the noarch RPM with plain `rpmbuild` + `lrelease6` (output `rpm-out/noarch/`; Qt Creator/SDK builds also work). Install with `devel-su rpm -U --replacepkgs --force <rpm>` and close the app completely before testing. Details: [docs/SFOS_SANDBOX_NOTES.md](docs/SFOS_SANDBOX_NOTES.md).

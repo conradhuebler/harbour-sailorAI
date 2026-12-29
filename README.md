@@ -63,7 +63,7 @@ Add `https://github.com/conradhuebler/harbour-sailorAI` in
 [release](../../releases).
 
 ### Releases
-Every tag such as `0.2.0` builds the package in GitHub Actions and publishes
+Changes for users are in [CHANGELOG.md](CHANGELOG.md); its section with the tag's number is the text of the release. Every tag such as `0.3.0` builds the package in GitHub Actions and publishes
 `harbour-sailorAI-<version>-1.noarch.rpm` as a [release](../../releases) (the tag must equal the version in
 `rpm/harbour-sailorAI.spec` and `.yaml`). The package is `noarch`: nothing is compiled, one file runs on every
 device architecture. The app needs the `Privileged` permission (calendar, accounts and mail of the system), so it is

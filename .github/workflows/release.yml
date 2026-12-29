@@ -33,6 +33,13 @@ jobs:
         test "${GITHUB_REF_NAME}" = "$version" || { echo "tag ${GITHUB_REF_NAME} != spec version $version"; exit 1; }
         test "$version" = "$yamlversion" || { echo "spec version $version != yaml version $yamlversion"; exit 1; }
 
+    - name: Release notes from CHANGELOG.md
+      if: startsWith(github.ref, 'refs/tags/')
+      run: |
+        # the section "## <tag> – <date>" of CHANGELOG.md becomes the text of the release
+        awk -v v="${GITHUB_REF_NAME}" '/^## /{p=($2==v)} p' CHANGELOG.md > release-notes.md
+        test -s release-notes.md || { echo "CHANGELOG.md has no section for ${GITHUB_REF_NAME}"; exit 1; }
+
     - name: Build the noarch RPM
       run: scripts/build-rpm.sh rpm-out
 
@@ -51,5 +58,5 @@ jobs:
         name: ${{ github.ref_name }}
         draft: false
         prerelease: false
-        generate_release_notes: true
+        body_path: release-notes.md
         files: rpm-out/noarch/*.rpm
