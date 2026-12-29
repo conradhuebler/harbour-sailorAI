@@ -2789,6 +2789,11 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         }
     }
 
+    var finalNudged = false;
+    var FINAL_ANSWER_NUDGE = "Do not call any more tools. Write your final answer now, in the language of my question, "
+                           + "using only what you have gathered so far. If it is not enough, say what is missing.";
+    var NO_FINAL_ANSWER_ERROR = "The model kept calling tools and wrote no answer. Ask again, perhaps with a narrower question.";
+
     function runIteration() {
         if (_isCancelled(cancelTok)) {
             logInfo("ApiAbstraction", "Tool loop stopped before iteration " + (iteration + 1) + " (cancelled)");
@@ -2937,6 +2942,23 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
                     }
                     runIteration();
                 });
+                return;
+            }
+
+            // The final round (tools forced off) still came back with a tool call and no text: some models
+            // (observed: deepseek via Ollama after a long research) ignore "no tools" and the answer stayed
+            // EMPTY, only the tool lines were shown. Ask once, without tools, for the answer from what has
+            // been gathered; if there is still no text, say so instead of showing nothing. Claude Generated
+            if (isLastIteration && toolCalls.length > 0 && !String(parsed.content || "").replace(/\s+/g, "") && !textShown) {
+                if (!finalNudged) {
+                    finalNudged = true;
+                    logInfo("ApiAbstraction", "Final round returned a tool call and no text: asking once for the answer");
+                    workingMessages.pop();   // the unusable reply with the tool call
+                    workingMessages.push({ role: "user", content: FINAL_ANSWER_NUDGE });
+                    runIteration();
+                    return;
+                }
+                errorCallback && errorCallback(NO_FINAL_ANSWER_ERROR);
                 return;
             }
 

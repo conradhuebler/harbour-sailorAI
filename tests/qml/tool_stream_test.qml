@@ -140,6 +140,13 @@ Item {
             function() { run("oa", "cut-two", {}, function(r) {
                 var m = lastMessages(r)
                 check("two parallel calls", asked.join() === "open,proposed,done" && m[2].tool_calls.length === 2 && m[3].tool_call_id === "a" && m[4].tool_call_id === "b", asked.join()) }) },
+            // a model that ignores "no tools" in the final round: ask once for the answer (Dec 29, 2026: the bubble stayed empty)
+            function() { run("oa", "stubborn", { maxToolIterations: 2 }, function(r) {
+                var last = r.log[r.log.length - 1].body
+                check("final round without text: asked once for the answer, then it comes", r.text.indexOf("It is done.") >= 0 && !r.error && r.ends === 1
+                      && r.log.length === 3 && last.messages[last.messages.length - 1].content.indexOf("Do not call any more tools") === 0, r.log.length + " " + JSON.stringify(r.text) + " " + r.error) }) },
+            function() { run("oa", "stubborn-always", { maxToolIterations: 2 }, function(r) {
+                check("still no text after the nudge: an error, not an empty bubble", /wrote no answer/.test(r.error) && r.ends === 1 && r.log.length === 3, r.log.length + " " + r.error) }) },
             function() { run("oa", "nodone", {}, function(r) { check("no [DONE]: the text counts", r.text === "No end mark" && !r.error && r.ends === 1, r.text) }) },
             function() { run("oa", "broken", {}, function(r) { check("broken off inside a call: error, nothing run", /broke off/.test(r.error) && asked.length === 0 && r.ends === 1, r.error) }) },
             function() { run("oa", "error", {}, function(r) { check("error inside the stream, recognised for the compaction", L.compactIsContextError(r.error) && r.ends === 1, r.error) }) },

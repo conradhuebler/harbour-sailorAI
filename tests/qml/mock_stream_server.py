@@ -129,5 +129,9 @@ class H(BaseHTTPRequestHandler):
                     self._write(b": ping\n\n", 0.05)
             except OSError: pass
             return
+        if model in ("stubborn", "stubborn-always"):   # ignores "no tools": always a tool call and no text, unless asked once for the answer
+            last = req["messages"][-1]
+            nudged = last["role"] == "user" and "Do not call any more tools" in str(last.get("content"))
+            return self._sse(ANSWER if nudged and model == "stubborn" else FIRST["two"])
         self._sse((ANSWER_THINK if model.endswith(("think-tool", "tags-tool")) else ANSWER) if answered else FIRST[model.replace("cut-", "")], cut=model.startswith("cut-"))
 ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
