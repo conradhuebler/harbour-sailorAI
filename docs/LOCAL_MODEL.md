@@ -51,13 +51,26 @@ The line above the text field shows what happens and the time since the question
 - "Waiting for the model… 0:42", or "The model reads the request: 40 % · 0:42". The app asks for the percentage with `return_progress` (read in the source of bmoe-server 0.60.0, not
   seen from a running server); without such reports the first form stays.
 - After 60 s without a token in a round, only for this provider type: "Slow model: reading the request can take minutes".
-- "The model is thinking…", "The model prepares a tool call…", "Using a tool…".
+- "Thinking… 57 words · 0:42", "The model prepares a tool call…", "Using a tool…".
 - "Answering… 57 words · ~3.1 tokens/s · 2:05": tokens are characters / 4, the rate counts from the first text of the round. It is an estimate.
 
 The text itself appears as it is written, also in rounds with tools. An error the server reports inside a running answer is shown; "the conversation (N tokens) is longer than …" leads to a summary and
 one resend. **Stop** ends the request in the app and sends `POST /api/cancel`, because closing the request in QML does not close the connection. It is sent only when the server has
 already reported something for this request: the call ends whatever turn is running, and a request that waits behind another one must not end that one. A request stopped while it still
 waits is therefore worked on later by the server, and its answer is dropped.
+
+## Thinking
+
+The thinking is shown above the answer while it is written, then as one line "🧠 Thinking (N words)"; a tap shows the text. It is saved with the message and not sent back.
+
+From the source of bmoe-server 0.60.0 (`server/openai_chat.cpp`, `server/settings_store.cpp`, `docs/server-api.md`), not seen from a running server:
+
+- It comes as `delta.reasoning_content`, in a whole answer as `message.reasoning_content`, split off by llama.cpp's parser. If that parser fails, the raw text comes as content; the app then looks for `<think>` tags.
+- When the parser re-reads text, a chunk with `bmoe.reset` carries the whole text and the whole thinking again; the app replaces both.
+- For API requests thinking is **on** unless the server was started with `--no-think` or has a saved setting. The app sends nothing about it. Per request `chat_template_kwargs.enable_thinking: false` or `reasoning_budget_tokens` would limit it.
+- `/props` and `/v1/models` say nothing about thinking (asked on the Jolla Phone, Dec 29, 2026), so the app cannot tell beforehand whether the model thinks.
+
+The app's `max_tokens` is 2048 and the server counts the thinking into it: a model that thinks for long can end without an answer ("(no answer)").
 
 ## Context window
 

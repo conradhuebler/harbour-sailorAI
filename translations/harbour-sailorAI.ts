@@ -1342,6 +1342,18 @@ Preview</translation>
         <source>Chat options</source>
         <translation type="unfinished"></translation>
     </message>
+    <message numerus="yes">
+        <source>🧠 Thinking (%n word(s))</source>
+        <extracomment>Line above an answer; a tap shows what the model thought</extracomment>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>(no answer)</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Share</source>
         <translation>Share</translation>
@@ -2121,6 +2133,14 @@ Preview</translation>
         <translation>Plain text</translation>
     </message>
     <message>
+        <source>Include thinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the model thought, as a quoted block before the answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Save to</source>
         <translation>Save to</translation>
     </message>
@@ -2255,6 +2275,11 @@ Preview</translation>
     </message>
     <message>
         <source>The model reads the request: %1 % · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking… %1 · %2</source>
+        <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = time since the question</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4467,6 +4492,21 @@ Preview</translation>
     <message>
         <source>Delete</source>
         <translation type="obsolete">Delete</translation>
+    </message>
+</context>
+<context>
+    <name>ThinkingDialog</name>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation type="unfinished">Copy to clipboard</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished">Close</translation>
     </message>
 </context>
 <context>

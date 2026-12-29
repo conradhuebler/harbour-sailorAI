@@ -29,6 +29,7 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 - **Persistent conversations** with SQLite database
 - **Message history** with timestamps and copy functionality
 - **Auto-scroll** during streaming responses
+- **Thinking** of the model is shown live, kept with the message and never sent back (OpenAI-compatible, on-device, Ollama; 🤖 ⚙️, device check pending)
 - **Role alternation** ensuring proper conversation flow
 - **Retry functionality** for failed messages
 - **Answers keep running when you leave a chat** (saved when done; stop them from the chat, the chat list or the cover)

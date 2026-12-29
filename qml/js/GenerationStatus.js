@@ -10,13 +10,14 @@ var CHARS_PER_TOKEN = 4;       // the same estimate as Compaction.js
 
 // State of one answer. Claude Generated
 function create(now) {
-    return { startedAt: now, phase: "waiting", roundAt: now, firstTextAt: 0, text: "", progress: null };
+    return { startedAt: now, phase: "waiting", roundAt: now, firstTextAt: 0, text: "", thinking: "", progress: null };
 }
 
 /**
  * What happened. kind: the kinds of ApiAbstraction's progressCallback ('request', 'reading',
- * 'thinking', 'toolcall', 'tool') and of its streamCallback ('text', 'log', 'retract').
- * data: the text, the prompt progress ('reading') or the number of characters ('retract').
+ * 'thinking', 'toolcall', 'tool'), of its streamCallback ('text', 'log', 'retract') and of its
+ * thinkingCallback ('thinking' with the text, 'unthink' = its 'retract').
+ * data: the text, the prompt progress ('reading') or the number of characters ('retract', 'unthink').
  * @returns {boolean} true when the phase changed. Claude Generated
  */
 function apply(state, kind, now, data) {
@@ -39,6 +40,9 @@ function apply(state, kind, now, data) {
         if (state.phase === "waiting" || state.phase === "reading") { state.phase = "reading"; state.progress = data; }
     } else if (kind === "thinking" || kind === "toolcall" || kind === "tool") {
         state.phase = kind;
+        if (kind === "thinking" && data) state.thinking += data;
+    } else if (kind === "unthink") {
+        state.thinking = state.thinking.substring(0, Math.max(0, state.thinking.length - data));
     }
     return state.phase !== before;
 }
@@ -77,7 +81,8 @@ function view(state, now, localServer) {
     return {
         phase: state.phase,
         elapsed: formatElapsed(now - state.startedAt),
-        words: state.phase === "text" ? countWords(state.text) : 0,
+        // of the answer's current round, or of the thinking since the question
+        words: state.phase === "text" ? countWords(state.text) : (state.phase === "thinking" ? countWords(state.thinking) : 0),
         rate: state.phase === "text" ? tokensPerSecond(state.text.length, now - state.firstTextAt) : 0,
         percent: state.phase === "reading" ? percentRead(state.progress) : -1,
         slow: !!localServer && silent && now - state.roundAt >= SLOW_HINT_MS

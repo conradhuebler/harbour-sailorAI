@@ -7,6 +7,7 @@ import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/DateUtils.js" as DateUtils
 import "../js/MarkdownRenderer.js" as Markdown
+import "../js/ThinkingText.js" as ThinkingText
 import "../components"
 
 Page {
@@ -272,9 +273,41 @@ Page {
         if (streamingMessageIndex < 0) return
         if (kind === "retract") streamingContent = streamingContent.substring(0, Math.max(0, streamingContent.length - count))
         else streamingContent += chunk
+        // The answer has begun: the thinking becomes one line. Tool lines leave it open
+        if (thinkingLive && (!kind || kind === "text") && /\S/.test(chunk)) thinkingLive = false
         chatModel.setProperty(streamingMessageIndex, "message", streamingContent)
         DebugLogger.logVerbose("ChatPage", "Streaming chunk added, total length: " + streamingContent.length)
     }
+
+    // A piece of the model's thinking (options.thinkingCallback): shown live above the answer, saved
+    // with the message (messages.thinking), never sent back. kind 'retract': drop the last `count`
+    // characters. Claude Generated
+    property string streamingThinking: ""
+    property bool thinkingLive: false   // the open block is shown; one line once the answer goes on
+
+    function appendThinking(chunk, kind, count) {
+        generationEvent(kind === "retract" ? "unthink" : "thinking", kind === "retract" ? count : chunk)
+        if (kind === "retract") {
+            streamingThinking = streamingThinking.substring(0, Math.max(0, streamingThinking.length - count))
+        } else {
+            streamingThinking += chunk
+            if (/\S/.test(chunk)) thinkingLive = true
+        }
+    }
+
+    function resetThinking() {
+        streamingThinking = ""
+        thinkingLive = false
+    }
+
+    // The block has become one line, or was closed at the end of the answer: keep the end in view
+    // (chatView.onContentHeightChanged does it only while an answer is streamed). Claude Generated
+    Timer {
+        id: thinkingCollapsed
+        interval: 50
+        onTriggered: if (chatView.manuallyScrolledToBottom) chatView.positionViewAtEnd()
+    }
+
     property var availableAliases: []
     property var availableModels: []
     property bool isGenerating: false
@@ -328,6 +361,7 @@ Page {
         if (chatModel.count === 0) return true
         var role = chatModel.get(chatModel.count - 1).role
         return role === "error" || role === "user"
+               || (role === "bot" && !chatModel.get(chatModel.count - 1).message)   // only thinking
     }
     // The last answer ended by the user's Stop (button, cover, chat list), not by itself: no
     // "answer ready" notice or notification for it. Claude Generated
@@ -1035,6 +1069,7 @@ Page {
                                 role: "user",
                                 message: messageContent,
                                 display: shownText,
+                                thinking: "",   // so that the list model knows the role from its first row
                                 timestamp: userTimestamp,
                                 conversation_id: currentConversationId,
                                 images_json: JSON.stringify(images)
@@ -1619,6 +1654,7 @@ Page {
         var msgs = [];
         for (var i = 0; i < all.length; i++) {
             var m = all[i];
+            if (m.role === "bot" && !m.message) continue;   // only thinking. Claude Generated
             if ((m.role === "user" || m.role === "bot") && (!prev.summary || m.id > prev.summary_upto)) {
                 msgs.push({ role: m.role, message: m.message, id: m.id });
             }
@@ -1832,6 +1868,7 @@ Page {
             streamingMessageIndex = -1;
             streamingContent = "";
         }
+        resetThinking();
         generateWithPreparation(prompt, images, true);
         return true;
     }
@@ -2170,13 +2207,22 @@ Page {
     function finalizeStreamingMessage() {
         if (streamingMessageIndex >= 0) {
             var botMsgId = -1;
-            if (streamingContent.length > 0) {
+            // Only thinking (stopped, or ended before an answer): kept too, shown as "(no answer)".
+            // Claude Generated
+            var thought = /\S/.test(streamingThinking) ? ThinkingText.cap(streamingThinking) : "";
+            if (thought && !/\S/.test(streamingContent)) {
+                streamingContent = "";
+                chatModel.setProperty(streamingMessageIndex, "message", "");
+            }
+            if (streamingContent.length > 0 || thought) {
                 // Save the complete streamed content to database with provider/model info
-                botMsgId = saveMessage("bot", streamingContent, selectedAliasId, selectedModel);
+                botMsgId = saveMessage("bot", streamingContent, selectedAliasId, selectedModel, null, "", thought);
                 if (botMsgId > 0) {
                     chatModel.setProperty(streamingMessageIndex, "id", botMsgId);
                 }
-                DebugLogger.logInfo("ChatPage", "Saved streaming message to DB: " + streamingContent.length + " characters");
+                chatModel.setProperty(streamingMessageIndex, "thinking", thought);
+                if (thought) thinkingCollapsed.restart();
+                DebugLogger.logInfo("ChatPage", "Saved streaming message to DB: " + streamingContent.length + " characters, thinking " + thought.length);
             } else {
                 // Remove empty streaming message if no content was received
                 chatModel.remove(streamingMessageIndex);
@@ -2185,6 +2231,7 @@ Page {
             // Clean up streaming state
             streamingMessageIndex = -1;
             streamingContent = "";
+            resetThinking();
             // Cards of this answer move under the saved message (or stay in To review). Claude Generated
             linkLiveProposals(botMsgId);
         }
@@ -2403,7 +2450,8 @@ Page {
     }
 
     // Claude Generated: save a message to the DB and return the new row id.
-    function saveMessage(role, message, providerAlias, modelName, images, display) {
+    // thinking: the model's thinking of a bot message (optional)
+    function saveMessage(role, message, providerAlias, modelName, images, display, thinking) {
         // Lazy conversation creation: new chats start with conversationId=0. A task run
         // stamps kind='task'+task_id here: its task label in the chat list and the run history.
         // Claude Generated
@@ -2424,7 +2472,7 @@ Page {
         var provider = providerAlias || (role === "bot" ? selectedAliasId : null);
         var model = modelName || (role === "bot" ? selectedModel : null);
 
-        var insertedId = app.database.saveMessage(currentConversationId, role, message, provider, model, images, display);
+        var insertedId = app.database.saveMessage(currentConversationId, role, message, provider, model, images, display, thinking);
         if (insertedId > 0) {
             var logDetails = role;
             if (provider && model) {
@@ -2505,6 +2553,7 @@ Page {
             chatModel.append({
                 role: "bot", 
                 message: "", 
+                thinking: "",
                 timestamp: timestamp, 
                 conversation_id: currentConversationId,
                 provider_alias: selectedAliasId,
@@ -2512,6 +2561,7 @@ Page {
             });
             streamingMessageIndex = chatModel.count - 1;
             streamingContent = "";
+            resetThinking();
             DebugLogger.logInfo("ChatPage", "Starting streaming response");
         }
         
@@ -2526,7 +2576,7 @@ Page {
             selectedModel,
             promptForModel(prompt),
             history,
-            function(response) {
+            function(response, thinking) {
                 if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
                 activeCancelToken = null;
                 if (!supportsStreaming) {
@@ -2536,13 +2586,14 @@ Page {
                     chatModel.append({
                         role: "bot",
                         message: response,
+                        thinking: ThinkingText.cap(thinking),
                         timestamp: botTimestamp,
                         conversation_id: currentConversationId,
                         provider_alias: selectedAliasId,
                         model_name: selectedModel
                     });
                     DebugLogger.logVerbose("ChatPage", "Added bot response to UI, total count: " + chatModel.count);
-                    var botMsgId = saveMessage("bot", response, selectedAliasId, selectedModel);
+                    var botMsgId = saveMessage("bot", response, selectedAliasId, selectedModel, null, "", thinking);
                     if (botMsgId > 0) {
                         chatModel.setProperty(botIndex, "id", botMsgId);
                     }
@@ -2581,6 +2632,7 @@ Page {
               compactTools: localOptions.tools === "compact",
               assistant: takeAssistantOptions(),
               progressCallback: function(kind, info) { if (seq === generationSeq) generationEvent(kind, info); },
+              thinkingCallback: function(text, kind, count) { if (seq === generationSeq) appendThinking(text, kind, count); },
               cancelToken: cancelToken }
         );
         };
@@ -2637,6 +2689,7 @@ Page {
                 chatModel.append({
                     role: "bot",
                     message: "",
+                    thinking: "",
                     timestamp: Date.now(),
                     conversation_id: currentConversationId,
                     provider_alias: selectedAliasId,
@@ -2644,6 +2697,7 @@ Page {
                 });
                 streamingMessageIndex = chatModel.count - 1;
                 streamingContent = "";
+                resetThinking();
                 DebugLogger.logInfo("ChatPage", "Starting multimodal streaming response");
             }
 
@@ -2664,7 +2718,7 @@ Page {
                     promptForModel(prompt),
                     history,
                     imgs,
-                    function(response) {
+                    function(response, thinking) {
                         if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
                         activeCancelToken = null;
                         imageRequestTimer.stop();
@@ -2674,12 +2728,13 @@ Page {
                             chatModel.append({
                                 role: "bot",
                                 message: response,
+                                thinking: ThinkingText.cap(thinking),
                                 timestamp: botTimestamp2,
                                 conversation_id: currentConversationId,
                                 provider_alias: selectedAliasId,
                                 model_name: selectedModel
                             });
-                            var botMsgId2 = saveMessage("bot", response, selectedAliasId, selectedModel);
+                            var botMsgId2 = saveMessage("bot", response, selectedAliasId, selectedModel, null, "", thinking);
                             if (botMsgId2 > 0) {
                                 chatModel.setProperty(botIndex2, "id", botMsgId2);
                             }
@@ -2711,6 +2766,11 @@ Page {
                       ollamaWebApiKey: ollamaWebApiKeyConfig.value,
                       jinaApiKey: jinaApiKeyConfig.value,
                       assistant: takeAssistantOptions(),
+                      thinkingCallback: function(text, kind, count) {
+                          if (seq !== generationSeq) return;
+                          if (imageRequestTimer.running) imageRequestTimer.restart();   // a live stream, as below
+                          appendThinking(text, kind, count);
+                      },
                       cancelToken: cancelToken }
                 );
                 };
@@ -2892,6 +2952,15 @@ Page {
                         try { return JSON.parse(model.images_json) } catch(e) { return [] }
                     }
                     
+                    // The model's thinking above the answer: live (open block, or one line once the
+                    // answer goes on) or stored. Claude Generated
+                    property bool isStreamed: index === page.streamingMessageIndex
+                    property string thinkingText: isStreamed ? page.streamingThinking
+                                                             : ((model && model.role === "bot" && model.thinking) || "")
+                    property bool hasThinking: /\S/.test(thinkingText)
+                    property bool thinkingOpen: isStreamed && page.thinkingLive
+                    property bool noAnswer: hasThinking && !isStreamed && !!model && !model.message
+
                     // Proposal cards of this bot message (ProposalView; see proposalsFor). Claude Generated
                     property var itemProposals: (model && model.role === "bot")
                                                 ? page.proposalsFor(model.id || 0, index, page.proposalRevision) : []
@@ -2915,6 +2984,9 @@ Page {
                                 // Claude Generated: use more horizontal space in landscape so
                                 // wide tables and code blocks remain readable.
                                 var maxRatio = page.landscapeMode ? 0.95 : 0.85
+                                // Full width with thinking: the bubble does not change its width when
+                                // the block closes. Claude Generated
+                                if (messageItem.hasThinking) return parent.width * maxRatio
                                 return Math.min(Math.max(textW, imgW), parent.width * maxRatio)
                             }
                             height: messageColumn.implicitHeight + 2 * Theme.paddingSmall
@@ -2947,8 +3019,64 @@ Page {
                                     return msg ? Markdown.hasTable(msg) : false
                                 }
 
+                                // The thinking while it is written: its last lines, not touchable.
+                                // Claude Generated
+                                Item {
+                                    visible: messageItem.thinkingOpen
+                                    width: parent.width
+                                    height: messageItem.thinkingOpen ? Math.min(liveThinking.height, thinkingLine.implicitHeight * 8) : 0
+                                    clip: true
+
+                                    Text { id: thinkingLine; visible: false; text: "X"; font: liveThinking.font }
+
+                                    Label {
+                                        id: liveThinking
+                                        width: parent.width
+                                        anchors.bottom: parent.bottom
+                                        textFormat: Text.PlainText
+                                        text: messageItem.thinkingOpen ? ThinkingText.tail(messageItem.thinkingText) : ""
+                                        wrapMode: Text.Wrap
+                                        font.pixelSize: Theme.fontSizeExtraSmall
+                                        color: Theme.secondaryColor
+                                    }
+                                }
+
+                                // ... and as one line; a tap shows the whole text. Claude Generated
+                                BackgroundItem {
+                                    id: thinkingRow
+                                    // not from `visible`: that is false for every row while a dialog
+                                    // covers the page, and the list would jump on the way back
+                                    property bool shown: messageItem.hasThinking && !messageItem.thinkingOpen
+                                    visible: shown
+                                    width: parent.width
+                                    height: shown ? Theme.itemSizeExtraSmall : 0
+                                    onClicked: pageStack.push(Qt.resolvedUrl("../dialogs/ThinkingDialog.qml"),
+                                                              { "thinking": messageItem.thinkingText })
+                                    onPressAndHold: messageContextMenu.open(messageItem)
+
+                                    Label {
+                                        width: parent.width
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        textFormat: Text.PlainText
+                                        //: Line above an answer; a tap shows what the model thought
+                                        text: thinkingRow.shown ? qsTr("🧠 Thinking (%n word(s))", "", ThinkingText.countWords(messageItem.thinkingText)) : ""
+                                        font.pixelSize: Theme.fontSizeExtraSmall
+                                        color: thinkingRow.highlighted ? Theme.highlightColor : Theme.secondaryColor
+                                        truncationMode: TruncationMode.Fade
+                                    }
+                                }
+
+                                Label {
+                                    visible: messageItem.noAnswer
+                                    width: parent.width
+                                    text: qsTr("(no answer)")
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    color: Theme.secondaryColor
+                                }
+
                                 Label {
                                     id: messageText
+                                    visible: !messageItem.noAnswer
                                     width: parent.width
                                     // Render Markdown (bold/italic/code/lists/tables/links) as RichText;
                                     // error messages stay plain text. Claude Generated

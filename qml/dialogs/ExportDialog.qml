@@ -16,6 +16,7 @@ Dialog {
     property int conversationId: -1
     property string conversationName: ""
     property string format: "markdown"
+    property bool includeThinking: false   // the model's thinking, off by default. Claude Generated
     property string exportText: ""
     property string targetDir: ""
     property string lastSavedPath: ""
@@ -40,11 +41,12 @@ Dialog {
     }
 
     onFormatChanged: regenerateExport()
+    onIncludeThinkingChanged: regenerateExport()
 
     function regenerateExport() {
         if (conversationId > 0 && app && app.database) {
             var msgs = app.database.loadMessages(conversationId)
-            exportText = ExportFunctions.formatMessages(msgs, format)
+            exportText = ExportFunctions.formatMessages(msgs, format, includeThinking)
             DebugLogger.logInfo("ExportDialog", "regenerated: msgs=" + msgs.length
                                 + " textLen=" + exportText.length + " format=" + format)
         } else {
@@ -130,6 +132,15 @@ Dialog {
                         MenuItem { text: qsTr("Markdown"); onClicked: format = "markdown" }
                         MenuItem { text: qsTr("Plain text"); onClicked: format = "text" }
                     }
+                }
+
+                // Claude Generated
+                TextSwitch {
+                    text: qsTr("Include thinking")
+                    description: qsTr("What the model thought, as a quoted block before the answer")
+                    checked: exportDialog.includeThinking
+                    automaticCheck: false
+                    onClicked: exportDialog.includeThinking = !exportDialog.includeThinking
                 }
 
                 TextField {

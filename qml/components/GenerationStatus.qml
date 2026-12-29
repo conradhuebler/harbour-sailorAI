@@ -43,6 +43,8 @@ Column {
                               : qsTr("Answering… %1 · %2").arg(words).arg(v.elapsed)
         }
         if (v.phase === "reading" && v.percent >= 0) return qsTr("The model reads the request: %1 % · %2").arg(v.percent).arg(v.elapsed)
+        //: Status line while the model thinks: %1 = "57 words", %2 = time since the question
+        if (v.phase === "thinking" && v.words > 0) return qsTr("Thinking… %1 · %2").arg(qsTr("%n word(s)", "", v.words)).arg(v.elapsed)
         if (v.phase === "thinking") return qsTr("The model is thinking… %1").arg(v.elapsed)
         if (v.phase === "toolcall") return qsTr("The model prepares a tool call… %1").arg(v.elapsed)
         if (v.phase === "tool") return qsTr("Using a tool… %1").arg(v.elapsed)

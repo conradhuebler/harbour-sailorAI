@@ -355,13 +355,207 @@ ApiAbstraction.prototype.fetchModels = function(providerId, apiKey, callback, er
     }
 };
 
+// --- The model's thinking ----------------------------------------------------------------------
+// It arrives in a field of its own (delta.reasoning_content / reasoning / thinking of
+// OpenAI-compatible servers, message.thinking of Ollama, thinking_delta of Anthropic) or, from a
+// server without a reasoning parser, inside the text between <think> tags. It never goes to
+// streamCallback and never into a request: the caller gets it through options.thinkingCallback(text,
+// kind, count), kind undefined or 'retract' (drop the last `count` characters), and as the second
+// argument of the completion callback. Gemini's "thought" parts are not read. Claude Generated
+var THINK_TAGS = [["<think>", "</think>"], ["<thinking>", "</thinking>"]];
+
+// State of one answer (one round of the tool loop). Claude Generated
+function _newThinkSplitter() {
+    return { inside: false, close: "", pending: "", skipSpace: false, answered: false,
+             thought: false, gap: false, ticks: 0, fence: false };
+}
+
+/**
+ * Split the next piece of an answer into { text, thinking }. The pieces may be cut anywhere: a
+ * possible start of a tag waits in sp.pending for the next piece, and atEnd releases it. A tag counts
+ * anywhere in the text, except right after a backtick or inside a ``` block (an answer about such
+ * tags). Without its end tag the rest of the answer is thinking. White space at the start of the
+ * thinking, and before the first word of an answer that follows it, is dropped; two thinking spans
+ * are separated by an empty line. Claude Generated
+ */
+function _thinkSplit(sp, piece, atEnd) {
+    var out = { text: "", thinking: "" };
+    piece = piece || "";
+
+    function put(ch) {
+        if (sp.skipSpace) {
+            if (/\s/.test(ch)) return;
+            sp.skipSpace = false;
+        }
+        if (sp.inside) {
+            if (sp.gap) { out.thinking += "\n\n"; sp.gap = false; }
+            sp.thought = true;
+            out.thinking += ch;
+            return;
+        }
+        if (ch === "`") {
+            sp.ticks++;
+            if (sp.ticks === 3) sp.fence = !sp.fence;
+        } else {
+            sp.ticks = 0;
+            if (!sp.answered && /\S/.test(ch)) sp.answered = true;
+        }
+        out.text += ch;
+    }
+
+    // Nothing to look for in this piece: the usual case
+    if (!sp.pending && !sp.skipSpace && !sp.gap && piece.indexOf("<") < 0 && piece.indexOf("`") < 0) {
+        if (!piece) return out;
+        if (sp.inside) {
+            sp.thought = true;
+            out.thinking = piece;
+        } else {
+            sp.ticks = 0;
+            if (!sp.answered && /\S/.test(piece)) sp.answered = true;
+            out.text = piece;
+        }
+        return out;
+    }
+
+    for (var i = 0; i < piece.length; i++) {
+        sp.pending += piece.charAt(i);
+        while (sp.pending) {
+            var wait = false, hit = false;
+            if (sp.pending.charAt(0) === "<" && (sp.inside || !(sp.fence || sp.ticks > 0))) {
+                for (var t = 0; t < THINK_TAGS.length; t++) {
+                    if (sp.inside && THINK_TAGS[t][1] !== sp.close) continue;
+                    var tag = sp.inside ? sp.close : THINK_TAGS[t][0];
+                    if (sp.pending === tag) {
+                        hit = true;
+                        sp.close = sp.inside ? "" : THINK_TAGS[t][1];
+                        break;
+                    }
+                    if (tag.indexOf(sp.pending) === 0) wait = true;
+                }
+            }
+            if (hit) {
+                sp.pending = "";
+                sp.inside = !sp.inside;
+                sp.ticks = 0;
+                sp.gap = sp.inside && sp.thought;
+                sp.skipSpace = sp.inside || !sp.answered;
+                break;
+            }
+            if (wait) break;
+            var first = sp.pending.charAt(0);   // no tag starts here
+            sp.pending = sp.pending.substring(1);
+            put(first);
+        }
+    }
+    if (atEnd) {
+        var rest = sp.pending;
+        sp.pending = "";
+        for (var r = 0; r < rest.length; r++) put(rest.charAt(r));
+    }
+    return out;
+}
+
+// The thinking field of a message or a stream delta, "" if there is none. Claude Generated
+function _reasoningOf(d) {
+    if (!d) return "";
+    if (typeof d.reasoning_content === 'string' && d.reasoning_content) return d.reasoning_content;
+    if (typeof d.reasoning === 'string' && d.reasoning) return d.reasoning;
+    return typeof d.thinking === 'string' ? d.thinking : "";
+}
+
+/**
+ * Collects the thinking of a whole answer (all rounds of the tool loop) and passes it on.
+ * options: the caller's options (thinkingCallback). Claude Generated
+ */
+function _newThinkingSink(options, cancelTok) {
+    var cb = options && options.thinkingCallback;
+    var newPart = false;
+    var sink = {
+        text: "",
+        // The next thinking belongs to another round: an empty line before it
+        nextPart: function() { newPart = sink.text.length > 0; },
+        add: function(text, kind, count) {
+            if (_isCancelled(cancelTok)) return;
+            if (kind === 'retract') {
+                sink.text = sink.text.substring(0, Math.max(0, sink.text.length - count));
+            } else {
+                if (!text) return;
+                if (newPart) text = "\n\n" + text;
+                newPart = false;
+                sink.text += text;
+            }
+            if (!cb) return;
+            try { cb(text, kind, count); } catch (e) { logError("ApiAbstraction", "thinkingCallback error: " + e); }
+        }
+    };
+    return sink;
+}
+
+/**
+ * Reader of a streamed answer outside the tool loop (every type except the on-device server).
+ * Takes complete lines only until the end, so that no piece of the text or of a tag is lost when the
+ * network cuts a line; Gemini has its own buffer. Claude Generated
+ */
+function _newPlainStream(providerType, streamCallback, sink) {
+    var inline = providerType !== 'gemini' && providerType !== 'anthropic';
+    var reader = { type: providerType, consumed: 0, splitter: inline ? _newThinkSplitter() : null };
+    reader.content = function(text, atEnd) {
+        if (!reader.splitter) { if (text) streamCallback(text); return; }
+        var part = _thinkSplit(reader.splitter, text, atEnd);
+        if (part.thinking) sink.add(part.thinking);
+        if (part.text) streamCallback(part.text);
+    };
+    reader.thinking = function(text) { sink.add(text); };
+    return reader;
+}
+
+// Take what is new in xhr.responseText (see _newPlainStream). Claude Generated
+function _pumpPlainStream(reader, responseText, atEnd) {
+    responseText = responseText || "";
+    var end = (atEnd || reader.type === 'gemini') ? responseText.length : responseText.lastIndexOf("\n") + 1;
+    if (end > reader.consumed) {
+        var part = responseText.substring(reader.consumed, end);
+        reader.consumed = end;
+        processStreamingChunk(part, reader.content, reader.type, reader.thinking);
+    }
+    if (atEnd) reader.content("", true);
+}
+
+// { text, thinking } of a whole (not streamed) response. Claude Generated
+function _splitResponse(response, provider) {
+    var type = provider.type || provider.id || '';
+    var content = extractContent(response, provider);
+    var out = { text: content, thinking: "" };
+    if (type === 'gemini') return out;
+    if (type === 'anthropic') {
+        out.thinking = _anthropicThinking(response);
+        return out;
+    }
+    if (typeof content === 'string') out = _thinkSplit(_newThinkSplitter(), content, true);
+    var msg = type === 'ollama' ? response.message : (response.choices && response.choices[0] && response.choices[0].message);
+    var field = _reasoningOf(msg);
+    if (field) out.thinking = field + (out.thinking ? "\n\n" + out.thinking : "");
+    return out;
+}
+
+// The thinking blocks of an Anthropic response. Claude Generated
+function _anthropicThinking(response) {
+    var parts = [];
+    var blocks = (response && Array.isArray(response.content)) ? response.content : [];
+    for (var i = 0; i < blocks.length; i++) {
+        if (blocks[i] && blocks[i].type === 'thinking' && blocks[i].thinking) parts.push(blocks[i].thinking);
+    }
+    return parts.join("\n\n");
+}
+
 /**
  * Process streaming response chunks
  * @param {string} chunkText - New chunk text
  * @param {function} streamCallback - Streaming callback
  * @param {string} providerType - Provider type identifier
+ * @param {function} [thinkingCallback] - gets the text of the provider's thinking field
  */
-function processStreamingChunk(chunkText, streamCallback, providerType) {
+function processStreamingChunk(chunkText, streamCallback, providerType, thinkingCallback) {
     if (!chunkText || chunkText.length === 0) {
         return;
     }
@@ -372,10 +566,10 @@ function processStreamingChunk(chunkText, streamCallback, providerType) {
             processGeminiStream(chunkText, streamCallback);
         } else if (providerType === 'ollama') {
             // Ollama native API uses NDJSON (one JSON per line, not SSE)
-            processNDJSONStream(chunkText, streamCallback);
+            processNDJSONStream(chunkText, streamCallback, thinkingCallback);
         } else {
             // Standard SSE format (OpenAI, Anthropic, Ollama OpenAI-compat)
-            processSSEStream(chunkText, streamCallback, providerType);
+            processSSEStream(chunkText, streamCallback, providerType, thinkingCallback);
         }
     } catch (e) {
         logError("ApiAbstraction", "Stream processing error: " + e.toString());
@@ -387,8 +581,9 @@ function processStreamingChunk(chunkText, streamCallback, providerType) {
  * @param {string} chunkText - Chunk text
  * @param {function} streamCallback - Streaming callback
  * @param {string} providerType - Provider type for format detection
+ * @param {function} [thinkingCallback] - see processStreamingChunk
  */
-function processSSEStream(chunkText, streamCallback, providerType) {
+function processSSEStream(chunkText, streamCallback, providerType, thinkingCallback) {
     var lines = chunkText.split('\n');
     for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim();
@@ -398,14 +593,18 @@ function processSSEStream(chunkText, streamCallback, providerType) {
                 try {
                     var data = JSON.parse(jsonData);
                     var content = '';
+                    var thinking = '';
 
                     if (providerType === 'anthropic') {
                         // Anthropic streaming format
                         if (data.type === 'content_block_delta' && data.delta && data.delta.text) {
                             content = data.delta.text;
+                        } else if (data.type === 'content_block_delta' && data.delta && data.delta.type === 'thinking_delta') {
+                            thinking = _reasoningOf(data.delta);
                         }
                     } else {
                         // OpenAI/Ollama streaming format
+                        if (data.choices && data.choices[0]) thinking = _reasoningOf(data.choices[0].delta);
                         if (data.choices && data.choices[0] && data.choices[0].delta && data.choices[0].delta.content) {
                             content = data.choices[0].delta.content;
                         } else if (data.type === 'content_block_delta' && data.delta && data.delta.text) {
@@ -414,11 +613,12 @@ function processSSEStream(chunkText, streamCallback, providerType) {
                         }
                     }
 
+                    if (thinking && thinkingCallback) thinkingCallback(thinking);
                     if (content) {
                         streamCallback && streamCallback(content);
                     }
                 } catch (e) {
-                    // Partial JSON - will be completed in next chunk
+                    // Partial JSON: does not happen behind _pumpPlainStream (complete lines only)
                 }
             }
         }
@@ -431,7 +631,7 @@ function processSSEStream(chunkText, streamCallback, providerType) {
  * @param {string} chunkText - Chunk text
  * @param {function} streamCallback - Streaming callback
  */
-function processNDJSONStream(chunkText, streamCallback) {
+function processNDJSONStream(chunkText, streamCallback, thinkingCallback) {
     var lines = chunkText.split('\n');
     for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim();
@@ -439,11 +639,13 @@ function processNDJSONStream(chunkText, streamCallback) {
 
         try {
             var data = JSON.parse(line);
+            var thinking = _reasoningOf(data.message);
+            if (thinking && thinkingCallback) thinkingCallback(thinking);
             if (data.message && data.message.content) {
                 streamCallback && streamCallback(data.message.content);
             }
         } catch (e) {
-            // Partial JSON line - will be completed in next chunk
+            // Partial JSON line: does not happen behind _pumpPlainStream (complete lines only)
         }
     }
 }
@@ -982,9 +1184,11 @@ ApiAbstraction.prototype.saveAliases = function() {
  * @param {string} model - Model name
  * @param {string} prompt - User's text prompt
  * @param {array} history - Conversation history [{role: "user"|"bot", message: string}]
- * @param {function} callback - Success callback
+ * @param {function} callback - Success callback (text, thinking): text "" when it was streamed; thinking:
+ *   everything the model thought, "" if nothing (_newThinkingSink)
  * @param {function} errorCallback - Error callback
  * @param {function} [streamCallback] - Streaming callback
+ * @param {object} [options] - see LLMApi.generateContent; thinkingCallback(text, kind, count)
  */
 ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options) {
     var resolved = resolveAlias(aliasId, this.config);
@@ -1088,6 +1292,7 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     // The on-device server is read like a streamed round of the tool loop: it reports errors inside
     // the stream, can take back text, and tells how much of the prompt it has read. Claude Generated
     var lineStream = (options.streaming && providerType === LOCAL_TYPE) ? _newToolLoopStream('openai') : null;
+    var sink = _newThinkingSink(callerOptions, cancelTok);
     var progress = function(kind, info) { if (callerOptions.progressCallback) callerOptions.progressCallback(kind, info); };
     if (lineStream) {
         requestData.return_progress = true;
@@ -1106,7 +1311,7 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
 
     xhr.timeout = options.timeout;
 
-    var processedLength = 0;
+    var plainStream = isStreaming ? _newPlainStream(providerType, streamCallback, sink) : null;   // Claude Generated
 
     xhr.ontimeout = function() {
         if (_isCancelled(cancelTok)) return;
@@ -1116,22 +1321,18 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     xhr.onreadystatechange = function() {
         if (_isCancelled(cancelTok)) return;   // stopped by the user: drop late events. Claude Generated
         if (lineStream && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
-            _pumpToolLoopStream(lineStream, xhr.responseText, false, streamCallback, progress);
+            _pumpToolLoopStream(lineStream, xhr.responseText, false, streamCallback, progress, sink.add);
             return;
         }
         if (isStreaming && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
-            var responseText = xhr.responseText;
-            if (responseText && responseText.length > processedLength) {
-                var newText = responseText.substring(processedLength);
-                processedLength = responseText.length;
-                processStreamingChunk(newText, streamCallback, providerType);
-            }
+            _pumpPlainStream(plainStream, xhr.responseText, false);
+            return;
         }
 
         if (xhr.readyState === XMLHttpRequest.DONE) {
             if (xhr.status === 200) {
                 if (lineStream) {
-                    _pumpToolLoopStream(lineStream, xhr.responseText, true, streamCallback, progress);
+                    _pumpToolLoopStream(lineStream, xhr.responseText, true, streamCallback, progress, sink.add);
                     if (_isCancelled(cancelTok)) return;
                     if (lineStream.error) { errorCallback && errorCallback(lineStream.error); return; }
                 }
@@ -1139,14 +1340,19 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
                     if (lineStream && lineStream.events === 0) {   // stream:true ignored: one JSON body
                         var plain = JSON.parse(xhr.responseText);
                         if (plain.error) { errorCallback && errorCallback(_errorTextOfBody(xhr.responseText)); return; }
-                        streamCallback(extractContent(plain, resolved), 'text');
+                        var whole = _splitResponse(plain, resolved);
+                        sink.add(whole.thinking);
+                        streamCallback(whole.text, 'text');
                     }
                     if (isStreaming) {
-                        callback && callback('');
+                        if (!lineStream) _pumpPlainStream(plainStream, xhr.responseText, true);
+                        if (_isCancelled(cancelTok)) return;
+                        callback && callback('', sink.text);
                     } else {
                         var response = JSON.parse(xhr.responseText);
-                        var content = extractContent(response, resolved);
-                        callback && callback(content);
+                        var answer = _splitResponse(response, resolved);
+                        sink.add(answer.thinking);
+                        callback && callback(answer.text, sink.text);
                     }
                 } catch (e) {
                     errorCallback && errorCallback("Failed to parse response: " + e.toString());
@@ -1186,9 +1392,11 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
  * @param {string} prompt - User's text prompt
  * @param {array} history - Conversation history
  * @param {array} images - Array of image objects {data: base64string, mimeType: "image/jpeg"}
- * @param {function} callback - Success callback
+ * @param {function} callback - Success callback (text, thinking): text "" when it was streamed; thinking:
+ *   everything the model thought, "" if nothing (_newThinkingSink)
  * @param {function} errorCallback - Error callback
  * @param {function} [streamCallback] - Streaming callback
+ * @param {object} [options] - see LLMApi.generateContent; thinkingCallback(text, kind, count)
  */
 ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, history, images, callback, errorCallback, streamCallback, options) {
     var resolved = resolveAlias(aliasId, this.config);
@@ -1358,7 +1566,8 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
     }
 
     xhr.timeout = options.timeout;
-    var processedLength = 0;
+    var sink = _newThinkingSink(callerOptions, cancelTok);
+    var plainStream = isStreaming ? _newPlainStream(providerType, streamCallback, sink) : null;   // Claude Generated
 
     xhr.ontimeout = function() {
         if (_isCancelled(cancelTok)) return;
@@ -1368,24 +1577,23 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
     xhr.onreadystatechange = function() {
         if (_isCancelled(cancelTok)) return;   // stopped by the user: drop late events. Claude Generated
         if (isStreaming && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
-            var responseText = xhr.responseText;
-            if (responseText && responseText.length > processedLength) {
-                var newText = responseText.substring(processedLength);
-                processedLength = responseText.length;
-                processStreamingChunk(newText, streamCallback, providerType);
-            }
+            _pumpPlainStream(plainStream, xhr.responseText, false);
+            return;
         }
 
         if (xhr.readyState === XMLHttpRequest.DONE) {
             if (xhr.status === 200) {
                 try {
                     if (isStreaming) {
-                        callback && callback('');
+                        _pumpPlainStream(plainStream, xhr.responseText, true);
+                        if (_isCancelled(cancelTok)) return;
+                        callback && callback('', sink.text);
                     } else {
                         logInfo("generateWithImages", "Response length: " + xhr.responseText.length + ", status: " + xhr.status);
                         var response = JSON.parse(xhr.responseText);
-                        var content = extractContent(response, resolved);
-                        callback && callback(content);
+                        var answer = _splitResponse(response, resolved);
+                        sink.add(answer.thinking);
+                        callback && callback(answer.text, sink.text);
                     }
                 } catch (e) {
                     logError("generateWithImages", "Parse error: " + e.toString() + ", response length: " + xhr.responseText.length + ", first 200: " + (xhr.responseText ? xhr.responseText.substring(0, 200) : "empty"));
@@ -2033,7 +2241,8 @@ function _coerceToolContent(c) {
 // stream:true and sent one plain JSON body. Claude Generated
 function _newToolLoopStream(dialect) {
     return { dialect: dialect, consumed: 0, events: 0, done: false, finishReason: "", error: "",
-             content: "", toolCalls: [], slots: {}, toolChars: 0, reasoningChars: 0, promptProgress: null };
+             content: "", toolCalls: [], slots: {}, toolChars: 0, promptProgress: null,
+             thinking: "", reasoningChars: 0, splitter: _newThinkSplitter() };
 }
 
 /**
@@ -2075,12 +2284,13 @@ function _accumulateToolCallDelta(state, deltas) {
 
 /**
  * Read complete lines of a streamed answer into the state.
- * @returns {object} { text, retract }: the new text to show, and how many characters shown earlier
- *   in this request are no longer valid (bmoe-server resends the whole text with bmoe.reset when it
- *   re-reads a piece, e.g. as a tool call). Claude Generated
+ * @returns {object} { text, retract, thinking, thinkingRetract }: the new text to show, and how many
+ *   characters shown earlier in this request are no longer valid (bmoe-server resends the whole text
+ *   and the whole thinking with bmoe.reset when it re-reads a piece, e.g. as a tool call); the same for
+ *   the thinking (fields and <think> tags). state.content holds the answer only. Claude Generated
  */
 function _parseToolLoopStreamChunk(state, chunkText) {
-    var out = { text: "", retract: 0 };
+    var out = { text: "", retract: 0, thinking: "", thinkingRetract: 0 };
     var lines = chunkText.split("\n");
     for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim();
@@ -2114,15 +2324,32 @@ function _parseToolLoopStreamChunk(state, chunkText) {
             out.retract += state.content.length - out.text.length;
             state.content = "";
             out.text = "";
+            out.thinkingRetract += state.thinking.length - out.thinking.length;
+            state.thinking = "";
+            out.thinking = "";
+            state.splitter = _newThinkSplitter();
         }
-        var text = _coerceToolContent(d.content);
-        state.content += text;
-        out.text += text;
-        var reasoning = d.reasoning_content || d.reasoning || d.thinking;
-        if (typeof reasoning === 'string') state.reasoningChars += reasoning.length;
+        _addThinking(state, out, _reasoningOf(d));
+        _addContent(state, out, _coerceToolContent(d.content), false);
         _accumulateToolCallDelta(state, d.tool_calls);
     }
     return out;
+}
+
+// Claude Generated
+function _addThinking(state, out, text) {
+    if (!text) return;
+    state.thinking += text;
+    out.thinking += text;
+    state.reasoningChars += text.length;
+}
+
+// A piece of the content field: answer and inline <think> spans. Claude Generated
+function _addContent(state, out, text, atEnd) {
+    var part = _thinkSplit(state.splitter, text, atEnd);
+    _addThinking(state, out, part.thinking);
+    state.content += part.text;
+    out.text += part.text;
 }
 
 /**
@@ -2130,15 +2357,19 @@ function _parseToolLoopStreamChunk(state, chunkText) {
  * break: the rest is an unfinished line (and possibly an unfinished UTF-8 character).
  * @param {function} emit - emit(text, kind[, count]): kind 'text', or 'retract' with a count
  * @param {function} progress - progress(kind[, info]): 'toolcall', 'thinking', 'reading'
+ * @param {function} [think] - think(text[, kind, count]) as emit, for the thinking (sink.add)
  * Claude Generated
  */
-function _pumpToolLoopStream(state, responseText, atEnd, emit, progress) {
+function _pumpToolLoopStream(state, responseText, atEnd, emit, progress, think) {
     responseText = responseText || "";
     var end = atEnd ? responseText.length : responseText.lastIndexOf("\n") + 1;
-    if (end <= state.consumed) return;
+    if (end <= state.consumed && !(atEnd && state.splitter.pending)) return;
     var toolChars = state.toolChars, reasoningChars = state.reasoningChars, reading = state.promptProgress;
     var part = _parseToolLoopStreamChunk(state, responseText.substring(state.consumed, end));
     state.consumed = end;
+    if (atEnd) _addContent(state, part, "", true);   // the start of a tag that never came
+    if (think && part.thinkingRetract > 0) think("", 'retract', part.thinkingRetract);
+    if (think && part.thinking) think(part.thinking);
     if (part.retract > 0) emit("", 'retract', part.retract);
     if (part.text) emit(part.text, 'text');
     if (state.toolChars > toolChars) progress('toolcall');
@@ -2152,7 +2383,7 @@ function _pumpToolLoopStream(state, responseText, atEnd, emit, progress) {
  * Claude Generated
  */
 function _toolLoopStreamResult(state) {
-    var out = { content: state.content, toolCalls: [], truncated: false };
+    var out = { content: state.content, thinking: state.thinking, toolCalls: [], truncated: false };
     var ended = state.done || !!state.finishReason;
     for (var i = 0; i < state.toolCalls.length; i++) {
         var c = state.toolCalls[i];
@@ -2325,7 +2556,7 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
 
 /**
  * Parse a provider-native chat response into a neutral shape.
- * @returns {object|null} { content: string, toolCalls: [{id, name, args}] } or null if the
+ * @returns {object|null} { content: string, toolCalls: [{id, name, args}], thinking: string } or null if the
  *                        response is malformed for openai/ollama (missing message).
  */
 ApiAbstraction.prototype._parseToolLoopResponse = function(dialect, response) {
@@ -2349,20 +2580,22 @@ ApiAbstraction.prototype._parseToolLoopResponse = function(dialect, response) {
             if (blocks[i].type === 'text') content += blocks[i].text || "";
             else if (blocks[i].type === 'tool_use') toolCalls.push({ id: blocks[i].id, name: blocks[i].name, args: blocks[i].input || {} });
         }
-        return { content: content, toolCalls: toolCalls };
+        return { content: content, toolCalls: toolCalls, thinking: _anthropicThinking(response) };
     }
 
     var msg = (dialect === 'ollama')
         ? (response && response.message)
         : (response && response.choices && response.choices[0] && response.choices[0].message);
     if (!msg) return null;
-    content = _coerceToolContent(msg.content);
+    var split = _thinkSplit(_newThinkSplitter(), _coerceToolContent(msg.content), true);
+    var field = _reasoningOf(msg);
     var tcs = msg.tool_calls || [];
     for (i = 0; i < tcs.length; i++) {
         var fn = tcs[i].function || {};
         toolCalls.push({ id: tcs[i].id, name: fn.name, args: _parseToolArgs(fn.arguments) });
     }
-    return { content: content, toolCalls: toolCalls };
+    return { content: split.text, toolCalls: toolCalls,
+             thinking: field + (field && split.thinking ? "\n\n" : "") + split.thinking };
 };
 
 /**
@@ -2378,13 +2611,14 @@ ApiAbstraction.prototype._parseToolLoopResponse = function(dialect, response) {
  * @param {object} resolved - Resolved provider
  * @param {string} model - Model name
  * @param {array} messages - Conversation messages
- * @param {function} callback - Final success callback
+ * @param {function} callback - Final success callback (text, thinking of all rounds)
  * @param {function} errorCallback - Error callback
  * @param {function} [streamCallback] - (text, kind[, count]) incremental text; kind 'text' (written by the
  *   model), 'log' (tool lines, sources, separators) or 'retract' (drop the last `count` characters)
  * @param {object} [options] - { toolLabels: {searching, reading, sourcesHeader}, maxToolIterations,
  *   progressCallback(kind[, info]) } kinds: 'request' (a round is sent), 'reading' (info: prompt progress of
- *   the server), 'thinking', 'toolcall' (the model writes a call), 'tool' (tools run)
+ *   the server), 'thinking', 'toolcall' (the model writes a call), 'tool' (tools run);
+ *   thinkingCallback(text[, kind, count]) see _newThinkingSink. The thinking is not part of later rounds.
  */
 ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model, messages, callback, errorCallback, streamCallback, options) {
     var self = this;
@@ -2444,6 +2678,8 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         try { options.progressCallback(kind, info); } catch (e) { logError("ApiAbstraction", "progressCallback error: " + e); }
     }
 
+    var sink = _newThinkingSink(options, cancelTok);   // the thinking of all rounds. Claude Generated
+
     // Streamed rounds: see _newToolLoopStream. Claude Generated
     var streamKey = aliasId + "\n" + model;
     var canStream = !!streamCallback && (dialect === 'openai' || dialect === 'ollama') && supportsStreaming(resolved);
@@ -2472,9 +2708,9 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             emit(block);
         }
         if (streamCallback) {
-            callback && callback("");
+            callback && callback("", sink.text);
         } else {
-            callback && callback(nonStreamBuffer);
+            callback && callback(nonStreamBuffer, sink.text);
         }
     }
 
@@ -2551,7 +2787,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         xhr.onreadystatechange = function() {
             if (_isCancelled(cancelTok) || settled) return;
             if (stream && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
-                _pumpToolLoopStream(stream, xhr.responseText, false, onStreamed, progress);
+                _pumpToolLoopStream(stream, xhr.responseText, false, onStreamed, progress, sink.add);
                 return;
             }
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
@@ -2563,7 +2799,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
 
             var parsed = null;
             if (stream) {
-                _pumpToolLoopStream(stream, xhr.responseText, true, onStreamed, progress);
+                _pumpToolLoopStream(stream, xhr.responseText, true, onStreamed, progress, sink.add);
                 if (_isCancelled(cancelTok)) return;
                 if (stream.error) { fail(stream.error); return; }
             }
@@ -2585,6 +2821,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
                     fail(_errorTextOfBody(xhr.responseText) || "response missing message");
                     return;
                 }
+                sink.add(parsed.thinking);
             }
             settled = true;
 
@@ -2618,6 +2855,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             finish(parsed.content || "", textShown);
         };
         progress('request');
+        sink.nextPart();
         try {
             xhr.send(JSON.stringify(requestData));
         } catch (e) {

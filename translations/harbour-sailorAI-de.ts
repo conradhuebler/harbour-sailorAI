@@ -1542,6 +1542,18 @@ Vorschau</translation>
         <source>Chat options</source>
         <translation>Chat-Optionen</translation>
     </message>
+    <message numerus="yes">
+        <source>🧠 Thinking (%n word(s))</source>
+        <extracomment>Line above an answer; a tap shows what the model thought</extracomment>
+        <translation>
+            <numerusform>🧠 Überlegungen (%n Wort)</numerusform>
+            <numerusform>🧠 Überlegungen (%n Wörter)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>(no answer)</source>
+        <translation>(keine Antwort)</translation>
+    </message>
     <message>
         <source>via %1 (%2)</source>
         <extracomment>Under a bot message: %1 = model, %2 = provider name</extracomment>
@@ -2359,6 +2371,14 @@ Vorschau</translation>
         <translation>Nur Text</translation>
     </message>
     <message>
+        <source>Include thinking</source>
+        <translation>Überlegungen einschließen</translation>
+    </message>
+    <message>
+        <source>What the model thought, as a quoted block before the answer</source>
+        <translation>Was das Modell überlegt hat, als Zitatblock vor der Antwort</translation>
+    </message>
+    <message>
         <source>Save to</source>
         <translation>Speichern in</translation>
     </message>
@@ -2521,6 +2541,11 @@ Vorschau</translation>
     <message>
         <source>The model reads the request: %1 % · %2</source>
         <translation>Das Modell liest die Anfrage: %1 % · %2</translation>
+    </message>
+    <message>
+        <source>Thinking… %1 · %2</source>
+        <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = time since the question</extracomment>
+        <translation>Denkt nach… %1 · %2</translation>
     </message>
     <message>
         <source>The model is thinking… %1</source>
@@ -5007,6 +5032,21 @@ Vorschau</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation type="vanished">Nach unten ziehen und auf &apos;Neue Aufgabe&apos; tippen</translation>
+    </message>
+</context>
+<context>
+    <name>ThinkingDialog</name>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation>In Zwischenablage kopieren</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <translation>Überlegungen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
     </message>
 </context>
 <context>

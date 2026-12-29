@@ -74,7 +74,7 @@ Item {
             delta({ tool_calls: [{ index: 0, "function": { arguments: '{"q":' } }] }), delta({ tool_calls: [{ index: 0, "function": { arguments: '"1"}' } }] }), "[DONE]"])
         var whole = feedAll("openai", raw, 0), bad = 0
         for (var i = 1; i < raw.length; i++) if (feedAll("openai", raw, i) !== whole) bad++
-        check("cut at any character: same result", bad === 0 && whole === '["Hallo ü",{"content":"Hallo ü","toolCalls":[{"id":"a","name":"x","args":{"q":"1"}}],"truncated":false},true,""]', bad + " " + whole)
+        check("cut at any character: same result", bad === 0 && whole === '["Hallo ü",{"content":"Hallo ü","thinking":"","toolCalls":[{"id":"a","name":"x","args":{"q":"1"}}],"truncated":false},true,""]', bad + " " + whole)
 
         var acc = function(dialect, list) {
             var st = L._newToolLoopStream(dialect)

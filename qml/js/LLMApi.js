@@ -371,7 +371,10 @@ function saveProviderAliases() {
 
 // The API key is resolved from the alias internally.
 // options (optional): { systemPrompt, toolLabels, maxToolIterations, webToolOrder,
-// ollamaWebApiKey, jinaApiKey, autoFetchUrls, assistant, cancelToken } - Claude Generated
+// ollamaWebApiKey, jinaApiKey, autoFetchUrls, assistant, cancelToken, progressCallback,
+// thinkingCallback(text, kind, count) } - Claude Generated
+// callback(text, thinking): what the model thought is never part of text (ApiAbstraction.js
+// "The model's thinking").
 function generateContent(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options) {
     _api.generate(aliasId, model, prompt, history, callback, errorCallback, streamCallback, options);
 }

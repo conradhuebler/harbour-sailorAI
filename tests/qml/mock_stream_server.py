@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-# Mock chat server for tool_stream_test.qml (Claude Generated): the model name selects the case.
+# Mock chat server for tool_stream_test.qml and thinking_test.qml (Claude Generated): the model name selects the case.
 # The stream events follow the OpenAI format and what bmoe-server 0.60.0 writes according to its
 # source (prompt_progress, reasoning_content, bmoe.reset, errors inside a 200 stream); no real server
 # was recorded. POST /reset clears the log, GET /log returns the chat requests and "cancel" entries (POST /api/cancel, as bmoe-server).
@@ -31,8 +31,29 @@ FIRST = {
     "broken": [call(0, "a", "todo_list", '{"sta')],
     "error": [ev({"content": ""}), {"error": {"message": "the conversation (17001 tokens) is longer than --ctx-size (16384 tokens): start a new conversation, or load the model with a larger --ctx-size", "code": "context_full"}}, "[DONE]"],
     "reset": [ev({"content": "<tool"}), ev({"content": "A clean "}, bmoe={"reset": True}), ev({"content": "answer"}), ev({}, "stop"), "[DONE]"],
+    # Thinking (thinking_test.qml): in a field of its own, in <think> tags inside the text, before a tool call
+    "f-reasoning": [ev({"reasoning": "SECRET one ", "reasoning_details": []}), ev({"reasoning": "two"}), ev({"content": "Yes"}), ev({}, "stop"), "[DONE]"],
+    "f-thinking": [ev({"thinking": "SECRET one two"}), ev({"content": "Yes"}), ev({}, "stop"), "[DONE]"],
+    "tags": [ev({"content": c}) for c in ("<thi", "nk>\nSECRET a < b", " and ü 東</t", "hink", ">\n\n", "Bl", "ue <b", ">ok")] + [ev({}, "stop"), "[DONE]"],
+    "tag-open": [ev({"content": c}) for c in ("<think>", "SECRET never ", "closed </thi")] + [ev({}, "length"), "[DONE]"],
+    "only-think": [ev({"reasoning_content": "SECRET only"}), ev({"content": ""}), ev({}, "length"), "[DONE]"],
+    "think-tool": [ev({"reasoning_content": "SECRET first"}), call(0, "a", "todo_list", '{"status":"open"}'), ev({}, "tool_calls"), "[DONE]"],
+    "tags-tool": [ev({"content": "<think>SECRET first</think>Look."}), call(0, "a", "todo_list", '{"status":"open"}'), ev({}, "tool_calls"), "[DONE]"],
+    # bmoe-server: the closing tag turns text already sent into thinking; the delta holds everything so far
+    "think-reset": [ev({"reasoning_content": "SECRET a"}), ev({"content": "SECRET b"}),
+                    ev({"content": "", "reasoning_content": "SECRET a b"}, bmoe={"reset": True}), ev({"content": "Fine"}), ev({}, "stop"), "[DONE]"],
     "think": [ev({"reasoning_content": "hm"}), ev({"reasoning_content": "m"}), ev({"content": "Yes"}), ev({}, "stop"), "[DONE]"],
 }
+
+# The second round of think-tool and tags-tool thinks again
+ANSWER_THINK = [ev({"reasoning_content": "SECRET second"}), ev({"content": "Done."}), ev({}, "stop"), "[DONE]"]
+OLLAMA_THINK = [{"message": {"content": "", "thinking": "SECRET one "}, "done": False}, {"message": {"content": "", "thinking": "two"}, "done": False},
+                {"message": {"content": "Yes"}, "done": False}, {"message": {"content": ""}, "done": True, "done_reason": "stop"}]
+ANTHROPIC = [{"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": ""}},
+             {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "SECRET one "}},
+             {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "two"}},
+             {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "xyz"}},
+             {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "Yes"}}, {"type": "message_stop"}]
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -67,12 +88,19 @@ class H(BaseHTTPRequestHandler):
         model, stream = req["model"], req.get("stream")
         answered = any(m["role"] == "tool" for m in req["messages"])
         if self.path == "/api/chat":   # Ollama: NDJSON, whole tool calls
+            if not stream:
+                return self._send(200, {"message": {"content": "Yes", "thinking": "SECRET one two"}, "done": True})
             self._start()
-            lines = [{"message": {"content": "Found "}, "done": False}, {"message": {"content": "it"}, "done": False}, {"message": {"content": ""}, "done": True, "done_reason": "stop"}] if answered else \
+            lines = OLLAMA_THINK if model == "think" else [{"message": {"content": "Found "}, "done": False}, {"message": {"content": "it"}, "done": False}, {"message": {"content": ""}, "done": True, "done_reason": "stop"}] if answered else \
                     [{"message": {"content": "", "tool_calls": [{"function": {"name": "todo_list", "arguments": {"status": "open"}}}, {"function": {"name": "todo_list", "arguments": {"status": "done"}}}]}, "done": False},
                      {"message": {"content": ""}, "done": True, "done_reason": "stop"}]
             for l in lines: self._write(json.dumps(l).encode() + b"\n")
             return
+        if self.path.endswith("/messages"):
+            if stream: return self._sse(ANTHROPIC, cut=True)
+            return self._send(200, {"content": [{"type": "thinking", "thinking": "SECRET one two"}, {"type": "text", "text": "Yes"}]})
+        if model == "whole":   # stream ignored, or not asked for: field and tags in one body
+            return self._send(200, {"choices": [{"message": {"role": "assistant", "reasoning_content": "SECRET field", "content": "<think>SECRET tag</think>\n\nWhole"}}]})
         if model == "refuse" and stream:
             return self._send(500, {"error": {"message": "Cannot use tools with stream"}})
         if model == "plain" or not stream:
@@ -88,5 +116,5 @@ class H(BaseHTTPRequestHandler):
                     self._write(b": ping\n\n", 0.05)
             except OSError: pass
             return
-        self._sse(ANSWER if answered else FIRST[model.replace("cut-", "")], cut=model.startswith("cut-"))
+        self._sse((ANSWER_THINK if model.endswith(("think-tool", "tags-tool")) else ANSWER) if answered else FIRST[model.replace("cut-", "")], cut=model.startswith("cut-"))
 ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()

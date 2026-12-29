@@ -2,6 +2,7 @@ import QtQuick 2.0
 import QtQuick.LocalStorage 2.0
 import "../js/DebugLogger.js" as DebugLogger
 import "../js/TodoReminders.js" as TodoReminders
+import "../js/ThinkingText.js" as ThinkingText
 
 QtObject {
     id: simpleDb
@@ -99,6 +100,14 @@ QtObject {
                         tx.executeSql('ALTER TABLE messages ADD COLUMN display TEXT');
                     } catch (e) {
                         DebugLogger.logVerbose("SimpleDatabase", "messages.display already exists or error: " + e.toString());
+                    }
+
+                    // messages.thinking: what the model thought before this answer (NULL = nothing). Only for
+                    // reading in the chat and for the export; never sent to a model. Claude Generated
+                    try {
+                        tx.executeSql('ALTER TABLE messages ADD COLUMN thinking TEXT');
+                    } catch (e) {
+                        DebugLogger.logVerbose("SimpleDatabase", "messages.thinking already exists or error: " + e.toString());
                     }
 
                     // Assistant tasks: run in the assistant's day conversation, optionally daily at
@@ -398,7 +407,8 @@ QtObject {
                         provider_alias: row.provider_alias,
                         model_name: row.model_name,
                         images_json: row.image_paths || "[]",
-                        display: row.display || ""
+                        display: row.display || "",
+                        thinking: row.thinking || ""
                     };
                     messages.push(item);
                 }
@@ -412,7 +422,8 @@ QtObject {
         }
     }
     
-    function saveMessage(conversationId, role, message, providerAlias, modelName, imagePaths, display) {
+    // thinking: the model's thinking of a bot message, stored up to ThinkingText.MAX_STORED characters
+    function saveMessage(conversationId, role, message, providerAlias, modelName, imagePaths, display, thinking) {
         try {
             var db = getDatabase();
             var timestamp = Date.now();
@@ -424,8 +435,8 @@ QtObject {
             var insertedId = -1;
 
             db.transaction(function(tx) {
-                var rs = tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths, display) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                            [conversationId, role, message, timestamp, provider, model, pathsJson, display || null]);
+                var rs = tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths, display, thinking) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                            [conversationId, role, message, timestamp, provider, model, pathsJson, display || null, ThinkingText.cap(thinking) || null]);
                 insertedId = rs.insertId;
             });
 
@@ -522,12 +533,13 @@ QtObject {
     }
 
     // Messages of one conversation, oldest first, for chat_read. [{ role, timestamp, message }]
+    // Without the thinking, so without answers that are nothing else
     function messagesForTool(conversationId) {
         var out = [];
         try {
             var db = getDatabase();
             db.readTransaction(function(tx) {
-                var rs = tx.executeSql("SELECT role, timestamp, message FROM messages WHERE conversation_id = ? AND role IN ('user', 'bot') ORDER BY id", [conversationId]);
+                var rs = tx.executeSql("SELECT role, timestamp, message FROM messages WHERE conversation_id = ? AND (role = 'user' OR (role = 'bot' AND message <> '')) ORDER BY id", [conversationId]);
                 for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
             });
         } catch (e) {

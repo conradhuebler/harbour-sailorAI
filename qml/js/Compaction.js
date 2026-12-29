@@ -545,7 +545,12 @@ function apiHistoryBefore(entries, promptIndex) {
     for (var i = 0; i < end; i++) {
         var msg = entries[i];
         if (msg && (msg.role === "user" || msg.role === "bot")) {
-            history.push({ role: msg.role, message: msg.message, id: msg.id > 0 ? msg.id : 0 });
+            // An answer that is only thinking (stopped before the first word) has an empty text: the
+            // model reads "(no answer)", never the thinking; an empty message is refused by some
+            // providers, and without one the next question would follow the old one directly
+            // (filterRoleAlternation then drops it). Claude Generated
+            var text = (msg.role === "bot" && !msg.message) ? "(no answer)" : msg.message;
+            history.push({ role: msg.role, message: text, id: msg.id > 0 ? msg.id : 0 });
         }
     }
     return history;

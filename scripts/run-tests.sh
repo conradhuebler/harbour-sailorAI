@@ -256,6 +256,11 @@ check_logic_tests() {
   if start_server tests/qml/mock_stream_server.py "$p"; then
     run_qml_test "tool loop streaming (mock server)" tests/qml/tool_stream_test.qml "$p"
   else report FAIL "tool loop streaming (mock server)" "mock server did not start" "$TMP/server-$p.log"; fi
+  # the model's thinking: <think> splitter, fields per provider, messages.thinking, never sent back (Claude Generated)
+  p="$(free_port)"
+  if start_server tests/qml/mock_stream_server.py "$p"; then
+    XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "thinking (stream, database, history)" tests/qml/thinking_test.qml "$p"
+  else report FAIL "thinking (stream, database, history)" "mock server did not start" "$TMP/server-$p.log"; fi
   p="$(free_port)"
   if start_server tests/qml/mock_webdav_server.py "$p"; then
     run_qml_test "folder_write guard (mock DAV)" tests/qml/folder_write_test.qml "$p"

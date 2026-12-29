@@ -1542,6 +1542,18 @@ Esikatselu</translation>
         <source>Chat options</source>
         <translation>Keskustelun asetukset</translation>
     </message>
+    <message numerus="yes">
+        <source>🧠 Thinking (%n word(s))</source>
+        <extracomment>Line above an answer; a tap shows what the model thought</extracomment>
+        <translation>
+            <numerusform>🧠 Pohdinta (%n sana)</numerusform>
+            <numerusform>🧠 Pohdinta (%n sanaa)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>(no answer)</source>
+        <translation>(ei vastausta)</translation>
+    </message>
     <message>
         <source>via %1 (%2)</source>
         <extracomment>Under a bot message: %1 = model, %2 = provider name</extracomment>
@@ -2359,6 +2371,14 @@ Esikatselu</translation>
         <translation>Pelkkä teksti</translation>
     </message>
     <message>
+        <source>Include thinking</source>
+        <translation>Sisällytä pohdinta</translation>
+    </message>
+    <message>
+        <source>What the model thought, as a quoted block before the answer</source>
+        <translation>Mallin pohdinta lainauslohkona ennen vastausta</translation>
+    </message>
+    <message>
         <source>Save to</source>
         <translation>Tallenna kohteeseen</translation>
     </message>
@@ -2521,6 +2541,11 @@ Esikatselu</translation>
     <message>
         <source>The model reads the request: %1 % · %2</source>
         <translation>Malli lukee pyyntöä: %1 % · %2</translation>
+    </message>
+    <message>
+        <source>Thinking… %1 · %2</source>
+        <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = time since the question</extracomment>
+        <translation>Pohtii… %1 · %2</translation>
     </message>
     <message>
         <source>The model is thinking… %1</source>
@@ -5007,6 +5032,21 @@ Esikatselu</translation>
     <message>
         <source>Pull down and tap &apos;New task&apos; to create one</source>
         <translation type="vanished">Vedä alas ja napauta &apos;Uusi tehtävä&apos;</translation>
+    </message>
+</context>
+<context>
+    <name>ThinkingDialog</name>
+    <message>
+        <source>Copy to clipboard</source>
+        <translation>Kopioi leikepöydälle</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <translation>Pohdinta</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Sulje</translation>
     </message>
 </context>
 <context>

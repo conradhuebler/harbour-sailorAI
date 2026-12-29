@@ -29,12 +29,21 @@ Device checklist (Jolla Phone, then Xperia 10 III with `--ctx 8192`; log level I
   - OpenAI-compatible (GWDG) and Ollama with tools: streamed, tool calls work. If a server refuses, the log says "Streaming with tools refused" and the answer comes in one piece.
   - Anthropic and Gemini with tools: as before, in one piece, with the "Waiting" line. A photo question: "Answering" too.
   - The line covers neither the last message nor the input; portrait, landscape, keyboard open; de/fr/fi fit. Leave the chat during an answer and come back: the text and the time are right.
+- Thinking (implemented Dec 29, 2026; mock server only, CLAUDE.md "Thinking"):
+  - A question that makes the model think: the grey block above the answer grows to 8 lines and scrolls by itself, the list stays at its end, the line below says "Thinking… N words · m:ss". With the first word of the answer it becomes "🧠 Thinking (N words)".
+  - Tap the line: whole text, can be selected, "Copy to clipboard"; back: the list has not jumped. Long press opens the message menu; Copy and Share give only the answer.
+  - Reopen the chat and restart the app: the line is still there. Leave the chat while the model thinks and come back.
+  - Stop during thinking: "(no answer)" with the line; the next question is answered normally.
+  - A tool round with thinking: the block opens again before the second round's answer.
+  - Export with and without "Include thinking". Chats from before the update open. Portrait, landscape, de/fr/fi.
+  - Ollama with a thinking model; an OpenAI-compatible server that sends `<think>` tags; answers without thinking look as before.
 - Screen off during an answer: does it go on? Memory: which apps are closed while the server runs?
 - Switch a provider's type in the edit dialog and save; landscape and de/fr/fi of the new section.
 Open:
 - For all other providers a message sent after a failed one is dropped by `filterRoleAlternation` (two user messages in a row keep only the first); the local provider avoids it (`localHistory`).
 - Stream the tool loop for Anthropic and Gemini as well (their stream formats for tool calls are different).
-- Outside the tool loop, `processSSEStream`/`processNDJSONStream` (OpenAI, Anthropic, Ollama) still lose a piece of text when a network chunk ends inside a line, and ignore errors inside a stream; the new reader does not.
+- Outside the tool loop, the readers for OpenAI, Anthropic and Ollama ignore errors inside a stream. (They no longer lose text when a network chunk ends inside a line, Dec 29, 2026.)
+- Thinking: a server that sends only `</think>` without the opening tag (the template opened it in the prompt) still shows the thinking as answer text. Decide whether to offer a switch "no thinking" or a thinking budget for the on-device server, and whether `max_tokens` 2048 is enough for it.
 - A stopped answer goes on at every provider except `local` (`XMLHttpRequest.abort()` does not close the connection), and no provider except `local` has a working time limit.
 - Decide: whether economy mode should also be offered for other slow servers; whether the chat should offer "Start server" itself.
 

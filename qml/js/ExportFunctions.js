@@ -43,9 +43,10 @@ function findFreePath(dir, base, ext, existsCheck) {
  * Format messages for export
  * @param {array} messages - Array of message objects from app.database.loadMessages()
  * @param {string} format - "markdown" or "text"
+ * @param {boolean} [includeThinking] - put the model's thinking as a quoted block before its answer
  * @returns {string} Formatted conversation transcript
  */
-function formatMessages(messages, format) {
+function formatMessages(messages, format, includeThinking) {
     if (!messages || messages.length === 0) return ""
 
     var isMarkdown = format && format.toLowerCase() === "markdown"
@@ -55,6 +56,16 @@ function formatMessages(messages, format) {
         var m = messages[i]
         var role = m.role || ""
         var content = (m.message || "").replace(/\s+$/g, "")
+        // Claude Generated: the thinking only on request; an answer that is nothing else is named
+        if (role === "bot" && m.thinking) {
+            if (!content) content = "(no answer)"
+            if (includeThinking) {
+                var thought = String(m.thinking).replace(/\s+$/g, "")
+                lines.push((isMarkdown ? "> *Thinking:*\n> " : "Thinking:\n> ")
+                           + (isMarkdown ? escapeMarkdown(thought) : thought).replace(/\n/g, "\n> "))
+                lines.push("")
+            }
+        }
 
         if (isMarkdown) {
             var escaped = escapeMarkdown(content)
