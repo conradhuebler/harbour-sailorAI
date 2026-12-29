@@ -1355,6 +1355,10 @@ Aperçu</translation>
         <translation>Prendre une photo</translation>
     </message>
     <message>
+        <source>On %1, %2 wrote:</source>
+        <translation>Le %1, %2 a écrit :</translation>
+    </message>
+    <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
         <translation>La tâche n&apos;a pas été lancée : une réponse est encore en cours. Appuyez sur Envoyer quand elle est terminée.</translation>
     </message>
@@ -1433,6 +1437,14 @@ Aperçu</translation>
     <message>
         <source>Mail: read message %1</source>
         <translation>Courrier : lire le message %1</translation>
+    </message>
+    <message>
+        <source>Mail: propose a draft “%1”</source>
+        <translation>Mail : proposer un brouillon « %1 »</translation>
+    </message>
+    <message>
+        <source>Mail: propose a reply to message %1</source>
+        <translation>Mail : proposer une réponse au message %1</translation>
     </message>
     <message>
         <source>Chats: list</source>
@@ -2491,6 +2503,73 @@ Aperçu</translation>
     </message>
 </context>
 <context>
+    <name>MailDraftEditDialog</name>
+    <message>
+        <source>Mail draft</source>
+        <translation>Brouillon de mail</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>From the account: %1</source>
+        <translation>Depuis le compte : %1</translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
+        <translation>Réponse à : %1</translation>
+    </message>
+    <message>
+        <source>To (separate addresses with commas)</source>
+        <translation>À (séparer les adresses par des virgules)</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>À</translation>
+    </message>
+    <message>
+        <source>Cc (optional)</source>
+        <translation>Cc (facultatif)</translation>
+    </message>
+    <message>
+        <source>Cc</source>
+        <translation>Cc</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Objet</translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation>%1 sur %2 caractères</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <source>Needs at least one valid address in To, at most %1 recipients, a subject of at most %2 characters and a text of at most %3 characters.</source>
+        <translation>Il faut au moins une adresse valide dans À, au plus %1 destinataires, un objet d’au plus %2 caractères et un texte d’au plus %3 caractères.</translation>
+    </message>
+    <message>
+        <source>Open in Mail</source>
+        <translation>Ouvrir dans Mail</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Open in Mail starts a new mail in the Mail app with this text; Copy puts it on the clipboard. Neither changes the card. The app never sends mail.</source>
+        <translation>« Ouvrir dans Mail » commence un nouveau mail avec ce texte dans l’application Mail ; « Copier » le met dans le presse-papiers. Aucun des deux ne modifie la carte. L’application n’envoie jamais de mail.</translation>
+    </message>
+</context>
+<context>
     <name>MailTestPage</name>
     <message>
         <source>Mail test</source>
@@ -3052,6 +3131,17 @@ Aperçu</translation>
     </message>
 </context>
 <context>
+    <name>ProposalCard</name>
+    <message>
+        <source>Show less</source>
+        <translation>Afficher moins</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Tout afficher</translation>
+    </message>
+</context>
+<context>
     <name>ProposalEventDialog</name>
     <message>
         <source>Change event</source>
@@ -3187,6 +3277,14 @@ Aperçu</translation>
     <message>
         <source>the notes could not be stored.</source>
         <translation>les notes n’ont pas pu être enregistrées.</translation>
+    </message>
+    <message>
+        <source>Mail draft (reply)</source>
+        <translation>Brouillon de mail (réponse)</translation>
+    </message>
+    <message>
+        <source>Mail draft</source>
+        <translation>Brouillon de mail</translation>
     </message>
     <message>
         <source>Change note</source>
@@ -3336,8 +3434,33 @@ Aperçu</translation>
         <translation>Pourquoi : %1</translation>
     </message>
     <message>
+        <source>To: %1</source>
+        <comment>mail recipients</comment>
+        <translation>À : %1</translation>
+    </message>
+    <message>
+        <source>Cc: %1</source>
+        <translation>Cc : %1</translation>
+    </message>
+    <message>
+        <source>Account: %1</source>
+        <translation>Compte : %1</translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
+        <translation>Réponse à : %1</translation>
+    </message>
+    <message>
         <source>Suggested by the note audit.</source>
         <translation>Proposé par l’examen des notes.</translation>
+    </message>
+    <message>
+        <source>Not saved yet, nothing is sent. You decide.</source>
+        <translation>Pas encore enregistré, rien n’est envoyé. À vous de décider.</translation>
+    </message>
+    <message>
+        <source>Saved in Drafts of “%1”; send it from the Mail app.</source>
+        <translation>Enregistré dans les brouillons de « %1 » ; envoyez-le depuis l’application Mail.</translation>
     </message>
     <message>
         <source>Not removed yet. You decide.</source>
@@ -3386,6 +3509,10 @@ Aperçu</translation>
     <message>
         <source>Not added: %1</source>
         <translation>Non ajouté : %1</translation>
+    </message>
+    <message>
+        <source>Save draft</source>
+        <translation>Enregistrer le brouillon</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -3502,6 +3629,10 @@ Aperçu</translation>
         <translation>Modifications de notes</translation>
     </message>
     <message>
+        <source>Mail drafts</source>
+        <translation>Brouillons de mail</translation>
+    </message>
+    <message>
         <source>Source: %1</source>
         <translation>Source : %1</translation>
     </message>
@@ -3586,6 +3717,10 @@ Aperçu</translation>
         <translation>Notes fusionnées : %1</translation>
     </message>
     <message>
+        <source>Draft saved: %1</source>
+        <translation>Brouillon enregistré : %1</translation>
+    </message>
+    <message>
         <source>Event changed: %1</source>
         <translation>Événement modifié : %1</translation>
     </message>
@@ -3619,6 +3754,13 @@ Aperçu</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n mail draft(s)</source>
+        <translation>
+            <numerusform>Rejet de %n brouillon de mail</numerusform>
+            <numerusform>Rejet de %n brouillons de mail</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation>
             <numerusform>Rejet de %n to-do suggéré</numerusform>
@@ -3640,6 +3782,10 @@ Aperçu</translation>
     <message>
         <source>Dismiss all note changes</source>
         <translation>Rejeter toutes les modifications de notes</translation>
+    </message>
+    <message>
+        <source>Dismiss all mail drafts</source>
+        <translation>Rejeter tous les brouillons de mail</translation>
     </message>
     <message>
         <source>To review</source>
@@ -5132,6 +5278,10 @@ Aperçu</translation>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
         <translation>Le fournisseur de cette tâche n&apos;est plus configuré. Modifiez la tâche et choisissez un modèle.</translation>
+    </message>
+    <message>
+        <source>Draft copied</source>
+        <translation>Brouillon copié</translation>
     </message>
     <message>
         <source>Note proposal</source>

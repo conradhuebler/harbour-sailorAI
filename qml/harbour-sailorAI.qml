@@ -621,9 +621,10 @@ ApplicationWindow
     //   "proposal-note"     note proposal of memory_propose, pending or failed (Save / Edit / Dismiss)
     //   "proposal-note-change"  change of an existing note (memory_update / memory_remove / note
     //                       audit): Apply / Edit / Dismiss, Remove / Dismiss, Merge / Edit / Dismiss
+    //   "proposal-mail"     mail draft of mail_draft (Save draft / Edit / Dismiss; Dec 23, 2026)
     // Proposals (LLMApi.proposalReviewRows) count whatever the switches say: they exist only
-    // because the assistant proposed them and wait until the user decides. A later kind (mail
-    // reply drafts) is appended here and gets its row actions in ReviewPage.
+    // because the assistant proposed them and wait until the user decides. A later kind is
+    // appended in Proposals.js proposalReviewRows and gets its section in ReviewPage.
     // Every row also carries its origin (ReviewLogic.withOrigin: conversationId, messageId, when)
     // and the list is in dashboard order (ReviewLogic.orderRows: events by start, notes, to-dos, tasks).
     ConfigurationValue { id: reviewTodosConfig; key: "/SailorAI/assistant_todos_enabled"; defaultValue: true }
@@ -787,14 +788,59 @@ ApplicationWindow
         }
     }
 
+    // ------------------------------------------------------------------------------------------
+    // Claude Generated (Dec 23, 2026, decision "make mail drafts"): mail draft cards. "Save draft"
+    // writes the draft into the Drafts folder of the account (components/MailDraftWriter.qml,
+    // loaded only while mail access is on, by URL: a missing Nemo.Email must not stop the app).
+    // Nothing is ever sent. "Open in Mail" / "Copy" (in the Edit dialog) only hand the text over.
+    ConfigurationValue { id: propMailEnabledConfig; key: "/SailorAI/assistant_mail_enabled"; defaultValue: false }
+    Loader {
+        id: proposalMailLoader
+        active: app._propOn(propMailEnabledConfig.value)
+        source: "components/MailDraftWriter.qml"
+        onStatusChanged: if (status === Loader.Error) DebugLogger.logError("Proposals", "MailDraftWriter could not be loaded")
+    }
+    function _proposalMailer() {
+        var w = proposalMailLoader.item
+        return {
+            enabled: _propOn(propMailEnabledConfig.value),
+            accounts: w ? w.accountList : function() { return [] },
+            saveDraft: w ? w.saveDraft : null
+        }
+    }
+    // fields = { to, cc, subject, body } (a payload or the Edit dialog's fields); opens the system
+    // composer with them (jolla-email handles mailto: through new-mail.desktop). Sends nothing.
+    function openMailDraftExternally(fields) {
+        var url = LLMApi.mailDraftMailto(fields)
+        DebugLogger.logInfo("Proposals", "Open in Mail: mailto link of " + url.length + " characters")
+        Qt.openUrlExternally(url)
+    }
+    function copyMailDraft(fields) {
+        Clipboard.text = LLMApi.mailDraftPlainText(fields)
+        Notices.show(qsTr("Draft copied"))
+    }
+    // Claude Generated: "Edit" on a mail draft card: To, Cc, subject and text. Saving the dialog only
+    // changes the proposal (pending again); the draft is written by "Save draft" on the card.
+    function _editMailDraftProposal(p) {
+        var pl = p.payload || {}
+        var dlg = pageStack.push(Qt.resolvedUrl("dialogs/MailDraftEditDialog.qml"), {
+                                     "toText": (pl.to || []).join(", "), "ccText": (pl.cc || []).join(", "),
+                                     "subject": String(pl.subject || ""), "body": String(pl.body || ""),
+                                     "accountName": String(pl.accountName || ""), "original": String(pl.original || "") })
+        dlg.accepted.connect(function() {
+            var r = LLMApi.updateMailDraftProposal(simpleDb, p.id, dlg.fields())
+            DebugLogger.logInfo("Proposals", "Proposal " + p.id + ": mail draft " + (r.ok ? "changed" : "change refused: " + r.error))
+        })
+    }
+
     function acceptProposal(id) {
         if (_acceptingProposals[id]) { DebugLogger.logInfo("Proposals", "Proposal " + id + ": tap ignored, already handling it"); return }
         _acceptingProposals[id] = true
         try {
-            // by kind: new event, change, deletion or note (Proposals.js). Claude Generated
+            // by kind: new event, change, deletion, note or mail draft (Proposals.js). Claude Generated
             LLMApi.acceptProposalAny(simpleDb, _proposalCalendar(), id, function(ok, text, status) {
                 DebugLogger.logInfo("Proposals", "Proposal " + id + ": " + (ok ? "done" : "not done") + " (" + status + "): " + text)
-            }, _proposalMemory())
+            }, _proposalMemory(), _proposalMailer())
         } catch (e) {
             DebugLogger.logError("Proposals", "Proposal " + id + ": accept failed: " + e)
         }
@@ -811,6 +857,7 @@ ApplicationWindow
         if (p.kind === "event_update") { _editChangeProposal(p); return }
         if (p.kind === "note") { _editNoteProposal(p); return }
         if (p.kind === "note_update" || p.kind === "note_merge") { _editNoteChangeProposal(p); return }
+        if (p.kind === "mail_draft") { _editMailDraftProposal(p); return }   // Claude Generated (Dec 23, 2026)
         if (p.kind !== "event") return
         var dlg = pageStack.push(Qt.resolvedUrl("dialogs/ProposalEventDialog.qml"))
         dlg.setFromPayload(p.payload)

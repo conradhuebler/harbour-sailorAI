@@ -35,6 +35,29 @@ device behaviour, not documented Jolla behaviour.
 - QML cannot write files; `QML_XHR_ALLOW_FILE_WRITE` is an environment switch. The diagnostic log therefore uses a
   `LocalStorage` database.
 
+## Mail drafts: what Nemo.Email offers (read Dec 23, 2026)
+
+Read-only on the phone: `/usr/lib64/qt5/qml/Nemo/Email/plugins.qmltypes` (the plugin `libnemoemail.so` is a thin wrapper over
+`libnemoemail-qt5.so.0`, which was not read) and the `.desktop` files of jolla-email. Behaviour from the public source of
+nemo-qml-plugin-email (`src/emailmessage.cpp`, Apache 2.0), **not observed on the device**:
+- `EmailMessage`: `accountId` is **read-only**; `from` (string) selects the account: the plugin compares the string exactly with the
+  address (or name, or alias) of each enabled account and sets the account on a match, else only a warning. `to`, `cc`, `bcc`
+  (QStringList), `subject`, `body`, `inReplyTo` (a Message-ID header string), `originalMessageId` (int, a stored mail id),
+  `responseType` (enum `NoResponse 0, Reply 1, ReplyToAll 2, Forward 3, …`), `messageId`, `folderId`; methods `send()`, `saveDraft()`;
+  signals `sendEnqueued`/`sendCompleted` (no "draft saved" signal).
+- `saveDraft()` is synchronous: it builds the message and calls the mail store's add/update at once; the folder is the account's Drafts
+  folder, or **local storage when the account has none** (only a warning). On success it exports the change to the account
+  (`exportUpdates`) and emits `messageIdChanged`/`storedMessageChanged`. A reply is threaded by `originalMessageId` + `responseType =
+  Reply`: `buildMessage()` then calls `setReplyReferences(original)`; `inReplyTo` is a separate header setter.
+- `EmailAgent` (creatable): `draftsFolderId(accountId)`, `isAccountValid(accountId)`, `signatureForAccount(accountId)`,
+  `exportUpdates(accountId)`, `respondToCalendarInvitation(messageId, CalendarInvitationResponse, subject)`.
+  `EmailAccountListModel`: `emailAddressFromAccountId`, `displayNameFromAccountId`, `indexFromAccountId`.
+- `mailto:` is handled by jolla-email through `/usr/share/applications/new-mail.desktop` (`MimeType=x-scheme-handler/mailto`, D-Bus
+  `com.jolla.email.ui.mailto`); `jolla-email.desktop` itself has no MimeType. Whether the composer reads `subject`, `body` and `cc` and
+  how long a body it takes is not known (jolla-email is closed source).
+- The app uses this in `components/MailDraftWriter.qml` (refuses an account without a Drafts folder and a `from` that does not select the
+  account, so no draft lands in local storage or in another account). `send()` is never called.
+
 ## Build, install, debug
 
 - `scripts/build-rpm.sh` (rpmbuild + `lrelease6`, noarch, `rpm-out/noarch/`); install: `devel-su rpm -U --replacepkgs --force <rpm>`.

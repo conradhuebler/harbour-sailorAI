@@ -8,11 +8,12 @@
 .pragma library
 
 // Section order of the dashboard: events first (they have a date), then note proposals, then
-// changes of existing notes ("Note changes", Dec 22, 2026), then to-dos, then tasks
-var KIND_ORDER = ["proposal-event", "proposal-note", "proposal-note-change", "todo-proposed", "todo-done", "task-due"];
+// changes of existing notes ("Note changes", Dec 22, 2026), then mail drafts ("Mail drafts", Dec 23,
+// 2026), then to-dos, then tasks
+var KIND_ORDER = ["proposal-event", "proposal-note", "proposal-note-change", "proposal-mail", "todo-proposed", "todo-done", "task-due"];
 // Kinds with a "Dismiss all": dismissing only drops a suggestion, nothing is written outside the
 // app. Never a bulk accept; "done" suggestions and due tasks are decided one by one.
-var BULK_DISMISS_KINDS = ["proposal-event", "proposal-note", "proposal-note-change", "todo-proposed"];
+var BULK_DISMISS_KINDS = ["proposal-event", "proposal-note", "proposal-note-change", "proposal-mail", "todo-proposed"];
 var DONE_TODAY_LIMIT = 5;
 
 // Claude Generated: position of a kind in the dashboard; unknown kinds come last
@@ -27,6 +28,7 @@ function kindRank(kind) {
 //   proposal-note   the same for a note proposal (memory_propose)
 //   proposal-note-change  the same for a change of a note (memory_update / memory_remove; the note
 //                   audit has no chat: fromAudit = true)
+//   proposal-mail   the same for a mail draft (mail_draft)
 //   todo-proposed   the chat whose todo_add made it (todos.conversation_id), time it was made
 //   todo-done       the chat whose todo_done suggested it (todos.done_conversation_id), time of
 //                   the last change of the item (there is no own timestamp for the suggestion)
@@ -39,7 +41,7 @@ function withOrigin(row) {
     out.messageId = 0;
     out.when = 0;
     out.fromAudit = false;
-    if (row.kind === "proposal-event" || row.kind === "proposal-note" || row.kind === "proposal-note-change") {
+    if (row.kind === "proposal-event" || row.kind === "proposal-note" || row.kind === "proposal-note-change" || row.kind === "proposal-mail") {
         out.conversationId = it.conversation_id > 0 ? it.conversation_id : 0;
         out.messageId = it.message_id > 0 ? it.message_id : 0;
         out.when = it.created_at || 0;
@@ -140,6 +142,7 @@ function _proposalTitle(p) {
     // Claude Generated: the new text of a change or merge, the text of a removed note
     if (p.kind === "note_update") return String(pl.after || "");
     if (p.kind === "note_remove" || p.kind === "note_merge") return String(pl.text || "");
+    if (p.kind === "mail_draft") return String(pl.subject || "");   // Claude Generated (Dec 23, 2026)
     var ev = p.kind === "event_update" ? pl.before : p.kind === "event_delete" ? pl.snapshot : pl;
     return String((ev && ev.title) || "");
 }

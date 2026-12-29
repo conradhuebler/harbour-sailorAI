@@ -420,6 +420,8 @@ var COMPACT_TOOL_LINE_DEFAULTS = {
     mail_list: "Mail: newest messages",
     mail_search: "Mail: search \"%1\"",
     mail_read: "Mail: read message %1",
+    mail_draft: "Mail: propose a draft \"%1\"",          // Claude Generated (Dec 23, 2026): the subject
+    mail_draft_reply: "Mail: propose a reply to message %1",   // a reply without a subject: the mail id
     chat_list: "Chats: list",
     chat_search: "Chats: search \"%1\"",
     chat_read: "Chats: read chat %1",
@@ -470,6 +472,13 @@ function compactToolLine(templates, name, args) {
         a1 = _compactToolArg(args.title, COMPACT_TOOL_TEXT_MAX);    // Claude Generated
     } else if (name === "memory_propose" || name === "memory_update") {
         a1 = _compactToolArg(args.text, COMPACT_TOOL_TEXT_MAX);     // Claude Generated
+    } else if (name === "mail_draft") {
+        // Claude Generated (Dec 23, 2026): the subject; a reply without one names the mail id
+        a1 = _compactToolArg(args.subject, COMPACT_TOOL_TEXT_MAX);
+        if (!a1 && args.in_reply_to_mail_id !== undefined && args.in_reply_to_mail_id !== null) {
+            name = "mail_draft_reply";
+            a1 = _compactToolArg(args.in_reply_to_mail_id);
+        }
     } else {
         a1 = _compactToolArg(args.query);
     }

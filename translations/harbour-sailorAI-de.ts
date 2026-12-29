@@ -1355,6 +1355,10 @@ Vorschau</translation>
         <translation>Foto aufnehmen</translation>
     </message>
     <message>
+        <source>On %1, %2 wrote:</source>
+        <translation>Am %1 schrieb %2:</translation>
+    </message>
+    <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
         <translation>Die Aufgabe wurde nicht gestartet: Eine Antwort läuft noch. Tippe auf Senden, wenn sie fertig ist.</translation>
     </message>
@@ -1433,6 +1437,14 @@ Vorschau</translation>
     <message>
         <source>Mail: read message %1</source>
         <translation>Mail: lese Nachricht %1</translation>
+    </message>
+    <message>
+        <source>Mail: propose a draft “%1”</source>
+        <translation>Mail: Entwurf vorschlagen „%1“</translation>
+    </message>
+    <message>
+        <source>Mail: propose a reply to message %1</source>
+        <translation>Mail: Antwort auf Nachricht %1 vorschlagen</translation>
     </message>
     <message>
         <source>Chats: list</source>
@@ -2491,6 +2503,73 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>MailDraftEditDialog</name>
+    <message>
+        <source>Mail draft</source>
+        <translation>Mail-Entwurf</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>From the account: %1</source>
+        <translation>Vom Konto: %1</translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
+        <translation>Antwort auf: %1</translation>
+    </message>
+    <message>
+        <source>To (separate addresses with commas)</source>
+        <translation>An (Adressen mit Kommas trennen)</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>An</translation>
+    </message>
+    <message>
+        <source>Cc (optional)</source>
+        <translation>Cc (optional)</translation>
+    </message>
+    <message>
+        <source>Cc</source>
+        <translation>Cc</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Betreff</translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation>%1 von %2 Zeichen</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <source>Needs at least one valid address in To, at most %1 recipients, a subject of at most %2 characters and a text of at most %3 characters.</source>
+        <translation>Nötig: mindestens eine gültige Adresse unter An, höchstens %1 Empfänger, ein Betreff mit höchstens %2 Zeichen und ein Text mit höchstens %3 Zeichen.</translation>
+    </message>
+    <message>
+        <source>Open in Mail</source>
+        <translation>In Mail öffnen</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>Open in Mail starts a new mail in the Mail app with this text; Copy puts it on the clipboard. Neither changes the card. The app never sends mail.</source>
+        <translation>„In Mail öffnen“ beginnt in der Mail-App eine neue Mail mit diesem Text; „Kopieren“ legt ihn in die Zwischenablage. Beides ändert die Karte nicht. Die App versendet nie Mails.</translation>
+    </message>
+</context>
+<context>
     <name>MailTestPage</name>
     <message>
         <source>Mail test</source>
@@ -3052,6 +3131,17 @@ Vorschau</translation>
     </message>
 </context>
 <context>
+    <name>ProposalCard</name>
+    <message>
+        <source>Show less</source>
+        <translation>Weniger anzeigen</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Alles anzeigen</translation>
+    </message>
+</context>
+<context>
     <name>ProposalEventDialog</name>
     <message>
         <source>Change event</source>
@@ -3187,6 +3277,14 @@ Vorschau</translation>
     <message>
         <source>the notes could not be stored.</source>
         <translation>Die Notizen konnten nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>Mail draft (reply)</source>
+        <translation>Mail-Entwurf (Antwort)</translation>
+    </message>
+    <message>
+        <source>Mail draft</source>
+        <translation>Mail-Entwurf</translation>
     </message>
     <message>
         <source>Change note</source>
@@ -3336,8 +3434,33 @@ Vorschau</translation>
         <translation>Warum: %1</translation>
     </message>
     <message>
+        <source>To: %1</source>
+        <comment>mail recipients</comment>
+        <translation>An: %1</translation>
+    </message>
+    <message>
+        <source>Cc: %1</source>
+        <translation>Cc: %1</translation>
+    </message>
+    <message>
+        <source>Account: %1</source>
+        <translation>Konto: %1</translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
+        <translation>Antwort auf: %1</translation>
+    </message>
+    <message>
         <source>Suggested by the note audit.</source>
         <translation>Vorgeschlagen von der Notizprüfung.</translation>
+    </message>
+    <message>
+        <source>Not saved yet, nothing is sent. You decide.</source>
+        <translation>Noch nicht gespeichert, nichts wird gesendet. Du entscheidest.</translation>
+    </message>
+    <message>
+        <source>Saved in Drafts of “%1”; send it from the Mail app.</source>
+        <translation>In den Entwürfen von „%1“ gespeichert; sende ihn aus der Mail-App.</translation>
     </message>
     <message>
         <source>Not removed yet. You decide.</source>
@@ -3386,6 +3509,10 @@ Vorschau</translation>
     <message>
         <source>Not added: %1</source>
         <translation>Nicht eingetragen: %1</translation>
+    </message>
+    <message>
+        <source>Save draft</source>
+        <translation>Entwurf speichern</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -3502,6 +3629,10 @@ Vorschau</translation>
         <translation>Notizänderungen</translation>
     </message>
     <message>
+        <source>Mail drafts</source>
+        <translation>Mail-Entwürfe</translation>
+    </message>
+    <message>
         <source>Source: %1</source>
         <translation>Quelle: %1</translation>
     </message>
@@ -3586,6 +3717,10 @@ Vorschau</translation>
         <translation>Notizen zusammengeführt: %1</translation>
     </message>
     <message>
+        <source>Draft saved: %1</source>
+        <translation>Entwurf gespeichert: %1</translation>
+    </message>
+    <message>
         <source>Event changed: %1</source>
         <translation>Termin geändert: %1</translation>
     </message>
@@ -3619,6 +3754,13 @@ Vorschau</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n mail draft(s)</source>
+        <translation>
+            <numerusform>Verwerfe %n Mail-Entwurf</numerusform>
+            <numerusform>Verwerfe %n Mail-Entwürfe</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation>
             <numerusform>%n vorgeschlagenes To-do wird verworfen</numerusform>
@@ -3640,6 +3782,10 @@ Vorschau</translation>
     <message>
         <source>Dismiss all note changes</source>
         <translation>Alle Notizänderungen verwerfen</translation>
+    </message>
+    <message>
+        <source>Dismiss all mail drafts</source>
+        <translation>Alle Mail-Entwürfe verwerfen</translation>
     </message>
     <message>
         <source>To review</source>
@@ -5132,6 +5278,10 @@ Vorschau</translation>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
         <translation>Der Anbieter dieser Aufgabe ist nicht mehr eingerichtet. Bearbeite die Aufgabe und wähle ein Modell.</translation>
+    </message>
+    <message>
+        <source>Draft copied</source>
+        <translation>Entwurf kopiert</translation>
     </message>
     <message>
         <source>Note proposal</source>

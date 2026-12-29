@@ -8,7 +8,9 @@
 // assistant's memory, payload.text; Save / Edit / Dismiss) and, since Dec 22, 2026, changes of
 // existing notes: 'note_update' ("Change note": before → after; Apply / Edit / Dismiss),
 // 'note_remove' ("Remove note"; Remove / Dismiss), 'note_merge' ("Merge notes"; Merge / Edit /
-// Dismiss), from memory_update / memory_remove or the note audit. Claude Generated.
+// Dismiss), from memory_update / memory_remove or the note audit; since Dec 23, 2026 'mail_draft'
+// ("Mail draft": To/Cc/subject, the body collapsed; Save draft / Edit / Dismiss; saved into the
+// Drafts folder of the account, never sent). Claude Generated.
 
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -31,6 +33,7 @@ ProposalCard {
     readonly property bool isNoteRemove: kind === "note_remove"
     readonly property bool isNoteMerge: kind === "note_merge"
     readonly property bool isNoteChange: isNoteUpdate || isNoteRemove || isNoteMerge
+    readonly property bool isMail: kind === "mail_draft"   // Claude Generated (Dec 23, 2026)
     // the event shown: the new values of a new event, the old ones of a change or deletion
     readonly property var ev: isUpdate ? (pl.before || {}) : isDelete ? (pl.snapshot || {}) : pl
     readonly property var after: isUpdate ? (pl.after || {}) : ({})
@@ -95,13 +98,24 @@ ProposalCard {
         return what.arg(why)
     }
 
-    heading: isNoteUpdate ? qsTr("Change note") : isNoteRemove ? qsTr("Remove note") : isNoteMerge ? qsTr("Merge notes")
+    heading: isMail ? (pl.inReplyTo ? qsTr("Mail draft (reply)") : qsTr("Mail draft"))
+             : isNoteUpdate ? qsTr("Change note") : isNoteRemove ? qsTr("Remove note") : isNoteMerge ? qsTr("Merge notes")
              : isNote ? qsTr("Note proposal") : isUpdate ? qsTr("Proposal: change an event") : isDelete ? qsTr("Proposal: delete an event") : qsTr("Event proposal")
-    title: isNoteUpdate ? String(pl.after || "") : (isNote || isNoteRemove || isNoteMerge) ? String(pl.text || "") : isUpdate ? (timeChanged ? qsTr("Move: %1") : qsTr("Change: %1")).arg(String(ev.title || ""))
+    title: isMail ? String(pl.subject || "") : isNoteUpdate ? String(pl.after || "") : (isNote || isNoteRemove || isNoteMerge) ? String(pl.text || "") : isUpdate ? (timeChanged ? qsTr("Move: %1") : qsTr("Change: %1")).arg(String(ev.title || ""))
          : isDelete ? qsTr("Delete: %1 (%2)").arg(String(ev.title || "")).arg(whenText(ev))
          : String(pl.title || "")
+    bodyText: isMail ? String(pl.body || "") : ""
     lines: {
         var out = []
+        if (isMail) {
+            // Claude Generated (Dec 23, 2026)
+            out.push(qsTr("To: %1", "mail recipients").arg((pl.to || []).join(", ")))
+            if ((pl.cc || []).length) out.push(qsTr("Cc: %1").arg(pl.cc.join(", ")))
+            out.push(qsTr("Account: %1").arg(String(pl.accountName || "") + (pl.from && pl.from !== pl.accountName ? " <" + pl.from + ">" : "")))
+            if (pl.original) out.push(qsTr("Reply to: %1").arg(String(pl.original)))
+            if (pl.reason) out.push(qsTr("Why: %1").arg(String(pl.reason)))
+            return out
+        }
         if (isNote) {
             // Claude Generated
             if (open) out.push(qsTr("The assistant would keep this note and use it in future conversations where it fits."))
@@ -154,6 +168,14 @@ ProposalCard {
     stateIsError: status === "failed"
     stateText: {
         if (!proposal) return ""
+        if (isMail) {
+            // Claude Generated (Dec 23, 2026): the app never sends; "saved" means the Drafts folder
+            if (status === "pending") return qsTr("Not saved yet, nothing is sent. You decide.")
+            if (status === "failed") return qsTr("Not saved: %1").arg(proposal.result || qsTr("unknown reason"))
+            if (status === "dismissed") return qsTr("Dismissed")
+            if (status === "accepted") return proposal.result ? qsTr("Saved in Drafts of “%1”; send it from the Mail app.").arg(proposal.result) : qsTr("Saving…")
+            return status
+        }
         if (isNoteChange) {
             // Claude Generated (Dec 22, 2026)
             if (status === "pending") return isNoteRemove ? qsTr("Not removed yet. You decide.")
@@ -193,6 +215,12 @@ ProposalCard {
         return status
     }
     actions: !open ? []
+        // Claude Generated (Dec 23, 2026): Open in Mail and Copy are in the Edit dialog
+        : isMail ? [
+            { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Save draft") },
+            { key: "change", text: qsTr("Edit") },
+            { key: "dismiss", text: qsTr("Dismiss") }
+        ]
         // Claude Generated (Dec 22, 2026)
         : isNoteUpdate ? [
             { key: "add", text: status === "failed" ? qsTr("Retry") : qsTr("Apply") },

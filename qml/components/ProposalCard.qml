@@ -19,6 +19,11 @@ Rectangle {
     property bool stateIsDone: false   // decided: dimmed card
     property var actions: []
     property bool busy: false
+    // Claude Generated (Dec 23, 2026): an optional longer text (a mail draft's body) below the
+    // detail lines: the first bodyCollapsedLines lines, "Show all" expands it in place
+    property string bodyText: ""
+    property int bodyCollapsedLines: 6
+    property bool bodyExpanded: false
 
     signal actionTriggered(string key)
 
@@ -58,6 +63,31 @@ Rectangle {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
                 text: modelData
+            }
+        }
+        // Claude Generated (Dec 23, 2026): the body block (plain text, collapsed to a few lines)
+        Label {
+            id: bodyLabel
+            visible: card.bodyText !== ""
+            width: parent.width
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+            font.pixelSize: Theme.fontSizeExtraSmall
+            color: card.stateIsDone ? Theme.secondaryColor : Theme.primaryColor
+            maximumLineCount: card.bodyExpanded ? 100000 : card.bodyCollapsedLines
+            elide: card.bodyExpanded ? Text.ElideNone : Text.ElideRight
+            text: card.bodyText
+        }
+        BackgroundItem {
+            visible: card.bodyText !== "" && (bodyLabel.truncated || card.bodyExpanded)
+            width: parent.width
+            height: Theme.itemSizeExtraSmall * 0.7
+            onClicked: card.bodyExpanded = !card.bodyExpanded
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: parent.highlighted ? Theme.highlightColor : Theme.secondaryHighlightColor
+                text: card.bodyExpanded ? qsTr("Show less") : qsTr("Show all")
             }
         }
         Label {

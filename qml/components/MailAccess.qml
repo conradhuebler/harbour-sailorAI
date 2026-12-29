@@ -39,7 +39,8 @@ Item {
         _enqueue({ kind: "search", account: accountId, query: query, limit: limit, callback: callback })
     }
 
-    // callback(message, error) with message = { id, from, to, subject, date (ms), body }
+    // callback(message, error) with message = { id, from, to, subject, date (ms), body, accountId,
+    // fromAddress, replyTo } (the last three for mail_draft replies, Dec 23, 2026)
     function read(messageId, callback) {
         _enqueue({ kind: "read", id: messageId, callback: callback })
     }
@@ -164,7 +165,10 @@ Item {
                 _finish(null, "No message with this id.")
             } else {
                 _finish({ id: message.messageId, from: message.from, to: message.to, subject: message.subject,
-                          date: message.date ? message.date.getTime() : 0, body: text }, null)
+                          date: message.date ? message.date.getTime() : 0, body: text,
+                          // Claude Generated (Dec 23, 2026): mail_draft prefills a reply from these
+                          accountId: message.accountId, fromAddress: message.fromAddress || "",
+                          replyTo: message.replyTo || "" }, null)
             }
         }
     }

@@ -107,6 +107,7 @@ Page {
         else if (kind === "proposal-event") name = qsTr("Event proposals")
         else if (kind === "proposal-note") name = qsTr("Note proposals")
         else if (kind === "proposal-note-change") name = qsTr("Note changes")   // Claude Generated
+        else if (kind === "proposal-mail") name = qsTr("Mail drafts")   // Claude Generated (Dec 23, 2026)
         return n > 0 ? name + " (" + n + ")" : name
     }
 
@@ -161,6 +162,7 @@ Page {
         if (proposalKind === "note_update") return qsTr("Note changed: %1").arg(title)
         if (proposalKind === "note_remove") return qsTr("Note removed: %1").arg(title)
         if (proposalKind === "note_merge") return qsTr("Notes merged: %1").arg(title)
+        if (proposalKind === "mail_draft") return qsTr("Draft saved: %1").arg(title)   // Claude Generated (Dec 23, 2026)
         if (proposalKind === "event_update") return qsTr("Event changed: %1").arg(title)
         if (proposalKind === "event_delete") return qsTr("Event deleted: %1").arg(title)
         return qsTr("Event added: %1").arg(title)
@@ -200,9 +202,10 @@ Page {
         var text = kind === "proposal-event" ? qsTr("Dismissing %n event proposal(s)", "", ids.length)
                  : kind === "proposal-note" ? qsTr("Dismissing %n note proposal(s)", "", ids.length)
                  : kind === "proposal-note-change" ? qsTr("Dismissing %n note change(s)", "", ids.length)
+                 : kind === "proposal-mail" ? qsTr("Dismissing %n mail draft(s)", "", ids.length)
                                              : qsTr("Dismissing %n suggested to-do(s)", "", ids.length)
         bulkRemorse.execute(text, function() {
-            if (kind === "proposal-event" || kind === "proposal-note" || kind === "proposal-note-change") app.dismissProposals(ids)
+            if (kind === "proposal-event" || kind === "proposal-note" || kind === "proposal-note-change" || kind === "proposal-mail") app.dismissProposals(ids)
             else app.dismissTodoSuggestions(ids)
             reloadTimer.restart()
         })
@@ -247,7 +250,8 @@ Page {
         PullDownMenu {
             // no empty pulley when there is nothing to dismiss
             visible: (page.counts["proposal-event"] || 0) + (page.counts["proposal-note"] || 0)
-                     + (page.counts["proposal-note-change"] || 0) + (page.counts["todo-proposed"] || 0) > 0
+                     + (page.counts["proposal-note-change"] || 0) + (page.counts["proposal-mail"] || 0)
+                     + (page.counts["todo-proposed"] || 0) > 0
             enabled: visible
             MenuItem {
                 visible: (page.counts["todo-proposed"] || 0) > 0
@@ -270,6 +274,12 @@ Page {
                 visible: (page.counts["proposal-note-change"] || 0) > 0
                 text: qsTr("Dismiss all note changes")
                 onClicked: page.dismissAll("proposal-note-change")
+            }
+            // Claude Generated (Dec 23, 2026): dismissing a draft writes nothing to the mail account
+            MenuItem {
+                visible: (page.counts["proposal-mail"] || 0) > 0
+                text: qsTr("Dismiss all mail drafts")
+                onClicked: page.dismissAll("proposal-mail")
             }
         }
 
@@ -300,6 +310,7 @@ Page {
             readonly property bool isTask: model.kind === "task-due"
             // Event and note proposals use the chat's card with its own buttons. Claude Generated
             readonly property bool isProposal: model.kind === "proposal-event" || model.kind === "proposal-note" || model.kind === "proposal-note-change"
+                                               || model.kind === "proposal-mail"
             readonly property bool isDone: model.kind === "done-today"
             readonly property bool hasChat: model.conversationId > 0
 

@@ -1179,6 +1179,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>On %1, %2 wrote:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1256,6 +1260,14 @@ Preview</translation>
     </message>
     <message>
         <source>Mail: read message %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail: propose a draft “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail: propose a reply to message %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2230,6 +2242,73 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>MailDraftEditDialog</name>
+    <message>
+        <source>Mail draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Save</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancel</translation>
+    </message>
+    <message>
+        <source>From the account: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To (separate addresses with commas)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cc (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Needs at least one valid address in To, at most %1 recipients, a subject of at most %2 characters and a text of at most %3 characters.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open in Mail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished">Copy</translation>
+    </message>
+    <message>
+        <source>Open in Mail starts a new mail in the Mail app with this text; Copy puts it on the clipboard. Neither changes the card. The app never sends mail.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MailWatchPage</name>
     <message>
         <source>No account is watched.</source>
@@ -2756,6 +2835,17 @@ Preview</translation>
     </message>
 </context>
 <context>
+    <name>ProposalCard</name>
+    <message>
+        <source>Show less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ProposalEventDialog</name>
     <message>
         <source>Change event</source>
@@ -2889,6 +2979,14 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Mail draft (reply)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail draft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Change note</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2926,6 +3024,23 @@ Preview</translation>
     </message>
     <message>
         <source>Delete: %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <comment>mail recipients</comment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cc: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Account: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3008,6 +3123,14 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not saved yet, nothing is sent. You decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved in Drafts of “%1”; send it from the Mail app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not removed yet. You decide.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3081,6 +3204,10 @@ Preview</translation>
     </message>
     <message>
         <source>Not added: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save draft</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3206,6 +3333,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Mail drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>From: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3262,6 +3393,10 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Draft saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Event changed: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3295,6 +3430,13 @@ Preview</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n mail draft(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -3315,6 +3457,10 @@ Preview</translation>
     </message>
     <message>
         <source>Dismiss all note changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dismiss all mail drafts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4583,6 +4729,10 @@ Preview</translation>
     </message>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draft copied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

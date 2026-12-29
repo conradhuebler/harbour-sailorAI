@@ -4,7 +4,8 @@
 // 'event_update' = change an existing event, 'event_delete' = delete one) and, since Dec 22, 2026,
 // notes for the assistant's memory (kind 'note', payload { text }; MemoryTools.js has the rules) and
 // changes of existing notes ('note_update', 'note_remove', 'note_merge'; MemoryTools.js
-// memoryChangeProposal has the payloads). The row lives in the
+// memoryChangeProposal has the payloads) and, since Dec 23, 2026, mail drafts ('mail_draft';
+// MailTools.js mailDraftPayload; saved into the account's Drafts folder, never sent). The row lives in the
 // proposals table of components/SimpleDatabase.qml; the card (components/ProposalView.qml) and the
 // "To review" page call the functions here through LLMApi (Qt.include, after CalendarTools.js,
 // whose calendarWriteTarget / calendarEventFromArgs are reused, so accepting a card goes through
@@ -40,6 +41,10 @@ function proposalReviewRows(list) {
         } else if (p.kind === "note_update" || p.kind === "note_remove" || p.kind === "note_merge") {
             // changes of existing notes: own section after the new notes. Claude Generated (Dec 22, 2026)
             out.push({ kind: "proposal-note-change", id: p.id, title: proposalNoteChangeTitle(p), detail: "", due: "", item: p });
+        } else if (p.kind === "mail_draft") {
+            // mail drafts: own section after the note changes. Claude Generated (Dec 23, 2026)
+            out.push({ kind: "proposal-mail", id: p.id, title: String(pl.subject || ""),
+                       detail: (pl.to || []).join(", "), due: "", item: p });
         } else if (p.kind === "event_update" || p.kind === "event_delete") {
             // same section and card as new events (ProposalView shows the kind). Claude Generated
             var ev = (p.kind === "event_update" ? pl.before : pl.snapshot) || {};
@@ -138,10 +143,12 @@ function _proposalCardReason(reason) {
                          .replace(/\s*Tell the user so\./, "");
 }
 
-// Claude Generated: every card's main button (app.acceptProposal) by kind. mem: see acceptNoteProposal
-function acceptProposalAny(db, cal, id, callback, mem) {
+// Claude Generated: every card's main button (app.acceptProposal) by kind. mem: see acceptNoteProposal;
+// mailer: see acceptMailDraftProposal
+function acceptProposalAny(db, cal, id, callback, mem, mailer) {
     var p = db.getProposal(id);
     if (p && p.kind === "note") acceptNoteProposal(db, mem, id, callback);
+    else if (p && p.kind === "mail_draft") acceptMailDraftProposal(db, mailer, id, callback);   // Claude Generated (Dec 23, 2026)
     else if (p && (p.kind === "note_update" || p.kind === "note_remove" || p.kind === "note_merge")) acceptNoteChangeProposal(db, mem, id, callback);
     else if (p && (p.kind === "event_update" || p.kind === "event_delete")) acceptEventChangeProposal(db, cal, id, callback);
     else acceptEventProposal(db, cal, id, callback);
@@ -411,4 +418,102 @@ function updateNoteChangeProposal(db, id, text, pinned) {
     }
     if (!db.updateProposalPayload(id, pl)) return { ok: false, error: "Could not save the change.", code: "" };
     return { ok: true, error: "", code: "" };
+}
+
+// ------------------------------------------------------------------------------------------
+// Mail drafts (Dec 23, 2026, maintainer decision "make mail drafts"). Claude Generated
+
+// Claude Generated: "Save draft" on a mail draft card. Re-checks NOW: mail access on, the
+// addresses, subject and text (MailTools.js mailDraftCheck), the account still exists (its address
+// is taken now). Then claims the row once (pending/failed -> accepted, conditional: a double tap or
+// the same card on the dashboard does nothing) and calls mailer.saveDraft ONCE. Nothing is sent.
+// proposals.result: the account name when accepted ("" while the draft is written: "Saving…"),
+// the reason (English) when failed; Retry is possible.
+// mailer: { enabled, accounts() -> [{ id, name, address }], saveDraft(draft, cb(ok, message)) }
+// with draft = { accountId, from, to[], cc[], subject, body, originalMessageId (0 = new mail) }.
+// callback(ok, text, status)
+function acceptMailDraftProposal(db, mailer, id, callback) {
+    var p = db.getProposal(id);
+    if (!p) { callback(false, "Proposal not found.", ""); return; }
+    if (p.kind !== "mail_draft") { callback(false, "Unknown proposal kind: " + p.kind, p.status); return; }
+    if (!proposalIsOpen(p)) { callback(false, "Already decided (" + p.status + ").", p.status); return; }
+    var fail = function(reason, from) {
+        db.setProposalStatus(id, "failed", reason, from || PROPOSAL_OPEN_STATES);
+        callback(false, reason, "failed");
+    };
+    var pl = p.payload || {};
+    if (!mailer || mailer.enabled !== true) { fail("Mail access is switched off in Settings → Assistant."); return; }
+    var c = mailDraftCheck(pl);
+    if (!c.ok) { fail(c.error); return; }
+    var accounts;
+    try { accounts = typeof mailer.accounts === 'function' ? mailer.accounts() : []; } catch (e) { accounts = []; }
+    var account = mailDraftFindAccount(accounts, pl.accountId);
+    if (!account) { fail("The mail account \"" + (pl.accountName || pl.accountId) + "\" no longer exists on this phone."); return; }
+    if (!mailDraftAddress(account.address)) { fail("The mail account \"" + (account.name || account.id) + "\" has no sender address."); return; }
+    if (typeof mailer.saveDraft !== 'function') { fail("Mail is not available."); return; }
+    // The claim: only one caller goes on
+    if (!db.setProposalStatus(id, "accepted", "", PROPOSAL_OPEN_STATES)) {
+        callback(false, "Already being saved or decided.", "accepted");
+        return;
+    }
+    var name = String(account.name || account.address || "mail account");
+    var answered = false;
+    var done = function(ok, message) {
+        if (answered) return;   // a writer that answers twice changes nothing
+        answered = true;
+        if (ok) {
+            db.setProposalStatus(id, "accepted", name, ["accepted"]);
+            callback(true, "Draft saved in \"" + name + "\".", "accepted");
+        } else {
+            fail(message || "The mail store did not save the draft.", ["accepted"]);
+        }
+    };
+    try {
+        mailer.saveDraft({ accountId: parseInt(account.id, 10), from: String(account.address), to: c.draft.to, cc: c.draft.cc,
+                           subject: c.draft.subject, body: c.draft.body,
+                           originalMessageId: pl.inReplyTo && pl.inReplyTo.mailId > 0 ? parseInt(pl.inReplyTo.mailId, 10) : 0 }, done);
+    } catch (ex) {
+        done(false, "The mail store call failed: " + ex);
+    }
+}
+
+// Claude Generated: "Edit" on a mail draft card (MailDraftEditDialog: To, Cc, subject, text). The
+// account, the reply link and the reason stay. Only an open proposal; checked with mailDraftCheck;
+// it becomes 'pending' again. Returns { ok, error }.
+function updateMailDraftProposal(db, id, fields) {
+    var p = db.getProposal(id);
+    if (!p || p.kind !== "mail_draft") return { ok: false, error: "Proposal not found." };
+    if (!proposalIsOpen(p)) return { ok: false, error: "Already decided (" + p.status + ")." };
+    var c = mailDraftCheck(fields);
+    if (!c.ok) return { ok: false, error: c.error };
+    var pl = JSON.parse(JSON.stringify(p.payload || {}));
+    pl.to = c.draft.to;
+    pl.cc = c.draft.cc;
+    pl.subject = c.draft.subject;
+    pl.body = c.draft.body;
+    if (!db.updateProposalPayload(id, pl)) return { ok: false, error: "Could not save the change." };
+    return { ok: true, error: "" };
+}
+
+// Claude Generated: the mailto: link of a draft for "Open in Mail" (the system composer; nothing
+// is sent by the app). Cc, subject and body as query fields, percent-encoded (RFC 6068).
+function mailDraftMailto(pl) {
+    pl = pl || {};
+    var enc = function(s) { return encodeURIComponent(String(s || "")); };
+    var q = [];
+    // the addresses passed mailDraftCheck (no spaces, commas or "?&"): kept as they are, since not
+    // every handler decodes "%40"
+    if ((pl.cc || []).length) q.push("cc=" + (pl.cc || []).join(","));
+    if (pl.subject) q.push("subject=" + enc(pl.subject));
+    if (pl.body) q.push("body=" + enc(String(pl.body).replace(/\r?\n/g, "\r\n")));
+    return "mailto:" + (pl.to || []).join(",") + (q.length ? "?" + q.join("&") : "");
+}
+
+// Claude Generated: the draft as plain text for "Copy"
+function mailDraftPlainText(pl) {
+    pl = pl || {};
+    var lines = ["To: " + (pl.to || []).join(", ")];
+    if ((pl.cc || []).length) lines.push("Cc: " + pl.cc.join(", "));
+    lines.push("Subject: " + String(pl.subject || ""));
+    return lines.join("\n") + "\n\n" + String(pl.body || "");
 }

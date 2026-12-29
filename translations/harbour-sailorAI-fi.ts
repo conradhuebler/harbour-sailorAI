@@ -1355,6 +1355,10 @@ Esikatselu</translation>
         <translation>Ota kuva</translation>
     </message>
     <message>
+        <source>On %1, %2 wrote:</source>
+        <translation>%1 %2 kirjoitti:</translation>
+    </message>
+    <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
         <translation>Tehtävää ei käynnistetty: vastaus on vielä kesken. Napauta Lähetä, kun se on valmis.</translation>
     </message>
@@ -1433,6 +1437,14 @@ Esikatselu</translation>
     <message>
         <source>Mail: read message %1</source>
         <translation>Sähköposti: lue viesti %1</translation>
+    </message>
+    <message>
+        <source>Mail: propose a draft “%1”</source>
+        <translation>Posti: ehdota luonnosta ”%1”</translation>
+    </message>
+    <message>
+        <source>Mail: propose a reply to message %1</source>
+        <translation>Posti: ehdota vastausta viestiin %1</translation>
     </message>
     <message>
         <source>Chats: list</source>
@@ -2491,6 +2503,73 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>MailDraftEditDialog</name>
+    <message>
+        <source>Mail draft</source>
+        <translation>Postiluonnos</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Tallenna</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>From the account: %1</source>
+        <translation>Tililtä: %1</translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
+        <translation>Vastaus viestiin: %1</translation>
+    </message>
+    <message>
+        <source>To (separate addresses with commas)</source>
+        <translation>Vastaanottaja (erota osoitteet pilkuilla)</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>Vastaanottaja</translation>
+    </message>
+    <message>
+        <source>Cc (optional)</source>
+        <translation>Kopio (valinnainen)</translation>
+    </message>
+    <message>
+        <source>Cc</source>
+        <translation>Kopio</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Aihe</translation>
+    </message>
+    <message>
+        <source>%1 of %2 characters</source>
+        <translation>%1 / %2 merkkiä</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Teksti</translation>
+    </message>
+    <message>
+        <source>Needs at least one valid address in To, at most %1 recipients, a subject of at most %2 characters and a text of at most %3 characters.</source>
+        <translation>Tarvitaan vähintään yksi kelvollinen osoite vastaanottajaksi, enintään %1 vastaanottajaa, enintään %2 merkin aihe ja enintään %3 merkin teksti.</translation>
+    </message>
+    <message>
+        <source>Open in Mail</source>
+        <translation>Avaa Postissa</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopioi</translation>
+    </message>
+    <message>
+        <source>Open in Mail starts a new mail in the Mail app with this text; Copy puts it on the clipboard. Neither changes the card. The app never sends mail.</source>
+        <translation>”Avaa Postissa” aloittaa Posti-sovelluksessa uuden viestin tällä tekstillä; ”Kopioi” vie sen leikepöydälle. Kumpikaan ei muuta korttia. Sovellus ei koskaan lähetä postia.</translation>
+    </message>
+</context>
+<context>
     <name>MailTestPage</name>
     <message>
         <source>Mail test</source>
@@ -3052,6 +3131,17 @@ Esikatselu</translation>
     </message>
 </context>
 <context>
+    <name>ProposalCard</name>
+    <message>
+        <source>Show less</source>
+        <translation>Näytä vähemmän</translation>
+    </message>
+    <message>
+        <source>Show all</source>
+        <translation>Näytä kaikki</translation>
+    </message>
+</context>
+<context>
     <name>ProposalEventDialog</name>
     <message>
         <source>Change event</source>
@@ -3187,6 +3277,14 @@ Esikatselu</translation>
     <message>
         <source>the notes could not be stored.</source>
         <translation>muistiinpanoja ei voitu tallentaa.</translation>
+    </message>
+    <message>
+        <source>Mail draft (reply)</source>
+        <translation>Postiluonnos (vastaus)</translation>
+    </message>
+    <message>
+        <source>Mail draft</source>
+        <translation>Postiluonnos</translation>
     </message>
     <message>
         <source>Change note</source>
@@ -3336,8 +3434,33 @@ Esikatselu</translation>
         <translation>Syy: %1</translation>
     </message>
     <message>
+        <source>To: %1</source>
+        <comment>mail recipients</comment>
+        <translation>Vastaanottaja: %1</translation>
+    </message>
+    <message>
+        <source>Cc: %1</source>
+        <translation>Kopio: %1</translation>
+    </message>
+    <message>
+        <source>Account: %1</source>
+        <translation>Tili: %1</translation>
+    </message>
+    <message>
+        <source>Reply to: %1</source>
+        <translation>Vastaus viestiin: %1</translation>
+    </message>
+    <message>
         <source>Suggested by the note audit.</source>
         <translation>Muistiinpanojen tarkistuksen ehdotus.</translation>
+    </message>
+    <message>
+        <source>Not saved yet, nothing is sent. You decide.</source>
+        <translation>Ei vielä tallennettu, mitään ei lähetetä. Sinä päätät.</translation>
+    </message>
+    <message>
+        <source>Saved in Drafts of “%1”; send it from the Mail app.</source>
+        <translation>Tallennettu tilin ”%1” luonnoksiin; lähetä se Posti-sovelluksesta.</translation>
     </message>
     <message>
         <source>Not removed yet. You decide.</source>
@@ -3386,6 +3509,10 @@ Esikatselu</translation>
     <message>
         <source>Not added: %1</source>
         <translation>Ei lisätty: %1</translation>
+    </message>
+    <message>
+        <source>Save draft</source>
+        <translation>Tallenna luonnos</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -3502,6 +3629,10 @@ Esikatselu</translation>
         <translation>Muistiinpanojen muutokset</translation>
     </message>
     <message>
+        <source>Mail drafts</source>
+        <translation>Postiluonnokset</translation>
+    </message>
+    <message>
         <source>Source: %1</source>
         <translation>Lähde: %1</translation>
     </message>
@@ -3586,6 +3717,10 @@ Esikatselu</translation>
         <translation>Muistiinpanot yhdistetty: %1</translation>
     </message>
     <message>
+        <source>Draft saved: %1</source>
+        <translation>Luonnos tallennettu: %1</translation>
+    </message>
+    <message>
         <source>Event changed: %1</source>
         <translation>Tapahtuma muutettu: %1</translation>
     </message>
@@ -3619,6 +3754,13 @@ Esikatselu</translation>
         </translation>
     </message>
     <message numerus="yes">
+        <source>Dismissing %n mail draft(s)</source>
+        <translation>
+            <numerusform>Hylätään %n postiluonnos</numerusform>
+            <numerusform>Hylätään %n postiluonnosta</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <source>Dismissing %n suggested to-do(s)</source>
         <translation>
             <numerusform>Hylätään %n ehdotettu to-do</numerusform>
@@ -3640,6 +3782,10 @@ Esikatselu</translation>
     <message>
         <source>Dismiss all note changes</source>
         <translation>Hylkää kaikki muistiinpanojen muutokset</translation>
+    </message>
+    <message>
+        <source>Dismiss all mail drafts</source>
+        <translation>Hylkää kaikki postiluonnokset</translation>
     </message>
     <message>
         <source>To review</source>
@@ -5132,6 +5278,10 @@ Esikatselu</translation>
     <message>
         <source>This task&apos;s provider is no longer configured. Edit the task and pick a model.</source>
         <translation>Tämän tehtävän palveluntarjoajaa ei ole enää määritetty. Muokkaa tehtävää ja valitse malli.</translation>
+    </message>
+    <message>
+        <source>Draft copied</source>
+        <translation>Luonnos kopioitu</translation>
     </message>
     <message>
         <source>Note proposal</source>

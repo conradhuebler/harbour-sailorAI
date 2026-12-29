@@ -78,7 +78,7 @@ check_duplicates() {  # [qml dir]
   local dir="${1:-qml}" log="$TMP/dupscan.log"
   python3 tests/dupscan.py --tree "$dir" > "$log" 2>&1
   local rc=$?
-  python3 tests/dupscan.py tests/qml/*.qml tests/notifications/*.qml tests/notifications/mocks/*.qml tests/calendar/*.qml tests/calendar/imports/org/nemomobile/calendar/*.qml tests/fixtures/dup_clean.qml >> "$log" 2>&1 || rc=1
+  python3 tests/dupscan.py tests/qml/*.qml tests/notifications/*.qml tests/notifications/mocks/*.qml tests/calendar/*.qml tests/calendar/imports/org/nemomobile/calendar/*.qml tests/mail/*.qml tests/mail/imports/Nemo/Email/*.qml tests/fixtures/dup_clean.qml >> "$log" 2>&1 || rc=1
   if [ $rc -eq 0 ]; then report PASS "QML duplicate members" "$(grep -m1 '^dupscan:' "$log")" "$log"
   else report FAIL "QML duplicate members" "$(grep -c ': duplicate \|PARSE ERROR' "$log") finding(s)" "$log"; fi
 }
@@ -132,7 +132,7 @@ check_static() {
   # suggestion or a proposal card calls the app (harbour-sailorAI.qml), never the database or
   # Proposals.js itself, so the chat card, the To-dos tab and the dashboard cannot drift apart.
   # Claude Generated
-  hits="$(grep -rnE 'acceptProposedTodo|dismissProposedTodo|acceptTodoDoneProposal|rejectTodoDoneProposal|setProposalStatus|dismissProposal\(simpleDb|LLMApi\.dismissProposal|acceptProposalAny|acceptEventProposal|acceptEventChangeProposal|acceptNoteProposal|updateNoteProposal|acceptNoteChangeProposal|updateNoteChangeProposal' \
+  hits="$(grep -rnE 'acceptProposedTodo|dismissProposedTodo|acceptTodoDoneProposal|rejectTodoDoneProposal|setProposalStatus|dismissProposal\(simpleDb|LLMApi\.dismissProposal|acceptProposalAny|acceptEventProposal|acceptEventChangeProposal|acceptNoteProposal|updateNoteProposal|acceptNoteChangeProposal|updateNoteChangeProposal|acceptMailDraftProposal|updateMailDraftProposal' \
           qml/pages qml/components qml/dialogs qml/cover --include='*.qml' \
           | grep -v '^qml/components/SimpleDatabase.qml:' | grep -v '^\S*:\s*//')"
   if [ -z "$hits" ]; then report PASS "decisions only via the app" "no page decides a to-do suggestion or a proposal by itself"
@@ -219,6 +219,11 @@ check_logic_tests() {
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "calendar_update + calendar_delete (scope, ask, accept once)" tests/qml/calendar_modify_test.qml
   # real CalendarNotebooks/CalendarAccess against a stub org.nemomobile.calendar module
   QML_IMPORT_PATH="$ROOT/tests/calendar/imports" run_qml_test "calendar list, create, update, remove (stub Nemo calendar)" tests/calendar/calendar_access_test.qml
+  # mail drafts (mail_draft): tool checks and reply prefill (mock mail), proposal rows on the real database,
+  # accept once with a mock writer, review rows (Claude Generated, Dec 23, 2026)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "mail drafts (propose, prefill, save once)" tests/qml/mail_draft_test.qml
+  # the real MailDraftWriter.qml against a stub Nemo.Email module; never sends (Claude Generated)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" QML_IMPORT_PATH="$ROOT/tests/mail/imports" run_qml_test "mail draft writer (stub Nemo.Email)" tests/mail/mail_draft_writer_test.qml
   # notifications + mail watch: the real components with stub Nemo modules and mocks in a temp tree
   local nt="$TMP/notif/qml"
   mkdir -p "$nt/components" "$nt/js"

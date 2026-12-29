@@ -1,0 +1,5 @@
+module Nemo.Email
+singleton MailStore 0.1 MailStore.qml
+EmailAgent 0.1 EmailAgent.qml
+EmailAccountListModel 0.1 EmailAccountListModel.qml
+EmailMessage 0.1 EmailMessage.qml
