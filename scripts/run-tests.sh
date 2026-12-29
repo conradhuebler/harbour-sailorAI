@@ -128,6 +128,16 @@ check_static() {
   if grep -q '^Permissions=.*\bPrivileged\b' harbour-sailorAI.desktop; then
     report PASS ".desktop Permissions" "contains Privileged"
   else report FAIL ".desktop Permissions" "Privileged missing (calendar/mail/accounts read 0 items)"; fi
+  if grep -q '^Permissions=.*\bAppLaunch\b' harbour-sailorAI.desktop; then
+    report PASS ".desktop AppLaunch" "the app may start/stop user services (on-device server)"
+  else report FAIL ".desktop AppLaunch" "AppLaunch missing (start/stop of bmoe-server.service)"; fi
+  # systemd unit of the on-device server: default text, options, refused input; writes nothing. Claude Generated
+  local unit=scripts/install-bmoe-unit.sh
+  if bash $unit --print 2>&1 | diff - tests/fixtures/bmoe-server.service > "$TMP/unit.log" 2>&1 \
+     && bash $unit --print --ctx 8192 --port 9000 --model a.gguf | grep -q -- '--port 9000 .*models/a.gguf -c 8192 ' \
+     && ! bash $unit --print --model 'a b' >> "$TMP/unit.log" 2>&1 && ! bash $unit --print --ctx x >> "$TMP/unit.log" 2>&1; then
+    report PASS "bmoe-server unit text" "matches the fixture; options applied, bad input refused"
+  else report FAIL "bmoe-server unit text" "install-bmoe-unit.sh --print" "$TMP/unit.log"; fi
   # Action dashboard: one function per decision. A page or component that decides a to-do
   # suggestion or a proposal card calls the app (harbour-sailorAI.qml), never the database or
   # Proposals.js itself, so the chat card, the To-dos tab and the dashboard cannot drift apart.
@@ -236,6 +246,11 @@ check_logic_tests() {
   if start_server tests/qml/mock_provider_server.py "$p" "$TMP/provider-requests.log"; then
     run_qml_test "context window (mock server)" tests/qml/context_window_e2e_test.qml "$p"
   else report FAIL "context window (mock server)" "mock server did not start" "$TMP/server-$p.log"; fi
+  # on-device server: provider type "local", economy mode, LocalServerStatus.qml (Claude Generated)
+  p="$(free_port)"
+  if start_server tests/qml/mock_local_server.py "$p"; then
+    run_qml_test "on-device server (mock bmoe-server)" tests/qml/local_model_test.qml "$p"
+  else report FAIL "on-device server (mock bmoe-server)" "mock server did not start" "$TMP/server-$p.log"; fi
   p="$(free_port)"
   if start_server tests/qml/mock_webdav_server.py "$p"; then
     run_qml_test "folder_write guard (mock DAV)" tests/qml/folder_write_test.qml "$p"

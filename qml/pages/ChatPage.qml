@@ -67,6 +67,12 @@ Page {
         if (!selectedAliasId) return;
         var alias = LLMApi.getProviderAlias(selectedAliasId);
         if (!alias) return;
+        // The on-device server takes text only. Claude Generated
+        if (alias.type === "local") {
+            currentModelSupportsVision = false;
+            selectedImages = [];
+            return;
+        }
         // Cloud providers, or a model the user manually tagged as vision-capable → synchronous yes
         if (alias.type !== "ollama" || LLMApi.isAliasVisionModelTagged(selectedAliasId, selectedModel)) {
             currentModelSupportsVision = true;
@@ -175,7 +181,87 @@ Page {
     }
 
     onSelectedModelChanged: { updateVisionCapability(); contextWindowRefreshTimer.restart() }
-    onSelectedAliasIdChanged: { updateVisionCapability(); contextWindowRefreshTimer.restart() }
+    onSelectedAliasIdChanged: { refreshLocalOptions(); updateVisionCapability(); contextWindowRefreshTimer.restart() }
+
+    // --- On-device server (provider type "local", docs/LOCAL_MODEL.md). Claude Generated ---------
+    // { local, economy, tools: "full"|"compact"|"none", unit } of the selected alias; re-read
+    // whenever the alias changes or the aliases are loaded again (loadAliases)
+    property var localOptions: ({ local: false, economy: false, tools: "full", unit: "" })
+    readonly property bool noTools: localOptions.tools === "none"
+
+    function refreshLocalOptions() {
+        localOptions = LLMApi.getLocalOptions(selectedAliasId)
+        var alias = LLMApi.getProviderAlias(selectedAliasId)
+        localServer.url = localOptions.local && alias ? alias.url : ""
+        if (localOptions.local) localServer.check()
+    }
+
+    LocalServerStatus {
+        id: localServer
+        aliasId: page.localOptions.local ? page.selectedAliasId : ""
+    }
+
+    function localServerOffText() {
+        return qsTr("The local model server is not running. Start it in Settings → %1, or on the device: %2")
+                 .arg(getProviderDisplayName()).arg("systemctl --user start " + localOptions.unit)
+    }
+
+    // Before a request to the on-device server: is it there? With the server off or loading nothing
+    // is sent, the chat shows why, and Retry under the message sends it again. A server that
+    // accepts the connection but gives no answer in time may be busy with another request: sent.
+    function checkLocalServer(proceed) {
+        isGenerating = true
+        var seq = generationSeq
+        localServer.check(function(state) {
+            if (seq !== page.generationSeq) return   // stopped meanwhile
+            if (state === "running" || localServer.noAnswer) {
+                var aliasId = page.selectedAliasId
+                var go = function() {
+                    if (seq !== page.generationSeq) return
+                    isGenerating = false   // proceed sets it again at once (see answerEndTimer)
+                    proceed()
+                }
+                if (LLMApi.getAliasModels(aliasId).length > 0) { go(); return }
+                // The model list was not there yet (server started after the chat was opened)
+                LLMApi.fetchModelsForAlias(aliasId, function() {
+                    if (page.selectedAliasId === aliasId) page.loadModels()
+                    go()
+                }, go)
+                return
+            }
+            DebugLogger.logNormal("ChatPage", "Local server is " + state + ": request not sent")
+            nextRequestUnattended = false
+            chatModel.append({role: "error", timestamp: Date.now(),
+                              message: state === "off" ? localServerOffText()
+                                                       : qsTr("The local model server is still loading its model. Try again in a moment.")})
+            isGenerating = false
+        })
+    }
+
+    // The limits of LocalModel.js localWatchdogMs: a generation (alias.timeout x 3) until the first
+    // text arrives, then 5 min without a new token; rounds with tools are not streamed, so the
+    // long limit applies to each of them.
+    Timer {
+        id: localWatchdog
+        property bool toolLoop: false
+        function begin(withTools) {
+            if (!page.localOptions.local) return
+            toolLoop = withTools
+            feed(false)
+        }
+        function feed(gotText) {
+            if (!page.localOptions.local) return
+            interval = LLMApi.localWatchdogMs(LLMApi.getProviderAlias(page.selectedAliasId).timeout, gotText, toolLoop)
+            restart()
+        }
+        onTriggered: {
+            if (!page.isGenerating) return
+            DebugLogger.logError("ChatPage", "Local model: nothing received for " + interval + " ms, aborting")
+            page.stopGeneration()
+            page.endedByStop = false   // a failure, not the user's Stop (as imageRequestTimer)
+            chatModel.append({role: "error", message: qsTr("The local model did not answer in time."), timestamp: Date.now()})
+        }
+    }
     property var availableAliases: []
     property var availableModels: []
     property bool isGenerating: false
@@ -207,7 +293,7 @@ Page {
     onIsGeneratingChanged: {
         if (isGenerating) endedByStop = false
         _syncAppGenerating()
-        if (!isGenerating) answerEndTimer.restart()
+        if (!isGenerating) { answerEndTimer.restart(); localWatchdog.stop() }
         if (typeof app !== "undefined" && app && app.chatPageStateChanged) app.chatPageStateChanged(page)
     }
     // Claude Generated: reports the end of an answer once the current event has finished, only if
@@ -518,7 +604,7 @@ Page {
             if (providerAliasesConfig.value) {
                 try {
                     LLMApi.loadProviderAliases(providerAliasesConfig.value);
-                    loadAliases();
+                    loadAliases();   // also asks the on-device server's state again
                 } catch (e) {
                     DebugLogger.logError("ChatPage", "Failed to reload aliases on activation: " + e.toString());
                 }
@@ -583,10 +669,14 @@ Page {
         key: "/SailorAI/web_search_enabled"
         defaultValue: true
     }
+    // The same key without a default: "" while the user has never touched the switch. Claude Generated
+    ConfigurationValue { id: webSearchSetConfig; key: "/SailorAI/web_search_enabled"; defaultValue: "" }
     // A task run honours its own tri-state override; a normal chat reads the global default.
+    // Economy mode of the on-device server: only when the user switched it on; never with "None".
     // Claude Generated
-    property bool webSearchEnabled: taskWebSearch >= 0
-        ? taskWebSearch === 1
+    property bool webSearchEnabled: noTools ? false
+        : taskWebSearch >= 0 ? taskWebSearch === 1
+        : (localOptions.economy && (webSearchSetConfig.value === "" || webSearchSetConfig.value === undefined)) ? false
         : (webSearchEnabledConfig.value === true || webSearchEnabledConfig.value === "true")
 
     // Claude Generated: global default for Markdown rendering. A per-session override lets
@@ -726,7 +816,7 @@ Page {
     // chats"). Off by default; null = off, else { all, ids } (FolderTools.js chatFolderSelection).
     // Stored per conversation (conversations.folder_access); a new chat starts off. Claude Generated
     property var chatFolderAccess: null
-    readonly property bool folderAccessOn: !assistantMode && chatFolderAccess !== null
+    readonly property bool folderAccessOn: !assistantMode && chatFolderAccess !== null && !noTools
     // Names of the folders this chat may use, for the indicator above the input (the binding
     // also tracks the folder settings read inside chatFolders)
     readonly property string chatFolderNames: folderAccessOn
@@ -758,6 +848,7 @@ Page {
     }
 
     function assistantOptions() {
+        if (noTools) return null;   // "Tools in economy mode: None". Claude Generated
         if (!assistantMode) return chatFolderOptions();
         // An unattended page, or a scheduled task started in this open chat. Claude Generated
         var unattended = page.unattended || page.nextRequestUnattended;
@@ -1175,7 +1266,12 @@ Page {
     // folder tools when its Folder access is on.
     // Claude Generated
     function requestToolChars() {
-        return LLMApi.compactToolChars(LLMApi.requestToolDefinitions(assistantOptions(), webSearchEnabled, parseWebToolOrder()));
+        return LLMApi.compactToolChars(requestTools());
+    }
+
+    // Claude Generated: the tool definitions of the next request (short form in economy mode)
+    function requestTools() {
+        return LLMApi.requestToolDefinitions(assistantOptions(), webSearchEnabled, parseWebToolOrder(), localOptions.tools === "compact");
     }
 
     function todayIso() {
@@ -1195,7 +1291,8 @@ Page {
             rows.push({ role: msg.role, id: msg.id,
                         message: msg.role === "user" ? messageForModel(msg.message, msg.timestamp) : msg.message });
         }
-        return LLMApi.apiHistoryBefore(rows, apiPromptIndex);
+        var history = LLMApi.apiHistoryBefore(rows, apiPromptIndex);
+        return localOptions.local ? LLMApi.localHistory(history) : history;   // Claude Generated
     }
 
     // Claude Generated: a follow-up must still see the photo of a recent user message, not only the
@@ -1208,6 +1305,7 @@ Page {
     property var _historyImageCache: ({})
 
     function attachHistoryImages(history, seq, cb) {
+        if (localOptions.local) { cb(); return; }   // text only
         var pathsById = {};
         for (var i = 0; i < chatModel.count; i++) {
             var m = chatModel.get(i);
@@ -1362,7 +1460,8 @@ Page {
     // failure (error, timeout, unreadable answer) is logged and the rule-based selection is used.
     // The stop button ends it like a summary request. done() is always called once.
     function ensureMemoryPick(prompt, done) {
-        if (!assistantMode || !(memoryModelSelectConfig.value === true || memoryModelSelectConfig.value === "true")) {
+        // Economy mode sends the pinned notes only: nothing to pick
+        if (!assistantMode || localOptions.economy || !(memoryModelSelectConfig.value === true || memoryModelSelectConfig.value === "true")) {
             done();
             return;
         }
@@ -1448,7 +1547,8 @@ Page {
         summarySettle = settle;
         // A message is waiting for this summary: say so instead of "AI is thinking..."
         if (isGenerating && !opts.quiet) preparingRequest = true;
-        summaryTimeoutTimer.interval = opts.timeoutMs > 0 ? opts.timeoutMs : 60000;
+        // Longer for the on-device server. Claude Generated
+        summaryTimeoutTimer.interval = LLMApi.requestTimeoutMs(selectedAliasId, opts.timeoutMs > 0 ? opts.timeoutMs : 60000);
         summaryTimeoutTimer.restart();
         try {
             var aliasId = selectedAliasId;
@@ -1472,7 +1572,8 @@ Page {
     // recent earlier day. Created once and stored (conversations.carry_over); a failure is logged
     // and never blocks the message. done() is always called.
     function ensureCarryOver(done) {
-        if (!assistantMode || currentConversationId <= 0
+        // Not in economy mode: a whole day would have to be read by the slow model. Claude Generated
+        if (!assistantMode || localOptions.economy || currentConversationId <= 0
                 || !(carryOverEnabledConfig.value === true || carryOverEnabledConfig.value === "true")) {
             done();
             return;
@@ -1540,7 +1641,10 @@ Page {
         var threshold = LLMApi.compactThresholdForWindow(windowTokens);
         var toolChars = requestToolChars();
         var st = currentConversationId > 0 ? app.database.compactionState(currentConversationId) : null;
-        var plan = LLMApi.compactPlan(buildSystemPrompt(), history, prompt, {
+        // Economy mode: once summarised, the messages after the summary stay as they are until the
+        // window is full again (LocalModel.js localPlan). Claude Generated
+        var planner = localOptions.economy ? LLMApi.localPlan : LLMApi.compactPlan;
+        var plan = planner(buildSystemPrompt(), history, prompt, {
             thresholdTokens: threshold,
             summary: st ? st.summary : "",
             summaryUpto: st ? st.summary_upto : 0,
@@ -1600,10 +1704,19 @@ Page {
     // this runs synchronously: no extra request, no delay.
     // force (internal): the resend after a context-length error (see retryOnContextError below);
     // a user send (submitInput) never passes it and so resets the one-resend guard.
-    function generateWithPreparation(prompt, images, force) {
+    // serverChecked (internal): the on-device server has just answered (checkLocalServer).
+    function generateWithPreparation(prompt, images, force, serverChecked) {
         if (!force) {
             contextRetryUsed = false;
             memoryPick = null;   // a new message gets a new note selection. Claude Generated
+        }
+        if (localOptions.local && images && images.length > 0) {
+            chatModel.append({role: "error", message: qsTr("The model on this device cannot read images. Choose another model."), timestamp: Date.now()});
+            return;
+        }
+        if (localOptions.local && !force && !serverChecked) {
+            checkLocalServer(function() { generateWithPreparation(prompt, images, false, true); });
+            return;
         }
         var compactOn = compactionEnabled();
         if (!compactOn && !assistantMode) {
@@ -1710,6 +1823,7 @@ Page {
 
     // Claude Generated: one log line about the notes of the request being sent
     function logMemorySelection() {
+        if (localOptions.economy) return;   // pinned notes only
         try {
             var sel = memorySelectionNow();
             if (!sel.total) return;
@@ -1778,6 +1892,18 @@ Page {
     // extraSection (optional): appended after the assistant part, e.g. the summary of the older
     // messages when the history was compacted. Claude Generated
     function buildSystemPrompt(extraSection) {
+        // Economy mode of the on-device server: short, and the same in every round. Claude Generated
+        if (localOptions.economy) {
+            return LLMApi.localSystemPrompt({
+                language: languageSystemPrompt(),
+                assistant: assistantMode,
+                tools: assistantMode && !noTools,
+                stamps: sendsMessageTimes,
+                notes: assistantMode ? LLMApi.localPinnedNotes(LLMApi.parseMemory(assistantMemoryConfig.value),
+                                                               LLMApi.memoryBudgetValue(memoryBudgetConfig.value)) : [],
+                summary: extraSection || ""
+            });
+        }
         var parts = [];
         var lang = languageSystemPrompt();
         if (lang) parts.push(lang);
@@ -1878,7 +2004,7 @@ Page {
 
     function setWebSearch(on) {
         if (webSearchIsLocal) taskWebSearch = on ? 1 : 0
-        else webSearchEnabledConfig.value = on
+        else { webSearchSetConfig.value = on; webSearchEnabledConfig.value = on }
         DebugLogger.logInfo("ChatPage", "Web search " + (on ? "on" : "off") + (webSearchIsLocal ? " (this run)" : " (app-wide)"))
     }
 
@@ -1901,10 +2027,10 @@ Page {
     // Web tools are a global feature decoupled from the chat provider (backend + key live in
     // Settings → Web tools). The chat toggles are therefore offered for every provider; the
     // per-session 🔍 toggle is the actual opt-in. Claude Generated
-    property bool currentAliasSupportsWebTools: !!selectedAliasId
+    property bool currentAliasSupportsWebTools: !!selectedAliasId && !noTools
 
     // Web_fetch (auto-fetch toggle) is likewise available for any selected provider. Claude Generated
-    property bool currentAliasSupportsWebFetch: !!selectedAliasId
+    property bool currentAliasSupportsWebFetch: !!selectedAliasId && !noTools
 
 
     function getProviderDisplayName() {
@@ -2132,6 +2258,7 @@ Page {
     function loadAliases() {
         availableAliases = LLMApi.getProviderAliases();
         DebugLogger.logInfo("ChatPage", "Loaded " + availableAliases.length + " provider aliases");
+        refreshLocalOptions();   // the options of the selected alias may have been edited. Claude Generated
 
         if (availableAliases.length > 0) {
             // Reloads (returning from a dialog/settings, alias config change) must never
@@ -2196,9 +2323,13 @@ Page {
                     DebugLogger.logInfo("ChatPage", "Using favorite as initial selection: " + selectedModel);
                 }
                 var alias = LLMApi.getProviderAlias(selectedAliasId);
-                if (alias && alias.api_key) {
+                if (LLMApi.aliasCanListModels(alias)) {
                     DebugLogger.logInfo("ChatPage", "No models cached, fetching from API for: " + selectedAliasId);
-                    LLMApi.fetchModelsForAlias(selectedAliasId);
+                    // On-device server without a favorite: take the model it has loaded. Claude Generated
+                    var fetchedId = selectedAliasId;
+                    LLMApi.fetchModelsForAlias(fetchedId, alias.type === "local" ? function(models) {
+                        if (models.length > 0 && page.selectedAliasId === fetchedId) page.loadModels();
+                    } : null);
                 }
             }
 
@@ -2271,7 +2402,7 @@ Page {
             }
             DebugLogger.logInfo("ChatPage", "Created conversation lazily: " + currentConversationId);
             // Folder access chosen before the first message. Claude Generated
-            if (folderAccessOn) app.database.saveFolderAccess(currentConversationId, LLMApi.chatFolderAccessText(chatFolderAccess));
+            if (!assistantMode && chatFolderAccess !== null) app.database.saveFolderAccess(currentConversationId, LLMApi.chatFolderAccessText(chatFolderAccess));
         }
 
         // Use current selection if not provided
@@ -2332,8 +2463,7 @@ Page {
             return;
         }
         
-        var isLocalhostOllama = alias.url && alias.url.indexOf("localhost:11434") !== -1;
-        if (!alias.api_key && !isLocalhostOllama) {
+        if (!LLMApi.aliasIsReady(alias)) {
             chatModel.append({role: "error", message: "Error: No API key configured for " + alias.name, timestamp: Date.now()});
             return;
         }
@@ -2344,6 +2474,7 @@ Page {
         var seq = ++generationSeq;
         var cancelToken = LLMApi.newCancelToken();
         activeCancelToken = cancelToken;
+        localWatchdog.begin(localOptions.local && requestTools().length > 0);   // Claude Generated
         
         // History without the prompt just added; compacted when too long (see generateWithPreparation)
         var history = prepared ? prepared.history : buildApiHistory();
@@ -2423,6 +2554,7 @@ Page {
             supportsStreaming ? function(chunk) {
                 // Streaming callback (only passed if streaming is supported)
                 if (seq !== generationSeq) return;
+                localWatchdog.feed(true);
                 if (streamingMessageIndex >= 0) {
                     streamingContent += chunk;
                     chatModel.setProperty(streamingMessageIndex, "message", streamingContent);
@@ -2436,6 +2568,7 @@ Page {
               webToolOrder: parseWebToolOrder(),
               ollamaWebApiKey: ollamaWebApiKeyConfig.value,
               jinaApiKey: jinaApiKeyConfig.value,
+              compactTools: localOptions.tools === "compact",
               assistant: takeAssistantOptions(),
               cancelToken: cancelToken }
         );
@@ -2462,8 +2595,7 @@ Page {
                 return;
             }
 
-            var isLocalhostOllama2 = alias.url && alias.url.indexOf("localhost:11434") !== -1;
-            if (!alias.api_key && !isLocalhostOllama2) {
+            if (!LLMApi.aliasIsReady(alias)) {
                 chatModel.append({role: "error", message: "Error: No API key configured for " + alias.name, timestamp: Date.now()});
                 return;
             }
@@ -3152,6 +3284,24 @@ Page {
                 color: folderAccessIndicator.highlighted ? Theme.highlightColor : Theme.secondaryHighlightColor
                 horizontalAlignment: Text.AlignHCenter
                 truncationMode: TruncationMode.Fade
+            }
+        }
+
+        // Claude Generated: the on-device server is off or loading (tap: Settings)
+        BackgroundItem {
+            id: localServerIndicator
+            visible: localOptions.local && (localServer.state_ === "off" || localServer.state_ === "loading")
+            width: parent.width
+            height: visible ? localServerLabel.height + Theme.paddingSmall : 0
+            onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+
+            LocalServerLabel {
+                id: localServerLabel
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                x: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignHCenter
+                server: localServer
             }
         }
 

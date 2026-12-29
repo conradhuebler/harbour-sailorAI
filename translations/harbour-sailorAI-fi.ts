@@ -56,6 +56,10 @@
         <translation>Tuetut palveluntarjoajat</translation>
     </message>
     <message>
+        <source>• On this device (bmoe-server)</source>
+        <translation>• Tällä laitteella (bmoe-server)</translation>
+    </message>
+    <message>
         <source>Contact</source>
         <translation>Yhteystiedot</translation>
     </message>
@@ -117,6 +121,14 @@
     <message>
         <source>Ollama server (local or remote).</source>
         <translation>Ollama-palvelin (paikallinen tai etä).</translation>
+    </message>
+    <message>
+        <source>A model that runs on this device with bmoe-server. No API key and no internet needed. Answers are slow. After creating the provider, tap it in Settings to see the server&apos;s state and to start it.</source>
+        <translation>Malli, joka toimii tällä laitteella bmoe-serverillä. API-avainta tai internetiä ei tarvita. Vastaukset ovat hitaita. Kun palveluntarjoaja on luotu, napauta sitä asetuksissa nähdäksesi palvelimen tilan ja käynnistääksesi sen.</translation>
+    </message>
+    <message>
+        <source>On this device</source>
+        <translation>Tällä laitteella</translation>
     </message>
     <message>
         <source>Create provider</source>
@@ -181,6 +193,10 @@
     <message>
         <source>https://api.example.com/v1</source>
         <translation>https://api.example.com/v1</translation>
+    </message>
+    <message>
+        <source>Address of the server on this device. Change it only if the server uses another port.</source>
+        <translation>Tämän laitteen palvelimen osoite. Muuta vain, jos palvelin käyttää toista porttia.</translation>
     </message>
     <message>
         <source>Base URL (auto-filled from provider type)</source>
@@ -261,6 +277,10 @@
     <message>
         <source>Verify account</source>
         <translation>Tarkista tili</translation>
+    </message>
+    <message>
+        <source>Local model server on this device</source>
+        <translation>Paikallinen mallipalvelin tällä laitteella</translation>
     </message>
     <message>
         <source>Account verified</source>
@@ -1054,6 +1074,14 @@
         <translation>Keskustelun asetukset</translation>
     </message>
     <message>
+        <source>Economy mode of this provider: no tools are sent (no web, no folders). Change it in the provider&apos;s settings.</source>
+        <translation>Tämän palveluntarjoajan säästötila: työkaluja ei lähetetä (ei verkkoa, ei kansioita). Muuta palveluntarjoajan asetuksissa.</translation>
+    </message>
+    <message>
+        <source>Economy mode of this provider: each tool that is switched on makes the first answer slower.</source>
+        <translation>Tämän palveluntarjoajan säästötila: jokainen käytössä oleva työkalu hidastaa ensimmäistä vastausta.</translation>
+    </message>
+    <message>
         <source>Web</source>
         <translation>Verkko</translation>
     </message>
@@ -1351,6 +1379,18 @@ Esikatselu</translation>
         <translation>Kopioi</translation>
     </message>
     <message>
+        <source>The local model server is not running. Start it in Settings → %1, or on the device: %2</source>
+        <translation>Paikallinen mallipalvelin ei ole käynnissä. Käynnistä se kohdassa Asetukset → %1 tai laitteella: %2</translation>
+    </message>
+    <message>
+        <source>The local model server is still loading its model. Try again in a moment.</source>
+        <translation>Paikallinen mallipalvelin lataa vielä malliaan. Yritä hetken kuluttua uudelleen.</translation>
+    </message>
+    <message>
+        <source>The local model did not answer in time.</source>
+        <translation>Paikallinen malli ei vastannut ajoissa.</translation>
+    </message>
+    <message>
         <source>Take photo</source>
         <translation>Ota kuva</translation>
     </message>
@@ -1361,6 +1401,10 @@ Esikatselu</translation>
     <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
         <translation>Tehtävää ei käynnistetty: vastaus on vielä kesken. Napauta Lähetä, kun se on valmis.</translation>
+    </message>
+    <message>
+        <source>The model on this device cannot read images. Choose another model.</source>
+        <translation>Tämän laitteen malli ei osaa lukea kuvia. Valitse toinen malli.</translation>
     </message>
     <message>
         <source>🔧 Tools used (%1)</source>
@@ -2104,6 +2148,10 @@ Esikatselu</translation>
         <translation>Ollama (paikallinen)</translation>
     </message>
     <message>
+        <source>On this device</source>
+        <translation>Tällä laitteella</translation>
+    </message>
+    <message>
         <source>Server / endpoint</source>
         <translation>Palvelin / päätepiste</translation>
     </message>
@@ -2134,6 +2182,10 @@ Esikatselu</translation>
     <message>
         <source>https://api.example.com/v1</source>
         <translation>https://api.example.com/v1</translation>
+    </message>
+    <message>
+        <source>Address of the server on this device. Change it only if the server uses another port.</source>
+        <translation>Tämän laitteen palvelimen osoite. Muuta vain, jos palvelin käyttää toista porttia.</translation>
     </message>
     <message>
         <source>Base URL for the API endpoint (automatically set based on provider type)</source>
@@ -2500,6 +2552,108 @@ Esikatselu</translation>
     <message>
         <source>Close</source>
         <translation>Sulje</translation>
+    </message>
+</context>
+<context>
+    <name>LocalServerLabel</name>
+    <message>
+        <source>Server running: %1</source>
+        <translation>Palvelin käynnissä: %1</translation>
+    </message>
+    <message>
+        <source>Server running</source>
+        <translation>Palvelin käynnissä</translation>
+    </message>
+    <message>
+        <source>Server is loading the model…</source>
+        <translation>Palvelin lataa mallia…</translation>
+    </message>
+    <message>
+        <source>Server is off</source>
+        <translation>Palvelin on pois päältä</translation>
+    </message>
+    <message>
+        <source>Checking the server…</source>
+        <translation>Tarkistetaan palvelinta…</translation>
+    </message>
+</context>
+<context>
+    <name>LocalServerSettings</name>
+    <message>
+        <source>The service %1 does not exist on this device. Create it first with scripts/install-bmoe-unit.sh.</source>
+        <translation>Palvelua %1 ei ole tällä laitteella. Luo se ensin komentosarjalla scripts/install-bmoe-unit.sh.</translation>
+    </message>
+    <message>
+        <source>The app may not control services. Close the app completely and open it again after an update; it needs the permission “User services”.</source>
+        <translation>Sovellus ei saa ohjata palveluita. Sulje sovellus päivityksen jälkeen kokonaan ja avaa se uudelleen; se tarvitsee käyttöoikeuden ”User services”.</translation>
+    </message>
+    <message>
+        <source>The service could not be controlled. Details are in the log (Settings → Diagnostics).</source>
+        <translation>Palvelua ei voitu ohjata. Lisätietoja on lokissa (Asetukset → Vianmääritys).</translation>
+    </message>
+    <message>
+        <source>The server did not start in time. Look into ~/saillm/server.log on the device.</source>
+        <translation>Palvelin ei käynnistynyt ajoissa. Katso laitteella tiedostoa ~/saillm/server.log.</translation>
+    </message>
+    <message>
+        <source>The server is still running. It was probably started by hand, not as a service.</source>
+        <translation>Palvelin on yhä käynnissä. Se on luultavasti käynnistetty käsin eikä palveluna.</translation>
+    </message>
+    <message>
+        <source>Server on this device</source>
+        <translation>Palvelin tällä laitteella</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>Käynnistyy…</translation>
+    </message>
+    <message>
+        <source>Start server</source>
+        <translation>Käynnistä palvelin</translation>
+    </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Pysähtyy…</translation>
+    </message>
+    <message>
+        <source>Stop server</source>
+        <translation>Pysäytä palvelin</translation>
+    </message>
+    <message>
+        <source>The model takes several gigabytes of memory while the server runs. The system may close other apps. Stop the server when you do not need it.</source>
+        <translation>Malli vie useita gigatavuja muistia, kun palvelin on käynnissä. Järjestelmä voi sulkea muita sovelluksia. Pysäytä palvelin, kun et tarvitse sitä.</translation>
+    </message>
+    <message>
+        <source>Service name (systemd user unit)</source>
+        <translation>Palvelun nimi (systemd-käyttäjäpalvelu)</translation>
+    </message>
+    <message>
+        <source>Economy mode</source>
+        <translation>Säästötila</translation>
+    </message>
+    <message>
+        <source>Sends short instructions, short tool descriptions and only pinned notes, and leaves out the summary of the previous day. A model on the phone reads only a few words per second.</source>
+        <translation>Lähettää lyhyet ohjeet, lyhyet työkalukuvaukset ja vain kiinnitetyt muistiinpanot ja jättää pois edellisen päivän yhteenvedon. Puhelimessa toimiva malli lukee vain muutaman sanan sekunnissa.</translation>
+    </message>
+    <message>
+        <source>Tools in economy mode</source>
+        <translation>Työkalut säästötilassa</translation>
+    </message>
+    <message>
+        <source>As in Settings (compact)</source>
+        <translation>Kuten asetuksissa (tiivis)</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ei mitään</translation>
+    </message>
+    <message>
+        <source>The model gets no tools: no mail, calendar, to-dos, folders or web.</source>
+        <translation>Malli ei saa työkaluja: ei sähköpostia, kalenteria, tehtäviä, kansioita eikä verkkoa.</translation>
+    </message>
+    <message>
+        <source>The assistant gets the sources switched on in Settings → Assistant.</source>
+        <translation>Avustaja saa kohdassa Asetukset → Avustaja käyttöön otetut lähteet.</translation>
     </message>
 </context>
 <context>
@@ -3970,6 +4124,14 @@ Esikatselu</translation>
         <translation>Palveluntarjoaja: %1</translation>
     </message>
     <message>
+        <source>Server is off</source>
+        <translation>Palvelin on pois päältä</translation>
+    </message>
+    <message>
+        <source>Server is loading the model…</source>
+        <translation>Palvelin lataa mallia…</translation>
+    </message>
+    <message>
         <source>Status: %1</source>
         <translation>Tila: %1</translation>
     </message>
@@ -4000,6 +4162,10 @@ Esikatselu</translation>
     <message>
         <source>No providers yet. Add one and choose its type.</source>
         <translation>Ei vielä palveluntarjoajia. Lisää yksi ja valitse sen tyyppi.</translation>
+    </message>
+    <message>
+        <source>On this device</source>
+        <translation>Tällä laitteella</translation>
     </message>
     <message>
         <source>More settings</source>

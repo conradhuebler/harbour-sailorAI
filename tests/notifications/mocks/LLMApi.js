@@ -6,6 +6,7 @@ var answer = "";
 var fail = false;
 var calls = [];
 function getProviderAlias(id) { return id === "p" ? { name: "P" } : null }
+function requestTimeoutMs(id, baseMs) { return baseMs }
 function newCancelToken() { return {} }
 function cancelGeneration(t) { return 0 }
 function withTemporaryWebToolOverride(a, s, f, fn) { calls.push({ alias: a, web: [s, f] }); fn() }

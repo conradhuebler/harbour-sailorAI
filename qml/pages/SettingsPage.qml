@@ -6,6 +6,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
+import "../components"
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 
@@ -245,7 +246,8 @@ Page {
         var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/AddProviderAliasDialog.qml"));
         dialog.accepted.connect(function() {
             DebugLogger.logInfo("SettingsPage", "Attempting to create alias: " + dialog.aliasId);
-            if (LLMApi.addProviderAlias(dialog.aliasId, dialog.aliasName, dialog.providerType, dialog.apiUrl, dialog.apiKey, "", dialog.description, 10000, dialog.favoriteModel, false)) {
+            if (LLMApi.addProviderAlias(dialog.aliasId, dialog.aliasName, dialog.providerType, dialog.apiUrl, dialog.apiKey, "", dialog.description,
+                                        LLMApi.defaultTimeoutForType(dialog.providerType), dialog.favoriteModel, false)) {
                 var savedConfig = LLMApi.saveProviderAliases();
                 providerAliasesConfig.value = savedConfig;
                 DebugLogger.logInfo("SettingsPage", "Saved config length: " + savedConfig.length);
@@ -270,10 +272,18 @@ Page {
             "apiKey": alias.api_key,
             "description": alias.description,
             "favoriteModel": alias.favoriteModel,
-            "contextWindow": LLMApi.getAliasContextWindow(aliasId)   // Claude Generated: 0 = Automatic
+            "contextWindow": LLMApi.getAliasContextWindow(aliasId),  // Claude Generated: 0 = Automatic
+            // Claude Generated: options of the on-device server, defaults for other types
+            "economyMode": alias.economyMode !== false,
+            "economyTools": alias.economyTools === "none" ? "none" : "compact",
+            "serverUnit": LLMApi.normalizeUnitName(alias.serverUnit)
         });
         dialog.accepted.connect(function() {
-            if (LLMApi.updateProviderAlias(aliasId, dialog.aliasName, dialog.apiUrl, dialog.apiKey, dialog.description, 10000, dialog.favoriteModel,
+            // A type chosen in the dialog was never stored before (only its URL). The time limit is
+            // left as it is (undefined): it was reset to 10000 ms here on every edit. Claude Generated
+            LLMApi.setAliasType(aliasId, dialog.providerType);
+            LLMApi.setLocalOptions(aliasId, { economyMode: dialog.economyMode, economyTools: dialog.economyTools, serverUnit: dialog.serverUnit });
+            if (LLMApi.updateProviderAlias(aliasId, dialog.aliasName, dialog.apiUrl, dialog.apiKey, dialog.description, undefined, dialog.favoriteModel,
                                            alias.enableThinking === true, dialog.contextWindow)) {   // keep the provider's thinking setting (was always false). Claude Generated
                 providerAliasesConfig.value = LLMApi.saveProviderAliases();
                 loadAvailableAliases();
@@ -294,6 +304,8 @@ Page {
         var alias = LLMApi.getProviderAlias(aliasId);
         LLMApi.checkAliasAvailability(aliasId, function(available, status) {
             var resultMessage = qsTr("Provider: %1").arg(alias ? alias.name : aliasId) + "\n";
+            if (status === "off") status = qsTr("Server is off");
+            else if (status === "loading") status = qsTr("Server is loading the model…");
             resultMessage += qsTr("Status: %1").arg(available ? qsTr("✓ Available") : "✗ " + status) + "\n";
             resultMessage += qsTr("URL: %1").arg(alias ? alias.url : qsTr("Unknown"));
 
@@ -360,7 +372,21 @@ Page {
                     delegate: ListItem {
                         id: providerItem
                         width: parent.width
-                        contentHeight: Theme.itemSizeMedium
+                        contentHeight: Math.max(Theme.itemSizeMedium, rowTexts.height + 2 * Theme.paddingSmall)
+
+                        // Claude Generated: the on-device server's state, polled while this page is in front
+                        readonly property var server: serverLoader.item
+                        Loader {
+                            id: serverLoader
+                            active: LLMApi.isLocalAlias(modelData)
+                            sourceComponent: Component {
+                                LocalServerStatus {
+                                    aliasId: modelData
+                                    url: LLMApi.getProviderAlias(modelData).url
+                                    polling: settingsPage.status === PageStatus.Active && Qt.application.active
+                                }
+                            }
+                        }
 
                         // The row shows plumbing (type, API key, availability), so it opens
                         // plumbing. Favorites moved to the model picker. Claude Generated
@@ -385,9 +411,11 @@ Page {
                                 horizontalAlignment: Text.AlignHCenter
                                 font.pixelSize: Theme.fontSizeMedium
                                 text: {
+                                    if (providerItem.server) providerItem.server.state_;   // re-evaluate on a new state
                                     var status = LLMApi.getAliasAvailability(modelData);
                                     switch (status) {
                                         case "available": return "✓";
+                                        case "loading":
                                         case "checking": return "⚠";
                                         case "no_key": return "⚷";
                                         case "error":
@@ -396,9 +424,11 @@ Page {
                                     }
                                 }
                                 color: {
+                                    if (providerItem.server) providerItem.server.state_;   // re-evaluate on a new state
                                     var status = LLMApi.getAliasAvailability(modelData);
                                     switch (status) {
                                         case "available": return Theme.primaryColor;
+                                        case "loading":
                                         case "checking": return Theme.highlightColor;
                                         case "error":
                                         case "timeout": return Theme.errorColor;
@@ -408,6 +438,7 @@ Page {
                             }
 
                             Column {
+                                id: rowTexts
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - Theme.iconSizeSmall - Theme.paddingMedium
 
@@ -422,12 +453,18 @@ Page {
                                     truncationMode: TruncationMode.Fade
                                 }
 
+                                LocalServerLabel {
+                                    visible: providerItem.server !== null
+                                    width: parent.width
+                                    server: providerItem.server
+                                }
+
                                 Label {
                                     text: {
                                         var alias = LLMApi.getProviderAlias(modelData);
                                         if (!alias) return "";
                                         var parts = [];
-                                        parts.push(qsTr("Type: %1").arg(alias.type));
+                                        parts.push(qsTr("Type: %1").arg(alias.type === "local" ? qsTr("On this device") : alias.type));
                                         var favorites = LLMApi.getAliasFavoriteModels(modelData);
                                         if (favorites && favorites.length > 0) {
                                             if (favorites.length === 1) {

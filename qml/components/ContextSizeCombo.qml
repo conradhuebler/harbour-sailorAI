@@ -14,9 +14,10 @@ ComboBox {
     property int tokens: 0
     // Text of the first entry (0 tokens), e.g. "Automatic" or "Provider default"
     property string zeroLabel: qsTr("Automatic")
-    // Sizes offered in addition to the first entry (tokens)
-    readonly property var sizes: [8000, 16000, 32000, 64000, 128000, 200000, 256000, 512000, 1000000]
-    readonly property var sizeLabels: ["8k", "16k", "32k", "64k", "128k", "200k", "256k", "512k", "1M"]
+    // Sizes offered in addition to the first entry (tokens); 8192, 16384 and 32768 are the exact
+    // windows local servers are started with
+    readonly property var sizes: [8000, 8192, 16000, 16384, 32000, 32768, 64000, 128000, 200000, 256000, 512000, 1000000]
+    readonly property var sizeLabels: ["8k", "8192", "16k", "16384", "32k", "32768", "64k", "128k", "200k", "256k", "512k", "1M"]
 
     signal presetChosen(int tokens)
 
@@ -42,6 +43,9 @@ ComboBox {
         MenuItem { text: combo.sizeLabels[6] }
         MenuItem { text: combo.sizeLabels[7] }
         MenuItem { text: combo.sizeLabels[8] }
+        MenuItem { text: combo.sizeLabels[9] }
+        MenuItem { text: combo.sizeLabels[10] }
+        MenuItem { text: combo.sizeLabels[11] }
     }
 
     Connections {

@@ -190,6 +190,7 @@ Item {
             _finish()
         }
         _rateSettle = settle
+        rateTimeout.interval = LLMApi.requestTimeoutMs(aliasId, 60000)   // longer for the on-device server. Claude Generated
         rateTimeout.restart()
         try {
             var token = LLMApi.newCancelToken()

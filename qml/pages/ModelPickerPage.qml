@@ -10,6 +10,7 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
+import "../components"
 import "../js/LLMApi.js" as LLMApi
 import "../js/DebugLogger.js" as DebugLogger
 
@@ -72,7 +73,7 @@ Page {
     function refreshAlias(aliasId, force) {
         if (_fetching[aliasId]) return;
         var alias = LLMApi.getProviderAlias(aliasId);
-        if (!alias || !alias.api_key) return;
+        if (!LLMApi.aliasCanListModels(alias)) return;
         if (!force && LLMApi.getAliasModels(aliasId).length > 0) return;
 
         _fetching[aliasId] = true;
@@ -462,6 +463,33 @@ Page {
                         content.sourceComponent: Component {
                             Column {
                                 width: section.width
+
+                                // Claude Generated: state of the on-device server, polled while its
+                                // section is open; its model list is fetched when it comes up
+                                Loader {
+                                    id: serverLoader
+                                    active: LLMApi.isLocalAlias(section.sectionAliasId)
+                                    visible: active
+                                    width: parent.width
+                                    sourceComponent: Component {
+                                        Item {
+                                            height: serverLabel.height + Theme.paddingMedium
+                                            LocalServerStatus {
+                                                id: serverStatus
+                                                aliasId: section.sectionAliasId
+                                                url: LLMApi.getProviderAlias(section.sectionAliasId).url
+                                                polling: section.expanded && page.status === PageStatus.Active && Qt.application.active
+                                                onState_Changed: if (state_ === "running") refreshAlias(section.sectionAliasId, false)
+                                            }
+                                            LocalServerLabel {
+                                                id: serverLabel
+                                                x: Theme.horizontalPageMargin
+                                                width: parent.width - 2 * Theme.horizontalPageMargin
+                                                server: serverStatus
+                                            }
+                                        }
+                                    }
+                                }
 
                                 Repeater {
                                     model: {

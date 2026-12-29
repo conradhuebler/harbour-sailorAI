@@ -56,6 +56,10 @@
         <translation>Fournisseurs pris en charge</translation>
     </message>
     <message>
+        <source>• On this device (bmoe-server)</source>
+        <translation>• Sur cet appareil (bmoe-server)</translation>
+    </message>
+    <message>
         <source>Contact</source>
         <translation>Contact</translation>
     </message>
@@ -117,6 +121,14 @@
     <message>
         <source>Ollama server (local or remote).</source>
         <translation>Serveur Ollama (local ou distant).</translation>
+    </message>
+    <message>
+        <source>A model that runs on this device with bmoe-server. No API key and no internet needed. Answers are slow. After creating the provider, tap it in Settings to see the server&apos;s state and to start it.</source>
+        <translation>Un modèle qui fonctionne sur cet appareil avec bmoe-server. Ni clé API ni Internet nécessaires. Les réponses sont lentes. Après la création du fournisseur, touchez-le dans les paramètres pour voir l&apos;état du serveur et le démarrer.</translation>
+    </message>
+    <message>
+        <source>On this device</source>
+        <translation>Sur cet appareil</translation>
     </message>
     <message>
         <source>Create provider</source>
@@ -181,6 +193,10 @@
     <message>
         <source>https://api.example.com/v1</source>
         <translation>https://api.example.com/v1</translation>
+    </message>
+    <message>
+        <source>Address of the server on this device. Change it only if the server uses another port.</source>
+        <translation>Adresse du serveur sur cet appareil. À modifier seulement si le serveur utilise un autre port.</translation>
     </message>
     <message>
         <source>Base URL (auto-filled from provider type)</source>
@@ -261,6 +277,10 @@
     <message>
         <source>Verify account</source>
         <translation>Vérifier le compte</translation>
+    </message>
+    <message>
+        <source>Local model server on this device</source>
+        <translation>Serveur de modèle local sur cet appareil</translation>
     </message>
     <message>
         <source>Account verified</source>
@@ -1054,6 +1074,14 @@
         <translation>Options du chat</translation>
     </message>
     <message>
+        <source>Economy mode of this provider: no tools are sent (no web, no folders). Change it in the provider&apos;s settings.</source>
+        <translation>Mode économe de ce fournisseur : aucun outil n&apos;est envoyé (ni web, ni dossiers). À modifier dans les paramètres du fournisseur.</translation>
+    </message>
+    <message>
+        <source>Economy mode of this provider: each tool that is switched on makes the first answer slower.</source>
+        <translation>Mode économe de ce fournisseur : chaque outil activé ralentit la première réponse.</translation>
+    </message>
+    <message>
         <source>Web</source>
         <translation>Web</translation>
     </message>
@@ -1351,6 +1379,18 @@ Aperçu</translation>
         <translation>Copier</translation>
     </message>
     <message>
+        <source>The local model server is not running. Start it in Settings → %1, or on the device: %2</source>
+        <translation>Le serveur de modèle local ne fonctionne pas. Démarrez-le dans Paramètres → %1, ou sur l&apos;appareil : %2</translation>
+    </message>
+    <message>
+        <source>The local model server is still loading its model. Try again in a moment.</source>
+        <translation>Le serveur de modèle local charge encore son modèle. Réessayez dans un instant.</translation>
+    </message>
+    <message>
+        <source>The local model did not answer in time.</source>
+        <translation>Le modèle local n&apos;a pas répondu à temps.</translation>
+    </message>
+    <message>
         <source>Take photo</source>
         <translation>Prendre une photo</translation>
     </message>
@@ -1361,6 +1401,10 @@ Aperçu</translation>
     <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
         <translation>La tâche n&apos;a pas été lancée : une réponse est encore en cours. Appuyez sur Envoyer quand elle est terminée.</translation>
+    </message>
+    <message>
+        <source>The model on this device cannot read images. Choose another model.</source>
+        <translation>Le modèle sur cet appareil ne peut pas lire les images. Choisissez un autre modèle.</translation>
     </message>
     <message>
         <source>🔧 Tools used (%1)</source>
@@ -2104,6 +2148,10 @@ Aperçu</translation>
         <translation>Ollama (local)</translation>
     </message>
     <message>
+        <source>On this device</source>
+        <translation>Sur cet appareil</translation>
+    </message>
+    <message>
         <source>Server / endpoint</source>
         <translation>Serveur / point de terminaison</translation>
     </message>
@@ -2134,6 +2182,10 @@ Aperçu</translation>
     <message>
         <source>https://api.example.com/v1</source>
         <translation>https://api.example.com/v1</translation>
+    </message>
+    <message>
+        <source>Address of the server on this device. Change it only if the server uses another port.</source>
+        <translation>Adresse du serveur sur cet appareil. À modifier seulement si le serveur utilise un autre port.</translation>
     </message>
     <message>
         <source>Base URL for the API endpoint (automatically set based on provider type)</source>
@@ -2500,6 +2552,108 @@ Aperçu</translation>
     <message>
         <source>Close</source>
         <translation>Fermer</translation>
+    </message>
+</context>
+<context>
+    <name>LocalServerLabel</name>
+    <message>
+        <source>Server running: %1</source>
+        <translation>Serveur actif : %1</translation>
+    </message>
+    <message>
+        <source>Server running</source>
+        <translation>Serveur actif</translation>
+    </message>
+    <message>
+        <source>Server is loading the model…</source>
+        <translation>Le serveur charge le modèle…</translation>
+    </message>
+    <message>
+        <source>Server is off</source>
+        <translation>Le serveur est arrêté</translation>
+    </message>
+    <message>
+        <source>Checking the server…</source>
+        <translation>Vérification du serveur…</translation>
+    </message>
+</context>
+<context>
+    <name>LocalServerSettings</name>
+    <message>
+        <source>The service %1 does not exist on this device. Create it first with scripts/install-bmoe-unit.sh.</source>
+        <translation>Le service %1 n&apos;existe pas sur cet appareil. Créez-le d&apos;abord avec scripts/install-bmoe-unit.sh.</translation>
+    </message>
+    <message>
+        <source>The app may not control services. Close the app completely and open it again after an update; it needs the permission “User services”.</source>
+        <translation>L&apos;application n&apos;a pas le droit de gérer des services. Après une mise à jour, fermez-la complètement puis rouvrez-la ; elle a besoin de l&apos;autorisation « User services ».</translation>
+    </message>
+    <message>
+        <source>The service could not be controlled. Details are in the log (Settings → Diagnostics).</source>
+        <translation>Le service n&apos;a pas pu être géré. Les détails sont dans le journal (Paramètres → Diagnostic).</translation>
+    </message>
+    <message>
+        <source>The server did not start in time. Look into ~/saillm/server.log on the device.</source>
+        <translation>Le serveur n&apos;a pas démarré à temps. Consultez ~/saillm/server.log sur l&apos;appareil.</translation>
+    </message>
+    <message>
+        <source>The server is still running. It was probably started by hand, not as a service.</source>
+        <translation>Le serveur fonctionne toujours. Il a probablement été démarré à la main, pas comme service.</translation>
+    </message>
+    <message>
+        <source>Server on this device</source>
+        <translation>Serveur sur cet appareil</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>Démarrage…</translation>
+    </message>
+    <message>
+        <source>Start server</source>
+        <translation>Démarrer le serveur</translation>
+    </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Arrêt…</translation>
+    </message>
+    <message>
+        <source>Stop server</source>
+        <translation>Arrêter le serveur</translation>
+    </message>
+    <message>
+        <source>The model takes several gigabytes of memory while the server runs. The system may close other apps. Stop the server when you do not need it.</source>
+        <translation>Le modèle occupe plusieurs gigaoctets de mémoire tant que le serveur fonctionne. Le système peut fermer d&apos;autres applications. Arrêtez le serveur quand vous n&apos;en avez pas besoin.</translation>
+    </message>
+    <message>
+        <source>Service name (systemd user unit)</source>
+        <translation>Nom du service (unité utilisateur systemd)</translation>
+    </message>
+    <message>
+        <source>Economy mode</source>
+        <translation>Mode économe</translation>
+    </message>
+    <message>
+        <source>Sends short instructions, short tool descriptions and only pinned notes, and leaves out the summary of the previous day. A model on the phone reads only a few words per second.</source>
+        <translation>Envoie des instructions courtes, des descriptions d&apos;outils courtes et seulement les notes épinglées, sans le résumé de la veille. Un modèle sur le téléphone ne lit que quelques mots par seconde.</translation>
+    </message>
+    <message>
+        <source>Tools in economy mode</source>
+        <translation>Outils en mode économe</translation>
+    </message>
+    <message>
+        <source>As in Settings (compact)</source>
+        <translation>Comme dans les paramètres (compact)</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>The model gets no tools: no mail, calendar, to-dos, folders or web.</source>
+        <translation>Le modèle ne reçoit aucun outil : ni courrier, ni agenda, ni tâches, ni dossiers, ni web.</translation>
+    </message>
+    <message>
+        <source>The assistant gets the sources switched on in Settings → Assistant.</source>
+        <translation>L&apos;assistant reçoit les sources activées dans Paramètres → Assistant.</translation>
     </message>
 </context>
 <context>
@@ -3970,6 +4124,14 @@ Aperçu</translation>
         <translation>Fournisseur : %1</translation>
     </message>
     <message>
+        <source>Server is off</source>
+        <translation>Le serveur est arrêté</translation>
+    </message>
+    <message>
+        <source>Server is loading the model…</source>
+        <translation>Le serveur charge le modèle…</translation>
+    </message>
+    <message>
         <source>Status: %1</source>
         <translation>État : %1</translation>
     </message>
@@ -4000,6 +4162,10 @@ Aperçu</translation>
     <message>
         <source>No providers yet. Add one and choose its type.</source>
         <translation>Aucun fournisseur. Ajoutez-en un et choisissez son type.</translation>
+    </message>
+    <message>
+        <source>On this device</source>
+        <translation>Sur cet appareil</translation>
     </message>
     <message>
         <source>More settings</source>

@@ -10,6 +10,7 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 - **OpenAI Compatible APIs** (ChatGPT etc.)
 - **Anthropic Claude** - not tested
 - **Google Gemini** 
+- **On this device**: a local model through `bmoe-server` on the phone, without a key or internet; slow, needs several GB of memory (🤖 AI-generated, device check pending; [docs/LOCAL_MODEL.md](docs/LOCAL_MODEL.md))
 
 ### Real-Time Streaming
 - **Live text streaming** for supported providers (OpenAI, Anthropic)
@@ -97,6 +98,12 @@ not meant for the Jolla Harbour store.
 - **URL**: `https://generativelanguage.googleapis.com/v1beta/models`
 - **API Key**: Your Google AI Studio API key
 - **Streaming**: ❌ Not supported (instant response)
+
+#### On this device (bmoe-server)
+- Needs `bmoe-server` and a model in `~/saillm` on the phone (not part of SailorAI)
+- Create the service once: `ssh defaultuser@<phone> 'bash -s' < scripts/install-bmoe-unit.sh` (Xperia 10 III: `'bash -s -- --ctx 8192'`)
+- Settings → Add provider → type "On this device" (address filled in, no key); tap the provider to start and stop the server
+- After an update from a version without this provider, close the app completely once (new sandbox permission)
 
 ## 🔧 Usage
 

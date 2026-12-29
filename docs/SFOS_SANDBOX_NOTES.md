@@ -22,6 +22,17 @@ device behaviour, not documented Jolla behaviour.
   `Nemo/Notifications`, and the app log ("background wake created", "background wake"). The app creates the activity with
   `Qt.createQmlObject` inside try/catch, so a refused module only disables the wake; no permission was added to the `.desktop` file.
 
+## Starting and stopping user services (read on the Jolla Phone, Dec 29, 2026)
+
+- `/etc/sailjail/permissions/AppLaunch.permission` ("Start and stop user services") contains `dbus-user.talk org.freedesktop.systemd1` and
+  `dbus-user.broadcast org.freedesktop.systemd1=org.freedesktop.systemd1.*@/*`. `jolla-email.desktop` uses it too. SailorAI lists it since Dec 29, 2026 for the
+  on-device model server; like every changed permission it needs a complete restart of the app.
+- User units are in `~/.config/systemd/user`; the app cannot write there, so `scripts/install-bmoe-unit.sh` creates the unit from outside.
+- `Nemo.DBus` 2.0 `DBusInterface`: `call(method, args, callback, errorCallback)` and `typedCall` (plugins.qmltypes); another app on the phone
+  (Whisperfish) reads the error callback as `(error, message)`.
+- **Not verified**: that `StartUnit`/`StopUnit` work from inside SailorAI's sandbox, and which error a missing permission gives.
+- `ButtonLayout` does not exist in this device's Silica.
+
 ## QML limits found
 
 - `XMLHttpRequest`: `PROPFIND` works **only with an XML body** (400 without; `POST` + `X-HTTP-Method-Override` gives 501).

@@ -137,7 +137,8 @@ Item {
             next()
         }
         _settle = settle
-        chunkTimer.interval = chunkTimeoutMs > 0 ? chunkTimeoutMs : LLMApi.MEMORY_AUDIT_TIMEOUT_MS
+        // Longer for the on-device server. Claude Generated
+        chunkTimer.interval = LLMApi.requestTimeoutMs(run.aliasId, chunkTimeoutMs > 0 ? chunkTimeoutMs : LLMApi.MEMORY_AUDIT_TIMEOUT_MS)
         chunkTimer.restart()
         DebugLogger.logInfo("NoteAudit", "Part " + index + "/" + count + ": " + chunk.length + " notes, "
                             + (req.instruction.length + req.input.length) + " characters")

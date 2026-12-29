@@ -305,6 +305,13 @@ function compactParseContextWindow(providerType, json, localOllama) {
         }
         return 0;
     }
+    // Local server (bmoe-server, llama.cpp style): GET /props has default_generation_settings.n_ctx,
+    // read on the device Dec 29, 2026 (16384). Claude Generated
+    if (providerType === "local") {
+        var gen = json.default_generation_settings;
+        var n = gen && typeof gen === "object" ? _compactPositiveInt(gen.n_ctx) : 0;
+        return n > 0 ? n : _compactPositiveInt(json.n_ctx);
+    }
     for (var i = 0; i < COMPACT_WINDOW_FIELDS.length; i++) {
         var t = _compactPositiveInt(json[COMPACT_WINDOW_FIELDS[i]]);
         if (t > 0) return t;

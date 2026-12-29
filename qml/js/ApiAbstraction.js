@@ -653,7 +653,8 @@ function _isOllamaCloudUrl(url) {
  * Cached (see above): a cached answer calls back synchronously; while a request for the same
  * alias+model is in flight, further callers are queued on it. Never reports an error: any
  * failure means unknown. Requests: Ollama POST {base}/api/show; Gemini GET {base}/{model};
- * Anthropic GET {base}/models/{model}; OpenAI-compatible: no request, only the fetched model list.
+ * Anthropic GET {base}/models/{model}; local server GET {root}/props; OpenAI-compatible: no request,
+ * only the fetched model list.
  * Gemini and Anthropic are unverified (no such provider configured during development).
  * @param {object} [options] - { cancelToken, timeout }
  * Claude Generated
@@ -677,7 +678,8 @@ ApiAbstraction.prototype.fetchContextWindow = function(aliasId, model, callback,
         try { if (staleXhr) staleXhr.abort(); } catch (e) { /* ignore */ }
     }
     if (entry && entry.pending) { entry.pending.push(cb); return; }
-    if (entry && (entry.tokens > 0 || now - entry.at < CONTEXT_WINDOW_RETRY_MS)) {
+    // The local server may have been restarted with another window: ask again after a while. Claude Generated
+    if (entry && ((entry.tokens > 0 && !isLocalAlias(aliasId)) || now - entry.at < CONTEXT_WINDOW_RETRY_MS)) {
         cb(entry.tokens, entry.source + " (cached)");
         return;
     }
@@ -724,6 +726,8 @@ ApiAbstraction.prototype.fetchContextWindow = function(aliasId, model, callback,
         headers["Content-Type"] = "application/json";
         // Same rule as the vision check (AliasManager.checkOllamaModelVision): Bearer when a key is set
         if (apiKey) headers["Authorization"] = "Bearer " + apiKey;
+    } else if (providerType === LOCAL_TYPE) {
+        url = localServerRoot(base) + "/props";   // default_generation_settings.n_ctx. Claude Generated
     } else if (listed > 0) {
         settle(listed, "model list");
         return;
@@ -976,8 +980,8 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     var cancelTok = callerOptions.cancelToken || null;
     resolved._cancelToken = cancelTok;
 
-    // Check API key (Ollama doesn't need one)
-    if (!apiKey && providerType !== 'ollama') {
+    // Check API key (Ollama and the local server don't need one)
+    if (!apiKey && !isKeylessType(providerType)) {
         errorCallback && errorCallback("No API key configured for alias: " + aliasId);
         return;
     }
@@ -1015,6 +1019,7 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     if (resolved._enableWebSearch || resolved._enableWebFetch || assistantOn) {
         // Assistant tools config (folders, calendar; Settings → Assistant); null when not offered. Claude Generated
         resolved._assistant = assistantOn ? assistantCfg : null;
+        resolved._compactTools = callerOptions.compactTools === true;   // economy mode, LocalModel.js. Claude Generated
         // Overlay the global web-tool backend order/keys supplied by ChatPage via options.
         // _webToolOrder is the ordered priority list [{provider, search, fetch}, ...]. No
         // order supplied means no web tool backends — there is deliberately no implicit
@@ -1156,7 +1161,7 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
     var apiKey = resolved._apiKey;
     var providerType = resolved.type || resolved._type || '';
 
-    if (!apiKey && providerType !== 'ollama') {
+    if (!apiKey && !isKeylessType(providerType)) {
         errorCallback && errorCallback("No API key configured for alias: " + aliasId);
         return;
     }
@@ -1834,6 +1839,8 @@ ApiAbstraction.prototype._buildOllamaTools = function(resolved) {
     if (resolved._assistant && typeof assistantToolDefinitions === 'function') {
         tools = tools.concat(assistantToolDefinitions(resolved._assistant));
     }
+    // Economy mode of a local alias: the same tools with short descriptions. Claude Generated
+    if (resolved._compactTools && typeof localCompactTools === 'function') tools = localCompactTools(tools);
     return tools;
 };
 

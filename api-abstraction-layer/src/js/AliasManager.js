@@ -17,6 +17,130 @@ var aliasModels = {};
 // Cached per-model vision capability for Ollama aliases (aliasId -> { modelName: bool })
 var aliasModelVision = {};
 
+// --- Local on-device server, type "local" (bmoe-server, docs/LOCAL_MODEL.md). Claude Generated ---
+// Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
+var LOCAL_TYPE = "local";
+var LOCAL_URL = "http://127.0.0.1:8765/v1";
+var LOCAL_TIMEOUT_MS = 600000;       // alias.timeout default; a generation may take three times this
+var LOCAL_PING_TIMEOUT_MS = 10000;   // status and model list: these answer at once or not at all
+var LOCAL_CONTEXT_WINDOW = 16384;    // provider default, the server's report (/props) can lower it
+var LOCAL_UNIT = "bmoe-server.service";
+
+/** Default alias.timeout (ms) of a provider type. */
+function defaultTimeoutForType(type) {
+    return type === LOCAL_TYPE ? LOCAL_TIMEOUT_MS : 10000;
+}
+
+/** True for types that work without an API key. */
+function isKeylessType(type) {
+    return type === "ollama" || type === LOCAL_TYPE;
+}
+
+/** True when a chat request with this alias may go out: a key, the local server, or a localhost Ollama. */
+function aliasIsReady(alias) {
+    return !!alias && (!!alias.api_key || alias.type === LOCAL_TYPE
+                       || (!!alias.url && alias.url.indexOf("localhost:11434") !== -1));
+}
+
+/** True when the app may ask this alias for its model list by itself. */
+function aliasCanListModels(alias) {
+    return !!alias && (!!alias.api_key || alias.type === LOCAL_TYPE);
+}
+
+function isLocalAlias(aliasId) {
+    return !!providerAliases[aliasId] && providerAliases[aliasId].type === LOCAL_TYPE;
+}
+
+/** Base URL as typed -> with scheme, without trailing slashes, ending in /v1; "" gives the default. */
+function normalizeLocalUrl(url) {
+    var u = String(url || "").replace(/^\s+|\s+$/g, "").replace(/\/+$/, "");
+    if (!u) return LOCAL_URL;
+    if (!/^https?:\/\//i.test(u)) u = "http://" + u;
+    return /\/v1$/.test(u) ? u : u + "/v1";
+}
+
+/** The server's root (where /health and /props are) from its base URL. */
+function localServerRoot(url) {
+    return normalizeLocalUrl(url).replace(/\/v1$/, "");
+}
+
+/**
+ * The server state from the answer to GET /health: "running" | "loading" | "off".
+ * status 0 = no connection. HTTP 5xx, or JSON with a status other than "ok", means the server is
+ * there but not ready ("loading"; what bmoe-server really answers while it loads is not verified).
+ * Any other answer (e.g. 404 of a server without /health) counts as running.
+ */
+function classifyLocalHealth(status, body) {
+    if (!(status > 0)) return "off";
+    if (status >= 500) return "loading";
+    var json = null;
+    try { json = JSON.parse(body); } catch (e) { json = null; }
+    if (json && typeof json === "object" && json.status !== undefined
+            && String(json.status).toLowerCase() !== "ok") return "loading";
+    return "running";
+}
+
+/** Remember a state found by a status check ("running" is shown as "available" like other types). */
+function setLocalServerState(aliasId, state) {
+    if (!isLocalAlias(aliasId)) return;
+    aliasAvailability[aliasId] = state === "running" ? "available" : state;
+}
+
+/** A systemd user unit name, or the default for anything else. */
+function normalizeUnitName(name) {
+    var n = String(name || "").replace(/^\s+|\s+$/g, "");
+    if (n && n.indexOf(".") === -1) n += ".service";
+    return /^[A-Za-z0-9:_@\\.\-]+\.service$/.test(n) ? n : LOCAL_UNIT;
+}
+
+function _fillLocalDefaults(alias) {
+    if (typeof alias.economyMode !== "boolean") alias.economyMode = true;
+    if (alias.economyTools !== "none") alias.economyTools = "compact";
+    alias.serverUnit = normalizeUnitName(alias.serverUnit);
+}
+
+/** Options of a local alias: { local, economy, tools: "full"|"compact"|"none", unit }. */
+function getLocalOptions(aliasId) {
+    var alias = providerAliases[aliasId];
+    if (!alias || alias.type !== LOCAL_TYPE) return { local: false, economy: false, tools: "full", unit: "" };
+    var economy = alias.economyMode !== false;
+    return { local: true, economy: economy,
+             tools: economy ? (alias.economyTools === "none" ? "none" : "compact") : "full",
+             unit: normalizeUnitName(alias.serverUnit) };
+}
+
+/** Set { economyMode, economyTools, serverUnit } of a local alias; absent fields stay. In memory only. */
+function setLocalOptions(aliasId, opts) {
+    var alias = providerAliases[aliasId];
+    if (!alias || alias.type !== LOCAL_TYPE || !opts) return false;
+    if (typeof opts.economyMode === "boolean") alias.economyMode = opts.economyMode;
+    if (opts.economyTools) alias.economyTools = opts.economyTools;
+    if (opts.serverUnit !== undefined) alias.serverUnit = opts.serverUnit;
+    _fillLocalDefaults(alias);
+    return true;
+}
+
+/**
+ * Change the type of an alias (edit dialog). The time limit follows the new type; the cached model
+ * list belongs to the old server and is dropped. In memory only.
+ */
+function setAliasType(aliasId, type) {
+    var alias = providerAliases[aliasId];
+    if (!alias || !type || alias.type === type) return false;
+    var wasLocal = alias.type === LOCAL_TYPE;
+    alias.type = type;
+    if (type === LOCAL_TYPE) {
+        alias.url = normalizeLocalUrl(alias.url);
+        alias.api_key = "";
+        _fillLocalDefaults(alias);
+    }
+    if (type === LOCAL_TYPE || wasLocal) alias.timeout = defaultTimeoutForType(type);
+    aliasModels[aliasId] = [];
+    aliasAvailability[aliasId] = "unchecked";
+    logInfo("AliasManager", "Type of " + aliasId + " changed to " + type);
+    return true;
+}
+
 /**
  * Add a provider alias
  * @param {string} aliasId - Unique alias identifier
@@ -45,7 +169,7 @@ function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, 
         api_key: apiKey || "",
         port: port || "",
         description: description || "",
-        timeout: timeout || 10000,
+        timeout: timeout || defaultTimeoutForType(type),
         favoriteModel: favoriteModel || "",
         favoriteModels: favoriteModel ? [favoriteModel] : [],
         visionModels: [],
@@ -53,6 +177,13 @@ function addAlias(aliasId, name, type, url, apiKey, port, description, timeout, 
         contextWindow: _normalizeAliasContextWindow(contextWindow),
         modelContextWindows: {}
     };
+    if (type === LOCAL_TYPE) {
+        // No key, base URL ending in /v1, the server's usual window as default. Claude Generated
+        alias.url = normalizeLocalUrl(alias.url);
+        alias.api_key = "";
+        if (contextWindow === undefined || contextWindow === null) alias.contextWindow = LOCAL_CONTEXT_WINDOW;
+        _fillLocalDefaults(alias);
+    }
 
     providerAliases[aliasId] = alias;
     aliasAvailability[aliasId] = "unchecked";
@@ -120,12 +251,12 @@ function updateAlias(aliasId, name, url, apiKey, description, timeout, favoriteM
     }
 
     if (name) alias.name = name;
-    if (url) alias.url = url;
+    if (url) alias.url = alias.type === LOCAL_TYPE ? normalizeLocalUrl(url) : url;
     if (description) alias.description = description;
     if (timeout) alias.timeout = timeout;
 
     // API key and favorites can always be updated
-    if (apiKey !== undefined && apiKey !== null) alias.api_key = apiKey;
+    if (apiKey !== undefined && apiKey !== null) alias.api_key = alias.type === LOCAL_TYPE ? "" : apiKey;
     if (favoriteModel) {
         alias.favoriteModel = favoriteModel;
         if (!alias.favoriteModels) alias.favoriteModels = [];
@@ -180,7 +311,7 @@ function resolveAlias(aliasId, config) {
     resolved._aliasName = alias.name;
     resolved._type = alias.type;
     resolved._apiKey = alias.api_key;
-    resolved._timeout = alias.timeout || 10000;
+    resolved._timeout = alias.timeout || defaultTimeoutForType(alias.type);
     resolved._favoriteModel = alias.favoriteModel;
     resolved._enableThinking = alias.enableThinking;
     // Context window typed by the user (0 = Automatic: use what the provider reports), for the
@@ -338,8 +469,8 @@ function checkAvailability(aliasId, config, callback) {
         return;
     }
 
-    // No API key needed for Ollama
-    if (!alias.api_key && alias.type !== "ollama") {
+    // No API key needed for Ollama and the local server
+    if (!alias.api_key && !isKeylessType(alias.type)) {
         aliasAvailability[aliasId] = "no_key";
         callback && callback(false, "No API key configured");
         return;
@@ -348,7 +479,7 @@ function checkAvailability(aliasId, config, callback) {
     aliasAvailability[aliasId] = "checking";
 
     var xhr = new XMLHttpRequest();
-    xhr.timeout = alias.timeout || 10000;
+    xhr.timeout = alias.type === LOCAL_TYPE ? LOCAL_PING_TIMEOUT_MS : (alias.timeout || 10000);
 
     xhr.ontimeout = function() {
         aliasAvailability[aliasId] = "timeout";
@@ -356,7 +487,12 @@ function checkAvailability(aliasId, config, callback) {
     };
 
     xhr.onreadystatechange = function() {
-        if (xhr.readyState === XMLHttpRequest.DONE) {
+        if (xhr.readyState === XMLHttpRequest.DONE && alias.type === LOCAL_TYPE) {
+            // The server state instead of "available". Claude Generated
+            var state = classifyLocalHealth(xhr.status, xhr.responseText);
+            setLocalServerState(aliasId, state);
+            callback && callback(state === "running", state);
+        } else if (xhr.readyState === XMLHttpRequest.DONE) {
             if (xhr.status === 200 || xhr.status === 401 || xhr.status === 403) {
                 // Server reachable (401/403 = auth issue but server is there)
                 aliasAvailability[aliasId] = "available";
@@ -383,6 +519,8 @@ function checkAvailability(aliasId, config, callback) {
         } else if (alias.type === "anthropic") {
             // Anthropic has no models endpoint - just ping the base
             pingUrl += "/messages";
+        } else if (alias.type === LOCAL_TYPE) {
+            pingUrl = localServerRoot(alias.url) + "/health";
         }
 
         xhr.open("GET", pingUrl, true);
@@ -458,7 +596,7 @@ function fetchModels(aliasId, config, callback, errorCallback) {
     }
 
     var xhr = new XMLHttpRequest();
-    xhr.timeout = alias.timeout || 10000;
+    xhr.timeout = alias.type === LOCAL_TYPE ? LOCAL_PING_TIMEOUT_MS : (alias.timeout || 10000);
 
     xhr.ontimeout = function() {
         errorCallback && errorCallback("Models fetch timeout");
@@ -475,6 +613,9 @@ function fetchModels(aliasId, config, callback, errorCallback) {
                 } catch (e) {
                     errorCallback && errorCallback("Failed to parse models response");
                 }
+            } else if (alias.type === LOCAL_TYPE) {
+                // Server off or loading: keep the list fetched before. Claude Generated
+                errorCallback && errorCallback(xhr.status > 0 ? "HTTP " + xhr.status : "Local server not reachable");
             } else {
                 // Fall back to default models on error
                 var defaults = resolved.defaultModels || [];
@@ -624,6 +765,7 @@ function isModelVisionCapable(aliasId, modelName) {
     if (!alias) return false;
     // Manual user tag always wins
     if (alias.visionModels && alias.visionModels.indexOf(modelName) !== -1) return true;
+    if (alias.type === LOCAL_TYPE) return false;   // text only. Claude Generated
     if (alias.type !== 'ollama') return true;
     var visionMap = aliasModelVision[aliasId];
     if (!visionMap || !(modelName in visionMap)) return false;
@@ -780,6 +922,7 @@ function loadAliases(jsonStr, config) {
             alias.contextWindow = _normalizeAliasContextWindow(alias.contextWindow);
             // Aliases saved before the per-model override: no overrides. Claude Generated
             alias.modelContextWindows = _copyModelContextWindows(alias.modelContextWindows);
+            if (alias.type === LOCAL_TYPE) _fillLocalDefaults(alias);
 
             providerAliases[aliasId] = alias;
             if (!aliasAvailability[aliasId]) aliasAvailability[aliasId] = "unchecked";

@@ -45,8 +45,24 @@ Dialog {
             case "anthropic": return qsTr("Anthropic Claude API (or compatible endpoint).");
             case "gemini": return qsTr("Google Gemini API.");
             case "ollama": return qsTr("Ollama server (local or remote).");
+            case "local": return qsTr("A model that runs on this device with bmoe-server. No API key and no internet needed. Answers are slow. After creating the provider, tap it in Settings to see the server's state and to start it.");
             default: return "";
         }
+    }
+
+    readonly property bool isLocal: providerType === "local"
+
+    // Claude Generated: names are brand names except for the on-device server
+    function providerTypeName(type) {
+        if (type === "local") return qsTr("On this device");
+        return providerTypes[type] ? providerTypes[type].name : type;
+    }
+
+    // Claude Generated: the on-device server needs no invented name; undone when another type is chosen
+    function suggestName(type) {
+        var own = qsTr("On this device");
+        if (type === "local" && aliasName.trim() === "") aliasNameField.text = own;
+        else if (type !== "local" && aliasName === own) aliasNameField.text = "";
     }
 
     SilicaFlickable {
@@ -107,11 +123,12 @@ Dialog {
                         Repeater {
                             model: providerTypeIds
                             MenuItem {
-                                text: providerTypes[modelData] ? providerTypes[modelData].name : modelData
+                                text: providerTypeName(modelData)
                                 onClicked: {
                                     providerType = modelData;
                                     apiUrl = providerTypes[modelData] ? providerTypes[modelData].base_url : "";
                                     serverPreset = "";
+                                    suggestName(modelData);
                                     loadModelsForType(modelData);
                                     // Claude Generated: auto-fill description suggestion for this provider type
                                     applySuggestedDescription();
@@ -201,7 +218,8 @@ Dialog {
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
-                    text: qsTr("Base URL (auto-filled from provider type)")
+                    text: isLocal ? qsTr("Address of the server on this device. Change it only if the server uses another port.")
+                                  : qsTr("Base URL (auto-filled from provider type)")
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
                     wrapMode: Text.WordWrap
@@ -211,6 +229,7 @@ Dialog {
 
                 TextField {
                     id: apiKeyField
+                    visible: !isLocal
                     label: qsTr("API key")
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     x: Theme.horizontalPageMargin
@@ -221,6 +240,7 @@ Dialog {
                 }
 
                 Label {
+                    visible: !isLocal
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     text: apiUrl.indexOf("localhost:11434") !== -1 ? qsTr("Ollama doesn't require an API key for local use") : qsTr("Your API key for authentication")
@@ -367,7 +387,7 @@ Dialog {
         var info = providerTypes[providerType];
         if (!descriptionEdited && info && info.description) {
             autoFillingDescription = true;
-            description = info.description;
+            description = isLocal ? qsTr("Local model server on this device") : info.description;
             autoFillingDescription = false;
         }
     }

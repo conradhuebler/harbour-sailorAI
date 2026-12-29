@@ -172,7 +172,8 @@ Page {
                     text: qsTr("• OpenAI-compatible APIs") + "\n" +
                           qsTr("• Anthropic Claude") + "\n" +
                           qsTr("• Google Gemini") + "\n" +
-                          qsTr("• Ollama (local or remote)")
+                          qsTr("• Ollama (local or remote)") + "\n" +
+                          qsTr("• On this device (bmoe-server)")
                     wrapMode: Text.WordWrap
                     color: Theme.primaryColor
                     font.pixelSize: Theme.fontSizeSmall

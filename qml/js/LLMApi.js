@@ -22,6 +22,7 @@ Qt.include("MemorySelect.js")  // which notes go into a request, memory_search s
 Qt.include("MemoryAudit.js")   // the note audit: request, chunks, cost, answer parser; Claude Generated
 Qt.include("TodoTools.js")   // to-do tools of the assistant, Claude Generated
 Qt.include("Compaction.js")
+Qt.include("LocalModel.js")    // on-device server: economy mode, time limits, systemd errors; Claude Generated
 
 // Embedded API configuration (avoids XHR on qrc://)
 var _apiConfig = {
@@ -132,6 +133,35 @@ var _apiConfig = {
                 "required": ["Content-Type"],
                 "optional": {}
             }
+        },
+        // bmoe-server on the phone itself (docs/LOCAL_MODEL.md): OpenAI-compatible, no key and so no
+        // authentication header (requiredApiKey false), text only. Claude Generated
+        "local": {
+            "name": "On this device",
+            "type": "local",
+            "description": "Local model server on this device (bmoe-server)",
+            "signupUrl": "",
+            "base_url": LOCAL_URL,
+            "requiredApiKey": false,
+            "endpoints": {
+                "chat": "/chat/completions",
+                "models": "/models",
+                "streaming": "/chat/completions"
+            },
+            "authentication": {
+                "header": "Authorization",
+                "prefix": "Bearer "
+            },
+            "features": {
+                "supportsStreaming": true,
+                "supportsImages": false,
+                "supportsThinking": false
+            },
+            "defaultModels": [],
+            "headers": {
+                "required": ["Content-Type"],
+                "optional": {}
+            }
         }
     }
 };
@@ -185,6 +215,13 @@ function updateProviderAlias(aliasId, name, url, apiKey, description, timeout, f
 }
 
 // --- Availability ---
+
+// Claude Generated: how long the app waits for an extra request of its own (summary, note selection,
+// note audit, mail rating) with this alias: baseMs, or for a local alias as long as a generation.
+function requestTimeoutMs(aliasId, baseMs) {
+    var alias = _api.getAlias(aliasId);
+    return localRequestTimeoutMs(alias ? alias.type : "", alias ? alias.timeout : 0, baseMs);
+}
 
 function getAliasAvailability(aliasId) {
     return _api.getAvailability(aliasId);
@@ -380,14 +417,16 @@ function aliasContextWindow(aliasId, model) {
 // Claude Generated: the tool definitions a request would carry (same rule as the tool loop,
 // ApiAbstraction._buildOllamaTools), for the size estimate of the compaction. webSearch: the
 // chat's web toggle (it switches search and fetch together, see withTemporaryWebToolOverride).
-function requestToolDefinitions(assistantCfg, webSearch, webToolOrder) {
+// compact (Claude Generated): the short form of an economy-mode local alias (localCompactTools)
+function requestToolDefinitions(assistantCfg, webSearch, webToolOrder, compact) {
     try {
         var assistantOn = !!assistantCfg && assistantToolDefinitions(assistantCfg).length > 0;
         return _api._buildOllamaTools({
             _enableWebSearch: !!webSearch,
             _enableWebFetch: !!webSearch,
             _webToolOrder: webToolOrder || null,
-            _assistant: assistantOn ? assistantCfg : null
+            _assistant: assistantOn ? assistantCfg : null,
+            _compactTools: compact === true
         });
     } catch (e) {
         logError("LLMApi", "requestToolDefinitions failed: " + e);

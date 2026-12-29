@@ -25,6 +25,11 @@ Dialog {
     // Claude Generated: the provider's default context window in tokens, 0 = Automatic
     // (alias.contextWindow); a model's own value (model picker) takes precedence.
     property int contextWindow: 0
+    // Claude Generated: options of the on-device server (type "local"), see LocalServerSettings
+    readonly property bool isLocal: providerType === "local"
+    property bool economyMode: true
+    property string economyTools: "compact"
+    property string serverUnit: "bmoe-server.service"
     property var availableModels: []
     property bool fetchingModels: false
     property bool checkingOllamaAccount: false
@@ -107,7 +112,7 @@ Dialog {
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     x: Theme.horizontalPageMargin
                     currentIndex: {
-                        var types = ["openai", "anthropic", "gemini", "ollama"];
+                        var types = ["openai", "anthropic", "gemini", "ollama", "local"];
                         return types.indexOf(providerType);
                     }
                     menu: ContextMenu {
@@ -146,6 +151,40 @@ Dialog {
                                 serverPreset = "";
                                 loadModelsForType("ollama");
                             }
+                        }
+                        // Claude Generated: bmoe-server on the phone (docs/LOCAL_MODEL.md)
+                        MenuItem {
+                            text: qsTr("On this device")
+                            onClicked: {
+                                providerType = "local";
+                                apiUrl = providerTypes["local"].base_url;
+                                serverPreset = "";
+                                if (contextWindow === 0) contextWindowField.text = "16384";
+                                loadModelsForType("local");
+                            }
+                        }
+                    }
+                }
+
+                // Claude Generated: state, start/stop and economy mode of the on-device server
+                Loader {
+                    id: localLoader
+                    width: parent.width
+                    active: isLocal
+                    visible: isLocal
+                    sourceComponent: Component {
+                        LocalServerSettings {
+                            width: localLoader.width
+                            aliasId: dialog.aliasId
+                            url: dialog.apiUrl
+                            active: dialog.status === PageStatus.Active
+                            // Start values; the first change made here replaces the binding
+                            economyMode: dialog.economyMode
+                            economyTools: dialog.economyTools
+                            serverUnit: dialog.serverUnit
+                            onEconomyModeChanged: dialog.economyMode = economyMode
+                            onEconomyToolsChanged: dialog.economyTools = economyTools
+                            onServerUnitChanged: dialog.serverUnit = serverUnit
                         }
                     }
                 }
@@ -221,7 +260,8 @@ Dialog {
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
-                    text: qsTr("Base URL for the API endpoint (automatically set based on provider type)")
+                    text: isLocal ? qsTr("Address of the server on this device. Change it only if the server uses another port.")
+                                  : qsTr("Base URL for the API endpoint (automatically set based on provider type)")
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
                     wrapMode: Text.WordWrap
@@ -231,6 +271,7 @@ Dialog {
 
                 TextField {
                     id: apiKeyField
+                    visible: !isLocal
                     label: qsTr("API key")
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     x: Theme.horizontalPageMargin
@@ -241,6 +282,7 @@ Dialog {
                 }
 
                 Label {
+                    visible: !isLocal
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     text: apiUrl.indexOf("localhost:11434") !== -1 ? qsTr("Ollama doesn't require an API key for local use") : qsTr("Your API key for authentication (required for most providers)")
@@ -509,7 +551,7 @@ Dialog {
 
             // Try to fetch real models in background if API key is available
             var alias = LLMApi.getProviderAlias(aliasId);
-            if (alias && alias.api_key) {
+            if (LLMApi.aliasCanListModels(alias)) {
                 LLMApi.fetchModelsForAlias(aliasId);
             }
         }

@@ -56,6 +56,10 @@
         <translation>Supported providers</translation>
     </message>
     <message>
+        <source>• On this device (bmoe-server)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Contact</source>
         <translation>Contact</translation>
     </message>
@@ -117,6 +121,14 @@
     <message>
         <source>Ollama server (local or remote).</source>
         <translation>Ollama server (local or remote).</translation>
+    </message>
+    <message>
+        <source>A model that runs on this device with bmoe-server. No API key and no internet needed. Answers are slow. After creating the provider, tap it in Settings to see the server&apos;s state and to start it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On this device</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Create provider</source>
@@ -181,6 +193,10 @@
     <message>
         <source>https://api.example.com/v1</source>
         <translation>https://api.example.com/v1</translation>
+    </message>
+    <message>
+        <source>Address of the server on this device. Change it only if the server uses another port.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Base URL (auto-filled from provider type)</source>
@@ -261,6 +277,10 @@
     <message>
         <source>Verify account</source>
         <translation>Verify account</translation>
+    </message>
+    <message>
+        <source>Local model server on this device</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Account verified</source>
@@ -876,6 +896,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Economy mode of this provider: no tools are sent (no web, no folders). Change it in the provider&apos;s settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Economy mode of this provider: each tool that is switched on makes the first answer slower.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Web</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1175,6 +1203,18 @@ Preview</translation>
         <translation>Copy</translation>
     </message>
     <message>
+        <source>The local model server is not running. Start it in Settings → %1, or on the device: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The local model server is still loading its model. Try again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The local model did not answer in time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Take photo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1184,6 +1224,10 @@ Preview</translation>
     </message>
     <message>
         <source>The task was not started: an answer is still running. Tap send when it is complete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model on this device cannot read images. Choose another model.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1882,6 +1926,10 @@ Preview</translation>
         <translation>Ollama Local</translation>
     </message>
     <message>
+        <source>On this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Server / endpoint</source>
         <translation>Server / endpoint</translation>
     </message>
@@ -1912,6 +1960,10 @@ Preview</translation>
     <message>
         <source>https://api.example.com/v1</source>
         <translation>https://api.example.com/v1</translation>
+    </message>
+    <message>
+        <source>Address of the server on this device. Change it only if the server uses another port.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Base URL for the API endpoint (automatically set based on provider type)</source>
@@ -2239,6 +2291,108 @@ Preview</translation>
     <message>
         <source>Close</source>
         <translation>Close</translation>
+    </message>
+</context>
+<context>
+    <name>LocalServerLabel</name>
+    <message>
+        <source>Server running: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server is loading the model…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server is off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the server…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LocalServerSettings</name>
+    <message>
+        <source>The service %1 does not exist on this device. Create it first with scripts/install-bmoe-unit.sh.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app may not control services. Close the app completely and open it again after an update; it needs the permission “User services”.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The service could not be controlled. Details are in the log (Settings → Diagnostics).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server did not start in time. Look into ~/saillm/server.log on the device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server is still running. It was probably started by hand, not as a service.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server on this device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopping…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model takes several gigabytes of memory while the server runs. The system may close other apps. Stop the server when you do not need it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Service name (systemd user unit)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Economy mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sends short instructions, short tool descriptions and only pinned notes, and leaves out the summary of the previous day. A model on the phone reads only a few words per second.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tools in economy mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As in Settings (compact)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model gets no tools: no mail, calendar, to-dos, folders or web.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The assistant gets the sources switched on in Settings → Assistant.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3649,6 +3803,14 @@ Preview</translation>
         <translation>Provider: %1</translation>
     </message>
     <message>
+        <source>Server is off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server is loading the model…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Status: %1</source>
         <translation>Status: %1</translation>
     </message>
@@ -3678,6 +3840,10 @@ Preview</translation>
     </message>
     <message>
         <source>No providers yet. Add one and choose its type.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On this device</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -11,6 +11,25 @@ Restored Dec 21, 2026: this file had been overwritten by a copy of AIChangelog.m
 - Tests (`tests/README.md`): not coverable on the desktop and still device-only: all Silica pages/dialogs/cover (51 of 56 QML files), page navigation, camera/share/pickers, calendar/mail/accounts, notifications and `Nemo.KeepAlive`, D-Bus activation, sandbox permissions, Qt 5 rendering of the photo resize (the test runs ChatPage's code in Qt 6), real providers. Possible next steps: stub Silica modules to compile pages in qml6; a check that every `qsTr` string fits is not planned.
 - Contacts as a source; mail body search; attachments (not started).
 
+## On-device model server (provider type "local"), implemented Dec 29, 2026 (docs/LOCAL_MODEL.md); nothing ran on a device
+Device checklist (Jolla Phone, then Xperia 10 III with `--ctx 8192`; log level Informative):
+- Install, close the app completely, open it: it starts; calendar and mail still work with the added permission `AppLaunch`.
+- Add the provider: type "On this device", address filled in, no key field; "Fetch available models" lists the model. Edit and save it twice: name, window and unit name stay.
+- State with a server started by hand: running with the model name in Settings, the dialog and the model picker; off within 10 s after stopping it. "Loading" while it starts (what does `/health` answer then?).
+- Run `scripts/install-bmoe-unit.sh`, stop the hand-started server, tap Start server and Stop server in the dialog; log "StartUnit … accepted". Without the unit: "The service … does not exist". With a hand-started server, Stop says so after 20 s.
+- Server off: opening a chat shows "Server is off" above the input; sending gives the message with Retry and sends nothing; after the start Retry works.
+- Normal chat: the first answer streams; the second turn starts clearly faster. Compare `llamacpp:prompt_tokens_cached_total` in `curl 127.0.0.1:8765/metrics` before and after.
+- Assistant with mail on: "What is new in my mail?" Does the model call `mail_list`, does the server accept `tools`? Then "answer the mail from …": a draft card. Note the times.
+- A long answer and a prompt of several thousand tokens (more than 60 s without text) are not cut off; Stop ends the work on the server too (CPU load falls).
+- Long chat up to 90 % of the window: one "Summarising earlier messages", then several turns without another one.
+- Screen off during an answer: does it go on? Memory: which apps are closed while the server runs?
+- Switch a provider's type in the edit dialog and save; landscape and de/fr/fi of the new section.
+Open:
+- The tool loop is not streamed: with tools the answer appears only when it is complete. Streaming it would matter most for the local model.
+- Progress while the prompt is read (`GET /slots`: `n_prompt_tokens_processed`).
+- For all other providers a message sent after a failed one is dropped by `filterRoleAlternation` (two user messages in a row keep only the first); the local provider avoids it (`localHistory`).
+- Decide: whether economy mode should also be offered for other slow servers; whether the chat should offer "Start server" itself.
+
 ## Mail drafts as proposal cards, implemented Dec 23, 2026 (maintainer decision "make mail drafts"; docs/ASSISTANT.md "Mail drafts"); nothing ran on the device
 The real write into a mail account (Nemo.Email `saveDraft()` from this app) is the main risk: only a stub module was tested. The app never sends.
 Device checklist (Settings → Assistant → Mail access on; Settings → Diagnostics → log level Informative, so the "MailDraft"/"Proposals" lines show; use a test recipient):

@@ -1,0 +1,8 @@
+[Unit]
+Description=bmoe-server, local language model for SailorAI
+
+[Service]
+Type=simple
+WorkingDirectory=%h/saillm
+ExecStart=%h/saillm/bin/bmoe-server --chat-only --port 8765 --scan-dir %h/saillm/models --data-dir %h/saillm/data -m %h/saillm/models/Bienenelfe-Mini-Q6_K.gguf -c 16384 --log-file %h/saillm/server.log
+Restart=no

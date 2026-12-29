@@ -89,6 +89,19 @@ Page {
                 width: Math.min(parent.width, app.contentMaxWidth)
                 anchors.horizontalCenter: parent.horizontalCenter
 
+                // Economy mode of the on-device server (docs/LOCAL_MODEL.md). Claude Generated
+                Label {
+                    visible: !!chatPage && chatPage.localOptions.economy
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.highlightColor
+                    text: chatPage && chatPage.noTools
+                          ? qsTr("Economy mode of this provider: no tools are sent (no web, no folders). Change it in the provider's settings.")
+                          : qsTr("Economy mode of this provider: each tool that is switched on makes the first answer slower.")
+                }
+
                 SectionHeader {
                     visible: webSearchSwitch.visible || autoFetchSwitch.visible
                     text: qsTr("Web")
@@ -128,7 +141,7 @@ Page {
                     id: folderAccessSwitch
                     visible: !!chatPage && !chatPage.assistantMode
                     automaticCheck: false
-                    enabled: optionsPage.folders.length > 0 || optionsPage.folderAccessOn
+                    enabled: !!chatPage && !chatPage.noTools && (optionsPage.folders.length > 0 || optionsPage.folderAccessOn)
                     checked: optionsPage.folderAccessOn
                     text: qsTr("Folder access")
                     description: optionsPage.folders.length > 0

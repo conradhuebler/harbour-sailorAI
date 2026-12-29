@@ -134,8 +134,7 @@ Page {
         var count = 0;
         for (var i = 0; i < aliases.length; i++) {
             var alias = LLMApi.getProviderAlias(aliases[i]);
-            var isLocalhostOllama = alias.url && alias.url.indexOf("localhost:11434") !== -1;
-            if (alias && (alias.api_key || isLocalhostOllama)) {
+            if (LLMApi.aliasIsReady(alias)) {
                 count++;
             }
         }
@@ -152,8 +151,7 @@ Page {
             var alias = LLMApi.getProviderAlias(aliasId);
             DebugLogger.logInfo("ConversationListPage", "Alias " + aliasId + ": type=" + (alias ? alias.type : "null") + ", api_key=" + (alias && alias.api_key ? "***SET***" : "empty"));
             
-            var isLocalhostOllama = alias.url && alias.url.indexOf("localhost:11434") !== -1;
-            if (alias && (alias.api_key || isLocalhostOllama)) {
+            if (LLMApi.aliasIsReady(alias)) {
                 DebugLogger.logInfo("ConversationListPage", "✓ Active provider found: " + aliasId + " (" + alias.type + ")");
                 return true;
             }
@@ -170,7 +168,7 @@ Page {
             var aliasId = aliases[i];
             var alias = LLMApi.getProviderAlias(aliasId);
             
-            if (alias && alias.api_key) {
+            if (LLMApi.aliasCanListModels(alias)) {
                 var cachedModels = LLMApi.getAliasModels(aliasId);
                 if (cachedModels.length === 0) {
                     DebugLogger.logInfo("ConversationListPage", "Auto-fetching models for: " + aliasId);
