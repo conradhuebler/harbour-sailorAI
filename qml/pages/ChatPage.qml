@@ -3188,8 +3188,13 @@ Page {
                 
                 // Auto-scroll to bottom when new messages arrive
                 onCountChanged: {
-                    DebugLogger.logVerbose("ChatPage", "ListView count changed to " + count + ", scrolling to bottom");
-                    positionViewAtEnd();
+                    // Claude Generated: a new row follows the end only when the user is at the end, or
+                    // when the new row is the user's own message (just sent); a reader who scrolled up
+                    // is not pulled down again by a tool line, a card or the answer row appearing.
+                    if (count > 0 && chatModel.get(count - 1) && chatModel.get(count - 1).role === "user")
+                        manuallyScrolledToBottom = true;
+                    DebugLogger.logVerbose("ChatPage", "ListView count changed to " + count + (manuallyScrolledToBottom ? ", scrolling to bottom" : ", staying where the user is"));
+                    if (manuallyScrolledToBottom) positionViewAtEnd();
                 }
                 
                 // Auto-scroll during streaming when content changes
@@ -3203,11 +3208,21 @@ Page {
                     }
                 }
                 
-                // Track user scroll behavior
-                onMovementStarted: {
-                    manuallyScrolledToBottom = (atYEnd === true);
+                // Track user scroll behavior. Claude Generated: the flag follows the user's finger while it
+                // moves the list (dragging/flicking): as soon as the list leaves the end by the user's
+                // hand, following stops, so the growing answer does not pull the view back down
+                // (before, the flag was only set when a movement started and ended, and the end kept
+                // moving away while the answer grew: every content change jumped back to the end).
+                // atYEnd also turns false when the content grows under a reader who sits at the end:
+                // that is not a user movement and keeps the flag.
+                onAtYEndChanged: {
+                    if (dragging || flicking) manuallyScrolledToBottom = (atYEnd === true);
                 }
-                
+
+                onMovementStarted: {
+                    if (dragging) manuallyScrolledToBottom = false;   // a drag away from the end must not be undone at once
+                }
+
                 onMovementEnded: {
                     manuallyScrolledToBottom = (atYEnd === true);
                 }
