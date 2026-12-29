@@ -105,6 +105,7 @@ Device checklist (Settings → Diagnostics → Write log file on; set the briefi
 - Previous day: the first run of the day makes the previous-day summary at the scheduled time (log "Previous day YYYY-MM-DD: N messages").
 - Failure: pick a provider with a wrong key: notification "did not finish", notice when the app comes to the front, the task does not start again that day; a second failing task stops background starts for the day (log "no further background start today").
 - Open the Assistant tab while the background run streams: the running page is shown (no second answer).
+- Observation (maintainer, Dec 30, 2026): "the briefing ran and was good". Not recorded how it started (scheduled in the background, from the Assistant tab or "Run now") and the log kept no line of it (the app log keeps only the last ~4000 lines): the cases above are still to be told apart. Not a test result.
 - Decide after the check: the 5-minute cap of a held wake, the limit of two failures, whether a failed run should come back as "due" in "To review".
 
 ## Action dashboard ("To review"), implemented Dec 22, 2026 (decision "A"; docs/ASSISTANT.md "To review: the action dashboard"); nothing ran on the device
