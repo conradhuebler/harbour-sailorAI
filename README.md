@@ -121,7 +121,7 @@ not meant for the Jolla Harbour store.
 ### Streaming Responses
 - **OpenAI/Anthropic/Ollama**: Watch responses appear in real-time
 - **Gemini**: Instant full response (no streaming)
-- Visual indicators show when AI is thinking vs. responding
+- Answers that use tools are streamed too (OpenAI-compatible, on-device, Ollama), and a status line shows what the model does, for how long and how fast (🤖 ⚙️, device check pending)
 
 ### Debug Information
 Access via Settings → Debug Level:

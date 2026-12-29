@@ -1334,15 +1334,15 @@
     </message>
     <message>
         <source>AI is thinking...</source>
-        <translation>KI denkt nach...</translation>
+        <translation type="vanished">KI denkt nach...</translation>
     </message>
     <message>
         <source>Summarising earlier messages...</source>
-        <translation>Fasse frühere Nachrichten zusammen...</translation>
+        <translation type="vanished">Fasse frühere Nachrichten zusammen...</translation>
     </message>
     <message>
         <source>AI is responding...</source>
-        <translation>KI antwortet...</translation>
+        <translation type="vanished">KI antwortet...</translation>
     </message>
     <message>
         <source>You decide here: nothing changes until you tap</source>
@@ -2494,6 +2494,53 @@ Vorschau</translation>
     <message>
         <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
         <translation type="vanished">Ein Ordner in deiner Nextcloud. Anmeldung mit App-Passwort oder QR-Code.</translation>
+    </message>
+</context>
+<context>
+    <name>GenerationStatus</name>
+    <message>
+        <source>Summarising earlier messages… %1</source>
+        <translation>Fasse frühere Nachrichten zusammen… %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n word(s)</source>
+        <translation>
+            <numerusform>%n Wort</numerusform>
+            <numerusform>%n Wörter</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Answering… %1 · ~%2 tokens/s · %3</source>
+        <extracomment>%1 = &quot;57 words&quot;, %2 = tokens per second (estimated), %3 = time since the question</extracomment>
+        <translation>Antwortet… %1 · ~%2 Token/s · %3</translation>
+    </message>
+    <message>
+        <source>Answering… %1 · %2</source>
+        <translation>Antwortet… %1 · %2</translation>
+    </message>
+    <message>
+        <source>The model reads the request: %1 % · %2</source>
+        <translation>Das Modell liest die Anfrage: %1 % · %2</translation>
+    </message>
+    <message>
+        <source>The model is thinking… %1</source>
+        <translation>Das Modell denkt nach… %1</translation>
+    </message>
+    <message>
+        <source>The model prepares a tool call… %1</source>
+        <translation>Das Modell bereitet einen Werkzeugaufruf vor… %1</translation>
+    </message>
+    <message>
+        <source>Using a tool… %1</source>
+        <translation>Verwendet ein Werkzeug… %1</translation>
+    </message>
+    <message>
+        <source>Waiting for the model… %1</source>
+        <translation>Warte auf das Modell… %1</translation>
+    </message>
+    <message>
+        <source>Slow model: reading the request can take minutes</source>
+        <translation>Langsames Modell: Das Lesen der Anfrage kann Minuten dauern</translation>
     </message>
 </context>
 <context>

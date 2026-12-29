@@ -22,12 +22,20 @@ Device checklist (Jolla Phone, then Xperia 10 III with `--ctx 8192`; log level I
 - Assistant with mail on: "What is new in my mail?" Does the model call `mail_list`, does the server accept `tools`? Then "answer the mail from …": a draft card. Note the times.
 - A long answer and a prompt of several thousand tokens (more than 60 s without text) are not cut off; Stop ends the work on the server too (CPU load falls).
 - Long chat up to 90 % of the window: one "Summarising earlier messages", then several turns without another one.
+- Streaming in the tool loop and the status line (implemented Dec 29, 2026; mock server only, CLAUDE.md "Streaming in the tool loop"):
+  - Local alias, web search on, plain question: words appear one by one (log "Streamed round ended: stop"); the line goes from "Waiting" or "reads the request: N %" to "Answering… N words · ~X tokens/s · m:ss" and disappears at the end. After 60 s without a token the "Slow model" line.
+  - Assistant with mail on: text, "prepares a tool call", the tool line in the bubble, the time goes on into the next round, then the answer live. Two tools in one answer.
+  - Stop during a round that writes text, during a tool call and while the prompt is read: the text stays, no tool runs, the CPU load falls (`/api/cancel`), the next question starts at once. A question in a second chat is not ended by a Stop in the first.
+  - OpenAI-compatible (GWDG) and Ollama with tools: streamed, tool calls work. If a server refuses, the log says "Streaming with tools refused" and the answer comes in one piece.
+  - Anthropic and Gemini with tools: as before, in one piece, with the "Waiting" line. A photo question: "Answering" too.
+  - The line covers neither the last message nor the input; portrait, landscape, keyboard open; de/fr/fi fit. Leave the chat during an answer and come back: the text and the time are right.
 - Screen off during an answer: does it go on? Memory: which apps are closed while the server runs?
 - Switch a provider's type in the edit dialog and save; landscape and de/fr/fi of the new section.
 Open:
-- The tool loop is not streamed: with tools the answer appears only when it is complete. Streaming it would matter most for the local model.
-- Progress while the prompt is read (`GET /slots`: `n_prompt_tokens_processed`).
 - For all other providers a message sent after a failed one is dropped by `filterRoleAlternation` (two user messages in a row keep only the first); the local provider avoids it (`localHistory`).
+- Stream the tool loop for Anthropic and Gemini as well (their stream formats for tool calls are different).
+- Outside the tool loop, `processSSEStream`/`processNDJSONStream` (OpenAI, Anthropic, Ollama) still lose a piece of text when a network chunk ends inside a line, and ignore errors inside a stream; the new reader does not.
+- A stopped answer goes on at every provider except `local` (`XMLHttpRequest.abort()` does not close the connection), and no provider except `local` has a working time limit.
 - Decide: whether economy mode should also be offered for other slow servers; whether the chat should offer "Start server" itself.
 
 ## Mail drafts as proposal cards, implemented Dec 23, 2026 (maintainer decision "make mail drafts"; docs/ASSISTANT.md "Mail drafts"); nothing ran on the device

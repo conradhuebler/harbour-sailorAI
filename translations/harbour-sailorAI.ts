@@ -1158,15 +1158,11 @@
     </message>
     <message>
         <source>AI is thinking...</source>
-        <translation>AI is thinking...</translation>
-    </message>
-    <message>
-        <source>Summarising earlier messages...</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished">AI is thinking...</translation>
     </message>
     <message>
         <source>AI is responding...</source>
-        <translation>AI is responding...</translation>
+        <translation type="vanished">AI is responding...</translation>
     </message>
     <message>
         <source>You decide here: nothing changes until you tap</source>
@@ -2232,6 +2228,53 @@ Preview</translation>
     </message>
     <message>
         <source>Off by default. When on, the assistant may create new text files in the folder; it replaces an existing file only when it explicitly says so.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>GenerationStatus</name>
+    <message>
+        <source>Summarising earlier messages… %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n word(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Answering… %1 · ~%2 tokens/s · %3</source>
+        <extracomment>%1 = &quot;57 words&quot;, %2 = tokens per second (estimated), %3 = time since the question</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Answering… %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model reads the request: %1 % · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model is thinking… %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model prepares a tool call… %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Using a tool… %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for the model… %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slow model: reading the request can take minutes</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

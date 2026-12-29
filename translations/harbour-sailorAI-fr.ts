@@ -1334,15 +1334,15 @@
     </message>
     <message>
         <source>AI is thinking...</source>
-        <translation>L&apos;IA réfléchit...</translation>
+        <translation type="vanished">L&apos;IA réfléchit...</translation>
     </message>
     <message>
         <source>Summarising earlier messages...</source>
-        <translation>Résumé des messages précédents...</translation>
+        <translation type="vanished">Résumé des messages précédents...</translation>
     </message>
     <message>
         <source>AI is responding...</source>
-        <translation>L&apos;IA répond...</translation>
+        <translation type="vanished">L&apos;IA répond...</translation>
     </message>
     <message>
         <source>You decide here: nothing changes until you tap</source>
@@ -2494,6 +2494,53 @@ Aperçu</translation>
     <message>
         <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
         <translation type="vanished">Un dossier dans votre Nextcloud. Connexion avec un mot de passe d&apos;application ou un code QR.</translation>
+    </message>
+</context>
+<context>
+    <name>GenerationStatus</name>
+    <message>
+        <source>Summarising earlier messages… %1</source>
+        <translation>Résumé des messages précédents… %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n word(s)</source>
+        <translation>
+            <numerusform>%n mot</numerusform>
+            <numerusform>%n mots</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Answering… %1 · ~%2 tokens/s · %3</source>
+        <extracomment>%1 = &quot;57 words&quot;, %2 = tokens per second (estimated), %3 = time since the question</extracomment>
+        <translation>Répond… %1 · ~%2 tokens/s · %3</translation>
+    </message>
+    <message>
+        <source>Answering… %1 · %2</source>
+        <translation>Répond… %1 · %2</translation>
+    </message>
+    <message>
+        <source>The model reads the request: %1 % · %2</source>
+        <translation>Le modèle lit la requête : %1 % · %2</translation>
+    </message>
+    <message>
+        <source>The model is thinking… %1</source>
+        <translation>Le modèle réfléchit… %1</translation>
+    </message>
+    <message>
+        <source>The model prepares a tool call… %1</source>
+        <translation>Le modèle prépare un appel d’outil… %1</translation>
+    </message>
+    <message>
+        <source>Using a tool… %1</source>
+        <translation>Utilise un outil… %1</translation>
+    </message>
+    <message>
+        <source>Waiting for the model… %1</source>
+        <translation>En attente du modèle… %1</translation>
+    </message>
+    <message>
+        <source>Slow model: reading the request can take minutes</source>
+        <translation>Modèle lent : la lecture de la requête peut prendre plusieurs minutes</translation>
     </message>
 </context>
 <context>

@@ -40,9 +40,24 @@ mixture-of-experts model from flash when they are needed. The server and the mod
 ## Time limits
 
 `alias.timeout` is 600000 ms for this type. One request may take three times that, 30 minutes. A streamed answer ends after 5 minutes without a new token, but only
-once the first token has arrived: before it the model reads the prompt and sends nothing. Requests **with tools are not streamed** (the tool loop never was), so there the
-30 minutes apply to each round and the answer appears in one piece. Summaries, the note audit and the mail rating also wait up to 30 minutes.
+once the first token has arrived: before it the model reads the prompt and writes nothing. Requests with tools are streamed too: each round of the tool loop starts again with
+the 30 minutes, and the pieces of a tool call and "thinking" count as tokens. The limits are kept by the chat page (`localWatchdog`), because QML's `XMLHttpRequest` has no timeout. Summaries, the note audit and the mail rating also wait up to 30 minutes.
 Editing a provider no longer resets its limit to 10000 ms (it did, for every type).
+
+## Feedback while it works
+
+The line above the text field shows what happens and the time since the question, updated every second:
+
+- "Waiting for the model… 0:42", or "The model reads the request: 40 % · 0:42". The app asks for the percentage with `return_progress` (read in the source of bmoe-server 0.60.0, not
+  seen from a running server); without such reports the first form stays.
+- After 60 s without a token in a round, only for this provider type: "Slow model: reading the request can take minutes".
+- "The model is thinking…", "The model prepares a tool call…", "Using a tool…".
+- "Answering… 57 words · ~3.1 tokens/s · 2:05": tokens are characters / 4, the rate counts from the first text of the round. It is an estimate.
+
+The text itself appears as it is written, also in rounds with tools. An error the server reports inside a running answer is shown; "the conversation (N tokens) is longer than …" leads to a summary and
+one resend. **Stop** ends the request in the app and sends `POST /api/cancel`, because closing the request in QML does not close the connection. It is sent only when the server has
+already reported something for this request: the call ends whatever turn is running, and a request that waits behind another one must not end that one. A request stopped while it still
+waits is therefore worked on later by the server, and its answer is dropped.
 
 ## Context window
 

@@ -85,9 +85,8 @@ Item {
 
     function testLimits() {
         check("generation limit 30 min", L.localGenerationMs(600000) === 1800000)
-        check("before the first text: the generation limit", L.localWatchdogMs(600000, false, false) === 1800000)
-        check("stalled stream: 5 min", L.localWatchdogMs(600000, true, false) === 300000)
-        check("round with tools (not streamed): generation limit", L.localWatchdogMs(600000, true, true) === 1800000)
+        check("before the first text: the generation limit", L.localWatchdogMs(600000, false) === 1800000)
+        check("stalled stream: 5 min", L.localWatchdogMs(600000, true) === 300000)
         check("summary/audit/rating requests: long for local only", L.requestTimeoutMs("def2", 60000) === 1800000 && L.requestTimeoutMs("def2", 15000) === 1800000
               && L.requestTimeoutMs("oa", 60000) === 60000 && L.requestTimeoutMs("gone", 15000) === 15000)
     }

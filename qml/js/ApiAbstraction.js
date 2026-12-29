@@ -1,3 +1,4 @@
+// Copyright (C) 2025 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // Main API Abstraction Layer
 // Claude Generated - Universal API abstraction for LLM providers
 
@@ -33,6 +34,26 @@ function _isCancelled(token) {
     return !!(token && token.cancelled);
 }
 
+// XMLHttpRequest.abort() of QML silences the request but leaves the connection open (seen with Qt
+// 5.15 and 6.12), so the server never learns of a stop and goes on computing. bmoe-server has
+// POST /api/cancel, which ends the turn it is working on, whoever sent it. So it is called only
+// when this request has already reported something, that is, when the running turn is this one, not
+// while it waits behind another request. Claude Generated
+function _stopLocalServer(token) {
+    var running = token.localStream;
+    token.localStream = null;
+    if (!running || running.state.events === 0 || running.state.done || running.state.finishReason) return;
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', localServerRoot(running.url) + "/api/cancel", true);
+        xhr.setRequestHeader("Content-Type", "application/json");   // else the server answers 415
+        xhr.send("{}");
+        logInfo("ApiAbstraction", "On-device server told to stop the running answer");
+    } catch (e) {
+        logError("ApiAbstraction", "Stopping the on-device server's answer failed: " + e);
+    }
+}
+
 /**
  * Cancel a generation: abort its in-flight requests and silence its callbacks.
  * @param {object} token - from createCancelToken()
@@ -52,6 +73,7 @@ ApiAbstraction.prototype.cancel = function(token) {
             logError("ApiAbstraction", "Abort failed: " + e);
         }
     }
+    _stopLocalServer(token);
     logNormal("ApiAbstraction", "Generation cancelled: " + n + " of " + list.length + " request(s) still running were aborted");
     return n;
 };
@@ -1010,9 +1032,8 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     messages = filterRoleAlternation(messages);
 
     // Tool loop: dispatch to dedicated agent when web tools are enabled.
-    // Tool iterations are non-streaming (we need tool_calls before the final answer);
-    // a live "search log" is streamed during the loop so the UI is not stuck on an
-    // empty bubble. The optional `options` object carries localized tool labels and the
+    // OpenAI-compatible (also the on-device server) and Ollama iterations are streamed, the
+    // others answer in one piece; a live "search log" is streamed during the loop. The optional `options` object carries localized tool labels and the
     // configurable iteration cap. Works for Ollama Cloud and Jina AI backends. Claude Generated
     var assistantCfg = (callerOptions && callerOptions.assistant) ? callerOptions.assistant : null;
     var assistantOn = (typeof assistantToolDefinitions === 'function') && assistantToolDefinitions(assistantCfg).length > 0;
@@ -1064,6 +1085,15 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     var headers = buildHeaders(resolved, apiKey);
     var requestData = buildRequestData(resolved, model, messages, options);
 
+    // The on-device server is read like a streamed round of the tool loop: it reports errors inside
+    // the stream, can take back text, and tells how much of the prompt it has read. Claude Generated
+    var lineStream = (options.streaming && providerType === LOCAL_TYPE) ? _newToolLoopStream('openai') : null;
+    var progress = function(kind, info) { if (callerOptions.progressCallback) callerOptions.progressCallback(kind, info); };
+    if (lineStream) {
+        requestData.return_progress = true;
+        if (cancelTok) cancelTok.localStream = { state: lineStream, url: resolved.base_url };
+    }
+
     // Send the request
     var xhr = new XMLHttpRequest();
     _cancelTrack(cancelTok, xhr);
@@ -1085,6 +1115,10 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
 
     xhr.onreadystatechange = function() {
         if (_isCancelled(cancelTok)) return;   // stopped by the user: drop late events. Claude Generated
+        if (lineStream && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
+            _pumpToolLoopStream(lineStream, xhr.responseText, false, streamCallback, progress);
+            return;
+        }
         if (isStreaming && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
             var responseText = xhr.responseText;
             if (responseText && responseText.length > processedLength) {
@@ -1096,7 +1130,17 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
 
         if (xhr.readyState === XMLHttpRequest.DONE) {
             if (xhr.status === 200) {
+                if (lineStream) {
+                    _pumpToolLoopStream(lineStream, xhr.responseText, true, streamCallback, progress);
+                    if (_isCancelled(cancelTok)) return;
+                    if (lineStream.error) { errorCallback && errorCallback(lineStream.error); return; }
+                }
                 try {
+                    if (lineStream && lineStream.events === 0) {   // stream:true ignored: one JSON body
+                        var plain = JSON.parse(xhr.responseText);
+                        if (plain.error) { errorCallback && errorCallback(_errorTextOfBody(xhr.responseText)); return; }
+                        streamCallback(extractContent(plain, resolved), 'text');
+                    }
                     if (isStreaming) {
                         callback && callback('');
                     } else {
@@ -1953,14 +1997,198 @@ function _sanitizeGeminiSchema(schema) {
     return out;
 }
 
+// Tool-call arguments as an object; text that is no JSON is kept as { _raw }, an empty text (a tool
+// without parameters) is {}. Claude Generated
+function _parseToolArgs(a) {
+    if (a && typeof a === 'object') return a;
+    if (typeof a === 'string' && a.trim()) { try { return JSON.parse(a); } catch (e) { return { _raw: a }; } }
+    return {};
+}
+
+// Some models (e.g. GLM on Ollama) return message.content as an array of parts or an object
+// rather than a plain string. Coerce to a string so we never stream "[object Object]". Claude Generated
+function _coerceToolContent(c) {
+    if (typeof c === 'string') return c;
+    if (c === null || typeof c === 'undefined') return "";
+    if (Array.isArray(c)) {
+        var s = "";
+        for (var j = 0; j < c.length; j++) {
+            var p = c[j];
+            if (typeof p === 'string') s += p;
+            else if (p && typeof p.text === 'string') s += p.text;
+            else if (p && typeof p.content === 'string') s += p.content;
+        }
+        return s;
+    }
+    if (typeof c === 'object' && typeof c.text === 'string') return c.text;
+    return String(c);
+}
+
+// --- Streamed rounds of the tool loop (OpenAI-compatible SSE, Ollama NDJSON) -------------------
+// One state object per request, filled from complete lines only: a line cut by the network waits
+// for its rest, so no token and no piece of a tool call is lost. Also used by generate() for the
+// on-device server. Anthropic and Gemini rounds are not streamed. Claude Generated
+
+// state.events counts the provider events seen: 0 at the end means the server ignored
+// stream:true and sent one plain JSON body. Claude Generated
+function _newToolLoopStream(dialect) {
+    return { dialect: dialect, consumed: 0, events: 0, done: false, finishReason: "", error: "",
+             content: "", toolCalls: [], slots: {}, toolChars: 0, reasoningChars: 0, promptProgress: null };
+}
+
 /**
- * Build a native, non-streaming chat request for one tool-loop iteration.
+ * Add the tool_calls fragments of one event to state.toolCalls ([{id, name, arguments, args}]).
+ * OpenAI: id and name come first, the arguments in pieces, told apart by index. Without an index a
+ * fragment without a name continues the last call. A known index with another id and a name is a
+ * further call (servers that number every call 0). Ollama: each entry is a whole call.
+ * Claude Generated
+ */
+function _accumulateToolCallDelta(state, deltas) {
+    if (!Array.isArray(deltas)) return;
+    var calls = state.toolCalls;
+    for (var i = 0; i < deltas.length; i++) {
+        var d = deltas[i] || {};
+        var fn = d.function || {};
+        var name = typeof fn.name === 'string' ? fn.name : "";
+        var hasIndex = state.dialect !== 'ollama' && typeof d.index === 'number';
+        var last = calls.length - 1;
+        var pos = -1;
+        if (hasIndex) {
+            if (state.slots.hasOwnProperty(d.index)) pos = state.slots[d.index];
+        } else if (state.dialect !== 'ollama' && last >= 0 && (!name || (d.id && d.id === calls[last].id))) {
+            pos = last;
+        }
+        if (pos >= 0 && name && d.id && calls[pos].id && d.id !== calls[pos].id) pos = -1;
+        if (pos < 0) {
+            calls.push({ id: undefined, name: "", arguments: "", args: null });
+            pos = calls.length - 1;
+        }
+        if (hasIndex) state.slots[d.index] = pos;
+        var call = calls[pos];
+        if (d.id && !call.id) call.id = d.id;
+        if (name && call.name !== name) call.name += name;
+        if (typeof fn.arguments === 'string') call.arguments += fn.arguments;
+        else if (fn.arguments && typeof fn.arguments === 'object') call.args = fn.arguments;
+        state.toolChars += name.length + (typeof fn.arguments === 'string' ? fn.arguments.length : 1);
+    }
+}
+
+/**
+ * Read complete lines of a streamed answer into the state.
+ * @returns {object} { text, retract }: the new text to show, and how many characters shown earlier
+ *   in this request are no longer valid (bmoe-server resends the whole text with bmoe.reset when it
+ *   re-reads a piece, e.g. as a tool call). Claude Generated
+ */
+function _parseToolLoopStreamChunk(state, chunkText) {
+    var out = { text: "", retract: 0 };
+    var lines = chunkText.split("\n");
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        if (state.dialect !== 'ollama') {
+            if (line.indexOf("data:") !== 0) continue;   // comments (keep-alive), event names
+            line = line.substring(5).trim();
+            if (line === "[DONE]") { state.events++; state.done = true; continue; }
+        }
+        var data;
+        try { data = JSON.parse(line); } catch (e) { continue; }
+        if (!data || typeof data !== 'object') continue;
+        state.events++;
+        if (data.error) {
+            state.error = typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error));
+            continue;
+        }
+        if (data.prompt_progress) state.promptProgress = data.prompt_progress;
+
+        var d;
+        if (state.dialect === 'ollama') {
+            d = data.message || {};
+            if (data.done) { state.done = true; state.finishReason = data.done_reason || "stop"; }
+        } else {
+            var choice = data.choices && data.choices[0];
+            if (!choice) continue;   // e.g. the usage event
+            if (choice.finish_reason) state.finishReason = choice.finish_reason;
+            d = choice.delta || choice.message || {};
+        }
+        if (data.bmoe && data.bmoe.reset === true) {
+            out.retract += state.content.length - out.text.length;
+            state.content = "";
+            out.text = "";
+        }
+        var text = _coerceToolContent(d.content);
+        state.content += text;
+        out.text += text;
+        var reasoning = d.reasoning_content || d.reasoning || d.thinking;
+        if (typeof reasoning === 'string') state.reasoningChars += reasoning.length;
+        _accumulateToolCallDelta(state, d.tool_calls);
+    }
+    return out;
+}
+
+/**
+ * Take what is new in xhr.responseText and report it. Before the end only up to the last line
+ * break: the rest is an unfinished line (and possibly an unfinished UTF-8 character).
+ * @param {function} emit - emit(text, kind[, count]): kind 'text', or 'retract' with a count
+ * @param {function} progress - progress(kind[, info]): 'toolcall', 'thinking', 'reading'
+ * Claude Generated
+ */
+function _pumpToolLoopStream(state, responseText, atEnd, emit, progress) {
+    responseText = responseText || "";
+    var end = atEnd ? responseText.length : responseText.lastIndexOf("\n") + 1;
+    if (end <= state.consumed) return;
+    var toolChars = state.toolChars, reasoningChars = state.reasoningChars, reading = state.promptProgress;
+    var part = _parseToolLoopStreamChunk(state, responseText.substring(state.consumed, end));
+    state.consumed = end;
+    if (part.retract > 0) emit("", 'retract', part.retract);
+    if (part.text) emit(part.text, 'text');
+    if (state.toolChars > toolChars) progress('toolcall');
+    else if (!part.text && state.reasoningChars > reasoningChars) progress('thinking');
+    else if (!part.text && state.promptProgress !== reading) progress('reading', state.promptProgress);
+}
+
+/**
+ * The finished stream in the shape of _parseToolLoopResponse. truncated: the stream broke off (no
+ * finish reason, no [DONE]) inside the arguments of a tool call, which must not be run.
+ * Claude Generated
+ */
+function _toolLoopStreamResult(state) {
+    var out = { content: state.content, toolCalls: [], truncated: false };
+    var ended = state.done || !!state.finishReason;
+    for (var i = 0; i < state.toolCalls.length; i++) {
+        var c = state.toolCalls[i];
+        if (!c.name) { if (!ended) out.truncated = true; continue; }
+        if (!ended && !c.args) {
+            try { JSON.parse(c.arguments); } catch (e) { out.truncated = true; }
+        }
+        out.toolCalls.push({ id: c.id || (state.dialect === 'ollama' ? undefined : 'call_' + i),
+                             name: c.name, args: c.args || _parseToolArgs(c.arguments) });
+    }
+    return out;
+}
+
+// Error text of a provider body ({error: "..."} or {error: {message}}), or "". Claude Generated
+function _errorTextOfBody(bodyText) {
+    try {
+        var err = JSON.parse(bodyText).error;
+        if (!err) return "";
+        return typeof err === 'string' ? err : (err.message || "");
+    } catch (e) {
+        return "";
+    }
+}
+
+// Servers that refuse stream:true together with tools ("alias\nmodel" -> true, for the app run):
+// their rounds are sent without streaming, as before. Claude Generated
+var _toolStreamRefused = {};
+
+/**
+ * Build a native chat request for one tool-loop iteration.
  * @param {string} dialect - 'openai' | 'ollama' | 'anthropic' | 'gemini'
  * @param {string} model
  * @param {array} msgs - neutral messages: {role:'user'|'assistant'|'tool', content, toolCalls?, toolCallId?, name?,
  *                      images? (user only: [{data, mimeType}], a re-sent history photo)}
  * @param {array} tools - OpenAI-format tool specs ({type:'function', function:{...}})
- * @param {object} opts - { systemPrompt, temperature, maxTokens }
+ * @param {object} opts - { systemPrompt, temperature, maxTokens, forceNoTools, stream (openai and ollama only) }
  * @returns {object} provider-native request body
  */
 ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, tools, opts) {
@@ -2064,7 +2292,7 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
                 omsgs.push({ role: m.role, content: m.content || "" });
             }
         }
-        var oreq = { model: model, messages: omsgs, stream: false };
+        var oreq = { model: model, messages: omsgs, stream: !!opts.stream };
         // Ollama has no tool_choice; withholding the tools forces a textual answer.
         if (hasTools && !force) oreq.tools = tools;
         return oreq;
@@ -2090,7 +2318,7 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
             msgsOut.push({ role: m.role, content: m.content || "" });
         }
     }
-    var oareq = { model: model, messages: msgsOut, temperature: temp, max_tokens: maxTokens, stream: false };
+    var oareq = { model: model, messages: msgsOut, temperature: temp, max_tokens: maxTokens, stream: !!opts.stream };
     if (hasTools) { oareq.tools = tools; oareq.tool_choice = force ? 'none' : 'auto'; }
     return oareq;
 };
@@ -2101,29 +2329,6 @@ ApiAbstraction.prototype._buildToolLoopRequest = function(dialect, model, msgs, 
  *                        response is malformed for openai/ollama (missing message).
  */
 ApiAbstraction.prototype._parseToolLoopResponse = function(dialect, response) {
-    function parseArgs(a) {
-        if (a && typeof a === 'object') return a;
-        if (typeof a === 'string') { try { return JSON.parse(a); } catch (e) { return { _raw: a }; } }
-        return {};
-    }
-    // Some models (e.g. GLM on Ollama) return message.content as an array of parts or an object
-    // rather than a plain string. Coerce to a string so we never stream "[object Object]". Claude Generated
-    function coerceContent(c) {
-        if (typeof c === 'string') return c;
-        if (c === null || typeof c === 'undefined') return "";
-        if (Array.isArray(c)) {
-            var s = "";
-            for (var j = 0; j < c.length; j++) {
-                var p = c[j];
-                if (typeof p === 'string') s += p;
-                else if (p && typeof p.text === 'string') s += p.text;
-                else if (p && typeof p.content === 'string') s += p.content;
-            }
-            return s;
-        }
-        if (typeof c === 'object' && typeof c.text === 'string') return c.text;
-        return String(c);
-    }
     var content = "";
     var toolCalls = [];
     var i;
@@ -2151,19 +2356,21 @@ ApiAbstraction.prototype._parseToolLoopResponse = function(dialect, response) {
         ? (response && response.message)
         : (response && response.choices && response.choices[0] && response.choices[0].message);
     if (!msg) return null;
-    content = coerceContent(msg.content);
+    content = _coerceToolContent(msg.content);
     var tcs = msg.tool_calls || [];
     for (i = 0; i < tcs.length; i++) {
         var fn = tcs[i].function || {};
-        toolCalls.push({ id: tcs[i].id, name: fn.name, args: parseArgs(fn.arguments) });
+        toolCalls.push({ id: tcs[i].id, name: fn.name, args: _parseToolArgs(fn.arguments) });
     }
     return { content: content, toolCalls: toolCalls };
 };
 
 /**
- * Agent loop for Ollama web tools. Runs blocking tool iterations while streaming a live
- * "search log" (so the UI is not stuck on an empty bubble), collects the sources used and
- * appends a localized "Sources" block to the streamed answer. On the final allowed iteration
+ * Agent loop for the web and assistant tools. With a streamCallback each iteration of an
+ * OpenAI-compatible or Ollama model is streamed (text as it arrives, tool calls collected until
+ * the end of the round); Anthropic and Gemini iterations answer in one piece. A live "search log"
+ * shows the tool calls, the sources used are collected and a localized "Sources" block is
+ * appended to the answer. On the final allowed iteration
  * the tools are withheld, forcing the model to produce a textual answer instead of looping
  * forever - this replaces the previous "tool loop exceeded" error. Claude Generated.
  *
@@ -2173,8 +2380,11 @@ ApiAbstraction.prototype._parseToolLoopResponse = function(dialect, response) {
  * @param {array} messages - Conversation messages
  * @param {function} callback - Final success callback
  * @param {function} errorCallback - Error callback
- * @param {function} [streamCallback] - Receives incremental text (search log + answer + sources)
- * @param {object} [options] - { toolLabels: {searching, reading, sourcesHeader}, maxToolIterations }
+ * @param {function} [streamCallback] - (text, kind[, count]) incremental text; kind 'text' (written by the
+ *   model), 'log' (tool lines, sources, separators) or 'retract' (drop the last `count` characters)
+ * @param {object} [options] - { toolLabels: {searching, reading, sourcesHeader}, maxToolIterations,
+ *   progressCallback(kind[, info]) } kinds: 'request' (a round is sent), 'reading' (info: prompt progress of
+ *   the server), 'thinking', 'toolcall' (the model writes a call), 'tool' (tools run)
  */
 ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model, messages, callback, errorCallback, streamCallback, options) {
     var self = this;
@@ -2218,15 +2428,25 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
     // Unified output sink: stream when possible, otherwise buffer for the non-streaming callback
     var streamedAnything = false;
     var nonStreamBuffer = "";
-    function emit(text) {
-        if (!text) return;
+    // kind: see streamCallback above. Claude Generated
+    function emit(text, kind, count) {
+        if (!text && kind !== 'retract') return;
         if (streamCallback) {
-            try { streamCallback(text); } catch (e) { logError("ApiAbstraction", "streamCallback error: " + e); }
+            try { streamCallback(text, kind || 'log', count); } catch (e) { logError("ApiAbstraction", "streamCallback error: " + e); }
         } else {
             nonStreamBuffer += text;
         }
         streamedAnything = true;
     }
+
+    function progress(kind, info) {
+        if (!options.progressCallback || _isCancelled(cancelTok)) return;
+        try { options.progressCallback(kind, info); } catch (e) { logError("ApiAbstraction", "progressCallback error: " + e); }
+    }
+
+    // Streamed rounds: see _newToolLoopStream. Claude Generated
+    var streamKey = aliasId + "\n" + model;
+    var canStream = !!streamCallback && (dialect === 'openai' || dialect === 'ollama') && supportsStreaming(resolved);
 
     // The mutable messages array we'll keep appending to
     var workingMessages = [];
@@ -2238,9 +2458,12 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         workingMessages.push(wm);
     }
 
-    function finish(finalContent) {
-        var prefix = (streamedAnything && finalContent) ? "\n" : "";
-        emit(prefix + (finalContent || ""));
+    // shown: the answer was already streamed. Claude Generated
+    function finish(finalContent, shown) {
+        if (!shown && finalContent) {
+            if (streamedAnything) emit("\n");
+            emit(finalContent, 'text');
+        }
         if (sources.length) {
             var block = "\n\n―――――――――\n" + labelSources + ":\n";
             for (var i = 0; i < sources.length; i++) {
@@ -2277,11 +2500,18 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             systemPrompt: options.systemPrompt,
             temperature: 0.7,
             maxTokens: 2048,
-            forceNoTools: isLastIteration
+            forceNoTools: isLastIteration,
+            stream: canStream && !_toolStreamRefused[streamKey]
         });
+        var stream = requestData.stream === true ? _newToolLoopStream(dialect) : null;
+        // bmoe-server (as llama-server) then reports how much of the prompt is read. Claude Generated
+        if (stream && resolved.type === LOCAL_TYPE) {
+            requestData.return_progress = true;
+            if (cancelTok) cancelTok.localStream = { state: stream, url: resolved.base_url };
+        }
 
         logInfo("ApiAbstraction", "Web tool loop (" + dialect + ") iteration " + iteration + "/" + maxIterations
-                + (isLastIteration ? " (final, tools forced off)" : ""));
+                + (isLastIteration ? " (final, tools forced off)" : "") + (stream ? ", streamed" : ", not streamed"));
         logVerbose("ApiAbstraction", "Web tool loop body: " + JSON.stringify(requestData).substring(0, 500));
 
         var xhr = new XMLHttpRequest();
@@ -2292,43 +2522,71 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         }
         xhr.timeout = resolved._timeout * 3;
 
-        xhr.ontimeout = function() {
-            if (_isCancelled(cancelTok)) return;
-            errorCallback && errorCallback("Web tool loop: request timeout (iteration " + iteration + ")");
-        };
-        xhr.onerror = function() {
-            if (_isCancelled(cancelTok)) return;
-            errorCallback && errorCallback("Web tool loop: network error (iteration " + iteration + ")");
-        };
+        // One outcome per round, whichever event comes first. Claude Generated
+        var settled = false;
+        var textShown = false;   // text of this round is already in the bubble
+        function fail(message) {
+            if (settled || _isCancelled(cancelTok)) return;
+            settled = true;
+            // A server that cannot stream with tools: the same round again without streaming
+            if (stream && !textShown && /\bstream(ing|ed)?\b/i.test(message)) {
+                logNormal("ApiAbstraction", "Streaming with tools refused (" + String(message).substring(0, 120) + "): asking again without streaming");
+                _toolStreamRefused[streamKey] = true;
+                iteration--;
+                runIteration();
+                return;
+            }
+            errorCallback && errorCallback("Web tool loop: " + message);
+        }
+        function onStreamed(text, kind, count) {
+            if (kind === 'text' && !textShown) {
+                textShown = true;
+                if (streamedAnything) emit("\n");
+            }
+            emit(text, kind, count);
+        }
+
+        xhr.ontimeout = function() { fail("request timeout (iteration " + iteration + ")"); };
+        xhr.onerror = function() { fail("network error (iteration " + iteration + ")"); };
         xhr.onreadystatechange = function() {
-            if (_isCancelled(cancelTok)) return;
+            if (_isCancelled(cancelTok) || settled) return;
+            if (stream && xhr.readyState === XMLHttpRequest.LOADING && xhr.status === 200) {
+                _pumpToolLoopStream(stream, xhr.responseText, false, onStreamed, progress);
+                return;
+            }
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
 
             if (xhr.status !== 200) {
-                var msg = "HTTP " + xhr.status;
+                fail(_errorTextOfBody(xhr.responseText) || ("HTTP " + xhr.status));
+                return;
+            }
+
+            var parsed = null;
+            if (stream) {
+                _pumpToolLoopStream(stream, xhr.responseText, true, onStreamed, progress);
+                if (_isCancelled(cancelTok)) return;
+                if (stream.error) { fail(stream.error); return; }
+            }
+            if (stream && stream.events > 0) {
+                parsed = _toolLoopStreamResult(stream);
+                if (parsed.truncated) { fail("the answer broke off inside a tool call"); return; }
+                logInfo("ApiAbstraction", "Streamed round ended: " + (stream.finishReason || (stream.done ? "[DONE]" : "no end mark"))
+                        + ", " + parsed.content.length + " characters, " + parsed.toolCalls.length + " tool call(s)");
+            } else {
+                var response;
                 try {
-                    var err = JSON.parse(xhr.responseText);
-                    if (err && err.error) {
-                        msg = typeof err.error === 'string' ? err.error : (err.error.message || msg);
-                    }
-                } catch (e) { /* keep msg */ }
-                errorCallback && errorCallback("Web tool loop: " + msg);
-                return;
+                    response = JSON.parse(xhr.responseText);
+                } catch (e) {
+                    fail("invalid JSON response");
+                    return;
+                }
+                parsed = self._parseToolLoopResponse(dialect, response);
+                if (!parsed) {
+                    fail(_errorTextOfBody(xhr.responseText) || "response missing message");
+                    return;
+                }
             }
-
-            var response;
-            try {
-                response = JSON.parse(xhr.responseText);
-            } catch (e) {
-                errorCallback && errorCallback("Web tool loop: invalid JSON response");
-                return;
-            }
-
-            var parsed = self._parseToolLoopResponse(dialect, response);
-            if (!parsed) {
-                errorCallback && errorCallback("Web tool loop: response missing message");
-                return;
-            }
+            settled = true;
 
             var toolCalls = parsed.toolCalls || [];
             // Append the assistant's reply (neutral form; may include content and/or tool calls)
@@ -2341,8 +2599,11 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             var willCallTools = toolCalls.length > 0 && !isLastIteration;
 
             if (willCallTools) {
-                // Stream any commentary the model produced alongside its tool calls
-                if (parsed.content) emit(parsed.content + "\n");
+                // Any commentary the model produced alongside its tool calls stays in the bubble;
+                // the tool lines start on a line of their own
+                if (parsed.content && !textShown) emit(parsed.content, 'text');
+                if (parsed.content || textShown) emit("\n");
+                progress('tool');
                 executeToolCallsSequentially(toolCalls, 0, function(err) {
                     if (err) {
                         errorCallback && errorCallback("Web tool: " + err);
@@ -2354,16 +2615,17 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             }
 
             // No (further) tool calls - this is the final answer
-            finish(parsed.content || "");
+            finish(parsed.content || "", textShown);
         };
+        progress('request');
         try {
             xhr.send(JSON.stringify(requestData));
         } catch (e) {
-            errorCallback && errorCallback("Web tool loop: send failed: " + e.toString());
+            fail("send failed: " + e.toString());
         }
     }
 
-    // Emit a live "search log" line so the user sees activity during the blocking iterations.
+    // Emit a live "search log" line so the user sees the tool calls.
     // The function form of replace() avoids '$' in the value being treated as a backreference.
     // Identical lines are shown only once - models often repeat the same query/url across
     // iterations and we do not want to spam the bubble with duplicates. Claude Generated.

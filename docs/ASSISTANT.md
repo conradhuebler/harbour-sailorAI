@@ -91,7 +91,8 @@ device or against a model.
   the chat's task list. Runs of normal tasks are ordinary chats in the Chats list with a "Task: <name>" label (pulley filter "Show only task runs",
   not saved); runs of assistant tasks with their own conversation stay out of the Chats list and are reached through the task's run history.
 - The stop button (in place of send while an answer runs) aborts the request, the tool loop and a summary request in progress; the text received
-  so far stays as the answer. Tool requests that cannot be aborted (calendar, mail, Nextcloud) finish in the background; their result is dropped.
+  so far stays as the answer. With OpenAI-compatible, on-device and Ollama models each round of the tool loop is streamed, with Anthropic and Gemini
+  it arrives in one piece; a line above the text field shows what happens and for how long (CLAUDE.md "Streaming in the tool loop"). Tool requests that cannot be aborted (calendar, mail, Nextcloud) finish in the background; their result is dropped.
 - Each assistant tool call shows one line in the UI language, e.g. "🔧 Calendar: events 2026-12-21"; these lines fold into "🔧 Tools used (N)"
   like the web-tool log. Messages stored before keep their "📁 events ..." lines (shown as they are).
 - "Set up the morning briefing" in the Assistant tab creates such a task with a default instruction.

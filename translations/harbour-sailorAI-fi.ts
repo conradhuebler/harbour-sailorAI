@@ -1334,15 +1334,15 @@
     </message>
     <message>
         <source>AI is thinking...</source>
-        <translation>Tekoäly miettii...</translation>
+        <translation type="vanished">Tekoäly miettii...</translation>
     </message>
     <message>
         <source>Summarising earlier messages...</source>
-        <translation>Tiivistetään aiempia viestejä...</translation>
+        <translation type="vanished">Tiivistetään aiempia viestejä...</translation>
     </message>
     <message>
         <source>AI is responding...</source>
-        <translation>Tekoäly vastaa...</translation>
+        <translation type="vanished">Tekoäly vastaa...</translation>
     </message>
     <message>
         <source>You decide here: nothing changes until you tap</source>
@@ -2494,6 +2494,53 @@ Esikatselu</translation>
     <message>
         <source>A folder in your Nextcloud. Login with an app password or QR code.</source>
         <translation type="vanished">Kansio Nextcloudissasi. Kirjautuminen sovellussalasanalla tai QR-koodilla.</translation>
+    </message>
+</context>
+<context>
+    <name>GenerationStatus</name>
+    <message>
+        <source>Summarising earlier messages… %1</source>
+        <translation>Tiivistetään aiempia viestejä… %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n word(s)</source>
+        <translation>
+            <numerusform>%n sana</numerusform>
+            <numerusform>%n sanaa</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Answering… %1 · ~%2 tokens/s · %3</source>
+        <extracomment>%1 = &quot;57 words&quot;, %2 = tokens per second (estimated), %3 = time since the question</extracomment>
+        <translation>Vastaa… %1 · ~%2 tokenia/s · %3</translation>
+    </message>
+    <message>
+        <source>Answering… %1 · %2</source>
+        <translation>Vastaa… %1 · %2</translation>
+    </message>
+    <message>
+        <source>The model reads the request: %1 % · %2</source>
+        <translation>Malli lukee pyyntöä: %1 % · %2</translation>
+    </message>
+    <message>
+        <source>The model is thinking… %1</source>
+        <translation>Malli miettii… %1</translation>
+    </message>
+    <message>
+        <source>The model prepares a tool call… %1</source>
+        <translation>Malli valmistelee työkalukutsua… %1</translation>
+    </message>
+    <message>
+        <source>Using a tool… %1</source>
+        <translation>Käyttää työkalua… %1</translation>
+    </message>
+    <message>
+        <source>Waiting for the model… %1</source>
+        <translation>Odotetaan mallia… %1</translation>
+    </message>
+    <message>
+        <source>Slow model: reading the request can take minutes</source>
+        <translation>Hidas malli: pyynnön lukeminen voi kestää minuutteja</translation>
     </message>
 </context>
 <context>

@@ -251,6 +251,11 @@ check_logic_tests() {
   if start_server tests/qml/mock_local_server.py "$p"; then
     run_qml_test "on-device server (mock bmoe-server)" tests/qml/local_model_test.qml "$p"
   else report FAIL "on-device server (mock bmoe-server)" "mock server did not start" "$TMP/server-$p.log"; fi
+  # streamed rounds of the tool loop, reader functions, numbers of the status line (Claude Generated)
+  p="$(free_port)"
+  if start_server tests/qml/mock_stream_server.py "$p"; then
+    run_qml_test "tool loop streaming (mock server)" tests/qml/tool_stream_test.qml "$p"
+  else report FAIL "tool loop streaming (mock server)" "mock server did not start" "$TMP/server-$p.log"; fi
   p="$(free_port)"
   if start_server tests/qml/mock_webdav_server.py "$p"; then
     run_qml_test "folder_write guard (mock DAV)" tests/qml/folder_write_test.qml "$p"

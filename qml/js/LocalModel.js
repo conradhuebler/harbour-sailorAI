@@ -22,11 +22,11 @@ function localRequestTimeoutMs(type, aliasTimeoutMs, baseMs) {
     return type === LOCAL_TYPE ? Math.max(baseMs, localGenerationMs(aliasTimeoutMs)) : baseMs;
 }
 
-// How long the chat waits for the next sign of life. toolLoop: requests with tools are not
-// streamed, every round answers in one piece, so the generation limit applies to each round.
-function localWatchdogMs(aliasTimeoutMs, gotText, toolLoop) {
+// How long the chat waits for the next sign of life. gotToken: the model has begun to write in this
+// round (text, a tool call, thinking); before that it reads the prompt and may be silent for long.
+function localWatchdogMs(aliasTimeoutMs, gotToken) {
     var full = localGenerationMs(aliasTimeoutMs);
-    return gotText && !toolLoop ? Math.min(full, LOCAL_STREAM_IDLE_MS) : full;
+    return gotToken ? Math.min(full, LOCAL_STREAM_IDLE_MS) : full;
 }
 
 // --- Economy mode: tool definitions -------------------------------------------------------------

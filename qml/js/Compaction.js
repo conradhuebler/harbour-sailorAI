@@ -382,6 +382,7 @@ var COMPACT_CONTEXT_ERROR_PATTERNS = [
     /context[ _-]?window/i,            // "exceeds the context window"
     /maximum context/i,                // OpenAI: "This model's maximum context length is ..."
     /exceeds? the context/i,
+    /conversation \(\d+ tokens\) is longer than/i,   // bmoe-server 0.60.0 (read in its source)
     /too many (input )?tokens/i,       // "too many tokens", "too many input tokens"
     /prompt is too long/i,             // Anthropic
     /prompt too long/i,                // Ollama: "prompt too long; exceeded max context length"

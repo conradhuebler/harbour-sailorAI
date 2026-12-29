@@ -238,20 +238,14 @@ Page {
         })
     }
 
-    // The limits of LocalModel.js localWatchdogMs: a generation (alias.timeout x 3) until the first
-    // text arrives, then 5 min without a new token; rounds with tools are not streamed, so the
-    // long limit applies to each of them.
+    // The limits of LocalModel.js localWatchdogMs: a generation (alias.timeout x 3) until the model
+    // writes something, then 5 min without a new token. Each round of the tool loop starts again
+    // with the long limit (generationEvent).
     Timer {
         id: localWatchdog
-        property bool toolLoop: false
-        function begin(withTools) {
+        function feed(gotToken) {
             if (!page.localOptions.local) return
-            toolLoop = withTools
-            feed(false)
-        }
-        function feed(gotText) {
-            if (!page.localOptions.local) return
-            interval = LLMApi.localWatchdogMs(LLMApi.getProviderAlias(page.selectedAliasId).timeout, gotText, toolLoop)
+            interval = LLMApi.localWatchdogMs(LLMApi.getProviderAlias(page.selectedAliasId).timeout, gotToken)
             restart()
         }
         onTriggered: {
@@ -261,6 +255,25 @@ Page {
             page.endedByStop = false   // a failure, not the user's Stop (as imageRequestTimer)
             chatModel.append({role: "error", message: qsTr("The local model did not answer in time."), timestamp: Date.now()})
         }
+    }
+
+    // A sign of life of the running answer: a kind of ApiAbstraction's progressCallback or
+    // streamCallback, for the status line and the watchdog. Claude Generated
+    function generationEvent(kind, data) {
+        generationStatus.event(kind, data)
+        if (kind === "text" || kind === "thinking" || kind === "toolcall") localWatchdog.feed(true)
+        else if (kind === "request" || kind === "tool" || kind === "log") localWatchdog.feed(false)
+    }
+
+    // A piece of the streamed answer for the bubble. kind: see ApiAbstraction._generateWithTools;
+    // providers streamed outside the tool loop pass none. Claude Generated
+    function appendStreamed(chunk, kind, count) {
+        generationEvent(kind || "text", kind === "retract" ? count : chunk)
+        if (streamingMessageIndex < 0) return
+        if (kind === "retract") streamingContent = streamingContent.substring(0, Math.max(0, streamingContent.length - count))
+        else streamingContent += chunk
+        chatModel.setProperty(streamingMessageIndex, "message", streamingContent)
+        DebugLogger.logVerbose("ChatPage", "Streaming chunk added, total length: " + streamingContent.length)
     }
     property var availableAliases: []
     property var availableModels: []
@@ -292,6 +305,8 @@ Page {
     // (assistant chats always take it); that flicker is not an end (no early "Answer ready").
     onIsGeneratingChanged: {
         if (isGenerating) endedByStop = false
+        // answerEndTimer still runs: only the flicker described above, the time goes on
+        if (isGenerating && !answerEndTimer.running) generationStatus.start()
         _syncAppGenerating()
         if (!isGenerating) { answerEndTimer.restart(); localWatchdog.stop() }
         if (typeof app !== "undefined" && app && app.chatPageStateChanged) app.chatPageStateChanged(page)
@@ -1545,7 +1560,7 @@ Page {
         DebugLogger.logInfo("Compaction", purpose + ": requesting summary from " + selectedAliasId + " / " + selectedModel
                             + ", input " + inputText.length + " characters (~" + LLMApi.compactEstimateTokens(inputText) + " tokens)");
         summarySettle = settle;
-        // A message is waiting for this summary: say so instead of "AI is thinking..."
+        // A message is waiting for this summary: the status line says so
         if (isGenerating && !opts.quiet) preparingRequest = true;
         // Longer for the on-device server. Claude Generated
         summaryTimeoutTimer.interval = LLMApi.requestTimeoutMs(selectedAliasId, opts.timeoutMs > 0 ? opts.timeoutMs : 60000);
@@ -2474,7 +2489,7 @@ Page {
         var seq = ++generationSeq;
         var cancelToken = LLMApi.newCancelToken();
         activeCancelToken = cancelToken;
-        localWatchdog.begin(localOptions.local && requestTools().length > 0);   // Claude Generated
+        generationEvent("request");   // Claude Generated
         
         // History without the prompt just added; compacted when too long (see generateWithPreparation)
         var history = prepared ? prepared.history : buildApiHistory();
@@ -2551,15 +2566,10 @@ Page {
                 isGenerating = false;
                 DebugLogger.logError("ChatPage", "Generation error: " + error);
             },
-            supportsStreaming ? function(chunk) {
+            supportsStreaming ? function(chunk, kind, count) {
                 // Streaming callback (only passed if streaming is supported)
                 if (seq !== generationSeq) return;
-                localWatchdog.feed(true);
-                if (streamingMessageIndex >= 0) {
-                    streamingContent += chunk;
-                    chatModel.setProperty(streamingMessageIndex, "message", streamingContent);
-                    DebugLogger.logVerbose("ChatPage", "Streaming chunk added, total length: " + streamingContent.length);
-                }
+                appendStreamed(chunk, kind, count);
             } : null,
             // Options: web-tool log/source labels, iteration cap, opt-in auto web_fetch,
             // system-language instruction, and global web-tool backend/keys. Claude Generated
@@ -2570,6 +2580,7 @@ Page {
               jinaApiKey: jinaApiKeyConfig.value,
               compactTools: localOptions.tools === "compact",
               assistant: takeAssistantOptions(),
+              progressCallback: function(kind, info) { if (seq === generationSeq) generationEvent(kind, info); },
               cancelToken: cancelToken }
         );
         };
@@ -2606,6 +2617,8 @@ Page {
             var seq = ++generationSeq;
             var cancelToken = LLMApi.newCancelToken();
             activeCancelToken = cancelToken;
+
+            generationEvent("request");   // Claude Generated
 
             // Safety timeout: reset isGenerating if no response within 60 seconds
             imageRequestTimer.interval = 60000;
@@ -2690,11 +2703,7 @@ Page {
                         if (seq !== generationSeq) return;
                         // A live stream is not a timeout: restart the safety timer. Claude Generated
                         if (imageRequestTimer.running) imageRequestTimer.restart();
-                        if (streamingMessageIndex >= 0) {
-                            streamingContent += chunk;
-                            chatModel.setProperty(streamingMessageIndex, "message", streamingContent);
-                            DebugLogger.logVerbose("ChatPage", "Multimodal streaming chunk added, total length: " + streamingContent.length);
-                        }
+                        appendStreamed(chunk);
                     },
                     // System-language instruction and global web-tool backend for multimodal chats too. Claude Generated
                     { systemPrompt: systemPrompt,
@@ -2894,6 +2903,7 @@ Page {
                         anchors.horizontalCenter: parent.horizontalCenter
                         height: messageBubble.height
                                 + (proposalColumn.visible ? proposalColumn.height + Theme.paddingSmall : 0)
+                                + (retryButton.visible ? retryButton.height + Theme.paddingSmall : 0)   // the Retry button of an error bubble sat outside the row and overlapped the next one
                         
                         Rectangle {
                             id: messageBubble
@@ -3147,6 +3157,7 @@ Page {
                         
                         // Retry button for error messages
                         Button {
+                            id: retryButton
                             visible: messageItem.isErrorMessage
                             text: qsTr("Retry")
                             width: Theme.buttonWidthSmall
@@ -3201,6 +3212,12 @@ Page {
                     manuallyScrolledToBottom = (atYEnd === true);
                 }
                 
+                // The status line and its "slow model" line take height from the list: keep the end
+                // in view while an answer runs. Claude Generated
+                onHeightChanged: {
+                    if (isGenerating && manuallyScrolledToBottom) positionViewAtEnd();
+                }
+
                 // Ensure we scroll to bottom when content height changes during streaming
                 onContentHeightChanged: {
                     if (streamingMessageIndex >= 0 && manuallyScrolledToBottom) {
@@ -3208,34 +3225,6 @@ Page {
                     }
                 }
             }
-        }
-    }
-
-    // Status indicators positioned between chat and input
-    Label {
-        visible: isGenerating && streamingMessageIndex < 0
-        text: preparingRequest ? qsTr("Summarising earlier messages...") : qsTr("AI is thinking...")
-        anchors.bottom: messageInputContainer.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: Theme.paddingSmall
-        color: Theme.secondaryColor
-        opacity: 0.8
-    }
-    
-    Label {
-        visible: isGenerating && streamingMessageIndex >= 0
-        text: qsTr("AI is responding...")
-        anchors.bottom: messageInputContainer.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: Theme.paddingSmall
-        color: Theme.highlightColor
-        opacity: 0.8
-        
-        SequentialAnimation on opacity {
-            running: parent.visible
-            loops: Animation.Infinite
-            NumberAnimation { to: 0.3; duration: 800 }
-            NumberAnimation { to: 0.8; duration: 800 }
         }
     }
 
@@ -3264,6 +3253,15 @@ Page {
         anchors.bottomMargin: Theme.paddingMedium
         spacing: Theme.paddingSmall
         
+        // Claude Generated: what the running answer does and for how long
+        GenerationStatus {
+            id: generationStatus
+            width: parent.width
+            active: page.isGenerating
+            preparing: page.preparingRequest
+            localServer: page.localOptions.local
+        }
+
         // Claude Generated: folder access of this chat is on (tap: chat options)
         BackgroundItem {
             id: folderAccessIndicator
