@@ -1543,8 +1543,26 @@ Esikatselu</translation>
         <translation>Työkalu: %1</translation>
     </message>
     <message>
+        <source>%1 (branch)</source>
+        <extracomment>Name of a chat that was branched off another one; %1 = name of that chat</extracomment>
+        <translation>%1 (haara)</translation>
+    </message>
+    <message>
+        <source>The chat could not be branched</source>
+        <translation>Keskustelua ei voitu haaroittaa</translation>
+    </message>
+    <message>
+        <source>Regenerated in a new chat</source>
+        <translation>Luotu uudelleen uudessa keskustelussa</translation>
+    </message>
+    <message>
         <source>Chat options</source>
         <translation>Keskustelun asetukset</translation>
+    </message>
+    <message>
+        <source>Branch of %1</source>
+        <extracomment>Under the header of a chat; %1 = name of the chat it was branched off</extracomment>
+        <translation>Haara keskustelusta %1</translation>
     </message>
     <message numerus="yes">
         <source>🧠 Thinking (%n word(s))</source>
@@ -1559,6 +1577,10 @@ Esikatselu</translation>
         <translation>(ei vastausta)</translation>
     </message>
     <message>
+        <source>Interrupted: the app ended while this answer was written</source>
+        <translation>Keskeytynyt: sovellus sulkeutui, kun tätä vastausta kirjoitettiin</translation>
+    </message>
+    <message>
         <source>via %1 (%2)</source>
         <extracomment>Under a bot message: %1 = model, %2 = provider name</extracomment>
         <translation>%1 (%2) kautta</translation>
@@ -1571,6 +1593,18 @@ Esikatselu</translation>
     <message>
         <source>Share</source>
         <translation>Jaa</translation>
+    </message>
+    <message>
+        <source>Regenerate</source>
+        <translation>Luo uudelleen</translation>
+    </message>
+    <message>
+        <source>Generate answer</source>
+        <translation>Luo vastaus</translation>
+    </message>
+    <message>
+        <source>Branch from here</source>
+        <translation>Haaroita tästä</translation>
     </message>
     <message>
         <source>Delete</source>

@@ -155,7 +155,7 @@ function localHistory(history) {
     for (var i = 0; i < (history || []).length; i++) {
         var h = history[i];
         if (h.role === "user" && (i + 1 >= history.length || history[i + 1].role === "user")) continue;
-        out.push({ role: h.role, id: h.id,
+        out.push({ role: h.role, id: h.id, position: h.position,
                    message: h.role === "bot" ? compactStripToolMarkers(h.message) : h.message });
     }
     return out;
@@ -176,7 +176,7 @@ function localPlan(systemPrompt, history, prompt, opts) {
     if (!threshold && !force) return compactPlan(systemPrompt, history, prompt, opts);
 
     var summary = opts.summary || "";
-    var from = summary ? compactPendingRange(history, opts.summaryUpto || 0).from : 0;
+    var from = summary ? compactPendingRange(history, opts.summaryUpto || 0, opts.summaryUptoPosition).from : 0;
     var rest = history.slice(from);
     var tokens = compactEstimateRequest(systemPrompt, rest, prompt, toolChars + compactSummarySection(summary).length);
     var plan = { mode: summary ? "summary" : "none", history: rest, fullHistory: rest, split: from, oldCount: from,
@@ -203,7 +203,7 @@ function localPlan(systemPrompt, history, prompt, opts) {
     plan.split = from + split;
     plan.oldCount = from + split;
     plan.newMessages = old;
-    plan.uptoId = compactPendingRange(old, opts.summaryUpto || 0).uptoId;
+    plan.uptoId = compactPendingRange(old, opts.summaryUpto || 0, opts.summaryUptoPosition).uptoId;
     return plan;
 }
 

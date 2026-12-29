@@ -1343,7 +1343,25 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 (branch)</source>
+        <extracomment>Name of a chat that was branched off another one; %1 = name of that chat</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The chat could not be branched</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Regenerated in a new chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Chat options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Branch of %1</source>
+        <extracomment>Under the header of a chat; %1 = name of the chat it was branched off</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -1359,8 +1377,24 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Interrupted: the app ended while this answer was written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Share</source>
         <translation>Share</translation>
+    </message>
+    <message>
+        <source>Regenerate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Generate answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Branch from here</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Delete</source>

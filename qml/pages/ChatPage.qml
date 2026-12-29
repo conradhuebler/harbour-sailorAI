@@ -1,3 +1,4 @@
+// Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -43,6 +44,9 @@ Page {
     property bool autoSendText: false
     property int taskWebSearch: -1
     property int taskAutoWebFetch: -1
+    // A chat just branched off to regenerate an answer: its last message is answered at once
+    // (regenerateAnswer). Claude Generated
+    property bool answerOnOpen: false
 
     ListModel {
         id: chatModel
@@ -269,6 +273,7 @@ Page {
     // streamCallback, for the status line and the watchdog. Claude Generated
     function generationEvent(kind, data) {
         generationStatus.event(kind, data)
+        if (kind === "request") partialSaver.roundEnded()
         if (kind === "text" || kind === "thinking" || kind === "toolcall") localWatchdog.feed(true)
         else if (kind === "request" || kind === "tool" || kind === "log") localWatchdog.feed(false)
     }
@@ -283,6 +288,7 @@ Page {
         // The answer has begun: the thinking becomes one line. Tool lines leave it open
         if (thinkingLive && (!kind || kind === "text") && /\S/.test(chunk)) thinkingLive = false
         chatModel.setProperty(streamingMessageIndex, "message", streamingContent)
+        partialSaver.changed()
         DebugLogger.logVerbose("ChatPage", "Streaming chunk added, total length: " + streamingContent.length)
     }
 
@@ -300,6 +306,7 @@ Page {
             streamingThinking += chunk
             if (/\S/.test(chunk)) thinkingLive = true
         }
+        partialSaver.changed()
     }
 
     function resetThinking() {
@@ -322,6 +329,18 @@ Page {
     // whether a notification is due (docs/ASSISTANT.md "Notifications"); guarded for tests.
     property string streamingContent: ""
     property int streamingMessageIndex: -1
+
+    // Stores the answer while it is written (docs/CHAT_MODEL.md "Answers being written"). Claude Generated
+    PartialSaver {
+        id: partialSaver
+        database: app.database
+        current: function() { return { message: page.streamingContent, thinking: page.streamingThinking } }
+        onStored: {
+            if (page.streamingMessageIndex >= 0) chatModel.setProperty(page.streamingMessageIndex, "id", messageId)
+            // Cards made so far belong to this message, also when the app ends now
+            if (page.liveProposalIds.length) app.database.linkProposals(page.liveProposalIds, page.currentConversationId, messageId)
+        }
+    }
 
     // Claude Generated: tells the app window (and so the cover) that this page is generating.
     // A counter instead of a Binding on one bool: two chat pages can be on the stack, and a
@@ -657,6 +676,7 @@ Page {
         if (status === PageStatus.Inactive && typeof app !== "undefined" && app && app.chatPageStateChanged)
             app.chatPageStateChanged(page)
         if (status === PageStatus.Active) {
+            forkOrigin = currentConversationId > 0 ? app.database.forkOrigin(currentConversationId) : null   // may be renamed or deleted
             if (providerAliasesConfig.value) {
                 try {
                     LLMApi.loadProviderAliases(providerAliasesConfig.value);
@@ -1079,13 +1099,14 @@ Page {
                                 thinking: "",   // so that the list model knows the role from its first row
                                 timestamp: userTimestamp,
                                 conversation_id: currentConversationId,
-                                images_json: JSON.stringify(images)
+                                images_json: JSON.stringify(images),
+                                id: 0, position: 0, partial: 0, variant_count: 1, variant_index: 1
                             });
                             DebugLogger.logVerbose("ChatPage", "Added user message to UI with " + selectedImages.length + " images, total count: " + chatModel.count);
 
                             var userMsgId = saveMessage("user", messageContent, null, null, images, shownText);
                             if (userMsgId > 0) {
-                                chatModel.setProperty(userMsgIndex, "id", userMsgId);
+                                refreshRow(userMsgIndex, userMsgId);
                             }
 
                             // Auto-generate conversation title from first user message
@@ -1094,6 +1115,7 @@ Page {
                             // Generate response with multimodal support
                             // (compaction first when the history is long; assistant: previous-day summary)
                             apiPromptIndex = -1;   // the prompt is the row just added. Claude Generated
+                            regenerateRow = -1;
                             generateWithPreparation(message, images);
 
                             // Clear input
@@ -1345,7 +1367,7 @@ Page {
         var rows = [];
         for (var i = 0; i < chatModel.count; i++) {
             var msg = chatModel.get(i);
-            rows.push({ role: msg.role, id: msg.id,
+            rows.push({ role: msg.role, id: msg.id, position: msg.position,
                         message: msg.role === "user" ? messageForModel(msg.message, msg.timestamp) : msg.message });
         }
         var history = LLMApi.apiHistoryBefore(rows, apiPromptIndex);
@@ -1659,10 +1681,12 @@ Page {
         }
         var all = app.database.loadMessages(prev.id);
         var msgs = [];
+        var covered = prev.summary ? app.database.positionOf(prev.id, prev.summary_upto) : 0;
         for (var i = 0; i < all.length; i++) {
             var m = all[i];
+            if (m.partial === 1) continue;   // still being written. Claude Generated
             if (m.role === "bot" && !m.message) continue;   // only thinking. Claude Generated
-            if ((m.role === "user" || m.role === "bot") && (!prev.summary || m.id > prev.summary_upto)) {
+            if ((m.role === "user" || m.role === "bot") && (!covered || m.position > covered)) {
                 msgs.push({ role: m.role, message: m.message, id: m.id });
             }
         }
@@ -1706,6 +1730,7 @@ Page {
             thresholdTokens: threshold,
             summary: st ? st.summary : "",
             summaryUpto: st ? st.summary_upto : 0,
+            summaryUptoPosition: st && st.summary ? app.database.positionOf(currentConversationId, st.summary_upto) : 0,
             toolChars: toolChars,
             force: !!force
         });
@@ -1870,12 +1895,7 @@ Page {
                               + String(error).substring(0, 160) + ")");
         activeCancelToken = null;
         imageRequestTimer.stop();
-        if (streamingMessageIndex >= 0) {
-            chatModel.remove(streamingMessageIndex);
-            streamingMessageIndex = -1;
-            streamingContent = "";
-        }
-        resetThinking();
+        dropAnswerRow();
         generateWithPreparation(prompt, images, true);
         return true;
     }
@@ -2156,7 +2176,7 @@ Page {
     property int proposalRevision: 0
 
     function storeProposal(kind, payload, cb) {
-        var id = app.database.createProposal(kind, payload, currentConversationId, 0);
+        var id = app.database.createProposal(kind, payload, currentConversationId, partialSaver.messageId);
         if (id > 0) {
             // A tool that ends after Stop: the answer is already saved, the card stays in To review
             if (isGenerating) liveProposalIds = liveProposalIds.concat([id]);
@@ -2187,9 +2207,13 @@ Page {
         }
         proposalsByMessage = map;
         proposalRevision++;
-        // for the hint "proposal_card": is a card shown that still waits for the user?
+        // for the hint "proposal_card": is a card shown that still waits for the user? Not those of a
+        // variant that is not shown
+        var shown = { live: true };
+        for (var c = 0; c < chatModel.count; c++) shown[String(chatModel.get(c).id)] = true;
         var open = false;
         for (var k in map) {
+            if (!shown[k]) continue;
             for (var j = 0; j < map[k].length; j++) {
                 if (map[k][j].status === "pending") open = true;
             }
@@ -2199,10 +2223,11 @@ Page {
     // Claude Generated: true while this chat shows at least one undecided proposal card
     property bool hasOpenProposalCard: false
 
-    // Cards of one chat row: by its message id, or the live ones under the streaming bubble
+    // Cards of one chat row: by its message id, and the live ones under the streaming bubble (which
+    // has an id as soon as it is stored the first time)
     function proposalsFor(messageId, rowIndex, revision) {
-        var key = messageId > 0 ? String(messageId) : (rowIndex === streamingMessageIndex ? "live" : "");
-        return key && proposalsByMessage[key] ? proposalsByMessage[key] : [];
+        var cards = messageId > 0 && proposalsByMessage[String(messageId)] ? proposalsByMessage[String(messageId)] : [];
+        return rowIndex === streamingMessageIndex && proposalsByMessage["live"] ? cards.concat(proposalsByMessage["live"]) : cards;
     }
 
     Connections {
@@ -2222,17 +2247,16 @@ Page {
                 chatModel.setProperty(streamingMessageIndex, "message", "");
             }
             if (streamingContent.length > 0 || thought) {
-                // Save the complete streamed content to database with provider/model info
-                botMsgId = saveMessage("bot", streamingContent, selectedAliasId, selectedModel, null, "", thought);
-                if (botMsgId > 0) {
-                    chatModel.setProperty(streamingMessageIndex, "id", botMsgId);
-                }
+                // The row stored while it was written is completed, or stored now
+                botMsgId = partialSaver.active ? partialSaver.finish(streamingContent, thought)
+                                               : saveMessage("bot", streamingContent, selectedAliasId, selectedModel, null, "", thought);
                 chatModel.setProperty(streamingMessageIndex, "thinking", thought);
+                if (botMsgId > 0) refreshRow(streamingMessageIndex, botMsgId);
                 if (thought) thinkingCollapsed.restart();
                 DebugLogger.logInfo("ChatPage", "Saved streaming message to DB: " + streamingContent.length + " characters, thinking " + thought.length);
             } else {
-                // Remove empty streaming message if no content was received
-                chatModel.remove(streamingMessageIndex);
+                // No content was received: the bubble goes, or shows the old answer again
+                dropAnswerRow();
                 DebugLogger.logInfo("ChatPage", "Removed empty streaming message");
             }
             // Clean up streaming state
@@ -2241,7 +2265,151 @@ Page {
             resetThinking();
             // Cards of this answer move under the saved message (or stay in To review). Claude Generated
             linkLiveProposals(botMsgId);
+            if (regenerateRow >= 0) reloadProposals();   // the cards of the variant shown now
         }
+    }
+
+    // --- Rows, branches and variants (docs/CHAT_MODEL.md). Claude Generated ------------------------
+
+    property var forkOrigin: null       // { id, name, messageId } of the chat this one was branched off
+    property int regenerateRow: -1      // the bubble whose answer is regenerated, -1 = a new bubble
+    property int regenerateOldId: 0     // ... and the answer it showed before
+    // The last message of the chat; error bubbles are not messages (they are never stored)
+    readonly property int lastMessageRow: {
+        for (var i = chatModel.count - 1; i >= 0; i--) if (chatModel.get(i).role !== "error") return i
+        return -1
+    }
+
+    // One chat row as it is stored now
+    function refreshRow(row, messageId) {
+        var items = app.database.loadMessages(currentConversationId, messageId)
+        if (!items.length || row < 0 || row >= chatModel.count) return
+        for (var key in items[0]) {
+            if (items[0][key] !== null && items[0][key] !== undefined) chatModel.setProperty(row, key, items[0][key])
+        }
+    }
+
+    // The bubble an answer is written into: a new one, or the one of the regenerated answer
+    function beginAnswerRow() {
+        streamingContent = ""
+        resetThinking()
+        var fields = { role: "bot", message: "", thinking: "", timestamp: Date.now(), conversation_id: currentConversationId,
+                       provider_alias: selectedAliasId, model_name: selectedModel, id: 0, partial: 0 }
+        var position = 0
+        if (regenerateRow >= 0) {
+            position = chatModel.get(regenerateRow).position
+            for (var key in fields) chatModel.setProperty(regenerateRow, key, fields[key])
+            streamingMessageIndex = regenerateRow
+        } else {
+            fields.position = 0
+            fields.variant_count = 1
+            fields.variant_index = 1
+            chatModel.append(fields)
+            streamingMessageIndex = chatModel.count - 1
+        }
+        partialSaver.begin(currentConversationId, position, regenerateRow >= 0 ? regenerateOldId : 0, selectedAliasId, selectedModel)
+    }
+
+    // The answer came to nothing: its bubble goes, or shows the answer it had before
+    function dropAnswerRow() {
+        partialSaver.discard()
+        if (streamingMessageIndex >= 0) {
+            if (regenerateRow >= 0) refreshRow(regenerateRow, regenerateOldId)
+            else chatModel.remove(streamingMessageIndex)
+        }
+        streamingMessageIndex = -1
+        streamingContent = ""
+        resetThinking()
+    }
+
+    // An answer that arrived in one piece (providers without streaming)
+    function addWholeAnswer(response, thinking) {
+        beginAnswerRow()
+        streamingContent = response || ""
+        streamingThinking = thinking || ""
+        chatModel.setProperty(streamingMessageIndex, "message", streamingContent)
+        finalizeStreamingMessage()
+    }
+
+    // The row of the running answer, also before its first word
+    function isAnswerRow(row) {
+        return row >= 0 && (row === streamingMessageIndex || (isGenerating && row === regenerateRow))
+    }
+
+    // Deletes a message from this chat, with all its variants
+    function deleteRow(row, messageId) {
+        if (isAnswerRow(row)) return
+        if (!app.database.deleteMessage(messageId, currentConversationId)) {
+            DebugLogger.logError("ChatPage", "Failed to delete message " + messageId)
+            return
+        }
+        chatModel.remove(row)
+        // The rows behind it move up, also those of a running answer
+        if (streamingMessageIndex > row) streamingMessageIndex--
+        if (regenerateRow > row) regenerateRow--
+        if (apiPromptIndex > row) apiPromptIndex--
+        DebugLogger.logInfo("ChatPage", "Deleted message " + messageId)
+    }
+
+    function rowImages(row) {
+        try { return JSON.parse(chatModel.get(row).images_json || "[]") } catch (e) { return [] }
+    }
+
+    // The user message a bot row answers, -1 = none
+    function promptRowOf(row) {
+        for (var i = row - 1; i >= 0; i--) if (chatModel.get(i).role === "user") return i
+        return -1
+    }
+
+    // Asks for an answer to a stored user message, with the messages before it as the history. The
+    // answer goes into a new bubble, or as a new variant into the bubble answerRow
+    function answerMessage(promptRow, answerRow) {
+        while (chatModel.count - 1 > lastMessageRow) chatModel.remove(chatModel.count - 1)   // old error bubbles
+        apiPromptIndex = promptRow
+        regenerateRow = answerRow >= 0 ? answerRow : -1
+        regenerateOldId = answerRow >= 0 ? chatModel.get(answerRow).id : 0
+        generateWithPreparation(chatModel.get(promptRow).message, rowImages(promptRow))
+    }
+
+    // Regenerate: the last answer gets another variant here. For an older one the chat is branched off
+    // at the user message before it and answered there; this chat stays as it is. In the assistant only
+    // the last answer: a branch is a normal chat, without the assistant's tools
+    function regenerateAnswer(row) {
+        var prompt = promptRowOf(row)
+        if (isGenerating || prompt < 0) return
+        if (row === lastMessageRow) answerMessage(prompt, row)
+        else if (!assistantMode) branchFrom(prompt, true)
+    }
+
+    // Branch from here: a new normal chat with the messages up to and including this one. It keeps the
+    // chat's model; assistant tools and folder access are not carried over. answer: its last message
+    // is answered at once
+    function branchFrom(row, answer) {
+        if (isAnswerRow(row)) return
+        //: Name of a chat that was branched off another one; %1 = name of that chat
+        var pattern = qsTr("%1 (branch)")
+        var name = displayConversationName(conversationName)
+        var ending = pattern.arg("")
+        if (name.indexOf(ending) < 0 || name.indexOf(ending) !== name.length - ending.length) name = pattern.arg(name)
+        var id = app.database.forkConversation(currentConversationId, chatModel.get(row).id, name)
+        if (!(id > 0)) {
+            Notices.show(qsTr("The chat could not be branched"))
+            return
+        }
+        app.openChat({ "conversationId": id, "conversationName": name, "selectedAliasId": selectedAliasId,
+                       "selectedModel": selectedModel, "answerOnOpen": answer === true })
+        if (answer) Notices.show(qsTr("Regenerated in a new chat"))
+    }
+
+    // Shows the variant before (-1) or after (1) the current one; only at the end of the chat
+    function switchVariant(row, step) {
+        if (isGenerating || row !== lastMessageRow) return
+        var current = chatModel.get(row).id
+        var ids = app.database.variantsOf(currentConversationId, current)
+        var wanted = ids[ids.indexOf(current) + step]
+        if (!wanted || !app.database.setActiveVariant(currentConversationId, wanted)) return
+        refreshRow(row, wanted)
+        reloadProposals()
     }
 
     // Claude Generated: the stop button (docs/UX_REVIEW.md F4). Aborts the HTTP requests of the
@@ -2424,8 +2592,10 @@ Page {
         var wanted = showMessageId
         showMessageId = 0
         if (!(wanted > 0)) return
+        // A variant that is not shown: the bubble with the one that is. Claude Generated
+        var ids = app.database.variantsOf(currentConversationId, wanted)
         for (var i = 0; i < chatModel.count; i++) {
-            if (parseInt(chatModel.get(i).id, 10) === wanted) {
+            if (ids.indexOf(parseInt(chatModel.get(i).id, 10)) >= 0) {
                 chatView.manuallyScrolledToBottom = (i === chatModel.count - 1)
                 chatView.positionViewAtIndex(i, ListView.End)
                 DebugLogger.logInfo("ChatPage", "Scrolled to message " + wanted + " (row " + i + " of " + chatModel.count + ")")
@@ -2446,6 +2616,9 @@ Page {
 
         chatModel.clear();
         currentConversationId = conversationId;
+        // An answer still marked as being written, but not by a page that generates now. Claude Generated
+        if (!app.isChatGenerating(conversationId)) app.database.markInterrupted(conversationId);
+        forkOrigin = app.database.forkOrigin(conversationId);
         
         var messages = app.database.loadMessages(conversationId);
         for (var i = 0; i < messages.length; i++) {
@@ -2555,20 +2728,7 @@ Page {
         var supportsStreaming = LLMApi.aliasSupportsStreaming(selectedAliasId);
         
         if (supportsStreaming) {
-            // Add empty bot message for streaming (will be saved to DB when complete)
-            var timestamp = Date.now();
-            chatModel.append({
-                role: "bot", 
-                message: "", 
-                thinking: "",
-                timestamp: timestamp, 
-                conversation_id: currentConversationId,
-                provider_alias: selectedAliasId,
-                model_name: selectedModel
-            });
-            streamingMessageIndex = chatModel.count - 1;
-            streamingContent = "";
-            resetThinking();
+            beginAnswerRow();
             DebugLogger.logInfo("ChatPage", "Starting streaming response");
         }
         
@@ -2587,24 +2747,7 @@ Page {
                 if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Late response ignored (stopped)"); return; }
                 activeCancelToken = null;
                 if (!supportsStreaming) {
-                    // Non-streaming response
-                    var botTimestamp = Date.now();
-                    var botIndex = chatModel.count;
-                    chatModel.append({
-                        role: "bot",
-                        message: response,
-                        thinking: ThinkingText.cap(thinking),
-                        timestamp: botTimestamp,
-                        conversation_id: currentConversationId,
-                        provider_alias: selectedAliasId,
-                        model_name: selectedModel
-                    });
-                    DebugLogger.logVerbose("ChatPage", "Added bot response to UI, total count: " + chatModel.count);
-                    var botMsgId = saveMessage("bot", response, selectedAliasId, selectedModel, null, "", thinking);
-                    if (botMsgId > 0) {
-                        chatModel.setProperty(botIndex, "id", botMsgId);
-                    }
-                    linkLiveProposals(botMsgId);
+                    addWholeAnswer(response, thinking);
                 } else {
                     // Streaming completed - finalize the message
                     finalizeStreamingMessage();
@@ -2692,19 +2835,7 @@ Page {
             DebugLogger.logInfo("ChatPage", "Multimodal request streaming: " + supportsStreaming);
 
             if (supportsStreaming) {
-                // Add empty bot message placeholder for streaming
-                chatModel.append({
-                    role: "bot",
-                    message: "",
-                    thinking: "",
-                    timestamp: Date.now(),
-                    conversation_id: currentConversationId,
-                    provider_alias: selectedAliasId,
-                    model_name: selectedModel
-                });
-                streamingMessageIndex = chatModel.count - 1;
-                streamingContent = "";
-                resetThinking();
+                beginAnswerRow();
                 DebugLogger.logInfo("ChatPage", "Starting multimodal streaming response");
             }
 
@@ -2730,21 +2861,7 @@ Page {
                         activeCancelToken = null;
                         imageRequestTimer.stop();
                         if (!supportsStreaming) {
-                            var botTimestamp2 = Date.now();
-                            var botIndex2 = chatModel.count;
-                            chatModel.append({
-                                role: "bot",
-                                message: response,
-                                thinking: ThinkingText.cap(thinking),
-                                timestamp: botTimestamp2,
-                                conversation_id: currentConversationId,
-                                provider_alias: selectedAliasId,
-                                model_name: selectedModel
-                            });
-                            var botMsgId2 = saveMessage("bot", response, selectedAliasId, selectedModel, null, "", thinking);
-                            if (botMsgId2 > 0) {
-                                chatModel.setProperty(botIndex2, "id", botMsgId2);
-                            }
+                            addWholeAnswer(response, thinking);
                         } else {
                             finalizeStreamingMessage();
                         }
@@ -2800,6 +2917,7 @@ Page {
                     if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while resizing images: nothing sent"); return; }
                     if (scaled.length === 0) {
                         imageRequestTimer.stop();
+                        finalizeStreamingMessage();   // the empty bubble goes. Claude Generated
                         chatModel.append({role: "error", message: "Error: Failed to process images", timestamp: Date.now()});
                         isGenerating = false;
                         DebugLogger.logError("ChatPage", "Image scaling and encoding failed for all " + images.length + " images");
@@ -2813,6 +2931,7 @@ Page {
                 if (seq !== generationSeq) { DebugLogger.logInfo("ChatPage", "Stopped while encoding images: nothing sent"); return; }
                 if (encodedImages.length === 0 && images.length > 0) {
                     imageRequestTimer.stop();
+                    finalizeStreamingMessage();   // the empty bubble goes. Claude Generated
                     chatModel.append({role: "error", message: "Error: Failed to process images", timestamp: Date.now()});
                     isGenerating = false;
                     DebugLogger.logError("ChatPage", "Image encoding failed for all " + images.length + " images");
@@ -2932,11 +3051,34 @@ Page {
                 }
             }
 
+            // This chat is a branch: tap opens the chat it was branched off. Claude Generated
+            BackgroundItem {
+                id: forkLine
+                visible: !!page.forkOrigin && !page.compactChrome
+                width: parent.width
+                height: forkLabel.height + 2 * Theme.paddingSmall
+                onClicked: app.openConversation(page.forkOrigin.id, page.forkOrigin.messageId)
+
+                Label {
+                    id: forkLabel
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignRight
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: forkLine.highlighted ? Theme.highlightColor : Theme.secondaryHighlightColor
+                    //: Under the header of a chat; %1 = name of the chat it was branched off
+                    text: page.forkOrigin ? qsTr("Branch of %1").arg(page.displayConversationName(page.forkOrigin.name)) : ""
+                }
+            }
+
             // Chat messages area - properly fills remaining space
             SilicaListView {
                 id: chatView
                 width: parent.width
                 height: Math.max(0, page.height - (pageHeader.visible ? pageHeader.height : 0)
+                                    - (forkLine.visible ? forkLine.height + Theme.paddingMedium : 0)
                                     - messageInputContainer.height - Theme.paddingMedium * 4)
                 model: chatModel
                 clip: true
@@ -2967,6 +3109,10 @@ Page {
                     property bool hasThinking: /\S/.test(thinkingText)
                     property bool thinkingOpen: isStreamed && page.thinkingLive
                     property bool noAnswer: hasThinking && !isStreamed && !!model && !model.message
+                    // docs/CHAT_MODEL.md: the app ended while this answer was written; its variants. Claude Generated
+                    property bool interrupted: !isStreamed && !!model && model.partial === 2
+                    property bool stored: !!model && model.id > 0 && !page.isAnswerRow(index)
+                    property int variantCount: !isStreamed && model && model.role === "bot" ? (model.variant_count || 1) : 1
 
                     // Proposal cards of this bot message (ProposalView; see proposalsFor). Claude Generated
                     property var itemProposals: (model && model.role === "bot")
@@ -2993,7 +3139,8 @@ Page {
                                 var maxRatio = page.landscapeMode ? 0.95 : 0.85
                                 // Full width with thinking: the bubble does not change its width when
                                 // the block closes. Claude Generated
-                                if (messageItem.hasThinking) return parent.width * maxRatio
+                                if (messageItem.hasThinking || messageItem.interrupted) return parent.width * maxRatio
+                                if (messageItem.variantCount > 1) textW = Math.max(textW, variantRow.width + 2 * Theme.paddingSmall)
                                 return Math.min(Math.max(textW, imgW), parent.width * maxRatio)
                             }
                             height: messageColumn.implicitHeight + 2 * Theme.paddingSmall
@@ -3193,6 +3340,16 @@ Page {
                                     }
                                 }
                                 
+                                // Claude Generated
+                                Label {
+                                    visible: messageItem.interrupted
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
+                                    text: qsTr("Interrupted: the app ended while this answer was written")
+                                    font.pixelSize: Theme.fontSizeExtraSmall
+                                    color: Theme.secondaryColor
+                                }
+
                                 // Provider/Model info for bot messages
                                 Label {
                                     visible: model && model.role === "bot" && (!!model.provider_alias || !!model.model_name)
@@ -3220,6 +3377,36 @@ Page {
                                     color: messageItem.isErrorMessage ? "white" : Theme.secondaryColor
                                 }
                                 
+                                // The variants of a regenerated answer: "‹ 2/3 ›". Switching only at the end of the
+                                // chat, later messages belong to the variant shown. Claude Generated
+                                Row {
+                                    id: variantRow
+                                    property bool switchable: index === page.lastMessageRow && !page.isGenerating
+                                    visible: messageItem.variantCount > 1
+
+                                    BackgroundItem {
+                                        width: Theme.itemSizeSmall
+                                        height: Theme.itemSizeExtraSmall
+                                        enabled: variantRow.switchable && model.variant_index > 1
+                                        onClicked: page.switchVariant(index, -1)
+                                        Label { anchors.centerIn: parent; text: "‹"; font.pixelSize: Theme.fontSizeLarge; opacity: parent.enabled ? 1 : 0.3 }
+                                    }
+                                    Label {
+                                        height: Theme.itemSizeExtraSmall
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: messageItem.variantCount > 1 ? model.variant_index + "/" + messageItem.variantCount : ""
+                                        font.pixelSize: Theme.fontSizeExtraSmall
+                                        color: Theme.secondaryColor
+                                    }
+                                    BackgroundItem {
+                                        width: Theme.itemSizeSmall
+                                        height: Theme.itemSizeExtraSmall
+                                        enabled: variantRow.switchable && model.variant_index < messageItem.variantCount
+                                        onClicked: page.switchVariant(index, 1)
+                                        Label { anchors.centerIn: parent; text: "›"; font.pixelSize: Theme.fontSizeLarge; opacity: parent.enabled ? 1 : 0.3 }
+                                    }
+                                }
+
                                 Row {
                                     width: parent.width
                                     
@@ -3273,19 +3460,31 @@ Page {
                                     shareAction.trigger()
                                 }
                             }
+                            // docs/CHAT_MODEL.md. Claude Generated
                             MenuItem {
+                                visible: messageItem.stored && model.role === "bot" && !page.isGenerating
+                                         && (index === page.lastMessageRow || !page.assistantMode)
+                                text: qsTr("Regenerate")
+                                onClicked: page.regenerateAnswer(index)
+                            }
+                            // A user message without an answer, e.g. after a branch at it
+                            MenuItem {
+                                visible: messageItem.stored && model.role === "user" && !page.isGenerating && index === page.lastMessageRow
+                                text: qsTr("Generate answer")
+                                onClicked: page.answerMessage(index, -1)
+                            }
+                            MenuItem {
+                                visible: messageItem.stored
+                                text: qsTr("Branch from here")
+                                onClicked: page.branchFrom(index, false)
+                            }
+                            MenuItem {
+                                visible: messageItem.stored
                                 text: qsTr("Delete")
                                 onClicked: {
                                     var msgId = model ? model.id : -1
                                     if (msgId <= 0) return
-                                    remorseAction(qsTr("Deleting message"), function() {
-                                        if (app.database.deleteMessage(msgId)) {
-                                            chatModel.remove(index)
-                                            DebugLogger.logInfo("ChatPage", "Deleted message " + msgId)
-                                        } else {
-                                            DebugLogger.logError("ChatPage", "Failed to delete message " + msgId)
-                                        }
-                                    })
+                                    remorseAction(qsTr("Deleting message"), function() { page.deleteRow(index, msgId) })
                                 }
                             }
                         }
@@ -3304,6 +3503,14 @@ Page {
                                 for (var i = index - 1; i >= 0; i--) {
                                     var prevMessage = chatModel.get(i)
                                     if (prevMessage && prevMessage.role === "user") {
+                                        // The failed attempt left an answer: the new one becomes its
+                                        // variant, not a second answer after it. Claude Generated
+                                        var last = page.lastMessageRow
+                                        if (last > i && page.promptRowOf(last + 1) === i && chatModel.get(last).id > 0) {
+                                            page.regenerateAnswer(last)
+                                            break
+                                        }
+                                        regenerateRow = -1;
                                         // Through the compaction preparation like a normal send (it
                                         // was generateResponse(), which skipped it); still without
                                         // the images of that message, as before. Claude Generated
@@ -3662,6 +3869,9 @@ Page {
                 if (chatFolderAccess) DebugLogger.logInfo("ChatPage", "Folder access loaded: " + LLMApi.chatFolderAccessText(chatFolderAccess));
             }
         }
+
+        // Branched off to regenerate an answer. Claude Generated
+        if (answerOnOpen && lastMessageRow >= 0 && chatModel.get(lastMessageRow).role === "user") answerMessage(lastMessageRow, -1);
 
         // Ask the model's context window early (any chat), so a send need not wait for it
         // (compaction threshold, see refreshContextWindow). Claude Generated

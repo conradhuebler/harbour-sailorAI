@@ -11,6 +11,23 @@ Restored Dec 21, 2026: this file had been overwritten by a copy of AIChangelog.m
 - Tests (`tests/README.md`): not coverable on the desktop and still device-only: all Silica pages/dialogs/cover (51 of 56 QML files), page navigation, camera/share/pickers, calendar/mail/accounts, notifications and `Nemo.KeepAlive`, D-Bus activation, sandbox permissions, Qt 5 rendering of the photo resize (the test runs ChatPage's code in Qt 6), real providers. Possible next steps: stub Silica modules to compile pages in qml6; a check that every `qsTr` string fits is not planned.
 - Contacts as a source; mail body search; attachments (not started).
 
+## Chats as lists of messages, implemented Dec 30, 2026 (decision "C"; docs/CHAT_MODEL.md); nothing ran on the device
+Before the update: copy the database from the phone (`~/.local/share/harbour/harbour-sailorAI/QML/OfflineStorage/Databases/`), app closed.
+Device checklist (log level Normal):
+- First start: log "Converted N chat(s), M message(s) linked, 0 … failed, … ms" with the numbers of the old database. Old chats, assistant days and task runs open unchanged; list counts, times and models as before; a second start converts nothing.
+- Branch from a user message: new chat "<name> (branch)" up to it, "Branch of <name>" under the header, a tap opens the origin there. "Generate answer" in the menu of its last message. Branch from a bot message, write on in both chats: neither shows the other's new messages.
+- Regenerate the last answer (streaming, with a tool, with Gemini, a question with a photo; another model chosen before): same bubble, "‹ 2/2 ›", its own "via …" line. Stop before the first word: the old answer is back.
+- Regenerate an older answer: notice "Regenerated in a new chat", the answer runs there, the old chat is unchanged.
+- Switch variants, leave the chat, open it again; write on: the arrows are off. Is the switcher large enough and does the bubble keep its width?
+- Delete the branch, the origin, a shared message in one of them: the other chat keeps everything.
+- Close (swipe) or kill the app 10 s into an answer, start it: the text up to about 3 s before, with "Interrupted: …"; Regenerate on it.
+- `chat_search` in the assistant for a word of a shared message: one hit. Export of a branch and of a chat with variants.
+- Assistant day: Regenerate only at the last answer; a proposal card under a regenerated answer is hidden in the chat and still in "To review", its origin line opens the bubble. A branch of the day is in the Chats tab, without assistant tools.
+- Cover counts and "To review" as before; streaming of a long answer does not stutter every 3 s (write on the phone's storage, not measured).
+- Landscape, de/fr/fi: the long-press menu with up to 6 entries, "Interrupted: …" and "Branch of …" fit.
+
+Risks: this is the path of every message. The conversion changes nothing in `messages`, a failed chat is read the old way. An older app version after this one deletes shared messages with their first chat.
+
 ## On-device model server (provider type "local"), implemented Dec 29, 2026 (docs/LOCAL_MODEL.md); nothing ran on a device
 Device checklist (Jolla Phone, then Xperia 10 III with `--ctx 8192`; log level Informative):
 - Install, close the app completely, open it: it starts; calendar and mail still work with the added permission `AppLaunch`.

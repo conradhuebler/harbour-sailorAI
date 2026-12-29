@@ -59,6 +59,7 @@ SailorAI is a modern Sailfish OS application that provides an AI chat interface 
 - **pages/CalendarPickerPage.qml**, **components/CalendarNotebooks.qml**: Settings → Assistant → "Calendar for new events" (`/SailorAI/assistant_calendar_write_notebook`, notebook uid): the assistant reads all calendars but `calendar_create` writes only into this one, refuses otherwise, never the default calendar. See docs/ASSISTANT.md "Calendar for new events"
 - **pages/AssistantTab.qml**, **pages/AssistantMemoryPage.qml**, **dialogs/MemoryEditDialog.qml**, **pages/TaskPickerPage.qml**, **dialogs/TaskRunDialog.qml**: the Assistant tab (one conversation per day, one "Tasks (N)" row for the assistant tasks with their schedule or "%n due now", leading to `TasksPage`; briefing setup), the notes, and the task start in an assistant chat (list page: tap runs; the dialog edits the prompt once or for good); assistant behaviour: [docs/ASSISTANT.md](docs/ASSISTANT.md)
 - **components/NotificationService.qml**, **MailWatcher.qml**, **js/MailWatch.js**, **pages/NotificationSettingsPage.qml**, **pages/MailWatchPage.qml**: system notifications (own events, mail rules, optional model rating of new mail), background wake via `Nemo.KeepAlive` created with `Qt.createQmlObject` in `harbour-sailorAI.qml` (a missing module must not stop the app), D-Bus `openPage(name)` for notification taps; all off by default. See `docs/ASSISTANT.md` "Notifications"
+- **components/PartialSaver.qml**: stores an answer while it is written; `ChatPage.beginAnswerRow` / `finalizeStreamingMessage` / `dropAnswerRow` are the only places that begin and end an answer bubble (docs/CHAT_MODEL.md)
 - **components/ChatPageRegistry.qml**: "keep generating" registry behind `app.openChat` / `liveChatPage` / `isChatGenerating` / `cancelChat` / `stopAllGenerations` / `chatPagesRevision` (see "Keep generating" below)
 - **components/LogFile.qml**: diagnostic log (Settings → Diagnostics → Write log file) in a `LocalStorage` database; read with `scripts/read-device-log.sh`
 - **components/AppHint.qml**, **js/Hints.js**, **pages/GettingStartedPage.qml**: first-use hints and the "Getting started" list (see "Hints" below)
@@ -242,7 +243,12 @@ The web-tool loop emits a **Sources** block so that `MarkdownRenderer.js` can de
 
 ## Database Schema
 
-Bootstrapped in one transaction in `components/SimpleDatabase.qml` on every start: `CREATE TABLE IF NOT EXISTS` for tables, and **individually try/catch-wrapped** `ALTER TABLE ADD COLUMN` for new columns (one shared catch would roll the whole bootstrap back). No version bump, no foreign keys. Two indices: `idx_messages_conversation`, `idx_conversations_task`.
+Bootstrapped in one transaction in `components/SimpleDatabase.qml` on every start: `CREATE TABLE IF NOT EXISTS` for tables, and **individually try/catch-wrapped** `ALTER TABLE ADD COLUMN` for new columns (one shared catch would roll the whole bootstrap back). No version bump, no foreign keys. Two indices: `idx_messages_conversation`, `idx_conversations_task`. An exception inside `transaction()` does **not** undo earlier statements (Qt commits them): writes of several statements go through `SimpleDatabase._atomic()` (savepoint).
+
+**Invariant: a chat = its `chat_messages` rows with `active = 1`, ordered by `position`.** Never select the messages of a chat by `messages.conversation_id`. Branch, regenerate, variants, conversion, partial answers: [docs/CHAT_MODEL.md](docs/CHAT_MODEL.md).
+
+### chat_messages
+- `conversation_id`, `position`, `message_id`, `active` (default 1), PK of the first three. A message can be in several chats (branches share rows); several rows at one position = variants of an answer, exactly one active. Filled for old databases by `convertLooseMessages` at every start
 
 ### conversations
 - `id` INTEGER PK AUTOINCREMENT, `name` TEXT
@@ -251,13 +257,15 @@ Bootstrapped in one transaction in `components/SimpleDatabase.qml` on every star
 - `day` TEXT — ISO day of an assistant conversation (`kind='assistant'`)
 - `summary` TEXT, `summary_upto` INTEGER — compaction summary of the older messages and the id of the last message it covers; `carry_over` TEXT, `carry_day` TEXT — summary of the previous assistant day (all added via ALTER)
 - `folder_access` TEXT — Folder access of a normal chat: `{"all":true}` or `{"ids":[...]}` (folder `id`, else `name:<name>`), NULL = off (added via ALTER)
+- `fork_of_conversation`, `fork_at_message` INTEGER — the chat and message this one was branched off (NULL = no branch; added via ALTER)
 
 ### messages
-- `id` INTEGER PK, `conversation_id` INTEGER, `role` TEXT (`'user'`/`'bot'`/`'error'`), `message` TEXT, `timestamp` INTEGER (JS `Date.now()` millis), `provider_alias` TEXT, `model_name` TEXT, `image_paths` TEXT (JSON array or NULL), `display` TEXT (short text shown instead of the message)
+- `id` INTEGER PK, `conversation_id` INTEGER (the chat it was written in, for an older app version; not what a chat consists of), `role` TEXT (`'user'`/`'bot'`/`'error'`), `message` TEXT, `timestamp` INTEGER (JS `Date.now()` millis), `provider_alias` TEXT, `model_name` TEXT, `image_paths` TEXT (JSON array or NULL), `display` TEXT (short text shown instead of the message)
 - `thinking` TEXT — what the model thought before a bot message, NULL = nothing; at most 60 000 characters (`ThinkingText.cap`, cut with "[…]"); only for the chat and the export, never sent to a model (added via ALTER)
+- `partial` INTEGER — 1 = the answer is being written, 2 = the app ended meanwhile, 0 = complete (added via ALTER)
 
 ### proposals
-- `id`, `kind` (`'event'`, `event_update`, `event_delete`, `note`, `note_update`, `note_remove`, `note_merge`, `mail_draft`), `payload` (JSON: title, start, end, allDay, location, notes, calendarUid, calendarName), `status` (`pending`|`accepted`|`dismissed`|`failed`; accept = conditional UPDATE from pending/failed, the claim against double taps), `conversation_id`, `message_id` (0 until the bot message is saved), `created_at`, `decided_at`, `result` (calendar name / failure reason). Indices `idx_proposals_conversation`, `idx_proposals_status`; signal `proposalDataChanged`; deleted with their conversation
+- `id`, `kind` (`'event'`, `event_update`, `event_delete`, `note`, `note_update`, `note_remove`, `note_merge`, `mail_draft`), `payload` (JSON: title, start, end, allDay, location, notes, calendarUid, calendarName), `status` (`pending`|`accepted`|`dismissed`|`failed`; accept = conditional UPDATE from pending/failed, the claim against double taps), `conversation_id`, `message_id` (0 until the bot message is saved), `created_at`, `decided_at`, `result` (calendar name / failure reason). Indices `idx_proposals_conversation`, `idx_proposals_status`; signal `proposalDataChanged`; deleted with their conversation, unless a branch still has the message (then they move there)
 
 ### todos
 - `id`, `title`, `notes`, `due` (`YYYY-MM-DD` or NULL), `status` (`open`|`proposed`|`done`), `origin` (`user`|`assistant`), `done_by` (NULL|`user`|`assistant`), `done_proposed` (0/1: the assistant suggests done; only the user's accept sets `done`), `created_at`, `updated_at`, `done_at` (ms), `source`, `conversation_id` / `done_conversation_id` (the chat whose `todo_add` / `todo_done` made the suggestion, NULL = unknown; the origin on the action dashboard). Index `idx_todos_status`
@@ -286,7 +294,7 @@ Decision of Dec 21, 2026 (option 2). Silica destroys a page pushed by URL on pop
 - **Finished off-screen:** `app.notifyAnswerFinished`: with the app in front a notice "Answer ready: <name>"; in the background a notification whose tap opens the Chats or Assistant tab. ChatPage reports the end deferred (`answerEndTimer`, 0 ms) and only if `isGenerating` is still false: the send path after the summaries sets it false and at once true again.
 - **Background pages:** `openChat(props, { background: true })` makes a page that is never pushed (scheduled background run); refused (null) when the conversation already has a live page; destroyed by the sweep when idle like any page off the stack.
 - **No dialogs from the agent loop:** `memory_propose` stores a note proposal card (since Dec 22, 2026) instead of opening a dialog, so a page off the stack or a background run never waits for the user.
-- **Not covered:** in-flight answers are not persisted; closing the app loses them. `pageStack.previousPage.loadConversations()` in ChatPage is a no-op (Silica's `previousPage` is a function), so the chat list refreshes only when the tab host becomes active.
+- **Closing the app** ends a running answer; the text so far is stored by `components/PartialSaver.qml` (at most every 3 s) and shown as interrupted ([docs/CHAT_MODEL.md](docs/CHAT_MODEL.md)). `pageStack.previousPage.loadConversations()` in ChatPage is a no-op (Silica's `previousPage` is a function), so the chat list refreshes only when the tab host becomes active.
 
 ## Orientation (landscape on the phone)
 

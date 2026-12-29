@@ -17,7 +17,7 @@
 //     deferred (sweepTimer, never inside the page's own handler) after every stack change, every
 //     start/end of an answer and every page deactivation, and waits while the stack is busy
 //     (in a transition).
-// In-flight answers are not persisted: closing the app loses them.
+// Closing the app ends a running answer; what was written so far is stored (PartialSaver.qml).
 import QtQuick 2.0
 import "../js/DebugLogger.js" as DebugLogger
 

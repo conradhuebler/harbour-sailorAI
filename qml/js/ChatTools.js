@@ -19,7 +19,7 @@ function chatToolDefinitions(chats) {
             }, required: [] } } },
         { type: "function", function: {
             name: "chat_search",
-            description: "Find messages in earlier conversations that contain a text. Returns conversation id, date, who wrote it and a snippet.",
+            description: "Find messages in earlier conversations that contain a text. Returns conversation id, date, who wrote it and a snippet; a message shared by several conversations is listed once.",
             parameters: { type: "object", properties: {
                 query: { type: "string", description: "Text to look for, case-insensitive." },
                 limit: { type: "number", description: "How many hits, 1-30. Default 10.", default: 10 }
@@ -67,7 +67,9 @@ function executeChatTool(chats, name, args, callback) {
             var text = String(h.message).replace(/\s+/g, " ").trim();
             var at = text.toLowerCase().indexOf(q.toLowerCase());
             var from = Math.max(0, at - 60);
-            return "#" + h.conversation_id + "  " + _chatDate(h.timestamp) + "  [" + h.kind + "] " + h.name + "  " + (h.role === "user" ? "user" : "assistant")
+            // A message shared by branches is one hit (SimpleDatabase.searchMessagesForTool). Claude Generated
+            var also = h.other_chats && h.other_chats.length ? " (also in #" + h.other_chats.join(", #") + ")" : "";
+            return "#" + h.conversation_id + also + "  " + _chatDate(h.timestamp) + "  [" + h.kind + "] " + h.name + "  " + (h.role === "user" ? "user" : "assistant")
                    + ": " + (from > 0 ? "…" : "") + text.substring(from, from + CHAT_SNIPPET);
         }).join("\n") : "No matching messages.", false);
     } else if (name === "chat_read") {

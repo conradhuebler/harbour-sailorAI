@@ -1,3 +1,4 @@
+// Copyright (C) 2024 - 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 import QtQuick 2.0
 import QtQuick.LocalStorage 2.0
 import "../js/DebugLogger.js" as DebugLogger
@@ -16,6 +17,15 @@ QtObject {
     // Emitted after every successful write to the proposals table (new, linked to its message,
     // changed, decided), so chat cards, the "To review" page and the counters refresh. Claude Generated
     signal proposalDataChanged()
+
+    // Which messages are in which chat (docs/CHAT_MODEL.md; maintainer decision "C", Dec 29, 2026).
+    // A message is a row of its own; a chat is the list of its links with active = 1, ordered by
+    // position. Several rows at one position are variants of one answer, exactly one is active.
+    // Every query below goes through chat_messages; messages.conversation_id is only the chat the
+    // message was written in (kept for an older version of the app). Claude Generated
+    readonly property string _chatMessageJoin: "LEFT JOIN chat_messages l ON l.conversation_id = c.id AND l.active = 1 LEFT JOIN messages m ON m.id = l.message_id "
+    // Not in any chat yet: written before the link table existed, or by an older version since
+    readonly property string _looseMessage: "NOT EXISTS (SELECT 1 FROM chat_messages x WHERE x.message_id = m.id)"
     
     function getDatabase() {
         DebugLogger.logVerbose("SimpleDatabase", "getDatabase() called");
@@ -110,6 +120,14 @@ QtObject {
                         DebugLogger.logVerbose("SimpleDatabase", "messages.thinking already exists or error: " + e.toString());
                     }
 
+                    // messages.partial: 1 = the answer is being written right now, 2 = the app ended
+                    // while it was written, 0 = complete (or ended by Stop or an error). Claude Generated
+                    try {
+                        tx.executeSql('ALTER TABLE messages ADD COLUMN partial INTEGER DEFAULT 0');
+                    } catch (e) {
+                        DebugLogger.logVerbose("SimpleDatabase", "messages.partial already exists or error: " + e.toString());
+                    }
+
                     // Assistant tasks: run in the assistant's day conversation, optionally daily at
                     // `schedule` (HH:MM) while the app runs. last_auto_day = ISO day of the last automatic run.
                     // Claude Generated
@@ -132,6 +150,9 @@ QtObject {
                     // parseChatFolderAccess; NULL = off). Claude Generated
                     var convCols = [['summary', 'TEXT'], ['summary_upto', 'INTEGER'], ['carry_over', 'TEXT'], ['carry_day', 'TEXT'],
                                     ['folder_access', 'TEXT']];
+                    // fork_of_conversation / fork_at_message: this chat was branched off that one at that
+                    // message (NULL = not a branch). Claude Generated
+                    convCols.push(['fork_of_conversation', 'INTEGER'], ['fork_at_message', 'INTEGER']);
                     for (var cc = 0; cc < convCols.length; cc++) {
                         try {
                             tx.executeSql('ALTER TABLE conversations ADD COLUMN ' + convCols[cc][0] + ' ' + convCols[cc][1]);
@@ -186,10 +207,22 @@ QtObject {
                     tx.executeSql('CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id)');
                     tx.executeSql('CREATE INDEX IF NOT EXISTS idx_conversations_task ON conversations(task_id)');
 
+                    // The messages of each chat, see _chatMessageJoin above. Claude Generated
+                    tx.executeSql('CREATE TABLE IF NOT EXISTS chat_messages (conversation_id INTEGER, position INTEGER, message_id INTEGER, '
+                                  + 'active INTEGER DEFAULT 1, PRIMARY KEY (conversation_id, position, message_id))');
+                    tx.executeSql('CREATE INDEX IF NOT EXISTS idx_chat_messages_position ON chat_messages(conversation_id, position)');
+                    tx.executeSql('CREATE INDEX IF NOT EXISTS idx_chat_messages_message ON chat_messages(message_id)');
+                    // Holds only answers being written, so looking for them does not read every message
+                    tx.executeSql('CREATE INDEX IF NOT EXISTS idx_messages_partial ON messages(partial) WHERE partial = 1');
+
                     DebugLogger.logVerbose("SimpleDatabase", "Transaction operations completed");
                 });
                 DebugLogger.logInfo("SimpleDatabase", "Schema initialization and migration completed");
                 
+                convertLooseMessages();
+                // Nothing is being written when the app starts
+                markInterrupted(0);
+
                 isInitialized = true;
                 DebugLogger.logNormal("SimpleDatabase", "Database initialized successfully");
             } catch (e) {
@@ -201,6 +234,305 @@ QtObject {
         return database;
     }
     
+    // --- Messages and chats (docs/CHAT_MODEL.md) ------------------------------------------------
+    // Claude Generated
+
+    // A write of several statements that happens completely or not at all. An exception inside
+    // transaction() does NOT undo what was done before it (measured with Qt 5.15 and 6.12: it is
+    // committed), so the statements run in a savepoint. Throws what fn threw
+    function _atomic(fn) {
+        var failed = null;
+        getDatabase().transaction(function(tx) {
+            tx.executeSql("SAVEPOINT chat_write");
+            try {
+                fn(tx);
+            } catch (e) {
+                failed = e;
+                tx.executeSql("ROLLBACK TO chat_write");
+            }
+            tx.executeSql("RELEASE chat_write");
+        });
+        if (failed) throw failed;
+    }
+
+    // The conversion of a database from before chat_messages, at every start; without loose messages
+    // it does nothing. Never deletes or changes a message. A chat without links is converted by ONE
+    // statement, so it is linked completely or not at all; a failure leaves the other chats alone
+    // and the chat is tried again when it is opened and at the next start.
+    function convertLooseMessages() {
+        var started = Date.now();
+        var chats = 0, links = 0, failed = 0;
+        var repair = [];
+        try {
+            _atomic(function(tx) {
+                // An older version of the app deleted a message: its link leads nowhere
+                tx.executeSql("DELETE FROM chat_messages WHERE message_id NOT IN (SELECT id FROM messages)");
+                // ... possibly the active one of several variants: the newest takes its place
+                tx.executeSql("UPDATE chat_messages SET active = 1 WHERE message_id IN (SELECT MAX(message_id) FROM chat_messages "
+                              + "GROUP BY conversation_id, position HAVING SUM(active) = 0) AND NOT EXISTS (SELECT 1 FROM chat_messages a "
+                              + "WHERE a.conversation_id = chat_messages.conversation_id AND a.position = chat_messages.position AND a.active = 1)");
+                var rs = tx.executeSql("SELECT DISTINCT m.conversation_id AS id, EXISTS (SELECT 1 FROM chat_messages y "
+                                       + "WHERE y.conversation_id = m.conversation_id) AS linked FROM messages m "
+                                       + "JOIN conversations c ON c.id = m.conversation_id WHERE " + _looseMessage);
+                for (var i = 0; i < rs.rows.length; i++) {
+                    var id = rs.rows.item(i).id;
+                    if (rs.rows.item(i).linked) { repair.push(id); continue; }
+                    try {
+                        links += _linkLooseMessages(tx, id);
+                        chats++;
+                    } catch (e1) {
+                        failed++;
+                        DebugLogger.logError("SimpleDatabase", "Chat " + id + " not converted, tried again later: " + e1.toString());
+                    }
+                }
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "Conversion to chat_messages failed, tried again at the next start: " + e.toString());
+            return;
+        }
+        for (var r = 0; r < repair.length; r++) if (!_healChat(repair[r])) failed++;
+        if (chats + repair.length + failed > 0)
+            DebugLogger.logNormal("SimpleDatabase", "Converted " + chats + " chat(s), " + links + " message(s) linked, "
+                                  + repair.length + " chat(s) completed, " + failed + " failed, " + (Date.now() - started) + " ms");
+    }
+
+    // Links the loose messages of one chat, in the order they were written. Returns their number
+    function _linkLooseMessages(tx, conversationId) {
+        var linked = tx.executeSql("SELECT position, message_id, active FROM chat_messages WHERE conversation_id = ? "
+                                   + "ORDER BY position, message_id", [conversationId]);
+        if (linked.rows.length === 0) {
+            return tx.executeSql("INSERT INTO chat_messages (conversation_id, position, message_id, active) "
+                                 + "SELECT m.conversation_id, (SELECT COUNT(*) FROM messages e WHERE e.conversation_id = m.conversation_id "
+                                 + "AND e.id <= m.id AND NOT EXISTS (SELECT 1 FROM chat_messages z WHERE z.message_id = e.id)), m.id, 1 "
+                                 + "FROM messages m WHERE m.conversation_id = ? AND " + _looseMessage, [conversationId]).rowsAffected;
+        }
+        var rs = tx.executeSql("SELECT m.id FROM messages m WHERE m.conversation_id = ? AND " + _looseMessage + " ORDER BY m.id", [conversationId]);
+        if (rs.rows.length === 0) return 0;
+        // Written by an older version since the conversion: normally all at the end. A loose message
+        // that is older than a linked one goes in front of it, and the positions are given anew
+        var slots = [];
+        var i, r;
+        for (i = 0; i < linked.rows.length; i++) {
+            r = linked.rows.item(i);
+            if (slots.length && slots[slots.length - 1].position === r.position) slots[slots.length - 1].rows.push(r);
+            else slots.push({ position: r.position, first: r.message_id, rows: [r] });
+        }
+        for (i = 0; i < rs.rows.length; i++) {
+            var id = rs.rows.item(i).id;
+            var at = 0;
+            while (at < slots.length && slots[at].first < id) at++;
+            slots.splice(at, 0, { position: 0, first: id, rows: [{ message_id: id, active: 1 }] });
+        }
+        tx.executeSql("DELETE FROM chat_messages WHERE conversation_id = ?", [conversationId]);
+        for (i = 0; i < slots.length; i++) {
+            for (var j = 0; j < slots[i].rows.length; j++)
+                _addLink(tx, conversationId, i + 1, slots[i].rows[j].message_id, slots[i].rows[j].active);
+        }
+        return rs.rows.length;
+    }
+
+    function _addLink(tx, conversationId, position, messageId, active) {
+        tx.executeSql("INSERT INTO chat_messages (conversation_id, position, message_id, active) VALUES (?, ?, ?, ?)",
+                      [conversationId, position, messageId, active]);
+    }
+
+    // Loose messages of this chat are linked now, in a transaction of their own. false: failed
+    function _healChat(conversationId) {
+        try {
+            var loose = 0;
+            getDatabase().readTransaction(function(tx) {
+                loose = tx.executeSql("SELECT COUNT(*) AS n FROM messages m WHERE m.conversation_id = ? AND " + _looseMessage, [conversationId]).rows.item(0).n;
+            });
+            if (loose === 0) return true;
+            _atomic(function(tx) { _linkLooseMessages(tx, conversationId); });
+            DebugLogger.logNormal("SimpleDatabase", "Chat " + conversationId + ": " + loose + " message(s) linked");
+            return true;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "Chat " + conversationId + ": messages not linked: " + e.toString());
+            return false;
+        }
+    }
+
+    function _maxPosition(tx, conversationId) {
+        return tx.executeSql("SELECT COALESCE(MAX(position), 0) AS n FROM chat_messages WHERE conversation_id = ?", [conversationId]).rows.item(0).n;
+    }
+
+    function _positionOf(tx, conversationId, messageId) {
+        var rs = tx.executeSql("SELECT position FROM chat_messages WHERE conversation_id = ? AND message_id = ?", [conversationId, messageId]);
+        if (rs.rows.length > 0) return rs.rows.item(0).position;
+        // Deleted since: the place where it was, i.e. the last message written before it
+        return tx.executeSql("SELECT COALESCE(MAX(position), 0) AS n FROM chat_messages WHERE conversation_id = ? AND message_id < ?",
+                             [conversationId, messageId]).rows.item(0).n;
+    }
+
+    // Position of a message in a chat (also of a variant that is not shown); 0 = before the first
+    // message. For a message no longer in the chat: of the last one written before it
+    function positionOf(conversationId, messageId) {
+        var out = 0;
+        if (!(conversationId > 0) || !(messageId > 0)) return out;
+        try {
+            getDatabase().readTransaction(function(tx) { out = _positionOf(tx, conversationId, messageId); });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "positionOf failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // Messages nobody refers to any more: of `ids`, those in no existing chat are deleted
+    function _deleteUnreferenced(tx, ids) {
+        var n = 0;
+        for (var i = 0; i < ids.length; i++) {
+            n += tx.executeSql("DELETE FROM messages WHERE id = ? AND NOT EXISTS (SELECT 1 FROM chat_messages o "
+                               + "JOIN conversations c ON c.id = o.conversation_id WHERE o.message_id = messages.id)", [ids[i]]).rowsAffected;
+        }
+        return n;
+    }
+
+    // Branch: a new normal chat with the messages of this one up to and including messageId. The
+    // messages are shared, only links are written; variants that are not shown stay behind. The
+    // summary goes along when everything it covers is in the branch. Returns the new chat's id, 0 on
+    // failure (also for an answer that is still being written)
+    function forkConversation(conversationId, messageId, name) {
+        _healChat(conversationId);
+        var forkId = 0;
+        try {
+            _atomic(function(tx) {
+                var at = tx.executeSql("SELECT l.position FROM chat_messages l JOIN messages m ON m.id = l.message_id WHERE l.conversation_id = ? "
+                                       + "AND l.message_id = ? AND l.active = 1 AND COALESCE(m.partial, 0) <> 1", [conversationId, messageId]);
+                if (at.rows.length === 0) return;
+                var position = at.rows.item(0).position;
+                var id = parseInt(tx.executeSql("INSERT INTO conversations (name, fork_of_conversation, fork_at_message) VALUES (?, ?, ?)",
+                                                [name, conversationId, messageId]).insertId, 10);
+                tx.executeSql("INSERT INTO chat_messages (conversation_id, position, message_id, active) SELECT ?, position, message_id, 1 "
+                              + "FROM chat_messages WHERE conversation_id = ? AND active = 1 AND position <= ?", [id, conversationId, position]);
+                var c = tx.executeSql("SELECT summary, summary_upto FROM conversations WHERE id = ?", [conversationId]);
+                var upto = c.rows.length > 0 && c.rows.item(0).summary ? c.rows.item(0).summary_upto : 0;
+                if (upto > 0 && _positionOf(tx, conversationId, upto) <= position)
+                    tx.executeSql("UPDATE conversations SET summary = ?, summary_upto = ? WHERE id = ?", [c.rows.item(0).summary, upto, id]);
+                forkId = id;
+            });
+            DebugLogger.logNormal("SimpleDatabase", forkId > 0 ? "Chat " + forkId + " branched off chat " + conversationId + " at message " + messageId
+                                                               : "Chat " + conversationId + " not branched: message " + messageId + " is not in it or not complete");
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "forkConversation failed: " + e.toString());
+            return 0;
+        }
+        return forkId;
+    }
+
+    // Where a chat was branched off: { id, name, messageId }, or null (no branch, origin deleted)
+    function forkOrigin(conversationId) {
+        var out = null;
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT o.id, o.name, c.fork_at_message FROM conversations c JOIN conversations o "
+                                       + "ON o.id = c.fork_of_conversation WHERE c.id = ?", [conversationId]);
+                if (rs.rows.length > 0) out = { id: rs.rows.item(0).id, name: rs.rows.item(0).name || "", messageId: rs.rows.item(0).fork_at_message || 0 };
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "forkOrigin failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // The ids of the variants at the position of this message, oldest first
+    function variantsOf(conversationId, messageId) {
+        var out = [];
+        try {
+            getDatabase().readTransaction(function(tx) {
+                var rs = tx.executeSql("SELECT message_id FROM chat_messages WHERE conversation_id = ? AND position = (SELECT position FROM chat_messages "
+                                       + "WHERE conversation_id = ? AND message_id = ?) ORDER BY message_id", [conversationId, conversationId, messageId]);
+                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i).message_id);
+            });
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "variantsOf failed: " + e.toString());
+        }
+        return out;
+    }
+
+    // Shows this variant instead of the active one. Only at the end of the chat: later messages
+    // answer the variant that was shown when they were written
+    function setActiveVariant(conversationId, messageId) {
+        var ok = false;
+        try {
+            _atomic(function(tx) {
+                var rs = tx.executeSql("SELECT position FROM chat_messages WHERE conversation_id = ? AND message_id = ?", [conversationId, messageId]);
+                if (rs.rows.length === 0 || rs.rows.item(0).position !== _maxPosition(tx, conversationId)) return;
+                _activate(tx, conversationId, rs.rows.item(0).position, messageId);
+                ok = true;
+            });
+            DebugLogger.logInfo("SimpleDatabase", "Chat " + conversationId + ": variant " + messageId + (ok ? " shown" : " not at the end, not changed"));
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "setActiveVariant failed: " + e.toString());
+            return false;
+        }
+        return ok;
+    }
+
+    function _activate(tx, conversationId, position, messageId) {
+        tx.executeSql("UPDATE chat_messages SET active = (message_id = CAST(? AS INTEGER)) WHERE conversation_id = ? AND position = ?",
+                      [messageId, conversationId, position]);
+    }
+
+    // Takes one message of this chat back, not its other variants: an answer that was stored while it
+    // was written and came to nothing. previousId: the variant to show again (0: the newest left).
+    // Its proposal cards stay open without a message ("To review")
+    function dropVariant(conversationId, messageId, previousId) {
+        try {
+            _atomic(function(tx) {
+                var rs = tx.executeSql("SELECT position FROM chat_messages WHERE conversation_id = ? AND message_id = ?", [conversationId, messageId]);
+                if (rs.rows.length === 0) return;
+                var position = rs.rows.item(0).position;
+                tx.executeSql("DELETE FROM chat_messages WHERE conversation_id = ? AND message_id = ?", [conversationId, messageId]);
+                var left = tx.executeSql("SELECT message_id FROM chat_messages WHERE conversation_id = ? AND position = ? "
+                                         + "ORDER BY (message_id = CAST(? AS INTEGER)) DESC, message_id DESC LIMIT 1", [conversationId, position, previousId || 0]);
+                if (left.rows.length > 0) _activate(tx, conversationId, position, left.rows.item(0).message_id);
+                if (_deleteUnreferenced(tx, [messageId]) > 0)
+                    tx.executeSql("UPDATE proposals SET message_id = 0 WHERE message_id = ?", [messageId]);
+            });
+            return true;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "dropVariant failed: " + e.toString());
+            return false;
+        }
+    }
+
+    // New text of a message that is stored already: an answer while it is written (partial 1) or
+    // complete (partial 0; the time becomes the time it ended, as for an answer stored at once)
+    function updateMessage(messageId, message, thinking, partial) {
+        try {
+            var changed = 0;
+            getDatabase().transaction(function(tx) {
+                changed = tx.executeSql("UPDATE messages SET message = ?, thinking = ?, partial = ?, timestamp = CASE WHEN ? = 0 THEN ? ELSE timestamp END WHERE id = ?",
+                                        [message, ThinkingText.cap(thinking) || null, partial || 0, partial || 0, Date.now(), messageId]).rowsAffected;
+            });
+            if (changed === 0) DebugLogger.logError("SimpleDatabase", "Message " + messageId + " to update does not exist");
+            return changed > 0;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "updateMessage failed: " + e.toString());
+            return false;
+        }
+    }
+
+    // Answers still marked as being written although nothing writes them: the app ended meanwhile.
+    // conversationId 0 = in all chats (app start). Returns their number
+    function markInterrupted(conversationId) {
+        try {
+            var n = 0;
+            database.transaction(function(tx) {
+                n = conversationId > 0
+                    ? tx.executeSql("UPDATE messages SET partial = 2 WHERE partial = 1 AND id IN (SELECT message_id FROM chat_messages WHERE conversation_id = ?)",
+                                    [conversationId]).rowsAffected
+                    : tx.executeSql("UPDATE messages SET partial = 2 WHERE partial = 1").rowsAffected;
+            });
+            if (n > 0) DebugLogger.logNormal("SimpleDatabase", n + " answer(s) were interrupted when the app ended");
+            return n;
+        } catch (e) {
+            DebugLogger.logError("SimpleDatabase", "markInterrupted failed: " + e.toString());
+            return 0;
+        }
+    }
+
     // Synchronous operations - no callbacks
     function createConversation(name) {
         try {
@@ -250,15 +582,15 @@ QtObject {
                     "COUNT(m.id) as message_count, " +
                     "MIN(m.timestamp) as first_activity, " +
                     "MAX(m.timestamp) as last_activity, " +
-                    "(SELECT m2.provider_alias FROM messages m2 " +
-                    "WHERE m2.conversation_id = c.id AND m2.role = 'bot' " +
-                    "ORDER BY m2.timestamp DESC LIMIT 1) as last_provider, " +
-                    "(SELECT m2.model_name FROM messages m2 " +
-                    "WHERE m2.conversation_id = c.id AND m2.role = 'bot' " +
-                    "ORDER BY m2.timestamp DESC LIMIT 1) as last_model, " +
+                    "(SELECT m2.provider_alias FROM chat_messages l2 JOIN messages m2 ON m2.id = l2.message_id " +
+                    "WHERE l2.conversation_id = c.id AND l2.active = 1 AND m2.role = 'bot' " +
+                    "ORDER BY l2.position DESC LIMIT 1) as last_provider, " +
+                    "(SELECT m2.model_name FROM chat_messages l2 JOIN messages m2 ON m2.id = l2.message_id " +
+                    "WHERE l2.conversation_id = c.id AND l2.active = 1 AND m2.role = 'bot' " +
+                    "ORDER BY l2.position DESC LIMIT 1) as last_model, " +
                     _taskNameColumn() +
                     "FROM conversations c " +
-                    "LEFT JOIN messages m ON c.id = m.conversation_id " +
+                    _chatMessageJoin +
                     taskFilter +
                     "GROUP BY c.id " +
                     "ORDER BY COALESCE(last_activity, c.id) DESC";
@@ -340,12 +672,21 @@ QtObject {
 
     function deleteConversation(conversationId) {
         try {
-            var db = getDatabase();
-
-            db.transaction(function(tx) {
-                tx.executeSql('DELETE FROM messages WHERE conversation_id = ?', [conversationId]);
+            _atomic(function(tx) {
+                // Messages that are also in another chat (a branch, or the chat this one was branched
+                // off) stay, with their proposal cards. Claude Generated
+                var ids = [];
+                var rs = tx.executeSql("SELECT message_id AS id FROM chat_messages WHERE conversation_id = ? UNION SELECT m.id FROM messages m "
+                                       + "WHERE m.conversation_id = ? AND " + _looseMessage, [conversationId, conversationId]);
+                for (var i = 0; i < rs.rows.length; i++) ids.push(rs.rows.item(i).id);
+                tx.executeSql('DELETE FROM chat_messages WHERE conversation_id = ?', [conversationId]);
                 tx.executeSql('DELETE FROM conversations WHERE id = ?', [conversationId]);
-                // Its proposal cards go with it (also open ones: they leave "To review"). Claude Generated
+                _deleteUnreferenced(tx, ids);
+                var elsewhere = "(SELECT MIN(o.conversation_id) FROM chat_messages o JOIN conversations c ON c.id = o.conversation_id "
+                                + "WHERE o.message_id = proposals.message_id)";
+                tx.executeSql("UPDATE proposals SET conversation_id = " + elsewhere + " WHERE conversation_id = ? AND message_id > 0 AND "
+                              + elsewhere + " IS NOT NULL", [conversationId]);
+                // The other proposal cards go with it (also open ones: they leave "To review"). Claude Generated
                 tx.executeSql('DELETE FROM proposals WHERE conversation_id = ?', [conversationId]);
             });
             proposalDataChanged();
@@ -358,15 +699,29 @@ QtObject {
         }
     }
 
-    // Claude Generated: delete a single message by its database id.
-    function deleteMessage(messageId) {
+    // Claude Generated: take a message out of ONE chat, with all its variants there. The row is deleted
+    // when no other chat has it. conversationId: optional, the chat it was written in
+    function deleteMessage(messageId, conversationId) {
         try {
-            var db = getDatabase();
-            db.transaction(function(tx) {
-                tx.executeSql('DELETE FROM messages WHERE id = ?', [messageId]);
+            var done = false;
+            if (conversationId > 0) _healChat(conversationId);
+            _atomic(function(tx) {
+                var cid = conversationId;
+                if (!(cid > 0)) {
+                    var m = tx.executeSql("SELECT conversation_id FROM messages WHERE id = ?", [messageId]);
+                    if (m.rows.length > 0) cid = m.rows.item(0).conversation_id;
+                }
+                var ids = [];
+                var rs = tx.executeSql("SELECT v.position, v.message_id FROM chat_messages l JOIN chat_messages v ON v.conversation_id = l.conversation_id "
+                                       + "AND v.position = l.position WHERE l.conversation_id = ? AND l.message_id = ?", [cid, messageId]);
+                if (rs.rows.length === 0) return;
+                for (var i = 0; i < rs.rows.length; i++) ids.push(rs.rows.item(i).message_id);
+                tx.executeSql("DELETE FROM chat_messages WHERE conversation_id = ? AND position = ?", [cid, rs.rows.item(0).position]);
+                _deleteUnreferenced(tx, ids);
+                done = true;
             });
-            DebugLogger.logInfo("SimpleDatabase", "Deleted message: " + messageId);
-            return true;
+            DebugLogger.logInfo("SimpleDatabase", "Message " + messageId + (done ? " deleted" : " to delete is not in the chat"));
+            return done;
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "Failed to delete message: " + e.toString());
             return false;
@@ -389,18 +744,34 @@ QtObject {
         }
     }
     
-    function loadMessages(conversationId) {
+    // The messages of a chat as it is shown (the active variants), in order. messageId: optional, only
+    // that message. position, variant_count and variant_index (1 = oldest) are its place in THIS chat.
+    // Claude Generated
+    function loadMessages(conversationId, messageId) {
         try {
             var db = getDatabase();
             var messages = [];
+            var linked = messageId ? true : _healChat(conversationId);
             
             db.readTransaction(function(tx) {
-                var rs = tx.executeSql('SELECT * FROM messages WHERE conversation_id = ? ORDER BY timestamp', [conversationId]);
-                for (var i = 0; i < rs.rows.length; i++) {
-                    var row = rs.rows.item(i);
+                var variants = "(SELECT COUNT(*) FROM chat_messages v WHERE v.conversation_id = l.conversation_id AND v.position = l.position";
+                var rs = tx.executeSql("SELECT m.*, l.position, " + variants + ") AS variant_count, " + variants + " AND v.message_id <= l.message_id) AS variant_index "
+                                       + "FROM chat_messages l JOIN messages m ON m.id = l.message_id WHERE l.conversation_id = ? "
+                                       + (messageId ? "AND l.message_id = ?" : "AND l.active = 1 ORDER BY l.position, l.message_id"),
+                                       messageId ? [conversationId, messageId] : [conversationId]);
+                var rows = [];
+                for (var r = 0; r < rs.rows.length; r++) rows.push(rs.rows.item(r));
+                // The conversion of this chat failed: its loose messages as an older version reads them
+                if (!linked) {
+                    rs = tx.executeSql("SELECT m.*, 0 AS position, 1 AS variant_count, 1 AS variant_index FROM messages m WHERE m.conversation_id = ? AND "
+                                       + _looseMessage + " ORDER BY m.id", [conversationId]);
+                    for (r = 0; r < rs.rows.length; r++) rows.push(rs.rows.item(r));
+                }
+                for (var i = 0; i < rows.length; i++) {
+                    var row = rows[i];
                     var item = {
                         id: row.id,
-                        conversation_id: row.conversation_id,
+                        conversation_id: parseInt(conversationId, 10),
                         role: row.role,
                         message: row.message,
                         timestamp: row.timestamp || Date.now(),
@@ -408,7 +779,11 @@ QtObject {
                         model_name: row.model_name,
                         images_json: row.image_paths || "[]",
                         display: row.display || "",
-                        thinking: row.thinking || ""
+                        thinking: row.thinking || "",
+                        partial: row.partial || 0,
+                        position: row.position,
+                        variant_count: row.variant_count,
+                        variant_index: row.variant_index
                     };
                     messages.push(item);
                 }
@@ -422,23 +797,46 @@ QtObject {
         }
     }
     
+    // Stores a message and puts it at the end of the chat. Returns its id (a number), -1 on failure.
     // thinking: the model's thinking of a bot message, stored up to ThinkingText.MAX_STORED characters
-    function saveMessage(conversationId, role, message, providerAlias, modelName, imagePaths, display, thinking) {
+    // options (optional, Claude Generated): { position: a further variant of the answer at that
+    // position, which must be the last one of the chat; partial: 1 = still being written }
+    function saveMessage(conversationId, role, message, providerAlias, modelName, imagePaths, display, thinking, options) {
+        var timestamp = Date.now();
+        var provider = providerAlias || null;
+        var model = modelName || null;
+        var insertedId = -1;
+        options = options || {};
         try {
-            var db = getDatabase();
-            var timestamp = Date.now();
-            var provider = providerAlias || null;
-            var model = modelName || null;
             var pathsJson = (imagePaths && imagePaths.length > 0)
                 ? JSON.stringify(imagePaths.map(function(p) { return p.toString(); }))
                 : null;
-            var insertedId = -1;
-
-            db.transaction(function(tx) {
-                var rs = tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths, display, thinking) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                            [conversationId, role, message, timestamp, provider, model, pathsJson, display || null, ThinkingText.cap(thinking) || null]);
-                insertedId = rs.insertId;
-            });
+            var insert = function(tx) {
+                return parseInt(tx.executeSql('INSERT INTO messages (conversation_id, role, message, timestamp, provider_alias, model_name, image_paths, display, thinking, partial) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                              [conversationId, role, message, timestamp, provider, model, pathsJson, display || null,
+                                               ThinkingText.cap(thinking) || null, options.partial || 0]).insertId, 10);
+            };
+            var refused = false;
+            try {
+                if (!_healChat(conversationId)) throw new Error("the chat is not converted");
+                _atomic(function(tx) {
+                    var last = _maxPosition(tx, conversationId);
+                    if (options.position > 0 && options.position < last) { refused = true; return; }
+                    var id = insert(tx);
+                    if (options.position > 0) tx.executeSql("UPDATE chat_messages SET active = 0 WHERE conversation_id = ? AND position = ?", [conversationId, options.position]);
+                    _addLink(tx, conversationId, options.position > 0 ? options.position : last + 1, id, 1);
+                    insertedId = id;
+                });
+            } catch (e1) {
+                // Never lose the text because of the link: the next start or opening the chat links it
+                DebugLogger.logError("SimpleDatabase", "Message not linked, stored without: " + e1.toString());
+                insertedId = -1;
+                getDatabase().transaction(function(tx) { insertedId = insert(tx); });
+            }
+            if (refused) {
+                DebugLogger.logError("SimpleDatabase", "Variant refused: position " + options.position + " is not the last of chat " + conversationId);
+                return -1;
+            }
 
             var logDetails = role;
             if (provider && model) {
@@ -483,7 +881,7 @@ QtObject {
             var db = getDatabase();
             db.readTransaction(function(tx) {
                 var rs = tx.executeSql("SELECT c.id, c.name, c.day, COUNT(m.id) AS message_count, MAX(m.timestamp) AS last_activity " +
-                                       "FROM conversations c LEFT JOIN messages m ON m.conversation_id = c.id " +
+                                       "FROM conversations c " + _chatMessageJoin +
                                        "WHERE c.kind = 'assistant' GROUP BY c.id ORDER BY c.day DESC, c.id DESC");
                 for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
             });
@@ -502,7 +900,7 @@ QtObject {
             db.readTransaction(function(tx) {
                 var rs = tx.executeSql("SELECT c.id, c.name, COALESCE(c.kind, 'chat') AS kind, c.day, " +
                                        "COUNT(m.id) AS message_count, MAX(m.timestamp) AS last_activity " +
-                                       "FROM conversations c LEFT JOIN messages m ON m.conversation_id = c.id " +
+                                       "FROM conversations c " + _chatMessageJoin + "AND COALESCE(m.partial, 0) <> 1 " +
                                        (includeTasks ? "" : "WHERE COALESCE(c.kind, 'chat') <> 'task' ") +
                                        "GROUP BY c.id HAVING message_count > 0 ORDER BY last_activity DESC LIMIT ?", [limit]);
                 for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
@@ -514,17 +912,30 @@ QtObject {
     }
 
     // Messages containing `text` (case-insensitive) with their conversation:
-    // [{ conversation_id, name, kind, role, timestamp, message }]
+    // [{ conversation_id, name, kind, role, timestamp, message, other_chats }]
+    // A message that is in several chats (branches) is one hit: with the chat it was written in, or
+    // the oldest one that still has it; other_chats = the ids of the others. Not in it: variants that
+    // are not shown and an answer that is still being written. Claude Generated
     function searchMessagesForTool(text, limit) {
         var out = [];
         try {
             var db = getDatabase();
             db.readTransaction(function(tx) {
-                var rs = tx.executeSql("SELECT m.conversation_id, c.name, COALESCE(c.kind, 'chat') AS kind, m.role, m.timestamp, m.message " +
-                                       "FROM messages m JOIN conversations c ON c.id = m.conversation_id " +
-                                       "WHERE m.message LIKE ? AND m.role IN ('user', 'bot') ORDER BY m.timestamp DESC LIMIT ?",
+                var rs = tx.executeSql("SELECT m.id, m.conversation_id, m.role, m.timestamp, m.message FROM messages m "
+                                       + "WHERE m.message LIKE ? AND m.role IN ('user', 'bot') AND COALESCE(m.partial, 0) <> 1 AND EXISTS (SELECT 1 "
+                                       + "FROM chat_messages l JOIN conversations c ON c.id = l.conversation_id WHERE l.message_id = m.id AND l.active = 1) "
+                                       + "ORDER BY m.timestamp DESC LIMIT ?",
                                        ["%" + text.replace(/[%_]/g, "") + "%", limit]);
-                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
+                for (var i = 0; i < rs.rows.length; i++) {
+                    var m = rs.rows.item(i);
+                    var chats = tx.executeSql("SELECT c.id, c.name, COALESCE(c.kind, 'chat') AS kind FROM chat_messages l JOIN conversations c "
+                                              + "ON c.id = l.conversation_id WHERE l.message_id = ? AND l.active = 1 ORDER BY (c.id = ?) DESC, c.id",
+                                              [m.id, m.conversation_id]);
+                    var others = [];
+                    for (var j = 1; j < chats.rows.length; j++) others.push(chats.rows.item(j).id);
+                    var c = chats.rows.item(0);
+                    out.push({ conversation_id: c.id, name: c.name, kind: c.kind, role: m.role, timestamp: m.timestamp, message: m.message, other_chats: others });
+                }
             });
         } catch (e) {
             DebugLogger.logError("SimpleDatabase", "searchMessagesForTool failed: " + e.toString());
@@ -533,19 +944,12 @@ QtObject {
     }
 
     // Messages of one conversation, oldest first, for chat_read. [{ role, timestamp, message }]
-    // Without the thinking, so without answers that are nothing else
+    // Without the thinking, so without answers that are nothing else; without an answer that is
+    // still being written
     function messagesForTool(conversationId) {
-        var out = [];
-        try {
-            var db = getDatabase();
-            db.readTransaction(function(tx) {
-                var rs = tx.executeSql("SELECT role, timestamp, message FROM messages WHERE conversation_id = ? AND (role = 'user' OR (role = 'bot' AND message <> '')) ORDER BY id", [conversationId]);
-                for (var i = 0; i < rs.rows.length; i++) out.push(rs.rows.item(i));
-            });
-        } catch (e) {
-            DebugLogger.logError("SimpleDatabase", "messagesForTool failed: " + e.toString());
-        }
-        return out;
+        return loadMessages(conversationId).filter(function(m) {
+            return m.partial !== 1 && (m.role === "user" || (m.role === "bot" && !!m.message));
+        }).map(function(m) { return { role: m.role, timestamp: m.timestamp, message: m.message }; });
     }
 
     // --- Compaction and the previous day's summary (assistant conversations) ---------
@@ -633,8 +1037,8 @@ QtObject {
         try {
             getDatabase().readTransaction(function(tx) {
                 var rs = tx.executeSql("SELECT c.id, c.day, c.summary, c.summary_upto FROM conversations c " +
-                                       "WHERE c.kind = 'assistant' AND c.day < ? AND EXISTS (SELECT 1 FROM messages m " +
-                                       "WHERE m.conversation_id = c.id AND m.role IN ('user', 'bot')) " +
+                                       "WHERE c.kind = 'assistant' AND c.day < ? AND EXISTS (SELECT 1 FROM chat_messages l " +
+                                       "JOIN messages m ON m.id = l.message_id WHERE l.conversation_id = c.id AND l.active = 1 AND m.role IN ('user', 'bot')) " +
                                        "ORDER BY c.day DESC, c.id DESC LIMIT 1", [day]);
                 if (rs.rows.length > 0) {
                     var r = rs.rows.item(0);
@@ -826,14 +1230,14 @@ QtObject {
                     "COUNT(m.id) as message_count, " +
                     "MIN(m.timestamp) as first_activity, " +
                     "MAX(m.timestamp) as last_activity, " +
-                    "(SELECT m2.provider_alias FROM messages m2 " +
-                    "WHERE m2.conversation_id = c.id AND m2.role = 'bot' " +
-                    "ORDER BY m2.timestamp DESC LIMIT 1) as last_provider, " +
-                    "(SELECT m2.model_name FROM messages m2 " +
-                    "WHERE m2.conversation_id = c.id AND m2.role = 'bot' " +
-                    "ORDER BY m2.timestamp DESC LIMIT 1) as last_model " +
+                    "(SELECT m2.provider_alias FROM chat_messages l2 JOIN messages m2 ON m2.id = l2.message_id " +
+                    "WHERE l2.conversation_id = c.id AND l2.active = 1 AND m2.role = 'bot' " +
+                    "ORDER BY l2.position DESC LIMIT 1) as last_provider, " +
+                    "(SELECT m2.model_name FROM chat_messages l2 JOIN messages m2 ON m2.id = l2.message_id " +
+                    "WHERE l2.conversation_id = c.id AND l2.active = 1 AND m2.role = 'bot' " +
+                    "ORDER BY l2.position DESC LIMIT 1) as last_model " +
                     "FROM conversations c " +
-                    "LEFT JOIN messages m ON c.id = m.conversation_id " +
+                    _chatMessageJoin +
                     "WHERE c.task_id = ? " +
                     "GROUP BY c.id " +
                     "ORDER BY COALESCE(last_activity, c.id) DESC";
@@ -1211,13 +1615,15 @@ QtObject {
         return out;
     }
 
-    // All proposals of one chat (any status), oldest first: the cards under its messages
+    // All proposals of one chat (any status), oldest first: the cards under its messages. Also those
+    // made in another chat under a message that both have (branches). Claude Generated
     function loadConversationProposals(conversationId) {
         var out = [];
         if (!(conversationId > 0)) return out;
         try {
             getDatabase().readTransaction(function(tx) {
-                var rs = tx.executeSql("SELECT * FROM proposals WHERE conversation_id = ? ORDER BY created_at, id", [conversationId]);
+                var rs = tx.executeSql("SELECT * FROM proposals WHERE conversation_id = ? OR (message_id > 0 AND message_id IN "
+                                       + "(SELECT message_id FROM chat_messages WHERE conversation_id = ?)) ORDER BY created_at, id", [conversationId, conversationId]);
                 for (var i = 0; i < rs.rows.length; i++) out.push(_proposalRow(rs.rows.item(i)));
             });
         } catch (e) {

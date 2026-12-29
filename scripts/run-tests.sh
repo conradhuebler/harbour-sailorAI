@@ -211,6 +211,10 @@ check_logic_tests() {
   XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "task scheduling (background start)" tests/qml/task_scheduling_test.qml
   # interaction hints: the key list against the pages and the reset (Claude Generated)
   run_qml_test "hints: keys, pages, reset" tests/qml/hints_test.qml
+  # messages and chats: conversion, sharing, variants, deletes, chat tools, partial answers (docs/CHAT_MODEL.md, Claude Generated)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "chats and messages (conversion, sharing)" tests/qml/chat_model_test.qml
+  # the page's branch/regenerate/variant functions and PartialSaver.qml over the real database (Claude Generated)
+  XDG_DATA_HOME="$(mktemp -d "$TMP/xdg.XXXXXX")" run_qml_test "branch, regenerate, partial answers" tests/qml/chat_branch_test.qml
   run_qml_test "photos in follow-ups (history)" tests/qml/history_images_test.qml
   run_qml_test "calendar_create: chosen calendar only" tests/qml/calendar_write_test.qml
   # proposal cards: real SimpleDatabase.qml (own data dir), ask mode, accept/dismiss/change (mock calendar)

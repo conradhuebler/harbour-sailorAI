@@ -32,6 +32,7 @@ A modern AI chat application for Sailfish OS supporting multiple LLM providers w
 - **Thinking** of the model is shown live, kept with the message and never sent back (OpenAI-compatible, on-device, Ollama; 🤖 ⚙️, device check pending)
 - **Role alternation** ensuring proper conversation flow
 - **Retry functionality** for failed messages
+- **Branch and regenerate** (long press on a message): continue a chat from any message in a new one, regenerate an answer and switch between its variants; an answer cut off by the end of the app is kept (🤖 ⚙️, device check pending; [docs/CHAT_MODEL.md](docs/CHAT_MODEL.md))
 - **Answers keep running when you leave a chat** (saved when done; stop them from the chat, the chat list or the cover)
 - **Landscape** on the phone: every page rotates (camera and QR scan stay portrait); forms, bubbles and cards keep a readable width (🤖 AI-generated, device check pending)
 - Short first-use hints on the pages (pull-down menu, tab swipe, assistant sources, proposal cards, folder access), shown twice; Settings → About has "Show hints again" and a "Getting started" list

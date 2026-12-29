@@ -1543,8 +1543,26 @@ Aperçu</translation>
         <translation>Outil : %1</translation>
     </message>
     <message>
+        <source>%1 (branch)</source>
+        <extracomment>Name of a chat that was branched off another one; %1 = name of that chat</extracomment>
+        <translation>%1 (branche)</translation>
+    </message>
+    <message>
+        <source>The chat could not be branched</source>
+        <translation>Impossible de créer une branche de la discussion</translation>
+    </message>
+    <message>
+        <source>Regenerated in a new chat</source>
+        <translation>Régénéré dans une nouvelle discussion</translation>
+    </message>
+    <message>
         <source>Chat options</source>
         <translation>Options du chat</translation>
+    </message>
+    <message>
+        <source>Branch of %1</source>
+        <extracomment>Under the header of a chat; %1 = name of the chat it was branched off</extracomment>
+        <translation>Branche de %1</translation>
     </message>
     <message numerus="yes">
         <source>🧠 Thinking (%n word(s))</source>
@@ -1559,6 +1577,10 @@ Aperçu</translation>
         <translation>(pas de réponse)</translation>
     </message>
     <message>
+        <source>Interrupted: the app ended while this answer was written</source>
+        <translation>Interrompu : l&apos;application s&apos;est arrêtée pendant la rédaction de cette réponse</translation>
+    </message>
+    <message>
         <source>via %1 (%2)</source>
         <extracomment>Under a bot message: %1 = model, %2 = provider name</extracomment>
         <translation>via %1 (%2)</translation>
@@ -1571,6 +1593,18 @@ Aperçu</translation>
     <message>
         <source>Share</source>
         <translation>Partager</translation>
+    </message>
+    <message>
+        <source>Regenerate</source>
+        <translation>Régénérer</translation>
+    </message>
+    <message>
+        <source>Generate answer</source>
+        <translation>Générer une réponse</translation>
+    </message>
+    <message>
+        <source>Branch from here</source>
+        <translation>Créer une branche d&apos;ici</translation>
     </message>
     <message>
         <source>Delete</source>

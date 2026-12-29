@@ -108,7 +108,7 @@ function compactCheapHistory(history, split) {
             msg = compactStripToolMarkers(msg);
             if (i < split) msg = compactShorten(compactStripSources(msg), COMPACT_OLD_BOT_LIMIT);
         }
-        out.push({ role: h.role, message: msg, id: h.id });
+        out.push({ role: h.role, message: msg, id: h.id, position: h.position });
     }
     return out;
 }
@@ -117,21 +117,27 @@ function compactCheapHistory(history, split) {
 // messages.id of the last message the summary covers (0 = no summary). An entry without id
 // counts as covered when a later entry is covered.
 // Returns { from, uptoId, fresh }: entries old[from..] are new; uptoId = the id to store with
-// the updated summary; fresh = nothing new. Claude Generated
-function compactPendingRange(old, summaryUpto) {
-    var upto = summaryUpto > 0 ? summaryUpto : 0;
+// the updated summary; fresh = nothing new.
+// uptoPosition: the position of summaryUpto in this chat (SimpleDatabase positionOf). The order in a
+// chat is the position, not the id (docs/CHAT_MODEL.md); then the entries carry `position` and are
+// compared by it. Without it the ids decide. Claude Generated
+function compactPendingRange(old, summaryUpto, uptoPosition) {
+    var byPosition = typeof uptoPosition === "number";
+    var last = byPosition ? uptoPosition : (summaryUpto > 0 ? summaryUpto : 0);
+    var upto = last;
+    var uptoId = summaryUpto > 0 ? summaryUpto : 0;
     var from = 0;
-    var maxId = upto;
     for (var i = 0; i < old.length; i++) {
-        var id = old[i].id > 0 ? old[i].id : 0;
-        if (id > 0 && id <= upto) from = i + 1;
-        if (id > maxId) maxId = id;
+        var place = byPosition ? old[i].position : old[i].id;
+        if (!(place > 0)) continue;
+        if (place <= upto) from = i + 1;
+        if (place > last) { last = place; uptoId = old[i].id; }
     }
-    return { from: from, uptoId: maxId, fresh: from >= old.length };
+    return { from: from, uptoId: uptoId, fresh: from >= old.length };
 }
 
 // Decide what to send. opts = { thresholdTokens (0 = window unknown: no proactive compaction),
-//   summary, summaryUpto,
+//   summary, summaryUpto, summaryUptoPosition (see compactPendingRange),
 //   toolChars (characters of the tool definitions sent along, counted in every estimate),
 //   force (the provider rejected the request as too long: compact even below the threshold or
 //   without one, and keep only COMPACT_KEEP_RECENT_FORCED messages verbatim) }.
@@ -171,7 +177,7 @@ function compactPlan(systemPrompt, history, prompt, opts) {
 
     var old = cheap.slice(0, split);
     var recent = cheap.slice(split);
-    var range = compactPendingRange(old, opts.summary ? (opts.summaryUpto || 0) : 0);
+    var range = compactPendingRange(old, opts.summary ? (opts.summaryUpto || 0) : 0, opts.summary || opts.summaryUptoPosition === undefined ? opts.summaryUptoPosition : 0);
     plan.mode = "summary";
     plan.history = recent;
     plan.tokensRecent = compactEstimateRequest(systemPrompt, recent, prompt, toolChars);
@@ -530,7 +536,7 @@ function historyImagePick(history, pathsById, window, cap) {
 }
 
 // --- Which chat entries are the history of a request ------------------------------------------
-// entries: the chat's rows in order ({ role: "user"|"bot"|"error"|..., message, id }); promptIndex:
+// entries: the chat's rows in order ({ role: "user"|"bot"|"error"|..., message, id, position }); promptIndex:
 // the row of the user message being sent. A normal send appends the prompt as the last row
 // (promptIndex < 0 means exactly that); Retry under an error bubble resends an EARLIER user row,
 // followed by the error bubble (and a partial answer, if one streamed). The history is the
@@ -550,7 +556,7 @@ function apiHistoryBefore(entries, promptIndex) {
             // providers, and without one the next question would follow the old one directly
             // (filterRoleAlternation then drops it). Claude Generated
             var text = (msg.role === "bot" && !msg.message) ? "(no answer)" : msg.message;
-            history.push({ role: msg.role, message: text, id: msg.id > 0 ? msg.id : 0 });
+            history.push({ role: msg.role, message: text, id: msg.id > 0 ? msg.id : 0, position: msg.position > 0 ? msg.position : 0 });
         }
     }
     return history;

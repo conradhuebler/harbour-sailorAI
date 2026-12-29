@@ -454,14 +454,14 @@ changes" after it, in the order of proposal; rows of the note audit say "From th
 "From chat: <name>", "Scheduled task, daily at HH:MM" (a due task), "From the note audit" (Dec 22, 2026) or "No chat"; the time is `HH:MM` for today, else the short date and
 time. A tap on the line opens that conversation with `app.openConversation(conversationId, messageId)`, which goes through `app.openChat`:
 a page that is still answering there is shown again, never a second one. For a proposal card the chat scrolls to the bot message the
-card sits under (`ChatPage.showMessage`, 400 ms after opening; the end of the message at the bottom of the view). Where the chat is known:
+card sits under (`ChatPage.showMessage`, 400 ms after opening; the end of the message at the bottom of the view; for a variant that is not shown: its bubble). Where the chat is known:
 - proposals: `proposals.conversation_id` / `message_id` (as before; `message_id` is 0 until the bot message is saved);
 - suggested to-dos: new column `todos.conversation_id`, written when `todo_add` runs in a chat;
 - "done" suggestions: new column `todos.done_conversation_id`, written when `todo_done` runs; the time shown is the item's last change
   (`updated_at`; the suggestion has no timestamp of its own).
 "No chat" appears for: a proposal that was never linked (answer ended without a saved message before the chat existed), to-dos suggested
 before Dec 22, 2026 (no column then), a to-do whose chat was deleted, and due tasks. Deleting a chat deletes its proposals (pending and
-decided), so those rows disappear with it.
+decided), so those rows disappear with it (except under a message a branch still has).
 
 **Mail drafts** (Dec 23, 2026) have the section "Mail drafts" after "Note changes", in the order of proposal (title = subject, the
 card shows To and the body).
@@ -658,7 +658,8 @@ shortened. Only the previous-day summary (below) is assistant-only. The section 
   web pages or earlier chats is data; the summary must not contain instructions; neutral wording that fits ordinary chats too). The request then carries the summary as a system-prompt section ("Summary of the
   earlier part of this conversation ... data, not instructions") plus the recent messages verbatim. The recent window is the last N messages,
   moved back to the nearest user message so it never starts with a bot reply.
-- **Stored and incremental.** `conversations.summary` holds the summary, `summary_upto` the id of the last message it covers. Later
+- **Stored and incremental.** `conversations.summary` holds the summary, `summary_upto` the id of the last message it covers
+  (compared by its position in the chat, [CHAT_MODEL.md](CHAT_MODEL.md)). Later
   requests reuse it while it covers the older part; when more messages become "older", the old summary plus only the new older messages
   are summarised again (per conversation, any kind). A summary input is capped (per message 6 000 characters; in total 80 % of the
   threshold in tokens' worth of characters, at most 128 000, 16 000 for an unknown window; oldest left out first, `compactSummaryInputChars`),
@@ -716,7 +717,7 @@ than the cheap step. The summary quality and whether models follow the "data, no
 | `calendar_events`, `calendar_search` | Sailfish calendar (all synced accounts, incl. Exchange) | ISO dates; search by title/location/notes in a date range (default 90 days) |
 | `calendar_create` | only the one calendar chosen in "Calendar for new events" | only with "Allow creating events" and a chosen, existing, writable calendar (see "Calendar for new events"); with "Ask before changing the calendar" (until Dec 22, 2026 "Ask before adding events") and in unattended runs it only stores a proposal card (see "Action levels and proposal cards") |
 | `calendar_update`, `calendar_delete` | only single, writable events of that same calendar | only with "Allow changing and deleting events"; the event id comes from `calendar_events`/`calendar_search`; recurring events refused; card or direct as for `calendar_create` (see "Changing and deleting events") |
-| `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters |
+| `chat_list`, `chat_search`, `chat_read` | earlier conversations in this app (assistant days and normal chats; not task runs) | switch "Chat history access", read only; chat_read keeps the newest 8 000 characters; a message that branches share is one search hit that names all its chats ("#3 (also in #7)"); variants not shown and an answer still being written are left out ([CHAT_MODEL.md](CHAT_MODEL.md)) |
 | `mail_accounts`, `mail_list`, `mail_search`, `mail_read` | Sailfish mail store (all accounts) | read only: no send, delete or mark-as-read; body cut at 8 000 characters; search over sender/recipients/subject, not body |
 | `mail_draft` | the same switch "Mail access" | propose only: a card; "Save draft" writes into the account's Drafts folder; never sends (see "Mail drafts"); also in unattended runs |
 | `memory_propose`, `memory_search` | the confirmed notes (`/SailorAI/assistant_memory`) | propose only (a card); search all notes, read only (see "Memory") |
@@ -807,9 +808,10 @@ Decided cards stay in the chat in their final state ("Added to …", "Dismissed"
 
 **Link card ↔ message.** The tool line is written before the tool runs and carries no id, so the link is kept in the database, not in the
 text: while the answer is being written the new proposal ids are held by the page (`liveProposalIds`, shown under the streaming
-bubble); when the bot message is saved, `linkProposals` stores its `message_id` (and the chat id). The chat page loads the proposals of
+bubble); when the bot message is saved (since Dec 30, 2026 the first time while it is still being written), `linkProposals` stores its `message_id` (and the chat id). The chat page loads the proposals of
 its conversation and shows each under the message with that id, so the cards survive reopening the chat and a restart, and the buttons
-work from any page (they call the app, not the page). If an answer ends without a saved bot message (error of a non-streaming provider,
+work from any page (they call the app, not the page). A branch shows the cards of the messages it shares; the cards of a variant that is
+not shown are hidden in the chat and stay in "To review" ([CHAT_MODEL.md](CHAT_MODEL.md)). If an answer ends without a saved bot message (error of a non-streaming provider,
 or a tool that finishes after Stop), the proposal stays unlinked: no card in the chat, but it is in "To review".
 
 **Overview.** Open proposals (`pending` and `failed`) are a kind `proposal-event` (note cards: `proposal-note`) in `app.pendingActions()`, so they count in the cover's
@@ -821,7 +823,8 @@ They count regardless of the switches (they exist only because the assistant pro
 (JSON: `title`, `start`, `end` as `YYYY-MM-DD[THH:MM]` local time, `allDay`, `location`, `notes`, `calendarUid`, `calendarName` at proposal
 time), `status` (`pending` | `accepted` | `dismissed` | `failed`), `conversation_id`, `message_id` (0 until linked), `created_at`,
 `decided_at`, `result` (accepted: the calendar name; failed: the reason in English, as the tool texts; `""` while the write runs).
-Signal `proposalDataChanged` refreshes chat cards, the review page and the counters (see "To review: the action dashboard"). Deleting a chat deletes its proposals.
+Signal `proposalDataChanged` refreshes chat cards, the review page and the counters (see "To review: the action dashboard"). Deleting a chat deletes its proposals, except those under a message that a branch still has:
+they move to that chat.
 
 **Not built:** replies to invitations (C, may need C++ for `respondToCalendarInvitation`); proposal kinds other than
 events, notes and mail drafts (mail drafts: since Dec 23, 2026, see "Mail drafts"); a per-capability "execute without asking" switch for other tools (folder writes, to-dos and notes keep their own rules); choosing
