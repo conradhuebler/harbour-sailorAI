@@ -30,6 +30,9 @@ Dialog {
     property bool economyMode: true
     property string economyTools: "compact"
     property string serverUnit: "bmoe-server.service"
+    property string thinkingMode: "limited"
+    property int thinkingBudget: 512
+    property int maxAnswerTokens: 4096
     property var availableModels: []
     property bool fetchingModels: false
     property bool checkingOllamaAccount: false
@@ -182,9 +185,15 @@ Dialog {
                             economyMode: dialog.economyMode
                             economyTools: dialog.economyTools
                             serverUnit: dialog.serverUnit
+                            thinkingMode: dialog.thinkingMode
+                            thinkingBudget: dialog.thinkingBudget
+                            maxAnswerTokens: dialog.maxAnswerTokens
                             onEconomyModeChanged: dialog.economyMode = economyMode
                             onEconomyToolsChanged: dialog.economyTools = economyTools
                             onServerUnitChanged: dialog.serverUnit = serverUnit
+                            onThinkingModeChanged: dialog.thinkingMode = thinkingMode
+                            onThinkingBudgetChanged: dialog.thinkingBudget = thinkingBudget
+                            onMaxAnswerTokensChanged: dialog.maxAnswerTokens = maxAnswerTokens
                         }
                     }
                 }

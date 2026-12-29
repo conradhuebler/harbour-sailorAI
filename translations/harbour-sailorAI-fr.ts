@@ -1379,6 +1379,10 @@ Aperçu</translation>
         <translation>Copier</translation>
     </message>
     <message>
+        <source>The model used the whole answer limit for thinking. Raise the limit or reduce thinking in Settings → %1.</source>
+        <translation>Le modèle a utilisé toute la longueur de réponse pour réfléchir. Augmentez la limite ou réduisez la réflexion dans Paramètres → %1.</translation>
+    </message>
+    <message>
         <source>The local model server is not running. Start it in Settings → %1, or on the device: %2</source>
         <translation>Le serveur de modèle local ne fonctionne pas. Démarrez-le dans Paramètres → %1, ou sur l&apos;appareil : %2</translation>
     </message>
@@ -2543,6 +2547,11 @@ Aperçu</translation>
         <translation>Le modèle lit la requête : %1 % · %2</translation>
     </message>
     <message>
+        <source>Thinking… %1 (budget %2 tokens) · %3</source>
+        <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = the most tokens it may think, %3 = time since the question</extracomment>
+        <translation>Réflexion… %1 (budget %2 jetons) · %3</translation>
+    </message>
+    <message>
         <source>Thinking… %1 · %2</source>
         <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = time since the question</extracomment>
         <translation>Réflexion… %1 · %2</translation>
@@ -2698,6 +2707,58 @@ Aperçu</translation>
     <message>
         <source>Service name (systemd user unit)</source>
         <translation>Nom du service (unité utilisateur systemd)</translation>
+    </message>
+    <message>
+        <source>Thinking and answer length</source>
+        <translation>Réflexion et longueur de réponse</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <extracomment>Option of the on-device server: may the model think before it answers</extracomment>
+        <translation>Réflexion</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <extracomment>Thinking: off</extracomment>
+        <translation>Désactivée</translation>
+    </message>
+    <message>
+        <source>Limited</source>
+        <extracomment>Thinking: limited to a number of tokens</extracomment>
+        <translation>Limitée</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <extracomment>Thinking: without a limit of its own</extracomment>
+        <translation>Libre</translation>
+    </message>
+    <message>
+        <source>The model answers at once, sometimes less carefully.</source>
+        <translation>Le modèle répond tout de suite, parfois avec moins de soin.</translation>
+    </message>
+    <message>
+        <source>The server decides. A model that thinks for long can use up the whole answer length.</source>
+        <translation>Le serveur décide. Un modèle qui réfléchit longtemps peut utiliser toute la longueur de réponse.</translation>
+    </message>
+    <message>
+        <source>Thinking makes answers slower: at 3 tokens/s 512 tokens of thinking take almost 3 minutes.</source>
+        <translation>La réflexion ralentit les réponses : à 3 jetons/s, 512 jetons de réflexion prennent presque 3 minutes.</translation>
+    </message>
+    <message>
+        <source>Thinking budget (tokens)</source>
+        <translation>Budget de réflexion (jetons)</translation>
+    </message>
+    <message>
+        <source>Not smaller than the answer length: the model may have no room left for an answer.</source>
+        <translation>Pas inférieur à la longueur de réponse : il peut ne plus rester de place pour une réponse.</translation>
+    </message>
+    <message>
+        <source>Maximum answer length (tokens)</source>
+        <translation>Longueur maximale de réponse (jetons)</translation>
+    </message>
+    <message>
+        <source>Thinking counts too. The answer ends earlier when the context window is full.</source>
+        <translation>La réflexion compte aussi. La réponse s&apos;arrête plus tôt si la fenêtre de contexte est pleine.</translation>
     </message>
     <message>
         <source>Economy mode</source>

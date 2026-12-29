@@ -37,13 +37,22 @@ Device checklist (Jolla Phone, then Xperia 10 III with `--ctx 8192`; log level I
   - A tool round with thinking: the block opens again before the second round's answer.
   - Export with and without "Include thinking". Chats from before the update open. Portrait, landscape, de/fr/fi.
   - Ollama with a thinking model; an OpenAI-compatible server that sends `<think>` tags; answers without thinking look as before.
+- Thinking option and answer length (implemented Dec 29, 2026; mock server only, docs/LOCAL_MODEL.md "Thinking"):
+  - A provider created before the update: the dialog shows Limited, 512, 4096; name, window, unit and economy mode are unchanged. Change all three, save, restart the app: they stay. The budget row is there only for Limited; the hint appears with budget 1024 and answer length 1024. Portrait, landscape, de/fr/fi.
+  - The same question that makes the model think (e.g. a small logic puzzle) with Off, Limited 256, Limited 512 and Free: no thinking, a short one that ends by itself, a long one. Note the time to the first word of the answer. The status line says "(budget 512 tokens)" for Limited only.
+  - The log has no line "The server refuses …" (the server knows both fields).
+  - Error: Free, answer length 1024, a hard question: "The model used the whole answer limit for thinking …" with Retry, the thinking line stays above it. Retry after changing to Limited gives an answer.
+  - A long answer ("write 2000 words about …") goes on past 2048 tokens (more than 11 minutes) and is not cut by a time limit.
+  - Assistant with mail on: the tool rounds think briefly too, tools are still called. Is the answer with Off worse at choosing tools?
 - Screen off during an answer: does it go on? Memory: which apps are closed while the server runs?
 - Switch a provider's type in the edit dialog and save; landscape and de/fr/fi of the new section.
 Open:
 - For all other providers a message sent after a failed one is dropped by `filterRoleAlternation` (two user messages in a row keep only the first); the local provider avoids it (`localHistory`).
 - Stream the tool loop for Anthropic and Gemini as well (their stream formats for tool calls are different).
 - Outside the tool loop, the readers for OpenAI, Anthropic and Ollama ignore errors inside a stream. (They no longer lose text when a network chunk ends inside a line, Dec 29, 2026.)
-- Thinking: a server that sends only `</think>` without the opening tag (the template opened it in the prompt) still shows the thinking as answer text. Decide whether to offer a switch "no thinking" or a thinking budget for the on-device server, and whether `max_tokens` 2048 is enough for it.
+- Thinking: a server that sends only `</think>` without the opening tag (the template opened it in the prompt) still shows the thinking as answer text.
+- An answer cut at the limit after some text (`finish_reason: length`) is shown without a hint, for every provider. A tool call cut at the limit is still run, with unusable arguments if they are not valid JSON (`_toolLoopStreamResult` guards only broken connections).
+- The compaction threshold does not consider the answer length (docs/LOCAL_MODEL.md "Context window"): decide whether local providers should summarise earlier.
 - A stopped answer goes on at every provider except `local` (`XMLHttpRequest.abort()` does not close the connection), and no provider except `local` has a working time limit.
 - Decide: whether economy mode should also be offered for other slow servers; whether the chat should offer "Start server" itself.
 

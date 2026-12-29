@@ -67,15 +67,39 @@ From the source of bmoe-server 0.60.0 (`server/openai_chat.cpp`, `server/setting
 
 - It comes as `delta.reasoning_content`, in a whole answer as `message.reasoning_content`, split off by llama.cpp's parser. If that parser fails, the raw text comes as content; the app then looks for `<think>` tags.
 - When the parser re-reads text, a chunk with `bmoe.reset` carries the whole text and the whole thinking again; the app replaces both.
-- For API requests thinking is **on** unless the server was started with `--no-think` or has a saved setting. The app sends nothing about it. Per request `chat_template_kwargs.enable_thinking: false` or `reasoning_budget_tokens` would limit it.
+- For API requests thinking is **on** unless the server was started with `--think`/`--no-think` or has a saved setting (`settings_store.cpp:176`).
 - `/props` and `/v1/models` say nothing about thinking (asked on the Jolla Phone, Dec 29, 2026), so the app cannot tell beforehand whether the model thinks.
 
-The app's `max_tokens` is 2048 and the server counts the thinking into it: a model that thinks for long can end without an answer ("(no answer)").
+### Options "Thinking" and "Maximum answer length" (of the provider)
+
+| Option | Sent with every request |
+|---|---|
+| Thinking: Off | `chat_template_kwargs: {"enable_thinking": false}` |
+| Thinking: **Limited** (default), budget 256 / **512** / 1024 / 2048 | `reasoning_budget_tokens: <n>` |
+| Thinking: Free | nothing: the server's own setting |
+| Maximum answer length 1024 / 2048 / **4096** / 8192 | `max_tokens: <n>` (other provider types: 2048 as before) |
+
+`ApiAbstraction.js _applyLocalOptions` is the one place that adds them, for the chat, every round of the tool loop, summaries, the note selection, the note audit and the mail
+rating. Alias fields: `thinkingMode`, `thinkingBudget`, `maxAnswerTokens`; an alias saved before gets the defaults when it is loaded.
+
+What the server does with them (bmoe-server 0.60.0, read in its source):
+
+- `chat_template_kwargs.enable_thinking` must be a bool (`server/openai_chat.cpp:297`). If the model's template ignores the switch, the server closes the thinking in the prompt itself (`core/src/engine/thinking_control.cpp:228-235`).
+- `reasoning_budget_tokens` is an integer; -1 is "not given", below that is an HTTP 400 (`server/openai_chat.cpp:230-245`, `302-306`). When the budget is spent, the server closes the thinking and the model answers. A model without a thinking section ignores it. It does not switch thinking on: with `--no-think` "Limited" means no thinking.
+- `max_tokens` counts all generated tokens, the thinking too (`core/src/engine/turn_decode.cpp:452,526`). It is a ceiling, not a reservation: the answer gets at most what the context has left (`core/src/engine/turn_prompt.cpp:155-171`).
+- The end at the limit is reported as `finish_reason: "length"` (`server/openai_chat.cpp:324-332`).
+
+Why these defaults: at 2 to 3 tokens/s, 512 tokens of thinking take 3 to 4 minutes, 2048 tokens 11 to 17 and 4096 tokens 23 to 34. Without a budget a model could spend all 2048 on thinking. With 512 of
+4096, about 3500 tokens remain for the answer. Budget and limit count per request, so again in every round of the tool loop.
+
+- **A server that refuses a field:** if the error names it, the request is sent once more without it, and the field is left out for this provider until the app closes.
+- **Only thinking until the limit:** if the answer ends with `length`, has thinking and no text (`thinkingUsedAnswerLimit`), the chat shows an error with Retry instead of only "(no answer)". The thinking is kept. The error itself is not stored, as with other errors.
 
 ## Context window
 
 Default 16384. If the server reports a smaller window, that one counts (`min(reported, manual)`, `Compaction.js`). It is asked again when a chat opens and the last answer is
-older than 5 minutes. Summaries start at 90 %.
+older than 5 minutes. Summaries start at 90 % of the window; the answer length is not subtracted (never was). With 16384 a request just below the threshold (14745 tokens) leaves about 1600 tokens for
+thinking and answer, with 8192 about 800, whatever the maximum answer length says.
 
 ## Economy mode (option of the provider, on by default)
 

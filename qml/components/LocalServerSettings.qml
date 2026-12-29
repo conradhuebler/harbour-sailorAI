@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
 // The part of the provider dialog that only the on-device server has (docs/LOCAL_MODEL.md): state,
-// start/stop, the unit name and economy mode. The dialog reads the properties when it is accepted.
+// start/stop, the unit name, thinking, answer length and economy mode. The dialog reads the properties when it is accepted.
 // Claude Generated
 
 import QtQuick 2.0
@@ -15,12 +15,19 @@ Column {
     property bool economyMode: true
     property string economyTools: "compact"
     property string serverUnit: "bmoe-server.service"
+    property string thinkingMode: "limited"   // "off" | "limited" | "free"
+    property int thinkingBudget: 512
+    property int maxAnswerTokens: 4096
 
     property string _expect: ""          // "running" | "off": what a tapped button should lead to
     property string _message: ""
     readonly property bool _off: status.state_ === "off"
 
     spacing: Theme.paddingMedium
+
+    function _formatTokens(n) {
+        return Number(n).toLocaleString(Qt.locale(), "f", 0)
+    }
 
     function _request(start) {
         _message = ""
@@ -124,6 +131,74 @@ Column {
         onTextChanged: root.serverUnit = text
         EnterKey.iconSource: "image://theme/icon-m-enter-close"
         EnterKey.onClicked: focus = false
+    }
+
+    SectionHeader { text: qsTr("Thinking and answer length") }
+
+    ComboBox {
+        width: parent.width
+        //: Option of the on-device server: may the model think before it answers
+        label: qsTr("Thinking")
+        currentIndex: root.thinkingMode === "off" ? 0 : (root.thinkingMode === "free" ? 2 : 1)
+        menu: ContextMenu {
+            MenuItem {
+                //: Thinking: off
+                text: qsTr("Off")
+                onClicked: root.thinkingMode = "off"
+            }
+            MenuItem {
+                //: Thinking: limited to a number of tokens
+                text: qsTr("Limited")
+                onClicked: root.thinkingMode = "limited"
+            }
+            MenuItem {
+                //: Thinking: without a limit of its own
+                text: qsTr("Free")
+                onClicked: root.thinkingMode = "free"
+            }
+        }
+        description: root.thinkingMode === "off"
+                     ? qsTr("The model answers at once, sometimes less carefully.")
+                     : (root.thinkingMode === "free"
+                        ? qsTr("The server decides. A model that thinks for long can use up the whole answer length.")
+                        : qsTr("Thinking makes answers slower: at 3 tokens/s 512 tokens of thinking take almost 3 minutes."))
+    }
+
+    // A stored value that is none of the presets is shown as it is (as "Context window")
+    ComboBox {
+        visible: root.thinkingMode === "limited"
+        width: parent.width
+        label: qsTr("Thinking budget (tokens)")
+        currentIndex: [256, 512, 1024, 2048].indexOf(root.thinkingBudget)
+        value: root._formatTokens(root.thinkingBudget)
+        menu: ContextMenu {
+            Repeater {
+                model: [256, 512, 1024, 2048]
+                MenuItem {
+                    text: root._formatTokens(modelData)
+                    onClicked: root.thinkingBudget = modelData
+                }
+            }
+        }
+        description: root.thinkingBudget >= root.maxAnswerTokens
+                     ? qsTr("Not smaller than the answer length: the model may have no room left for an answer.") : ""
+    }
+
+    ComboBox {
+        width: parent.width
+        label: qsTr("Maximum answer length (tokens)")
+        currentIndex: [1024, 2048, 4096, 8192].indexOf(root.maxAnswerTokens)
+        value: root._formatTokens(root.maxAnswerTokens)
+        menu: ContextMenu {
+            Repeater {
+                model: [1024, 2048, 4096, 8192]
+                MenuItem {
+                    text: root._formatTokens(modelData)
+                    onClicked: root.maxAnswerTokens = modelData
+                }
+            }
+        }
+        description: qsTr("Thinking counts too. The answer ends earlier when the context window is full.")
     }
 
     SectionHeader { text: qsTr("Economy mode") }

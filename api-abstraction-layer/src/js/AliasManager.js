@@ -25,6 +25,8 @@ var LOCAL_TIMEOUT_MS = 600000;       // alias.timeout default; a generation may 
 var LOCAL_PING_TIMEOUT_MS = 10000;   // status and model list: these answer at once or not at all
 var LOCAL_CONTEXT_WINDOW = 16384;    // provider default, the server's report (/props) can lower it
 var LOCAL_UNIT = "bmoe-server.service";
+var LOCAL_THINKING_BUDGET = 512;     // tokens of thinking per request, option "Limited"
+var LOCAL_MAX_TOKENS = 4096;         // max_tokens; the server counts the thinking into it
 
 /** Default alias.timeout (ms) of a provider type. */
 function defaultTimeoutForType(type) {
@@ -93,29 +95,54 @@ function normalizeUnitName(name) {
     return /^[A-Za-z0-9:_@\\.\-]+\.service$/.test(n) ? n : LOCAL_UNIT;
 }
 
+/** The option "Thinking" of a local alias: "off" | "limited" (default) | "free". Claude Generated */
+function normalizeThinkingMode(mode) {
+    return mode === "off" || mode === "free" ? mode : "limited";
+}
+
+/** A token count of a local alias: a positive integer, else the default. Claude Generated */
+function _tokensOr(value, fallback) {
+    var n = Math.floor(Number(value));
+    return isFinite(n) && n > 0 ? n : fallback;
+}
+
 function _fillLocalDefaults(alias) {
+    alias.thinkingMode = normalizeThinkingMode(alias.thinkingMode);
+    alias.thinkingBudget = _tokensOr(alias.thinkingBudget, LOCAL_THINKING_BUDGET);
+    alias.maxAnswerTokens = _tokensOr(alias.maxAnswerTokens, LOCAL_MAX_TOKENS);
     if (typeof alias.economyMode !== "boolean") alias.economyMode = true;
     if (alias.economyTools !== "none") alias.economyTools = "compact";
     alias.serverUnit = normalizeUnitName(alias.serverUnit);
 }
 
-/** Options of a local alias: { local, economy, tools: "full"|"compact"|"none", unit }. */
+/**
+ * Options of a local alias: { local, economy, tools: "full"|"compact"|"none", unit,
+ * thinking: "off"|"limited"|"free", thinkingBudget, maxTokens }. For another type the last three are
+ * the defaults a new local alias gets (the edit dialog starts with them).
+ */
 function getLocalOptions(aliasId) {
     var alias = providerAliases[aliasId];
-    if (!alias || alias.type !== LOCAL_TYPE) return { local: false, economy: false, tools: "full", unit: "" };
+    if (!alias || alias.type !== LOCAL_TYPE) return { local: false, economy: false, tools: "full", unit: "",
+                                                      thinking: "limited", thinkingBudget: LOCAL_THINKING_BUDGET, maxTokens: LOCAL_MAX_TOKENS };
     var economy = alias.economyMode !== false;
     return { local: true, economy: economy,
              tools: economy ? (alias.economyTools === "none" ? "none" : "compact") : "full",
-             unit: normalizeUnitName(alias.serverUnit) };
+             unit: normalizeUnitName(alias.serverUnit),
+             thinking: normalizeThinkingMode(alias.thinkingMode),
+             thinkingBudget: _tokensOr(alias.thinkingBudget, LOCAL_THINKING_BUDGET),
+             maxTokens: _tokensOr(alias.maxAnswerTokens, LOCAL_MAX_TOKENS) };
 }
 
-/** Set { economyMode, economyTools, serverUnit } of a local alias; absent fields stay. In memory only. */
+/** Set { economyMode, economyTools, serverUnit, thinkingMode, thinkingBudget, maxAnswerTokens } of a local alias; absent fields stay. In memory only. */
 function setLocalOptions(aliasId, opts) {
     var alias = providerAliases[aliasId];
     if (!alias || alias.type !== LOCAL_TYPE || !opts) return false;
     if (typeof opts.economyMode === "boolean") alias.economyMode = opts.economyMode;
     if (opts.economyTools) alias.economyTools = opts.economyTools;
     if (opts.serverUnit !== undefined) alias.serverUnit = opts.serverUnit;
+    if (opts.thinkingMode !== undefined) alias.thinkingMode = opts.thinkingMode;
+    if (opts.thinkingBudget !== undefined) alias.thinkingBudget = opts.thinkingBudget;
+    if (opts.maxAnswerTokens !== undefined) alias.maxAnswerTokens = opts.maxAnswerTokens;
     _fillLocalDefaults(alias);
     return true;
 }
@@ -314,6 +341,8 @@ function resolveAlias(aliasId, config) {
     resolved._timeout = alias.timeout || defaultTimeoutForType(alias.type);
     resolved._favoriteModel = alias.favoriteModel;
     resolved._enableThinking = alias.enableThinking;
+    // Thinking and answer length of the on-device server, see _applyLocalOptions. Claude Generated
+    if (alias.type === LOCAL_TYPE) resolved._localOptions = getLocalOptions(aliasId);
     // Context window typed by the user (0 = Automatic: use what the provider reports), for the
     // compaction threshold of every chat (docs/ASSISTANT.md "Compaction"). _contextWindow is the
     // provider default; _modelContextWindows the per-model overrides (a copy). Resolve the value

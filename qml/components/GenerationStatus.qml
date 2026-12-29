@@ -15,6 +15,8 @@ Column {
     property bool preparing: false     // earlier messages are being summarised before the request
     property bool localServer: false   // the on-device server answers: show the "slow model" line
 
+    property int thinkingBudget: 0     // tokens the model may think (on-device server, "Limited"), 0 = not shown
+
     property var _state: Status.create(Date.now())
     property var _view: Status.view(_state, Date.now(), false)
 
@@ -43,6 +45,8 @@ Column {
                               : qsTr("Answering… %1 · %2").arg(words).arg(v.elapsed)
         }
         if (v.phase === "reading" && v.percent >= 0) return qsTr("The model reads the request: %1 % · %2").arg(v.percent).arg(v.elapsed)
+        //: Status line while the model thinks: %1 = "57 words", %2 = the most tokens it may think, %3 = time since the question
+        if (v.phase === "thinking" && v.words > 0 && thinkingBudget > 0) return qsTr("Thinking… %1 (budget %2 tokens) · %3").arg(qsTr("%n word(s)", "", v.words)).arg(thinkingBudget).arg(v.elapsed)
         //: Status line while the model thinks: %1 = "57 words", %2 = time since the question
         if (v.phase === "thinking" && v.words > 0) return qsTr("Thinking… %1 · %2").arg(qsTr("%n word(s)", "", v.words)).arg(v.elapsed)
         if (v.phase === "thinking") return qsTr("The model is thinking… %1").arg(v.elapsed)

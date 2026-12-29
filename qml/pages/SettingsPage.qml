@@ -264,6 +264,7 @@ Page {
     function editAlias(aliasId) {
         var alias = LLMApi.getProviderAlias(aliasId);
         if (!alias) return;
+        var local = LLMApi.getLocalOptions(aliasId);   // Claude Generated
         var dialog = pageStack.push(Qt.resolvedUrl("../dialogs/EditProviderAliasDialog.qml"), {
             "aliasId": aliasId,
             "aliasName": alias.name,
@@ -276,13 +277,17 @@ Page {
             // Claude Generated: options of the on-device server, defaults for other types
             "economyMode": alias.economyMode !== false,
             "economyTools": alias.economyTools === "none" ? "none" : "compact",
-            "serverUnit": LLMApi.normalizeUnitName(alias.serverUnit)
+            "serverUnit": LLMApi.normalizeUnitName(alias.serverUnit),
+            "thinkingMode": local.thinking,
+            "thinkingBudget": local.thinkingBudget,
+            "maxAnswerTokens": local.maxTokens
         });
         dialog.accepted.connect(function() {
             // A type chosen in the dialog was never stored before (only its URL). The time limit is
             // left as it is (undefined): it was reset to 10000 ms here on every edit. Claude Generated
             LLMApi.setAliasType(aliasId, dialog.providerType);
-            LLMApi.setLocalOptions(aliasId, { economyMode: dialog.economyMode, economyTools: dialog.economyTools, serverUnit: dialog.serverUnit });
+            LLMApi.setLocalOptions(aliasId, { economyMode: dialog.economyMode, economyTools: dialog.economyTools, serverUnit: dialog.serverUnit,
+                                             thinkingMode: dialog.thinkingMode, thinkingBudget: dialog.thinkingBudget, maxAnswerTokens: dialog.maxAnswerTokens });
             if (LLMApi.updateProviderAlias(aliasId, dialog.aliasName, dialog.apiUrl, dialog.apiKey, dialog.description, undefined, dialog.favoriteModel,
                                            alias.enableThinking === true, dialog.contextWindow)) {   // keep the provider's thinking setting (was always false). Claude Generated
                 providerAliasesConfig.value = LLMApi.saveProviderAliases();

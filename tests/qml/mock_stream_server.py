@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Conrad Hübler <Conrad.Huebler@gmx.net>
-# Mock chat server for tool_stream_test.qml and thinking_test.qml (Claude Generated): the model name selects the case.
+# Mock chat server for tool_stream_test.qml, thinking_test.qml and local_thinking_test.qml (Claude Generated): the model name selects the case.
 # The stream events follow the OpenAI format and what bmoe-server 0.60.0 writes according to its
 # source (prompt_progress, reasoning_content, bmoe.reset, errors inside a 200 stream); no real server
 # was recorded. POST /reset clears the log, GET /log returns the chat requests and "cancel" entries (POST /api/cancel, as bmoe-server).
@@ -43,6 +43,10 @@ FIRST = {
     "think-reset": [ev({"reasoning_content": "SECRET a"}), ev({"content": "SECRET b"}),
                     ev({"content": "", "reasoning_content": "SECRET a b"}, bmoe={"reset": True}), ev({"content": "Fine"}), ev({}, "stop"), "[DONE]"],
     "think": [ev({"reasoning_content": "hm"}), ev({"reasoning_content": "m"}), ev({"content": "Yes"}), ev({}, "stop"), "[DONE]"],
+    # the whole max_tokens went into thinking
+    "limit": [ev({"reasoning_content": "on and on"}), ev({}, "length"), "[DONE]"],
+    # cut at the limit, but there is an answer
+    "limit-text": [ev({"reasoning_content": "hm"}), ev({"content": "Half an ans"}), ev({}, "length"), "[DONE]"],
 }
 
 # The second round of think-tool and tags-tool thinks again
@@ -99,6 +103,15 @@ class H(BaseHTTPRequestHandler):
         if self.path.endswith("/messages"):
             if stream: return self._sse(ANTHROPIC, cut=True)
             return self._send(200, {"content": [{"type": "thinking", "thinking": "SECRET one two"}, {"type": "text", "text": "Yes"}]})
+        if model.startswith("reject"):   # a server that knows no thinking fields: HTTP 400, or an error inside a 200 stream
+            field = next((f for f in ("reasoning_budget_tokens", "chat_template_kwargs") if f in req), None)
+            if field:
+                err = {"error": {"message": "Unknown field: " + field, "type": "invalid_request_error"}}
+                return self._sse([err]) if stream and model == "reject-sse" else self._send(400, err)
+            if stream: return self._sse(ANSWER)
+            return self._send(200, {"choices": [{"message": {"role": "assistant", "content": "It is done."}, "finish_reason": "stop"}]})
+        if model == "limit" and not stream:
+            return self._send(200, {"choices": [{"message": {"role": "assistant", "reasoning_content": "on and on", "content": ""}, "finish_reason": "length"}]})
         if model == "whole":   # stream ignored, or not asked for: field and tags in one body
             return self._send(200, {"choices": [{"message": {"role": "assistant", "reasoning_content": "SECRET field", "content": "<think>SECRET tag</think>\n\nWhole"}}]})
         if model == "refuse" and stream:

@@ -1379,6 +1379,10 @@ Esikatselu</translation>
         <translation>Kopioi</translation>
     </message>
     <message>
+        <source>The model used the whole answer limit for thinking. Raise the limit or reduce thinking in Settings → %1.</source>
+        <translation>Malli käytti koko vastauksen enimmäispituuden pohdintaan. Nosta rajaa tai vähennä pohdintaa kohdassa Asetukset → %1.</translation>
+    </message>
+    <message>
         <source>The local model server is not running. Start it in Settings → %1, or on the device: %2</source>
         <translation>Paikallinen mallipalvelin ei ole käynnissä. Käynnistä se kohdassa Asetukset → %1 tai laitteella: %2</translation>
     </message>
@@ -2543,6 +2547,11 @@ Esikatselu</translation>
         <translation>Malli lukee pyyntöä: %1 % · %2</translation>
     </message>
     <message>
+        <source>Thinking… %1 (budget %2 tokens) · %3</source>
+        <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = the most tokens it may think, %3 = time since the question</extracomment>
+        <translation>Pohtii… %1 (budjetti %2 tokenia) · %3</translation>
+    </message>
+    <message>
         <source>Thinking… %1 · %2</source>
         <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = time since the question</extracomment>
         <translation>Pohtii… %1 · %2</translation>
@@ -2698,6 +2707,58 @@ Esikatselu</translation>
     <message>
         <source>Service name (systemd user unit)</source>
         <translation>Palvelun nimi (systemd-käyttäjäpalvelu)</translation>
+    </message>
+    <message>
+        <source>Thinking and answer length</source>
+        <translation>Pohdinta ja vastauksen pituus</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <extracomment>Option of the on-device server: may the model think before it answers</extracomment>
+        <translation>Pohdinta</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <extracomment>Thinking: off</extracomment>
+        <translation>Pois</translation>
+    </message>
+    <message>
+        <source>Limited</source>
+        <extracomment>Thinking: limited to a number of tokens</extracomment>
+        <translation>Rajoitettu</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <extracomment>Thinking: without a limit of its own</extracomment>
+        <translation>Vapaa</translation>
+    </message>
+    <message>
+        <source>The model answers at once, sometimes less carefully.</source>
+        <translation>Malli vastaa heti, joskus vähemmän huolellisesti.</translation>
+    </message>
+    <message>
+        <source>The server decides. A model that thinks for long can use up the whole answer length.</source>
+        <translation>Palvelin päättää. Pitkään pohtiva malli voi käyttää koko vastauksen pituuden.</translation>
+    </message>
+    <message>
+        <source>Thinking makes answers slower: at 3 tokens/s 512 tokens of thinking take almost 3 minutes.</source>
+        <translation>Pohdinta hidastaa vastauksia: nopeudella 3 tokenia/s 512 tokenin pohdinta kestää lähes 3 minuuttia.</translation>
+    </message>
+    <message>
+        <source>Thinking budget (tokens)</source>
+        <translation>Pohdinnan budjetti (tokenia)</translation>
+    </message>
+    <message>
+        <source>Not smaller than the answer length: the model may have no room left for an answer.</source>
+        <translation>Ei pienempi kuin vastauksen pituus: vastaukselle ei ehkä jää tilaa.</translation>
+    </message>
+    <message>
+        <source>Maximum answer length (tokens)</source>
+        <translation>Vastauksen enimmäispituus (tokenia)</translation>
+    </message>
+    <message>
+        <source>Thinking counts too. The answer ends earlier when the context window is full.</source>
+        <translation>Myös pohdinta lasketaan mukaan. Vastaus päättyy aiemmin, jos konteksti-ikkuna on täynnä.</translation>
     </message>
     <message>
         <source>Economy mode</source>

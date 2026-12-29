@@ -1178,6 +1178,61 @@ ApiAbstraction.prototype.saveAliases = function() {
     return saveAliases();
 };
 
+// --- On-device server: thinking and answer length (docs/LOCAL_MODEL.md "Thinking") -------------
+// Request fields a server has refused ("aliasId\nfield" -> true, for the app run). Claude Generated
+var _localFieldRefused = {};
+
+/**
+ * The one place that puts the alias options "Thinking" and "Maximum answer length" into a request, so
+ * they hold for every request to a local alias (chat, tool loop, summary, note selection, note audit,
+ * mail rating). Other types: unchanged. Off -> chat_template_kwargs.enable_thinking false; Limited ->
+ * reasoning_budget_tokens; Free -> nothing. Claude Generated
+ */
+function _applyLocalOptions(requestData, resolved) {
+    var o = resolved._localOptions;
+    if (!o) return requestData;
+    requestData.max_tokens = o.maxTokens;
+    var field = o.thinking === "off" ? "chat_template_kwargs" : (o.thinking === "limited" ? "reasoning_budget_tokens" : "");
+    if (field && !_localFieldRefused[resolved._aliasId + "\n" + field])
+        requestData[field] = field === "chat_template_kwargs" ? { enable_thinking: false } : o.thinkingBudget;
+    return requestData;
+}
+
+/**
+ * True when the error names the thinking field this request carried: the field is then left out for
+ * this alias until the app closes, and the caller sends the request again. Claude Generated
+ */
+function _localFieldRefusedBy(message, requestData, resolved) {
+    if (!resolved._localOptions) return false;
+    var field = "";
+    if (requestData.reasoning_budget_tokens !== undefined && /reasoning_budget/i.test(message)) field = "reasoning_budget_tokens";
+    else if (requestData.chat_template_kwargs !== undefined && /chat_template_kwargs|enable_thinking/i.test(message)) field = "chat_template_kwargs";
+    if (!field) return false;
+    _localFieldRefused[resolved._aliasId + "\n" + field] = true;
+    logNormal("ApiAbstraction", "The server refuses " + field + " (" + String(message).substring(0, 120) + "): asking again without it");
+    return true;
+}
+
+// Passed to errorCallback when thinking used up the answer limit; ChatPage shows its own text for
+// it (isThinkingLimitError). Claude Generated
+var THINKING_LIMIT_ERROR = "Only thinking, no answer (finish_reason: length)";
+
+// Claude Generated
+function isThinkingLimitError(error) {
+    return error === THINKING_LIMIT_ERROR;
+}
+
+/** True when an answer ended at its limit with thinking but without any text. Claude Generated */
+function thinkingUsedAnswerLimit(finishReason, text, thinking) {
+    return finishReason === "length" && !/\S/.test(text || "") && /\S/.test(thinking || "");
+}
+
+// The finish reason of a whole (not streamed) OpenAI-format response, or "". Claude Generated
+function _finishReasonOf(response) {
+    var choice = response && response.choices && response.choices[0];
+    return (choice && choice.finish_reason) || "";
+}
+
 /**
  * Generate content using an alias (primary API)
  * @param {string} aliasId - Alias identifier
@@ -1241,7 +1296,9 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     // configurable iteration cap. Works for Ollama Cloud and Jina AI backends. Claude Generated
     var assistantCfg = (callerOptions && callerOptions.assistant) ? callerOptions.assistant : null;
     var assistantOn = (typeof assistantToolDefinitions === 'function') && assistantToolDefinitions(assistantCfg).length > 0;
-    if (resolved._enableWebSearch || resolved._enableWebFetch || assistantOn) {
+    // _noToolLoop: a plain request that is sent again (see _localFieldRefusedBy) stays a plain one,
+    // although the caller's web-tool override has ended by then. Claude Generated
+    if (!callerOptions._noToolLoop && (resolved._enableWebSearch || resolved._enableWebFetch || assistantOn)) {
         // Assistant tools config (folders, calendar; Settings → Assistant); null when not offered. Claude Generated
         resolved._assistant = assistantOn ? assistantCfg : null;
         resolved._compactTools = callerOptions.compactTools === true;   // economy mode, LocalModel.js. Claude Generated
@@ -1287,7 +1344,7 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     }
 
     var headers = buildHeaders(resolved, apiKey);
-    var requestData = buildRequestData(resolved, model, messages, options);
+    var requestData = _applyLocalOptions(buildRequestData(resolved, model, messages, options), resolved);
 
     // The on-device server is read like a streamed round of the tool loop: it reports errors inside
     // the stream, can take back text, and tells how much of the prompt it has read. Claude Generated
@@ -1297,6 +1354,17 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
     if (lineStream) {
         requestData.return_progress = true;
         if (cancelTok) cancelTok.localStream = { state: lineStream, url: resolved.base_url };
+    }
+
+    // An error of the server; one that names a thinking field sends the request again. Claude Generated
+    var self = this;
+    function fail(message) {
+        if (_localFieldRefusedBy(message, requestData, resolved)) {
+            callerOptions._noToolLoop = true;
+            self.generate(aliasId, model, prompt, history, callback, errorCallback, streamCallback, callerOptions);
+            return;
+        }
+        errorCallback && errorCallback(message);
     }
 
     // Send the request
@@ -1334,16 +1402,19 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
                 if (lineStream) {
                     _pumpToolLoopStream(lineStream, xhr.responseText, true, streamCallback, progress, sink.add);
                     if (_isCancelled(cancelTok)) return;
-                    if (lineStream.error) { errorCallback && errorCallback(lineStream.error); return; }
+                    if (lineStream.error) { fail(lineStream.error); return; }
                 }
                 try {
+                    var limitHit = lineStream !== null && thinkingUsedAnswerLimit(lineStream.finishReason, lineStream.content, lineStream.thinking);
                     if (lineStream && lineStream.events === 0) {   // stream:true ignored: one JSON body
                         var plain = JSON.parse(xhr.responseText);
-                        if (plain.error) { errorCallback && errorCallback(_errorTextOfBody(xhr.responseText)); return; }
+                        if (plain.error) { fail(_errorTextOfBody(xhr.responseText)); return; }
                         var whole = _splitResponse(plain, resolved);
+                        limitHit = thinkingUsedAnswerLimit(_finishReasonOf(plain), whole.text, whole.thinking);
                         sink.add(whole.thinking);
                         streamCallback(whole.text, 'text');
                     }
+                    if (limitHit) { errorCallback && errorCallback(THINKING_LIMIT_ERROR); return; }
                     if (isStreaming) {
                         if (!lineStream) _pumpPlainStream(plainStream, xhr.responseText, true);
                         if (_isCancelled(cancelTok)) return;
@@ -1352,6 +1423,10 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
                         var response = JSON.parse(xhr.responseText);
                         var answer = _splitResponse(response, resolved);
                         sink.add(answer.thinking);
+                        if (resolved._localOptions && thinkingUsedAnswerLimit(_finishReasonOf(response), answer.text, answer.thinking)) {
+                            errorCallback && errorCallback(THINKING_LIMIT_ERROR);
+                            return;
+                        }
                         callback && callback(answer.text, sink.text);
                     }
                 } catch (e) {
@@ -1364,7 +1439,7 @@ ApiAbstraction.prototype.generate = function(aliasId, model, prompt, history, ca
                         if (errorResponse.error) {
                             errorMsg = typeof errorResponse.error === 'string' ? errorResponse.error : (errorResponse.error.message || errorMsg);
                         }
-                        errorCallback && errorCallback(errorMsg);
+                        fail(errorMsg);
                     } catch (e) {
                         errorCallback && errorCallback("HTTP " + xhr.status + ": " + xhr.statusText);
                     }
@@ -1553,7 +1628,7 @@ ApiAbstraction.prototype.generateWithImages = function(aliasId, model, prompt, h
     }
 
     var headers = buildHeaders(resolved, apiKey);
-    var requestData = buildRequestData(resolved, model, customMessages || [], options);
+    var requestData = _applyLocalOptions(buildRequestData(resolved, model, customMessages || [], options), resolved);
 
     logInfo("ApiAbstraction", "Sending multimodal request to " + providerType + " (" + images.length + " image(s), stream=" + options.streaming + ")");
 
@@ -2732,13 +2807,13 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         }
         var headers = buildHeaders(resolved, apiKey);
         // Provider-agnostic request: native tool schema + native message threading. Claude Generated
-        var requestData = self._buildToolLoopRequest(dialect, model, workingMessages, tools, {
+        var requestData = _applyLocalOptions(self._buildToolLoopRequest(dialect, model, workingMessages, tools, {
             systemPrompt: options.systemPrompt,
             temperature: 0.7,
             maxTokens: 2048,
             forceNoTools: isLastIteration,
             stream: canStream && !_toolStreamRefused[streamKey]
-        });
+        }), resolved);
         var stream = requestData.stream === true ? _newToolLoopStream(dialect) : null;
         // bmoe-server (as llama-server) then reports how much of the prompt is read. Claude Generated
         if (stream && resolved.type === LOCAL_TYPE) {
@@ -2764,6 +2839,12 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
         function fail(message) {
             if (settled || _isCancelled(cancelTok)) return;
             settled = true;
+            // A server that does not know the thinking fields: the same round again without them. Claude Generated
+            if (!textShown && _localFieldRefusedBy(message, requestData, resolved)) {
+                iteration--;
+                runIteration();
+                return;
+            }
             // A server that cannot stream with tools: the same round again without streaming
             if (stream && !textShown && /\bstream(ing|ed)?\b/i.test(message)) {
                 logNormal("ApiAbstraction", "Streaming with tools refused (" + String(message).substring(0, 120) + "): asking again without streaming");
@@ -2798,6 +2879,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             }
 
             var parsed = null;
+            var finishReason = "";
             if (stream) {
                 _pumpToolLoopStream(stream, xhr.responseText, true, onStreamed, progress, sink.add);
                 if (_isCancelled(cancelTok)) return;
@@ -2805,6 +2887,7 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
             }
             if (stream && stream.events > 0) {
                 parsed = _toolLoopStreamResult(stream);
+                finishReason = stream.finishReason;
                 if (parsed.truncated) { fail("the answer broke off inside a tool call"); return; }
                 logInfo("ApiAbstraction", "Streamed round ended: " + (stream.finishReason || (stream.done ? "[DONE]" : "no end mark"))
                         + ", " + parsed.content.length + " characters, " + parsed.toolCalls.length + " tool call(s)");
@@ -2822,10 +2905,16 @@ ApiAbstraction.prototype._generateWithTools = function(aliasId, resolved, model,
                     return;
                 }
                 sink.add(parsed.thinking);
+                finishReason = _finishReasonOf(response);
             }
             settled = true;
 
             var toolCalls = parsed.toolCalls || [];
+            // The on-device server: the whole answer limit went into thinking. Claude Generated
+            if (resolved._localOptions && !toolCalls.length && thinkingUsedAnswerLimit(finishReason, parsed.content, parsed.thinking)) {
+                errorCallback && errorCallback(THINKING_LIMIT_ERROR);
+                return;
+            }
             // Append the assistant's reply (neutral form; may include content and/or tool calls)
             workingMessages.push({
                 role: "assistant",

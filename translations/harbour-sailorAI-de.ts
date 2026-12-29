@@ -1379,6 +1379,10 @@ Vorschau</translation>
         <translation>Kopieren</translation>
     </message>
     <message>
+        <source>The model used the whole answer limit for thinking. Raise the limit or reduce thinking in Settings → %1.</source>
+        <translation>Das Modell hat die ganze Antwortlänge für Überlegungen verbraucht. Erhöhe die Grenze oder begrenze das Nachdenken in Einstellungen → %1.</translation>
+    </message>
+    <message>
         <source>The local model server is not running. Start it in Settings → %1, or on the device: %2</source>
         <translation>Der lokale Modellserver läuft nicht. Starte ihn unter Einstellungen → %1 oder auf dem Gerät: %2</translation>
     </message>
@@ -2543,6 +2547,11 @@ Vorschau</translation>
         <translation>Das Modell liest die Anfrage: %1 % · %2</translation>
     </message>
     <message>
+        <source>Thinking… %1 (budget %2 tokens) · %3</source>
+        <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = the most tokens it may think, %3 = time since the question</extracomment>
+        <translation>Denkt nach… %1 (Budget %2 Token) · %3</translation>
+    </message>
+    <message>
         <source>Thinking… %1 · %2</source>
         <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = time since the question</extracomment>
         <translation>Denkt nach… %1 · %2</translation>
@@ -2698,6 +2707,58 @@ Vorschau</translation>
     <message>
         <source>Service name (systemd user unit)</source>
         <translation>Name des Dienstes (systemd-Benutzerdienst)</translation>
+    </message>
+    <message>
+        <source>Thinking and answer length</source>
+        <translation>Nachdenken und Antwortlänge</translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <extracomment>Option of the on-device server: may the model think before it answers</extracomment>
+        <translation>Nachdenken</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <extracomment>Thinking: off</extracomment>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Limited</source>
+        <extracomment>Thinking: limited to a number of tokens</extracomment>
+        <translation>Begrenzt</translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <extracomment>Thinking: without a limit of its own</extracomment>
+        <translation>Frei</translation>
+    </message>
+    <message>
+        <source>The model answers at once, sometimes less carefully.</source>
+        <translation>Das Modell antwortet sofort, manchmal weniger sorgfältig.</translation>
+    </message>
+    <message>
+        <source>The server decides. A model that thinks for long can use up the whole answer length.</source>
+        <translation>Der Server entscheidet. Ein Modell, das lange nachdenkt, kann die ganze Antwortlänge verbrauchen.</translation>
+    </message>
+    <message>
+        <source>Thinking makes answers slower: at 3 tokens/s 512 tokens of thinking take almost 3 minutes.</source>
+        <translation>Nachdenken macht Antworten langsamer: Bei 3 Token/s dauern 512 Token Überlegungen fast 3 Minuten.</translation>
+    </message>
+    <message>
+        <source>Thinking budget (tokens)</source>
+        <translation>Budget fürs Nachdenken (Token)</translation>
+    </message>
+    <message>
+        <source>Not smaller than the answer length: the model may have no room left for an answer.</source>
+        <translation>Nicht kleiner als die Antwortlänge: Für eine Antwort bleibt dann eventuell kein Platz.</translation>
+    </message>
+    <message>
+        <source>Maximum answer length (tokens)</source>
+        <translation>Maximale Antwortlänge (Token)</translation>
+    </message>
+    <message>
+        <source>Thinking counts too. The answer ends earlier when the context window is full.</source>
+        <translation>Überlegungen zählen mit. Ist das Kontextfenster voll, endet die Antwort früher.</translation>
     </message>
     <message>
         <source>Economy mode</source>

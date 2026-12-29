@@ -1199,6 +1199,10 @@ Preview</translation>
         <translation>Copy</translation>
     </message>
     <message>
+        <source>The model used the whole answer limit for thinking. Raise the limit or reduce thinking in Settings → %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The local model server is not running. Start it in Settings → %1, or on the device: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2278,6 +2282,11 @@ Preview</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Thinking… %1 (budget %2 tokens) · %3</source>
+        <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = the most tokens it may think, %3 = time since the question</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Thinking… %1 · %2</source>
         <extracomment>Status line while the model thinks: %1 = &quot;57 words&quot;, %2 = time since the question</extracomment>
         <translation type="unfinished"></translation>
@@ -2432,6 +2441,58 @@ Preview</translation>
     </message>
     <message>
         <source>Service name (systemd user unit)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking and answer length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking</source>
+        <extracomment>Option of the on-device server: may the model think before it answers</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <extracomment>Thinking: off</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limited</source>
+        <extracomment>Thinking: limited to a number of tokens</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free</source>
+        <extracomment>Thinking: without a limit of its own</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The model answers at once, sometimes less carefully.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server decides. A model that thinks for long can use up the whole answer length.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking makes answers slower: at 3 tokens/s 512 tokens of thinking take almost 3 minutes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking budget (tokens)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not smaller than the answer length: the model may have no room left for an answer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum answer length (tokens)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking counts too. The answer ends earlier when the context window is full.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

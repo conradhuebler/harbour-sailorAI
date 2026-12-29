@@ -104,6 +104,7 @@ not meant for the Jolla Harbour store.
 - Needs `bmoe-server` and a model in `~/saillm` on the phone (not part of SailorAI)
 - Create the service once: `ssh defaultuser@<phone> 'bash -s' < scripts/install-bmoe-unit.sh` (Xperia 10 III: `'bash -s -- --ctx 8192'`)
 - Settings → Add provider → type "On this device" (address filled in, no key); tap the provider to start and stop the server
+- Same place: thinking off, limited (default, 512 tokens) or free, and the maximum answer length (default 4096 tokens) (🤖 ⚙️, device check pending)
 - After an update from a version without this provider, close the app completely once (new sandbox permission)
 
 ## 🔧 Usage

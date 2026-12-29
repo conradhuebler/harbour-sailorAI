@@ -185,7 +185,7 @@ Page {
     onSelectedAliasIdChanged: { refreshLocalOptions(); updateVisionCapability(); contextWindowRefreshTimer.restart() }
 
     // --- On-device server (provider type "local", docs/LOCAL_MODEL.md). Claude Generated ---------
-    // { local, economy, tools: "full"|"compact"|"none", unit } of the selected alias; re-read
+    // LLMApi.getLocalOptions of the selected alias; re-read
     // whenever the alias changes or the aliases are loaded again (loadAliases)
     property var localOptions: ({ local: false, economy: false, tools: "full", unit: "" })
     readonly property bool noTools: localOptions.tools === "none"
@@ -200,6 +200,13 @@ Page {
     LocalServerStatus {
         id: localServer
         aliasId: page.localOptions.local ? page.selectedAliasId : ""
+    }
+
+    // The text of an error bubble: our own words when the on-device model spent the whole answer limit
+    // on thinking (the thinking stays in the bubble above), else the provider's. Claude Generated
+    function errorText(error) {
+        if (!LLMApi.isThinkingLimitError(error)) return error
+        return qsTr("The model used the whole answer limit for thinking. Raise the limit or reduce thinking in Settings → %1.").arg(getProviderDisplayName())
     }
 
     function localServerOffText() {
@@ -2613,7 +2620,7 @@ Page {
                 finalizeStreamingMessage();
                 linkLiveProposals(-1);   // non-streaming: no bot message to put cards under. Claude Generated
                 
-                chatModel.append({role: "error", message: error, timestamp: Date.now()});
+                chatModel.append({role: "error", message: errorText(error), timestamp: Date.now()});
                 isGenerating = false;
                 DebugLogger.logError("ChatPage", "Generation error: " + error);
             },
@@ -2750,7 +2757,7 @@ Page {
                         activeCancelToken = null;
                         imageRequestTimer.stop();
                         finalizeStreamingMessage();
-                        chatModel.append({role: "error", message: error, timestamp: Date.now()});
+                        chatModel.append({role: "error", message: errorText(error), timestamp: Date.now()});
                         isGenerating = false;
                         DebugLogger.logError("ChatPage", "Multimodal generation error: " + error);
                     },
@@ -3403,6 +3410,7 @@ Page {
             active: page.isGenerating
             preparing: page.preparingRequest
             localServer: page.localOptions.local
+            thinkingBudget: page.localOptions.local && page.localOptions.thinking === "limited" ? page.localOptions.thinkingBudget : 0
         }
 
         // Claude Generated: folder access of this chat is on (tap: chat options)
